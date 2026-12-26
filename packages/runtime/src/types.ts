@@ -1,6 +1,7 @@
 import type { BlockPath, ResolvedColors } from '@starside-io/verso-core'
 import type { ContentBlock, Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import type { RawHtml } from './html.js'
+import type { CanvasSize } from './stage.js'
 
 export type RenderResult = RawHtml | string
 
@@ -66,8 +67,22 @@ export interface SlotBlock {
   path: BlockPath
 }
 
+/** What a layout needs from the slide around it. */
+export interface LayoutFrame {
+  /** `false` keeps the deck footer off this layout (covers, dividers). */
+  footer?: boolean
+  /**
+   * `emphasis` floods the slide with the theme's emphasis color and switches
+   * the text to match; `image` sets light text for a picture background.
+   */
+  surface?: 'emphasis' | 'image'
+  /** Remove the slide margins so the layout can paint edge to edge. */
+  bleed?: boolean
+}
+
 export interface LayoutDef {
   name: string
+  frame?: LayoutFrame
   meta?: LayoutMeta
   legacyContent?: LegacyContentDef
   render: (slide: Slide, ctx: LayoutContext) => RenderResult
@@ -129,6 +144,8 @@ export interface MountOptions {
   mode?: 'present' | 'speaker'
   debug?: boolean
   initialSlideId?: string
+  /** Design canvas slides are laid out on. Default 1920x1080. */
+  canvas?: CanvasSize
   /** Skip mounting the laser-pointer canvas. Set true when the viewer is
    *  embedded inside the editor preview so click-drag stays available for
    *  selecting blocks instead of painting a red trail. */

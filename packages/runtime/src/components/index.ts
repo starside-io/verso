@@ -53,7 +53,7 @@ const renderBulletItem = (item: BulletItem, nested = false): RawHtml => {
   if (!item.icon) return html`<li>${body}</li>`
   const weight = (item.iconWeight ?? 'regular') as IconWeightName
   const tone = item.iconTone ?? 'primary'
-  const size = 18
+  const size = 32
   const svg = resolveIcon(item.icon, weight)
   if (svg) {
     return html`<li class="verso-bullet-with-icon"><span class="verso-icon verso-bullet-icon" data-tone="${tone}" data-icon="${item.icon}" data-weight="${weight}">${raw(applyIconAttrs(svg, size))}</span><div class="verso-bullet-text">${body}</div></li>`
@@ -117,7 +117,7 @@ const renderCardHeader = (props: CardBlock): string => {
   let iconHtml = ''
   if (hasIcon) {
     const weight = (props.iconWeight ?? 'regular') as IconWeightName
-    const size = 24
+    const size = 44
     const svg = resolveIcon(props.icon as string, weight)
     if (svg) {
       iconHtml = `<span class="verso-icon verso-card-icon" data-tone="${iconTone}" data-icon="${props.icon}" data-weight="${weight}">${applyIconAttrs(svg, size)}</span>`
@@ -140,7 +140,7 @@ export const Card = defineComponent<CardBlock>({
     const parent = ctx.currentPath ?? []
     const inner = props.content.map((b, i) => ctx.block(b, [...parent, i]))
     const header = renderCardHeader(props)
-    return html`<div class="verso-card" data-tone="${tone}" data-variant="${variant}" data-padding="${padding}">${raw(header)}${inner}</div>`
+    return html`<div class="verso-card verso-fill" data-tone="${tone}" data-variant="${variant}" data-padding="${padding}">${raw(header)}${inner}</div>`
   },
 })
 
@@ -152,7 +152,7 @@ export const Panel = defineComponent<PanelBlock>({
     const bleed = props.bleed ?? 'none'
     const parent = ctx.currentPath ?? []
     const inner = props.content.map((b, i) => ctx.block(b, [...parent, i]))
-    return html`<div class="verso-panel" data-tone="${tone}" data-variant="${variant}" data-bleed="${bleed}">${inner}</div>`
+    return html`<div class="verso-panel verso-fill" data-tone="${tone}" data-variant="${variant}" data-bleed="${bleed}">${inner}</div>`
   },
 })
 
@@ -227,7 +227,7 @@ export const Icon = defineComponent<IconBlock>({
   name: 'icon',
   render: (props) => {
     const weight = (props.weight ?? 'regular') as IconWeightName
-    const size = props.size ?? 32
+    const size = props.size ?? 56
     const tone = props.tone ?? 'primary'
     const svg = resolveIcon(props.name, weight)
     if (svg) {

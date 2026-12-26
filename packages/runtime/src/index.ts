@@ -1,12 +1,10 @@
 export { defineConfig, defineLayout, defineTheme, defineComponent } from './define.js'
 export { buildRegistry, type BuildRegistryInput } from './registry.js'
-export {
-  mount,
-  renderDeck,
-  type MountResult,
-  type RenderDeckOptions,
-  type RenderedDeck,
-} from './render.js'
+export { renderDeck, type RenderDeckOptions, type RenderedDeck } from './render.js'
+export { mount, progressHtml, type MountResult } from './mount.js'
+export { type CanvasSize, DEFAULT_CANVAS, canvasVars, stageHtml } from './stage.js'
+export { FIT_STEPS, type FitResult } from './fit.js'
+export { slideDensity, type Density } from './density.js'
 export {
   validateDeck,
   validateSlide,
@@ -39,6 +37,7 @@ export {
 export type {
   ComponentDef,
   LayoutDef,
+  LayoutFrame,
   LayoutMeta,
   LayoutSlotDef,
   LegacyContentDef,

@@ -1,4 +1,12 @@
-import type { ResolvedColors } from '@starside-io/verso-core'
+import {
+  type ResolvedColors,
+  type Rgb,
+  contrast,
+  luminance,
+  mixRgb as mix,
+  parseColor,
+  resolveInks,
+} from '@starside-io/verso-core'
 import type { Tone } from '@starside-io/verso-schema'
 
 // Marks are painted with theme CSS variables only. The resolved color values in
@@ -11,39 +19,9 @@ export interface Paint {
   ink: string
 }
 
-const BACKGROUND = 'var(--color-background, var(--color-classic))'
-const FOREGROUND = 'var(--color-foreground, #1c1c1c)'
+const BACKGROUND = 'var(--color-background)'
+const FOREGROUND = 'var(--color-foreground)'
 export const GAP = BACKGROUND
-
-type Rgb = [number, number, number]
-
-const parseColor = (value: string | undefined): Rgb | undefined => {
-  const v = value?.trim().toLowerCase()
-  if (!v) return undefined
-  if (v === 'white') return [1, 1, 1]
-  if (v === 'black') return [0, 0, 0]
-  const hex = /^#([0-9a-f]{3,8})$/.exec(v)?.[1]
-  if (hex) {
-    const full = hex.length < 6 ? [...hex].map((c) => c + c).join('') : hex
-    return [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16) / 255) as Rgb
-  }
-  const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(v)
-  if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255]
-  return undefined
-}
-
-const mix = (a: Rgb, b: Rgb, share: number): Rgb =>
-  a.map((c, i) => c * share + b[i]! * (1 - share)) as Rgb
-
-const luminance = (c: Rgb): number => {
-  const [r, g, b] = c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as Rgb
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-const contrast = (a: Rgb, b: Rgb): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
-  return (hi + 0.05) / (lo + 0.05)
-}
 
 type Role = 'primary' | 'secondary' | 'accent' | 'muted' | 'surface' | 'neutral'
 
@@ -77,8 +55,9 @@ export interface Palette {
 }
 
 export const makePalette = (colors: ResolvedColors, opts: { strokes?: boolean } = {}): Palette => {
-  const bg = parseColor(colors.background ?? colors.classic) ?? [1, 1, 1]
-  const fg = parseColor(colors.foreground ?? '#1c1c1c') ?? [0.11, 0.11, 0.11]
+  const inks = resolveInks(colors)
+  const bg = parseColor(inks.background) ?? [1, 1, 1]
+  const fg = parseColor(inks.foreground) ?? [0.11, 0.11, 0.11]
   // Greys sink into dark backgrounds, and thin lines need more ink than fills.
   const boost = (luminance(bg) < luminance(fg) ? 9 : 0) + (opts.strokes ? 12 : 0)
   const secondary = parseColor(colors.secondary)

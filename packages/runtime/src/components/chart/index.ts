@@ -90,7 +90,7 @@ export const renderChartSvg = (
   const model = makeModel(block, palette, { width, height, fixed })
   const drawing = DRAW[block.kind](model)
   const title = block.title ?? NAMES[block.kind]
-  return `<svg class="verso-chart-svg" data-variant="${variant.name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawing.height)}" preserveAspectRatio="xMidYMid meet" role="img" font-family="inherit"><title>${escapeHtml(title)}</title><desc>${escapeHtml(describe(model))}</desc>${drawing.body}</svg>`
+  return `<svg class="verso-chart-svg" data-variant="${variant.name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawing.height)}" preserveAspectRatio="xMinYMid meet" role="img" font-family="inherit"><title>${escapeHtml(title)}</title><desc>${escapeHtml(describe(model))}</desc>${drawing.body}</svg>`
 }
 
 export const Chart = defineComponent<ChartBlock>({
