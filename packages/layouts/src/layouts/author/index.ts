@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { resolveZoneAlign } from '@starside-io/verso-schema'
 import { firstOfType, renderAll, slot, slotImage } from '../../shared.js'
 
@@ -71,8 +71,10 @@ export const author = defineLayout({
         }
       </div>
     `
-    const role = slide.header ? html`<div class="verso-author-role">${slide.header}</div>` : ''
-    const name = slide.title ? html`<h1 class="verso-author-name">${slide.title}</h1>` : ''
+    const role = slide.header
+      ? html`<div class="verso-author-role">${inline(slide.header)}</div>`
+      : ''
+    const name = slide.title ? html`<h1 class="verso-author-name">${inline(slide.title)}</h1>` : ''
     const body = html`<div class="verso-side-content">${renderAll(slot(ctx, 'body'), ctx)}</div>`
     if (z.perZone) {
       return html`

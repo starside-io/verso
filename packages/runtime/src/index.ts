@@ -23,7 +23,7 @@ export {
   splitBlockPath,
 } from '@starside-io/verso-core'
 export { html, raw, escapeHtml, isRaw, renderToString, type RawHtml } from './html.js'
-export { inline } from './inline.js'
+export { inline, inlineToPlainText } from './inline.js'
 export { sanitizeHtml, sanitizeSvg, scopeCss } from './sanitize.js'
 export {
   setIconResolver,

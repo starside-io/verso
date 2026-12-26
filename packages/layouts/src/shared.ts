@@ -4,6 +4,7 @@ import {
   type RenderResult,
   type SlotBlock,
   html,
+  inline,
 } from '@starside-io/verso-runtime'
 import type {
   Align,
@@ -42,10 +43,10 @@ export const resolveAlign = (
 // --- Title and zones -------------------------------------------------------
 
 export const headerBlock = (slide: Slide) =>
-  slide.header ? html`<div class="verso-kicker">${slide.header}</div>` : ''
+  slide.header ? html`<div class="verso-kicker">${inline(slide.header)}</div>` : ''
 
 export const titleBlock = (slide: Slide, className = 'verso-title') =>
-  slide.title ? html`<h1 class="${className}">${slide.title}</h1>` : ''
+  slide.title ? html`<h1 class="${className}">${inline(slide.title)}</h1>` : ''
 
 // Per-zone wrappers. Only emitted when the slide opts into per-zone alignment
 // (align.title or align.content set). Empty wrappers degrade gracefully if
@@ -60,7 +61,7 @@ export const titleZone = (
   html`
     <div class="verso-title-zone" data-h-title="${h}" data-v-title="${v}">
       ${headerBlock(slide)}
-      ${slide.title ? html`<h1 class="${titleClass}">${slide.title}</h1>` : ''}
+      ${slide.title ? html`<h1 class="${titleClass}">${inline(slide.title)}</h1>` : ''}
     </div>
   `
 

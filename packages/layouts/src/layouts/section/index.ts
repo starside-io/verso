@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { allInto, renderAll, resolveAlign, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
@@ -38,8 +38,8 @@ export const section = defineLayout({
     const { h, v } = resolveAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
     return html`
       <div class="layout-section" data-h="${h}" data-v="${v}">
-        ${slide.header ? html`<div class="verso-section-kicker">${slide.header}</div>` : ''}
-        ${slide.title ? html`<h1 class="verso-section-title">${slide.title}</h1>` : ''}
+        ${slide.header ? html`<div class="verso-section-kicker">${inline(slide.header)}</div>` : ''}
+        ${slide.title ? html`<h1 class="verso-section-title">${inline(slide.title)}</h1>` : ''}
         <div class="verso-section-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
       </div>
     `

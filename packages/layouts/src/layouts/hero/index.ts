@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { resolveZoneAlign } from '@starside-io/verso-schema'
 import { allInto, contentZone, headerBlock, renderAll, slot, titleZone } from '../../shared.js'
 
@@ -56,7 +56,7 @@ export const hero = defineLayout({
       <div class="layout-hero" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
         <div class="verso-stack">
           ${headerBlock(slide)}
-          ${slide.title ? html`<h1 class="verso-hero-title">${slide.title}</h1>` : ''}
+          ${slide.title ? html`<h1 class="verso-hero-title">${inline(slide.title)}</h1>` : ''}
           <div class="verso-hero-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
         </div>
       </div>

@@ -11,6 +11,7 @@ import {
 import type { ContentBlock, Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import { isSectionMarker } from '@starside-io/verso-schema'
 import { type RawHtml, escapeHtml, html, raw, renderToString } from './html.js'
+import { inlineToPlainText } from './inline.js'
 import { resolveSlideBlocks } from './slots.js'
 import type {
   ComponentDef,
@@ -29,6 +30,10 @@ const cssVarString = (vars: Record<string, string>): string =>
 
 const slidesAsMap = (slides: MountOptions['slides']): Map<string, Slide> =>
   slides instanceof Map ? slides : new Map(Object.entries(slides))
+
+/** A slide's name for places that list slides, without inline markers. */
+const plainTitle = (slide: Slide): string =>
+  inlineToPlainText(slide.title ?? slide.header) || slide.id
 
 export interface RenderDeckOptions {
   manifest: Manifest
@@ -112,7 +117,7 @@ export const renderDeck = ({
   const deckOutline: DeckOutlineEntry[] = []
   for (const entry of manifest.slide_order) {
     if (isSectionMarker(entry)) {
-      deckOutline.push({ kind: 'section', id: entry.id, title: entry.title })
+      deckOutline.push({ kind: 'section', id: entry.id, title: inlineToPlainText(entry.title) })
       continue
     }
     if (!orderedIds.has(entry)) continue
@@ -121,7 +126,7 @@ export const renderDeck = ({
     deckOutline.push({
       kind: 'slide',
       id: s.id,
-      title: s.title ?? s.header ?? s.id,
+      title: plainTitle(s),
     })
   }
 
@@ -282,9 +287,7 @@ export const mount = (target: HTMLElement, options: MountOptions): MountResult =
             <section class="verso-next">
               <h2>Next</h2>
               <p class="verso-next-title">${
-                next
-                  ? escapeText(next.slide.title ?? next.slide.header ?? next.slide.id)
-                  : '<em>End of deck.</em>'
+                next ? escapeText(plainTitle(next.slide)) : '<em>End of deck.</em>'
               }</p>
             </section>
           </aside>

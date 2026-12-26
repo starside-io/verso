@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { resolveZoneAlign } from '@starside-io/verso-schema'
 import { allInto, renderAll, slot } from '../../shared.js'
 
@@ -45,8 +45,8 @@ export const chapter = defineLayout({
     const body = html`<div class="verso-chapter-body">${renderAll(slot(ctx, 'body'), ctx)}</div>`
     return html`
       <div class="layout-chapter" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${slide.header ? html`<div class="verso-chapter-kicker">${slide.header}</div>` : ''}
-        ${slide.title ? html`<h1 class="verso-chapter-title">${slide.title}</h1>` : ''}
+        ${slide.header ? html`<div class="verso-chapter-kicker">${inline(slide.header)}</div>` : ''}
+        ${slide.title ? html`<h1 class="verso-chapter-title">${inline(slide.title)}</h1>` : ''}
         ${body}
       </div>
     `

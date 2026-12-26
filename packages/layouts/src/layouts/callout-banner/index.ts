@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { resolveZoneAlign } from '@starside-io/verso-schema'
 import { headerBlock, oneEach, renderAll, slot } from '../../shared.js'
 
@@ -56,7 +56,7 @@ export const calloutBanner = defineLayout({
       <div class="layout-callout-banner" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
         <div class="verso-callout-banner">
           ${headerBlock(slide)}
-          ${slide.title ? html`<h1 class="verso-callout-banner-title">${slide.title}</h1>` : ''}
+          ${slide.title ? html`<h1 class="verso-callout-banner-title">${inline(slide.title)}</h1>` : ''}
           ${message.length > 0 ? html`<div class="verso-callout-banner-body">${renderAll(message, ctx)}</div>` : ''}
         </div>
         ${body.length > 0 ? html`<div class="verso-callout-banner-after">${renderAll(body, ctx)}</div>` : ''}

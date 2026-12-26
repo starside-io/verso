@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { firstOfType, headerBlock, renderAll, resolveAlign, slot, slotImage } from '../../shared.js'
 
 const meta: LayoutMeta = {
@@ -62,7 +62,7 @@ export const fullImage = defineLayout({
         <div class="verso-full-image-overlay">
           <div class="verso-stack">
             ${headerBlock(slide)}
-            ${slide.title ? html`<h1 class="verso-title">${slide.title}</h1>` : ''}
+            ${slide.title ? html`<h1 class="verso-title">${inline(slide.title)}</h1>` : ''}
             <div class="verso-content">${renderAll(slot(ctx, 'body'), ctx)}</div>
           </div>
         </div>

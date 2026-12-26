@@ -94,6 +94,31 @@ describe('renderDeck', () => {
   })
 })
 
+describe('deck outline', () => {
+  it('lists titles as plain text', () => {
+    const outline = defineLayout({
+      name: 'content',
+      render: (_slide, ctx) => html`${ctx.deckOutline.map((e) => `[${e.title}]`)}`,
+    })
+    const slides = [
+      { id: 'a', title: '**Costs** & risks' },
+      { id: 'b', header: '*Kicker*' },
+      { id: 'c' },
+    ].map((raw) => Slide.parse(raw))
+    const manifest = Manifest.parse({
+      title: 'X',
+      slide_order: [{ type: 'section', id: 's', title: '==One==' }, 'a', 'b', 'c'],
+    })
+    const out = renderDeck({
+      manifest,
+      slides: new Map(slides.map((s) => [s.id, s])),
+      registry: buildRegistry({ builtIn: { themes: [slate], layouts: [outline] } }),
+      pathId: 'full',
+    })
+    expect(out.slides[0]!.html).toContain('[One][Costs &amp; risks][Kicker][c]')
+  })
+})
+
 describe('rich content blocks', () => {
   const render = (block: unknown, variables?: Record<string, string>): string => {
     const manifest = Manifest.parse({

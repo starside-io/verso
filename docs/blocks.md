@@ -35,7 +35,7 @@ Human-written text fields accept a small set of Markdown markers:
 { "type": "text", "text": "Margin is up ==**2.1 pts**==, see the [full model](https://example.com/model)." }
 ```
 
-It applies to: `heading` / `text` / `callout` / `badge` text, `bullets` items (nested ones too), `quote` text and attribution, `image` captions, `card` headers, and `table` cells, column labels and captions. It does not apply to `code` sources, `alt` text or other attributes, and not yet to slide `title` and `header`.
+It applies to: slide `title` and `header` in the built-in layouts, `heading` / `text` / `callout` / `badge` text, `bullets` items (nested ones too), `quote` text and attribution, `image` captions, `card` headers, and `table` cells, column labels and captions. It does not apply to `code` sources, `alt` text or other attributes. The agenda built from slide titles and the speaker view's next-slide title show them without the markers.
 
 Notes:
 

@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { resolveZoneAlign } from '@starside-io/verso-schema'
 import { allInto, contentZone, headerBlock, renderAll, slot } from '../../shared.js'
 
@@ -56,7 +56,7 @@ export const titleBand = defineLayout({
     const titleStrip = html`
       <div class="verso-title-band">
         ${headerBlock(slide)}
-        ${slide.title ? html`<h1 class="verso-title-band-title">${slide.title}</h1>` : ''}
+        ${slide.title ? html`<h1 class="verso-title-band-title">${inline(slide.title)}</h1>` : ''}
       </div>
     `
     const body = html`<div class="verso-content">${renderAll(slot(ctx, 'body'), ctx)}</div>`

@@ -9,7 +9,7 @@
 
 Richer slide content:
 
-- Inline formatting in text fields: bold, italic, code, links, strikethrough, highlight, line breaks.
+- Inline formatting in text fields, slide titles and headers: bold, italic, code, links, strikethrough, highlight, line breaks.
 - New `table` block with automatic number alignment, highlights and total rows. Markdown pipe tables import as tables.
 - New `svg` and `html` blocks, sanitized at render time, with CSS scoped to the block.
 - Bullets can nest one level through `children`.

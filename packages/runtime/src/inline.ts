@@ -177,3 +177,23 @@ const format = (s: string, depth: number, inLink: boolean): string => {
 /** Format a plain string with inline markers into safe HTML. */
 export const inline = (input: string | null | undefined): RawHtml =>
   raw(format(String(input ?? ''), 0, false))
+
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#123;': '{',
+}
+
+/**
+ * The same string with its markers removed, for places that show plain text.
+ * Links keep their label and newlines become spaces. The result is not escaped.
+ */
+export const inlineToPlainText = (input: string | null | undefined): string =>
+  // `inline` writes every tag and entity itself, so undoing them is exact.
+  inline(input)
+    .value.replace(/<br>/g, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(?:amp|lt|gt|quot|#39|#123);/g, (entity) => ENTITIES[entity] as string)

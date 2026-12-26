@@ -1,4 +1,4 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import { resolveZoneAlign } from '@starside-io/verso-schema'
 import { headerBlock } from '../../shared.js'
 
@@ -30,7 +30,7 @@ export const titleOnly = defineLayout({
     return html`
       <div class="layout-title-only" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
         ${headerBlock(slide)}
-        ${slide.title ? html`<h1 class="verso-title-only-title">${slide.title}</h1>` : ''}
+        ${slide.title ? html`<h1 class="verso-title-only-title">${inline(slide.title)}</h1>` : ''}
       </div>
     `
   },

@@ -52,6 +52,14 @@ describe('layout catalog', () => {
     if (entry.aliasOf) expect(layoutNames).toContain(entry.aliasOf)
   })
 
+  it.each(layoutCatalog)('$name: title and header take inline formatting', (entry) => {
+    const example = Slide.parse(entry.example)
+    const out = render({ ...example, title: 'A **title**', header: 'A **header**' })
+    if (entry.usesTitle) expect(out).toContain('A <strong>title</strong>')
+    if (entry.usesHeader) expect(out).toContain('A <strong>header</strong>')
+    expect(out).not.toMatch(/\*\*(title|header)/)
+  })
+
   it.each(layoutCatalog)('$name: example is valid, uses slots and renders', (entry) => {
     const example = Slide.parse(entry.example)
     expect(example.id).toBe(entry.name)

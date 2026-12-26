@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inline } from './inline.js'
+import { inline, inlineToPlainText } from './inline.js'
 
 const f = (s: string) => inline(s).value
 
@@ -112,5 +112,23 @@ describe('inline formatting, hostile input', () => {
   it('survives pathological nesting', () => {
     expect(() => f('*a '.repeat(5000) + 'b* '.repeat(5000))).not.toThrow()
     expect(() => f('['.repeat(3000))).not.toThrow()
+  })
+})
+
+describe('inlineToPlainText', () => {
+  it.each([
+    ['**Costs** fell *again*', 'Costs fell again'],
+    ['==up **12%**== ~~now~~ `a < b`', 'up 12% now a < b'],
+    ['[R&D "plan"](https://x.io/?a=1&b=>)', 'R&D "plan"'],
+    ['two\nlines', 'two lines'],
+    ['2 * 3 and snake_case_name \\*', '2 * 3 and snake_case_name *'],
+    ["<b>&amp;</b> 'x'", "<b>&amp;</b> 'x'"],
+    ['**{{client}}** plan', '{{client}} plan'],
+  ])('%j', (input, expected) => {
+    expect(inlineToPlainText(input)).toBe(expected)
+  })
+
+  it('tolerates missing input', () => {
+    expect(inlineToPlainText(undefined)).toBe('')
   })
 })
