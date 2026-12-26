@@ -429,6 +429,7 @@ const writeSlide = async (next: Slide): Promise<void> => {
  * the issues panel; the edit that fixes it saves both.
  */
 const commitSlide = async (next: Slide): Promise<void> => {
+  focusedSlot.value = null
   if (!slideProblem(next)) {
     await writeSlide(next)
     // A newer edit may already be waiting to be fixed.
