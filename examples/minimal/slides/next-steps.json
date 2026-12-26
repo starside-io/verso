@@ -7,9 +7,10 @@
     {
       "type": "bullets",
       "items": [
-        "Edit slides in the slides/ folder",
-        "Add a slide with: verso new slide my-id",
-        "Switch theme by editing the theme field in deck.json"
+        "Edit the JSON files in `slides/`, and the open deck reloads as you save",
+        "Add a slide with `verso new slide my-id`, or import an outline from Markdown",
+        "Change the `theme` field in `deck.json` to restyle every slide at once",
+        "Run `verso build` for a PDF, or `verso build --format html` for one file to share"
       ]
     }
   ],

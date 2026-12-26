@@ -1,0 +1,42 @@
+{
+  "id": "feature-compare-figures",
+  "header": "Before and after",
+  "title": "The new line turns an 11-day site change into an afternoon",
+  "layout": "compare",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Sorting by hand"
+      },
+      {
+        "type": "heading",
+        "level": 1,
+        "text": "11 days"
+      },
+      {
+        "type": "text",
+        "text": "to move a route to another hub: new labels, new shift plans and two trial nights."
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "On the automated line"
+      },
+      {
+        "type": "heading",
+        "level": 1,
+        "text": "4 hours"
+      },
+      {
+        "type": "text",
+        "text": "to move the same route: one change in the sort plan, tested on live parcels the same day."
+      }
+    ]
+  },
+  "source": "Meridian Parcel operations data, Lyon pilot, 2026 (illustrative)",
+  "notes": "A level 1 heading that holds a number becomes the figure of its side."
+}

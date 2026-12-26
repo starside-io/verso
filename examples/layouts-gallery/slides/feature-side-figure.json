@@ -1,0 +1,54 @@
+{
+  "id": "feature-side-figure",
+  "header": "Blocks",
+  "title": "The pilot line cut wrongly sorted parcels to a sixth",
+  "layout": "one-third-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 1,
+        "text": "0.3%"
+      },
+      {
+        "type": "text",
+        "text": "of parcels were sorted wrongly in week ten, down from 1.9% by hand."
+      },
+      {
+        "type": "text",
+        "text": "What remains are damaged labels."
+      }
+    ],
+    "right": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "Week 2",
+          "Week 4",
+          "Week 6",
+          "Week 8",
+          "Week 10"
+        ],
+        "series": [
+          {
+            "name": "Parcels sorted wrongly",
+            "values": [
+              1.6,
+              1.1,
+              0.7,
+              0.4,
+              0.3
+            ]
+          }
+        ],
+        "highlight": {
+          "category": "Week 10"
+        },
+        "unit": "%"
+      }
+    ]
+  },
+  "source": "Meridian Parcel operations data, weeks 5 to 14 of 2026 (illustrative)",
+  "notes": "A level 1 heading with a number in the narrow column is set at poster size."
+}

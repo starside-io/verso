@@ -1,0 +1,22 @@
+{
+  "id": "feature-agenda-current",
+  "header": "Slide setup",
+  "title": "Repeat the agenda between parts and mark where you are",
+  "layout": "agenda",
+  "agenda_current": 3,
+  "omit_from_agenda": true,
+  "slots": {
+    "items": [
+      {
+        "type": "bullets",
+        "items": [
+          "Why the current network costs too much",
+          "Which three hubs we keep",
+          "How customers notice nothing",
+          "What the board approves today"
+        ]
+      }
+    ]
+  },
+  "notes": "agenda_current takes a position, or the id of a section."
+}

@@ -9,15 +9,15 @@
     {
       "type": "bullets",
       "items": [
-        "As-is process mapping",
-        "Gap analysis",
-        "Future-state design"
+        "As-is mapping: follow one real order from request to invoice",
+        "Gap analysis: mark every step that waits, repeats or gets fixed by hand",
+        "Future-state design: remove steps first, and automate what is left"
       ],
       "style_overrides": { "secondary": "#FFD166" }
     },
     {
       "type": "text",
-      "text": "Capture every interaction, exception, and handoff."
+      "text": "Capture every interaction, exception and handoff. The exceptions matter most: they are rarely written down, and they decide whether the new process holds on a busy day."
     }
   ],
   "notes": "Skip if PMs are in the room."
