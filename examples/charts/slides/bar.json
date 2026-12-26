@@ -1,0 +1,38 @@
+{
+  "id": "bar",
+  "header": "Comparison",
+  "title": "Onboarding drives more churn than price and support combined",
+  "layout": "content",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "bar",
+      "categories": [
+        "Slow or confusing onboarding",
+        "Missing integrations with existing tools",
+        "Price increase at renewal",
+        "Support response time",
+        "Champion left the company",
+        "Other"
+      ],
+      "series": [
+        {
+          "name": "Share of churned accounts",
+          "values": [
+            38,
+            21,
+            17,
+            11,
+            8,
+            5
+          ]
+        }
+      ],
+      "unit": "%",
+      "highlight": {
+        "category": "Slow or confusing onboarding"
+      },
+      "source": "Illustrative data, exit survey of 412 accounts"
+    }
+  ]
+}

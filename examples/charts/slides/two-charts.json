@@ -1,0 +1,68 @@
+{
+  "id": "two-charts",
+  "header": "Comparison",
+  "title": "Volume grew everywhere, but only two regions kept their margin",
+  "layout": "two-col",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "column",
+      "title": "Units sold, thousands",
+      "aspect": "4:3",
+      "categories": [
+        "North",
+        "South",
+        "East",
+        "West"
+      ],
+      "series": [
+        {
+          "name": "2024",
+          "values": [
+            120,
+            96,
+            84,
+            61
+          ],
+          "tone": "muted"
+        },
+        {
+          "name": "2025",
+          "values": [
+            148,
+            131,
+            97,
+            88
+          ],
+          "tone": "primary"
+        }
+      ],
+      "source": "Illustrative data"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "Change in gross margin",
+      "aspect": "4:3",
+      "categories": [
+        "North",
+        "South",
+        "East",
+        "West"
+      ],
+      "series": [
+        {
+          "name": "Change",
+          "values": [
+            2.1,
+            0.8,
+            -1.4,
+            -3.2
+          ]
+        }
+      ],
+      "unit": "pp",
+      "source": "Illustrative data"
+    }
+  ]
+}

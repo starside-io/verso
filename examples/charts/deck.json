@@ -1,0 +1,24 @@
+{
+  "title": "Charts gallery",
+  "theme": "verso-slate",
+  "paths": {
+    "full": {
+      "label": "Full Deck"
+    }
+  },
+  "slide_order": [
+    "column",
+    "bar",
+    "stacked-column",
+    "stacked-bar",
+    "line",
+    "area",
+    "waterfall",
+    "scatter",
+    "donut",
+    "two-charts",
+    "chart-and-bullets",
+    "stacked-area",
+    "grouped-column"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "grouped-column",
+  "header": "Comparison",
+  "title": "Mobile overtook desktop in every market except Germany",
+  "layout": "content",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "column",
+      "categories": [
+        "United States",
+        "United Kingdom",
+        "Germany",
+        "France",
+        "Japan"
+      ],
+      "series": [
+        {
+          "name": "Desktop",
+          "values": [
+            41,
+            38,
+            52,
+            37,
+            29
+          ]
+        },
+        {
+          "name": "Mobile",
+          "values": [
+            53,
+            55,
+            43,
+            57,
+            64
+          ]
+        },
+        {
+          "name": "Tablet",
+          "values": [
+            6,
+            7,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "unit": "%",
+      "source": "Illustrative data"
+    }
+  ]
+}

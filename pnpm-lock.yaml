@@ -101,6 +101,12 @@ importers:
         specifier: workspace:*
         version: link:../../tools/cli
 
+  examples/charts:
+    dependencies:
+      '@starside-io/verso-cli':
+        specifier: workspace:*
+        version: link:../../tools/cli
+
   examples/extended:
     dependencies:
       '@starside-io/verso-cli':
