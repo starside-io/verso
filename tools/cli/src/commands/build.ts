@@ -94,9 +94,7 @@ export const runBuild = async (opts: BuildOptions): Promise<void> => {
           overflows.push({ pathId: o.pathId, slideId: o.slideId, overshoot: o.overshoot })
         }
       } catch (err) {
-        console.error(
-          `  ${pc.red('✗')} ${pc.bold(slideId)}: ${(err as Error).message}`,
-        )
+        console.error(`  ${pc.red('✗')} ${pc.bold(slideId)}: ${(err as Error).message}`)
       }
     }
     console.log()
@@ -104,7 +102,9 @@ export const runBuild = async (opts: BuildOptions): Promise<void> => {
       console.log(pc.yellow(`⚠ Slide "${o.slideId}" overflows by ${o.overshoot}px`))
     }
     const elapsed = ((Date.now() - start) / 1000).toFixed(1)
-    log.info(`Built ${total} PNG${total === 1 ? '' : 's'} (${formatBytes(totalBytes)}) in ${elapsed}s`)
+    log.info(
+      `Built ${total} PNG${total === 1 ? '' : 's'} (${formatBytes(totalBytes)}) in ${elapsed}s`,
+    )
     return
   }
   const result =
