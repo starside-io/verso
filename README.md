@@ -92,11 +92,12 @@ Block mapping inside a slide:
 | `## Subheading`, `### Subheading` | `heading` (level 2 / 3) |
 | Paragraph | `text` |
 | `- item`, `* item`, `1. item` | `bullets` (one block per contiguous list) |
+| Pipe table (GFM) | `table` |
 | ` ```lang ` ... ` ``` ` (or `~~~`) | `code` (with `language` if specified) |
 | `> quote` (multi-line, `--` for attribution) | `quote` |
 | `---` on its own line | `divider` |
 
-Inline markdown (bold/italic/links) is preserved verbatim in the resulting text. Default layout is `content`; override with `--layout`. `--paths` applies to every imported slide. Content above the first `# heading` is ignored with a warning.
+Inline markdown (bold, italic, code, links, strikethrough) is kept in the text and rendered on the slide. Default layout is `content`; override with `--layout`. `--paths` applies to every imported slide. Content above the first `# heading` is ignored with a warning.
 
 ---
 
@@ -120,6 +121,8 @@ Any slide text can reference `{{key}}` placeholders that resolve at render time.
 
 **Content blocks**
 - Text: `heading`, `text`, `bullets`, `quote`
+- Data: `table`
+- Custom markup (sanitized, follows the theme): `svg`, `html`
 - Media: `image`, `code`, `embed`
 - Containers (recursive): `card`, `panel`
 - Decoration: `callout`, `badge`, `accent-bar`, `divider`
@@ -185,7 +188,7 @@ The CLI starts both servers in-process, prints the editor URL, opens the default
 Every button uses the same `<24px icon> + <text label>` shape. Icons live in a single inline-SVG component ([`apps/editor/src/components/Icon.tsx`](apps/editor/src/components/Icon.tsx)) so there's no icon-font dependency; new buttons just pick a `name`.
 
 - **+ Slide** — prompts for an id, creates a stub slide, appends to `slide_order`.
-- **+ Block ▾** — categorized menu: Text (heading, text, bullets, quote) / Media (image, code) / Containers (card, panel) / Decoration (callout, badge, accent-bar, divider). Click → appends a sensible stub to the active slide.
+- **+ Block ▾** — categorized menu: Text (heading, text, bullets, quote) / Media (image, code, table, svg, html) / Containers (card, panel) / Decoration (callout, badge, accent-bar, divider). Click → appends a sensible stub to the active slide.
 - **Layout: \<name\> ▾** — all 17 built-in layouts grouped into Core / Openers·closers / Structured. Click → sets `slide.layout`.
 - **Align ▾** — segmented controls for `align.horizontal` (left/center/right) and `align.vertical` (top/middle/bottom).
 - **⚙ Deck** — opens the deck-properties dialog: edit the deck title and declare custom **variables** (e.g. `author`, `client`, `version`) that any slide can reference as `{{author}}`. Built-in keys (`date`, `time`, `deckTitle`, `pathId`) are always available without declaration; they resolve at render time.

@@ -16,6 +16,34 @@ Every block shares these optional fields:
 | `style_overrides` | object | Block-level color overrides. See [themes.md](./themes.md). |
 | `align` | `{ horizontal, vertical }` | Per-block alignment override. Most layouts ignore it; some (cards) use it. |
 
+## Inline formatting
+
+Human-written text fields accept a small set of Markdown markers:
+
+| Write | Get |
+|-------|-----|
+| `**bold**` | Bold |
+| `*italic*` or `_italic_` | Italic |
+| `` `code` `` | Inline code |
+| `[label](https://example.com)` | Link |
+| `~~old~~` | Strikethrough |
+| `==key figure==` | Highlight in the theme accent color |
+| `\*` | A literal `*`. A backslash escapes any punctuation. |
+| A line break (`\n` in JSON) | A line break |
+
+```json
+{ "type": "text", "text": "Margin is up ==**2.1 pts**==, see the [full model](https://example.com/model)." }
+```
+
+It applies to: `heading` / `text` / `callout` / `badge` text, `bullets` items (nested ones too), `quote` text and attribution, `image` captions, `card` headers, and `table` cells, column labels and captions. It does not apply to `code` sources, `alt` text or other attributes, and not yet to slide `title` and `header`.
+
+Notes:
+
+- Everything else is escaped. HTML typed into a text field shows up as text. Use the [`html` block](#html) for markup.
+- Links may be `http:`, `https:`, `mailto:`, relative, or `#hash`. Anything else is shown as plain text. Absolute links open in a new tab.
+- Markers need text right next to them, so `2 * 3 * 4` and `snake_case_name` stay as they are.
+- `{{variables}}` work inside markers. As the first part of a link target they need a fixed prefix: `[site](https://{{host}})` works, `[site]({{url}})` does not. Write `\\{{key}}` in JSON to show the braces literally.
+
 ## Text blocks
 
 ### `heading`
@@ -41,6 +69,28 @@ Every block shares these optional fields:
 { "type": "bullets", "items": ["First", "Second", "Third"] }
 ```
 
+An item can also be an object with an icon, children, or both. Two levels are drawn: the item and its `children`. Deeper levels are ignored.
+
+```json
+{
+  "type": "bullets",
+  "items": [
+    "Plain item",
+    {
+      "text": "**Cost** falls in year two",
+      "icon": "trend-down",
+      "children": ["Licences: $1.2M less", "Support moves in house"]
+    }
+  ]
+}
+```
+
+| Item prop | Notes |
+|-----------|-------|
+| `text` | Required. |
+| `icon` / `iconWeight` / `iconTone` | Phosphor icon that replaces the default marker. |
+| `children` | Nested items, strings or objects. |
+
 ### `quote`
 
 ```json
@@ -52,6 +102,39 @@ Every block shares these optional fields:
 ```
 
 `attribution` is optional.
+
+## Data
+
+### `table`
+
+```json
+{
+  "type": "table",
+  "caption": "Revenue by region, USD m",
+  "columns": [{ "label": "Region", "width": "30%" }, "FY24", "FY25", "Growth"],
+  "rows": [
+    ["Europe", "431", "448", "+3.9%"],
+    ["Asia Pacific", "351", "407", "==+16.0%=="],
+    ["Total", "782", "855", "+9.3%"]
+  ],
+  "highlight_rows": [1],
+  "total_row": true
+}
+```
+
+| Prop | Default | Notes |
+|------|---------|-------|
+| `columns` | required | A label, or `{ label, align, width }`. `align`: `left` / `center` / `right`. `width`: a CSS length such as `30%` or `240px`. |
+| `rows` | required | Arrays of strings, one per row. Write numbers as strings, formatted the way they should read. Short rows are padded. |
+| `caption` | undefined | Shown above the table. |
+| `density` | `normal` | `compact` for smaller type and tighter rows. |
+| `highlight_rows` / `highlight_columns` | undefined | Zero-based indexes. Rows are counted without the header. |
+| `total_row` | `false` | Styles the last row as a total. |
+| `zebra` | `false` | Light banding on every second row. |
+
+Alignment is automatic: a column that holds mostly numbers is right-aligned, header included, and digits line up. The first column names the rows and stays left. Set `align` to override either.
+
+A slide fits about 12 single-line rows at normal density and 20 at compact. Past that, split the table or cut rows.
 
 ## Media blocks
 
@@ -97,6 +180,64 @@ Iframe (YouTube, CodeSandbox, Figma, etc) with a PDF-safe fallback. See [embed.m
   "fallback_text": "Open the deck online to play this video."
 }
 ```
+
+## Custom markup
+
+For visuals no built-in block covers. Reach for `table`, `card` and the layouts first: they follow theme and layout changes on their own, custom markup only does what you write.
+
+**Use the theme CSS variables for every color.** Hard-coded colors break as soon as the deck switches theme or a slide overrides a color.
+
+| Variable | Use |
+|----------|-----|
+| `var(--color-primary)` | Main brand color, headings, key marks. |
+| `var(--color-secondary)` | Supporting color, connectors. |
+| `var(--color-accent)` | The one thing to look at. |
+| `var(--color-surface)` / `var(--color-muted)` | Quiet fills and lines. |
+| `currentColor` | Text and neutral lines. Prefer it to `var(--color-foreground)`, which light themes leave undefined. |
+
+Tints: `color-mix(in srgb, var(--color-primary) 12%, transparent)`.
+
+### `svg`
+
+```json
+{
+  "type": "svg",
+  "alt": "Draft flows to review",
+  "width": "70%",
+  "source": "<svg viewBox=\"0 0 400 100\"><rect x=\"5\" y=\"20\" width=\"130\" height=\"60\" fill=\"none\" stroke=\"var(--color-primary)\"/><path d=\"M135 50H265\" stroke=\"var(--color-secondary)\"/><text x=\"70\" y=\"56\" text-anchor=\"middle\" fill=\"currentColor\">Draft</text></svg>"
+}
+```
+
+| Prop | Notes |
+|------|-------|
+| `source` | Required. One complete `<svg>` element. Give it a `viewBox` so it scales. |
+| `alt` | Description for screen readers. |
+| `width` / `height` | CSS lengths, for example `70%` or `420px`. Default: the full width available. |
+
+### `html`
+
+```json
+{
+  "type": "html",
+  "source": "<div class=\"kpi\"><b>+2.1 pts</b><span>price realisation</span></div>",
+  "css": ".kpi { border-top: 3px solid var(--color-primary); padding-top: 1rem; } .kpi b { display: block; font-size: 4rem; color: var(--color-primary); }"
+}
+```
+
+`css` applies to this block only. Every selector is prefixed with a class unique to the block, so short names such as `.kpi` are safe. `:root`, `html` and `body` refer to the block itself. `@media`, `@container` and `@keyframes` work, other at-rules and nested rules are dropped, and so are `{{variables}}`.
+
+### What is removed
+
+`svg` and `html` sources go through an allowlist when the slide renders:
+
+- Scripts, iframes, objects, embeds, `<link>`, `<meta>`, `<base>`, forms and form controls, media players, and SVG animation elements.
+- Every `on*` handler, `data-*` attributes, and anything else not on the list.
+- URLs that are not `http(s)`, `mailto:` (links only), relative, or `data:image` (images only). `<use>` and gradients can only point inside the same document.
+- `@import`, `expression()`, script URLs, and any CSS value with unbalanced quotes or brackets.
+
+A `<style>` element inside the source is kept and scoped the same way as `css`. Ids are prefixed per block, so two drawings can both use `id="arrow"`. Unknown tags are removed but their text stays.
+
+The filter stops code from running. It does not judge the content: markup can still load remote images, link anywhere, or cover the slide with `position: fixed`. Review blocks from people you do not trust.
 
 ## Containers (recursive)
 

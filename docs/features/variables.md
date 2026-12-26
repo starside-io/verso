@@ -53,7 +53,9 @@ The interpolation pass runs over every slide's fully-rendered HTML, after layout
 - Slide-level fields: title, header, notes, annotation.
 - HTML attribute values too (image `alt`, etc.).
 
-It does **not** know what's "code" vs prose, so `{{key}}` inside a `code` block also gets replaced. If you need to ship literal `{{` in a code sample, use a different sigil or escape with a zero-width space.
+It does **not** know what's "code" vs prose, so `{{key}}` inside a `code` block also gets replaced. If you need to ship literal `{{` in a code sample, use a different sigil or escape with a zero-width space. In text fields a backslash works: `\\{{key}}` in JSON shows `{{key}}`.
+
+Values are HTML-escaped when they are inserted, so a variable cannot add markup. Inline markers inside a value (`**bold**`) are shown literally: put them around the placeholder instead, as in `**{{client}}**`.
 
 ## Unknown keys
 
