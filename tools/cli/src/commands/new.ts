@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Manifest, Slide } from '@starside-io/verso-schema'
 import { isMarkdownSource, parseMarkdownDeck } from '../markdownImport.js'
+import { schemaRefs, writeProjectSchemas } from '../schema-files.js'
 import { log, readJson, requireProjectRoot, writeFileSafe, writeJson } from '../utils.js'
 
 const cwdFromOpts = (dir?: string): string => (dir ? resolve(process.cwd(), dir) : process.cwd())
@@ -51,6 +52,13 @@ const loadRawText = async (
     throw new Error(`Source not found at ${abs}`)
   }
   return { text: readFileSync(abs, 'utf-8'), origin: abs }
+}
+
+/** Write a slide that points at the project's local JSON Schema. */
+const writeSlide = (slidePath: string, slide: Slide): boolean => {
+  // An imported slide may carry a reference that is only valid in its old home.
+  const { $schema: _, ...rest } = slide
+  return writeJson(slidePath, { $schema: schemaRefs.slide, ...rest })
 }
 
 export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions): Promise<void> => {
@@ -116,11 +124,12 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
         process.exit(1)
       }
 
+      writeProjectSchemas(projectRoot)
       let createdCount = 0
       for (const draft of slides) {
         const slide = Slide.parse(draft)
         const slidePath = join(projectRoot, 'slides', `${slide.id}.json`)
-        const wrote = writeJson(slidePath, slide)
+        const wrote = writeSlide(slidePath, slide)
         if (!wrote) {
           log.err(`Stopped after ${createdCount} slide(s).`)
           process.exit(1)
@@ -184,8 +193,9 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
     })
   }
 
+  writeProjectSchemas(projectRoot)
   const slidePath = join(projectRoot, 'slides', `${slide.id}.json`)
-  const wrote = writeJson(slidePath, slide)
+  const wrote = writeSlide(slidePath, slide)
   if (!wrote) process.exit(1)
   log.ok(`Created ${slidePath}`)
 
