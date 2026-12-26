@@ -827,8 +827,8 @@
     "label": "Timeline",
     "category": "Structured",
     "description": "Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.",
-    "whenToUse": "Dated events or milestones in order, past or future, with a line of text each.",
-    "avoidWhen": "Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).",
+    "whenToUse": "Dated milestones in order, past or future, with one line of text each.",
+    "avoidWhen": "A phase holds a list, a gate or a budget (use roadmap), or the steps have no dates (use process).",
     "usesTitle": true,
     "usesHeader": true,
     "slots": [
@@ -1329,8 +1329,8 @@
     "label": "Quad (2x2)",
     "category": "Grids",
     "description": "Four equal cells in a two by two grid parted by a cross of hairlines, each with its icon or number beside the text.",
-    "whenToUse": "Exactly four items of equal importance, such as principles, risks or segments.",
-    "avoidWhen": "One item matters more than the others. Use bento, which enlarges the first tile.",
+    "whenToUse": "Exactly four items of equal importance, such as principles, segments or themes.",
+    "avoidWhen": "One item matters more than the others (use bento, which enlarges the first tile), or the items are risks (use a table in content, with value at stake, trigger, response and owner).",
     "usesTitle": true,
     "usesHeader": true,
     "slots": [
