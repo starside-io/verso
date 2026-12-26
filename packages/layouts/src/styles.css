@@ -2711,3 +2711,169 @@ section.verso-slide[data-layout="picture-fill"] {
   font-size: 1.5rem;
   line-height: 1.5;
 }
+
+/* ===== Rich content blocks: table, inline, html, svg ===== */
+
+/* Inline formatting. Colors derive from currentColor or the theme accent so
+   the marks also read on solid cards and dark themes. */
+.verso-mark {
+  background: color-mix(in srgb, var(--color-accent, var(--color-secondary)) 32%, transparent);
+  color: inherit;
+  padding: 0.05em 0.22em;
+  border-radius: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.verso-inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25em;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.verso-link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-secondary);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+/* Second bullet level: quieter than its parent, no rail. */
+.verso-bullets .verso-bullets-nested {
+  list-style: none;
+  margin: 0.4em 0 0;
+  padding: 0;
+}
+.verso-bullets .verso-bullets-nested > li {
+  border-left: none;
+  margin: 0;
+  padding: 0.18em 0 0.18em 1.15em;
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.verso-bullets .verso-bullets-nested > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.88em;
+  width: 0.55em;
+  height: 2px;
+  background: var(--color-secondary);
+}
+.verso-bullets .verso-bullets-nested > li.verso-bullet-with-icon {
+  padding-left: 0;
+}
+.verso-bullets .verso-bullets-nested > li.verso-bullet-with-icon::before {
+  content: none;
+}
+
+/* Table: thin rules, one strong rule under the header, no vertical grid. */
+.verso-table {
+  --table-ink: var(--color-foreground, #1c1c1c);
+  --table-rule: color-mix(in srgb, var(--table-ink) 16%, transparent);
+  --table-pad-y: 0.72em;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.35rem;
+  line-height: 1.35;
+  color: inherit;
+  text-align: left;
+}
+.verso-table[data-density="compact"] {
+  --table-pad-y: 0.4em;
+  font-size: 1.1rem;
+}
+.verso-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 0.75em;
+  font-weight: 600;
+}
+.verso-table th,
+.verso-table td {
+  padding: var(--table-pad-y) 0.9em;
+  border-bottom: 1px solid var(--table-rule);
+  vertical-align: baseline;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.verso-table [data-align="left"] {
+  text-align: left;
+}
+.verso-table [data-align="center"] {
+  text-align: center;
+}
+.verso-table [data-align="right"] {
+  text-align: right;
+}
+.verso-table thead th {
+  vertical-align: bottom;
+  font-size: 0.86em;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+}
+.verso-table tbody th {
+  font-weight: 500;
+}
+.verso-table[data-zebra="true"] tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--table-ink) 4%, transparent);
+}
+.verso-table .is-highlight-col {
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+}
+.verso-table tbody tr.is-highlight-row {
+  background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+}
+.verso-table tbody tr.is-highlight-row > * {
+  font-weight: 600;
+}
+.verso-table tbody tr.is-total-row > * {
+  font-weight: 700;
+  border-top: 2px solid var(--table-ink);
+  border-bottom: none;
+}
+
+/* Escape hatches. */
+.verso-svg {
+  max-width: 100%;
+  margin-inline: auto;
+}
+.verso-svg > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.verso-svg[data-sized^="w"] > svg {
+  width: 100%;
+}
+.verso-svg[data-sized$="h"] > svg {
+  width: 100%;
+  height: 100%;
+}
+.verso-html {
+  position: relative;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+@media print {
+  .verso-table,
+  .verso-table tr,
+  .verso-svg,
+  .verso-html {
+    break-inside: avoid;
+  }
+  .verso-table thead {
+    display: table-header-group;
+  }
+  /* Chromium drops backgrounds in print unless told otherwise. */
+  .verso-table,
+  .verso-table *,
+  .verso-mark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

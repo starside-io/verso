@@ -8,6 +8,8 @@ export {
   type RenderedDeck,
 } from './render.js'
 export { html, raw, escapeHtml, isRaw, renderToString, type RawHtml } from './html.js'
+export { inline } from './inline.js'
+export { sanitizeHtml, sanitizeSvg, scopeCss } from './sanitize.js'
 export {
   setIconResolver,
   setIconLoader,

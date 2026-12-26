@@ -1,6 +1,7 @@
 import type {
   AccentBarBlock,
   BadgeBlock,
+  BulletItem,
   BulletsBlock,
   CalloutBlock,
   CardBlock,
@@ -15,47 +16,55 @@ import type {
   TextBlock,
 } from '@starside-io/verso-schema'
 import { defineComponent } from '../define.js'
-import { html, raw } from '../html.js'
+import { type RawHtml, html, raw } from '../html.js'
 import { type IconWeightName, applyIconAttrs, requestIconLoad, resolveIcon } from '../icons.js'
+import { inline } from '../inline.js'
+import { HtmlEmbed, Svg } from './markup.js'
+import { Table } from './table.js'
 
 export const Heading = defineComponent<HeadingBlock>({
   name: 'heading',
   render: (props) => {
     const level = props.level ?? 2
-    if (level === 1) return html`<h1 class="verso-heading">${props.text}</h1>`
-    if (level === 3) return html`<h3 class="verso-heading">${props.text}</h3>`
-    return html`<h2 class="verso-heading">${props.text}</h2>`
+    if (level === 1) return html`<h1 class="verso-heading">${inline(props.text)}</h1>`
+    if (level === 3) return html`<h3 class="verso-heading">${inline(props.text)}</h3>`
+    return html`<h2 class="verso-heading">${inline(props.text)}</h2>`
   },
 })
 
 export const Text = defineComponent<TextBlock>({
   name: 'text',
-  render: (props) => html`<p class="verso-text">${props.text}</p>`,
+  render: (props) => html`<p class="verso-text">${inline(props.text)}</p>`,
 })
 
 // Renders one bullet item. Items can be a plain string (back-compat) or an
-// object with text + optional Phosphor icon. When an icon is set we emit the
-// same resolveIcon/requestIconLoad placeholder pattern the standalone Icon
-// component uses, so the viewer's hydrator swaps it in lazily.
-const renderBulletItem = (item: BulletsBlock['items'][number]) => {
-  if (typeof item === 'string') return html`<li>${item}</li>`
-  const text = item.text ?? ''
-  if (!item.icon) return html`<li>${text}</li>`
+// object with text + optional Phosphor icon + optional children. When an icon
+// is set we emit the same resolveIcon/requestIconLoad placeholder pattern the
+// standalone Icon component uses, so the viewer's hydrator swaps it in lazily.
+// Only one nested level is drawn; slides that need more should be split.
+const renderBulletItem = (item: BulletItem, nested = false): RawHtml => {
+  if (typeof item === 'string') return html`<li>${inline(item)}</li>`
+  const children =
+    !nested && item.children?.length
+      ? html`<ul class="verso-bullets-nested">${item.children.map((c) => renderBulletItem(c, true))}</ul>`
+      : ''
+  const body = html`${inline(item.text)}${children}`
+  if (!item.icon) return html`<li>${body}</li>`
   const weight = (item.iconWeight ?? 'regular') as IconWeightName
   const tone = item.iconTone ?? 'primary'
   const size = 18
   const svg = resolveIcon(item.icon, weight)
   if (svg) {
-    return html`<li class="verso-bullet-with-icon"><span class="verso-icon verso-bullet-icon" data-tone="${tone}" data-icon="${item.icon}" data-weight="${weight}">${raw(applyIconAttrs(svg, size))}</span><span class="verso-bullet-text">${text}</span></li>`
+    return html`<li class="verso-bullet-with-icon"><span class="verso-icon verso-bullet-icon" data-tone="${tone}" data-icon="${item.icon}" data-weight="${weight}">${raw(applyIconAttrs(svg, size))}</span><div class="verso-bullet-text">${body}</div></li>`
   }
   requestIconLoad(item.icon, weight)
-  return html`<li class="verso-bullet-with-icon"><span class="verso-icon verso-icon-pending verso-bullet-icon" data-icon="${item.icon}" data-weight="${weight}" data-size="${String(size)}" data-tone="${tone}" aria-hidden="true" style="display:inline-block;width:${String(size)}px;height:${String(size)}px"></span><span class="verso-bullet-text">${text}</span></li>`
+  return html`<li class="verso-bullet-with-icon"><span class="verso-icon verso-icon-pending verso-bullet-icon" data-icon="${item.icon}" data-weight="${weight}" data-size="${String(size)}" data-tone="${tone}" aria-hidden="true" style="display:inline-block;width:${String(size)}px;height:${String(size)}px"></span><div class="verso-bullet-text">${body}</div></li>`
 }
 
 export const Bullets = defineComponent<BulletsBlock>({
   name: 'bullets',
   render: (props) => {
-    const items = props.items.map(renderBulletItem)
+    const items = props.items.map((item) => renderBulletItem(item))
     return html`<ul class="verso-bullets">${items}</ul>`
   },
 })
@@ -65,7 +74,7 @@ export const Image = defineComponent<ImageBlock>({
   render: (props) => html`
     <figure class="verso-image">
       <img src="${props.src}" alt="${props.alt ?? ''}" />
-      ${props.caption ? html`<figcaption>${props.caption}</figcaption>` : ''}
+      ${props.caption ? html`<figcaption>${inline(props.caption)}</figcaption>` : ''}
     </figure>
   `,
 })
@@ -74,8 +83,8 @@ export const Quote = defineComponent<QuoteBlock>({
   name: 'quote',
   render: (props) => html`
     <blockquote class="verso-quote">
-      <p>${props.text}</p>
-      ${props.attribution ? html`<cite>${props.attribution}</cite>` : ''}
+      <p>${inline(props.text)}</p>
+      ${props.attribution ? html`<cite>${inline(props.attribution)}</cite>` : ''}
     </blockquote>
   `,
 })
@@ -90,7 +99,7 @@ export const Callout = defineComponent<CalloutBlock>({
   name: 'callout',
   render: (props) => {
     const tone = props.tone ?? 'info'
-    return html`<div class="verso-callout" data-tone="${tone}"><p>${props.text}</p></div>`
+    return html`<div class="verso-callout" data-tone="${tone}"><p>${inline(props.text)}</p></div>`
   },
 })
 
@@ -117,16 +126,10 @@ const renderCardHeader = (props: CardBlock): string => {
     }
   }
   const headerHtml = hasHeader
-    ? `<span class="verso-card-header-text">${escapeHtmlMini(props.header as string)}</span>`
+    ? `<span class="verso-card-header-text">${inline(props.header as string).value}</span>`
     : ''
   return `<div class="verso-card-header">${iconHtml}${headerHtml}</div>`
 }
-// Tiny escape helper - the html`` template tag escapes interpolated values,
-// but we're building this string manually because the structure depends on
-// optional fields. Mirror the escape behavior so user header text is safe.
-const escapeHtmlMini = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
 export const Card = defineComponent<CardBlock>({
   name: 'card',
   render: (props, ctx) => {
@@ -167,7 +170,7 @@ export const Badge = defineComponent<BadgeBlock>({
   render: (props) => {
     const tone = props.tone ?? 'accent'
     const variant = props.variant ?? 'soft'
-    return html`<span class="verso-badge" data-tone="${tone}" data-variant="${variant}">${props.text}</span>`
+    return html`<span class="verso-badge" data-tone="${tone}" data-variant="${variant}">${inline(props.text)}</span>`
   },
 })
 
@@ -247,6 +250,8 @@ export const Icon = defineComponent<IconBlock>({
   },
 })
 
+export { HtmlEmbed, Svg, Table }
+
 export const builtInComponents = [
   Heading,
   Text,
@@ -262,4 +267,7 @@ export const builtInComponents = [
   Divider,
   Embed,
   Icon,
+  Table,
+  Svg,
+  HtmlEmbed,
 ]

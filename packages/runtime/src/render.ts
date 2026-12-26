@@ -9,7 +9,7 @@ import {
 } from '@starside-io/verso-core'
 import type { ContentBlock, Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import { isSectionMarker } from '@starside-io/verso-schema'
-import { type RawHtml, html, raw, renderToString } from './html.js'
+import { type RawHtml, escapeHtml, html, raw, renderToString } from './html.js'
 import type {
   ComponentDef,
   DeckOutlineEntry,
@@ -83,8 +83,13 @@ const buildVariableMap = (manifest: Manifest, pathId: string): Record<string, st
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][\w-]*)\s*\}\}/g
 
+// Values are escaped because they land in finished HTML, in text as well as in
+// attribute values. Without this a variable could reintroduce markup that the
+// components and the sanitizer already ruled out.
 const interpolate = (html: string, vars: Record<string, string>): string =>
-  html.replace(VARIABLE_PATTERN, (m, key) => (key in vars ? vars[key]! : m))
+  html.replace(VARIABLE_PATTERN, (m, key) =>
+    Object.hasOwn(vars, key) ? escapeHtml(String(vars[key])) : m,
+  )
 
 export const renderDeck = ({
   manifest,
