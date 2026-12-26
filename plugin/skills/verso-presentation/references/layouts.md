@@ -56,7 +56,7 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 | [`big-number`](#big-number) | Structured | A single number carries the point and deserves the whole slide. |
 | [`quote`](#quote) | Structured | A customer, employee or expert says it better than your own claim would. |
 | [`timeline`](#timeline) | Structured | Dated events or milestones in order, past or future, with a line of text each. |
-| [`roadmap`](#roadmap) | Structured | A plan by quarter where every period contains several deliverables. |
+| [`roadmap`](#roadmap) | Structured | A plan by quarter or phase where every period contains several deliverables. |
 | [`q-and-a`](#q-and-a) | Structured | Tackling one objection or frequent question head-on. |
 | [`one-third-left`](#one-third-left) | Asymmetric splits | A short framing point, definition or key figure on the left sets up the detailed content on the right. |
 | [`one-third-right`](#one-third-right) | Asymmetric splits | The main content comes first and the side column adds a takeaway, a caveat or a source note. |
@@ -342,7 +342,7 @@ Picture covers the whole slide; the title and body sit on a solid panel in one c
 
 ## `cover`
 
-Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule.
+Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule. Rising columns in tints of the brand color fill the right side, or a picture if you give one.
 
 **Use it for:** First slide of the deck: what this is, for whom, and when.  
 **Avoid when:** You are opening a part inside the deck. Use section or chapter.
@@ -350,6 +350,7 @@ Filled opening slide in the brand color: large title on the left, a kicker above
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
 | `body` | optional | any | Byline: audience, date or presenter, in one or two text blocks. |
+| `image` | up to 1, optional | `image` | Optional photo down the right third, edge to edge. Portrait format crops best. |
 
 ```json
 {
@@ -418,7 +419,7 @@ Filled chapter page: numbered kicker, oversized title on the left and an intro p
 
 ## `closing`
 
-End slide on the plain page color: kicker, large closing line on the left, contact details under a full-width rule.
+Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, rising columns in tints of the brand color on the right.
 
 **Use it for:** Last slide: thanks, an invitation to discuss, or a single call to action.  
 **Avoid when:** You need to list several next steps. Use content or process, then close.
@@ -643,7 +644,7 @@ One figure in poster-size type on the left, with a line or two of context beside
 
 ## `quote`
 
-A pull quote in large type, left aligned at mid height, with its attribution below.
+A pull quote in large type, left aligned at mid height, with its attribution below. With a title, the title takes its usual place and the quote the space under it.
 
 **Use it for:** A customer, employee or expert says it better than your own claim would.  
 **Avoid when:** The quote is one of several pieces of evidence. Put a quote block inside another layout.
@@ -672,7 +673,7 @@ A pull quote in large type, left aligned at mid height, with its attribution bel
 
 ## `timeline`
 
-Horizontal line with a dot per milestone, its date or name above the line and a detail card below.
+Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.
 
 **Use it for:** Dated events or milestones in order, past or future, with a line of text each.  
 **Avoid when:** Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).
@@ -704,14 +705,14 @@ Horizontal line with a dot per milestone, its date or name above the line and a 
 
 ## `roadmap`
 
-Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-height card of deliverables under each.
+Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over full-height lanes of deliverables.
 
-**Use it for:** A plan by quarter where every period contains several deliverables.  
-**Avoid when:** Periods are not quarters, since the labels are automatic. Use timeline, which takes any date.
+**Use it for:** A plan by quarter or phase where every period contains several deliverables.  
+**Avoid when:** Every period holds a single event. Use timeline, which sets each date in large type.
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
-| `columns` | 2 or more | any | One block per quarter in order, normally a card with a theme heading and a bullets list. Three or four fit. |
+| `columns` | 2 or more | any | One block per quarter in order, normally a card with a theme heading and a bullets list. For other period names, put a heading (the label) before the blocks of each period. Three to five fit. |
 
 ```json
 {
@@ -723,7 +724,6 @@ Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-
     "columns": [
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           { "type": "heading", "level": 3, "text": "Prepare" },
           {
@@ -734,7 +734,6 @@ Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-
       },
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           { "type": "heading", "level": 3, "text": "Move" },
           {
@@ -745,7 +744,6 @@ Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-
       },
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           { "type": "heading", "level": 3, "text": "Close" },
           {
@@ -756,7 +754,6 @@ Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-
       },
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           { "type": "heading", "level": 3, "text": "Stabilise" },
           {
@@ -950,14 +947,14 @@ Two full-width rows of equal height, one above the other, each labelled by its h
 
 ## `quad`
 
-Four equal tinted tiles in a two by two grid.
+Four equal cells in a two by two grid parted by a cross of hairlines, each with its icon or number beside the text.
 
 **Use it for:** Exactly four items of equal importance, such as principles, risks or segments.  
 **Avoid when:** One item matters more than the others. Use bento, which enlarges the first tile.
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
-| `cells` | exactly 4 | any | Exactly four blocks, filled left to right then top to bottom. Use a card with a header and icon for each. |
+| `cells` | exactly 4 | any | Exactly four blocks, filled left to right then top to bottom. Use a card with a header for each, and an icon unless the cell should show its number. |
 
 ```json
 {
@@ -1117,7 +1114,7 @@ Even grid of small tiles, each led by an icon; columns adapt to the number of ti
 
 ## `kpi-band`
 
-Row of metric cards across the top with explanatory content filling the space below.
+Row of metric cards across the top with explanatory content filling the space below. With no more than a sentence below, the figures grow and take the middle of the slide.
 
 **Use it for:** A performance review where the figures need a short reading of what moved them.  
 **Avoid when:** The numbers speak for themselves. Use stats.
@@ -1125,7 +1122,7 @@ Row of metric cards across the top with explanatory content filling the space be
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
 | `kpis` | 1 or more | any | Three to five cards, each with the metric name as header, a level 1 heading for the value and a text for the change. |
-| `body` | optional | any | What drove the numbers: a heading and a bullets block. |
+| `body` | optional | any | What drove the numbers: a heading and a bullets block, a chart, or a single sentence. |
 
 ```json
 {
@@ -1308,7 +1305,7 @@ Large picture on the left (about 60%) with a caption column in prominent type on
 
 ## `process`
 
-Numbered steps joined by arrows from left to right, with a card of detail under each.
+Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.
 
 **Use it for:** A sequence where each step leads to the next and the order matters more than the dates.  
 **Avoid when:** Steps are tied to dates (use timeline), or the items have no order (use icon-grid).

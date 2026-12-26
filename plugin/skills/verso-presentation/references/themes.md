@@ -10,11 +10,11 @@ A theme is a set of color roles. Every layout and block reads the roles, so chan
 
 | Theme | primary | secondary | classic | accent | surface | muted | background | foreground |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `verso-slate` | `#1A3C6E` | `#4A90D9` | `#F4F4F4` | `#E8A23C` | `#EDF2F8` | `#BFCCDC` | `#FFFFFF` | `#1F2937` |
-| `verso-executive` | `#0B2545` | `#5B7C99` | `#FFFFFF` | `#0F8B8D` | `#F2F5F8` | `#C5D0DB` | `#FFFFFF` | `#1E2A38` |
-| `verso-warm` | `#A84F22` | `#E8B26A` | `#FAF6F1` | `#2F7A6A` | `#F3EAE0` | `#DCC9B4` | `#FDFAF6` | `#33281F` |
-| `verso-mono` | `#1C1C1C` | `#6B6B6B` | `#FFFFFF` | `#E63946` | `#F3F3F2` | `#C9C9C6` | `#FFFFFF` | `#1C1C1C` |
-| `verso-forest` | `#2C5F4A` | `#7CA982` | `#F0EAD2` | `#C4532F` | `#E9E4CD` | `#BFC4A8` | `#F7F3E3` | `#1F2E27` |
+| `verso-slate` | `#1A3C6E` | `#4A90D9` | `#F4F4F4` | `#E8A23C` | `#E8EFF7` | `#BFCCDC` | `#FFFFFF` | `#1F2937` |
+| `verso-executive` | `#0B2545` | `#5B7C99` | `#FFFFFF` | `#0F8B8D` | `#EDF1F5` | `#C5D0DB` | `#FFFFFF` | `#1E2A38` |
+| `verso-warm` | `#9F4A1F` | `#E8B26A` | `#FAF6F1` | `#2F7A6A` | `#F0E4D6` | `#DCC9B4` | `#FDFAF6` | `#33281F` |
+| `verso-mono` | `#1C1C1C` | `#6B6B6B` | `#FFFFFF` | `#E63946` | `#EFEFED` | `#C9C9C6` | `#FFFFFF` | `#1C1C1C` |
+| `verso-forest` | `#2C5F4A` | `#5F9068` | `#F0EAD2` | `#C4532F` | `#E5DFC4` | `#B3BA98` | `#F7F3E3` | `#1F2E27` |
 | `verso-neon` | `#FF2E88` | `#00E5FF` | `#0B0E1F` | `#C7FF3D` | `#161B33` | `#5C6688` | `#0B0E1F` | `#E8F4FF` |
 | `verso-mars` | `#E86A4A` | `#F5A582` | `#1A0E0A` | `#F2C94C` | `#2B1812` | `#7A4A3A` | `#1A0E0A` | `#F5E6DD` |
 
