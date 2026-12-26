@@ -1,9 +1,10 @@
 .verso-stats {
   flex: 1 1 0;
+  min-height: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, calc(540px * var(--fit-scale)));
+  grid-template-rows: minmax(min-content, calc(540px * var(--fit-scale)));
   align-content: var(--v-align, center);
   gap: var(--tile-gap);
 }
@@ -20,6 +21,7 @@
   justify-content: center;
   gap: var(--space-3);
   min-width: 0;
+  container-type: inline-size;
   padding: var(--tile-pad) calc(var(--tile-pad) * 1.2);
   border-top: 8px solid var(--color-primary);
   background: var(--color-surface);
@@ -35,10 +37,10 @@
   white-space: nowrap;
 }
 .verso-stats[data-count="3"] .verso-stat-number {
-  font-size: calc(var(--fs-figure) * 0.84);
+  font-size: min(calc(var(--fs-figure) * 0.84), 24cqi);
 }
 .verso-stats:is([data-count="4"], [data-count="5"], [data-count="6"]) .verso-stat-number {
-  font-size: calc(var(--fs-figure) * 0.62);
+  font-size: min(calc(var(--fs-figure) * 0.62), 24cqi);
 }
 .verso-stat-label {
   --fs-body: calc(28px * var(--_text));

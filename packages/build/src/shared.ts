@@ -393,15 +393,24 @@ export const buildHtmlForPath = (
   return { html, slideCount: deck.slides.length }
 }
 
+const PAGE_PARAM = 'verso-page'
+
+/**
+ * Address of a page on the static server. It sits at the server root so that
+ * relative references ("assets/logo.png") resolve against the project.
+ */
+export const pageUrl = (server: { url: string }, pathId: string): string =>
+  `${server.url}/?${PAGE_PARAM}=${encodeURIComponent(pathId)}`
+
 export const startStaticServer = async (
   root: string,
   htmlByPath: Map<string, string>,
 ): Promise<{ url: string; close: () => void }> => {
   const server = createHttpServer((req, res) => {
-    const url = req.url ?? '/'
-    const pathOnly = url.split('?')[0]!
-    if (pathOnly.startsWith('/__verso/page/')) {
-      const id = decodeURIComponent(pathOnly.replace('/__verso/page/', ''))
+    const url = new URL(req.url ?? '/', 'http://localhost')
+    const pathOnly = url.pathname
+    const id = url.searchParams.get(PAGE_PARAM)
+    if (pathOnly === '/' && id !== null) {
       const html = htmlByPath.get(id)
       if (!html) {
         res.statusCode = 404

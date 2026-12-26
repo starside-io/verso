@@ -1,4 +1,11 @@
 /* One column. Everything it needs is in the shared frame. */
-.layout-content .verso-content > .verso-block[data-block="text"]:first-child .verso-text {
-  font-size: var(--fs-lead);
+.layout-content
+  .verso-content
+  > .verso-block[data-block="text"]:first-child:not(:has(+ .verso-block[data-block="text"])) {
+  --fs-body: var(--fs-lead);
+}
+/* Nothing but prose: set all of it larger. */
+.layout-content
+  .verso-content:not(:has(> .verso-block:not([data-block="text"], [data-block="heading"]))) {
+  --fs-body: var(--fs-lead);
 }

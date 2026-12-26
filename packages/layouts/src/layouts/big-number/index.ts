@@ -31,12 +31,13 @@ const meta: LayoutMeta = {
     header: 'Root cause',
     title: 'More than a third of parcels take a detour',
     layout: 'big-number',
+    source: 'Scan data, January to March 2026',
     slots: {
       number: [{ type: 'heading', level: 1, text: '37%' }],
       body: [
         {
           type: 'text',
-          text: 'of parcels cross two hubs before delivery, against 9% at the best-run competitor. Source: scan data, January to March 2026.',
+          text: 'of parcels cross two hubs before delivery, against 9% at the best-run competitor.',
         },
       ],
     },

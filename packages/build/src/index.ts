@@ -16,6 +16,7 @@ import {
   loadDeckStyles,
   loadPlayerJs,
   loadProject,
+  pageUrl,
   printCss,
   printOverflowWarnings,
   resolveSize,
@@ -292,7 +293,7 @@ const measureOverflowsForPaths = async (
     for (const pathId of pathIds) {
       const page = await browser.newPage()
       await page.setViewport({ width: size.width, height: size.height })
-      await page.goto(`${server.url}/__verso/page/${encodeURIComponent(pathId)}`, {
+      await page.goto(pageUrl(server, pathId), {
         waitUntil: 'networkidle0',
       })
       out.push(...(await fitAndMeasure(page, pathId, size.height)))
@@ -344,7 +345,7 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
     for (const pathId of pathIds) {
       const page = await browser.newPage()
       await page.setViewport({ width: size.width, height: size.height })
-      await page.goto(`${server.url}/__verso/page/${encodeURIComponent(pathId)}`, {
+      await page.goto(pageUrl(server, pathId), {
         waitUntil: 'networkidle0',
       })
       // Shrink slides that need it, and collect the ones that still overflow:

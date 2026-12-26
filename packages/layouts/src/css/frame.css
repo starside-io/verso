@@ -151,6 +151,10 @@
   width: min(100cqw, calc(100cqh * var(--ratio)));
   margin-inline: auto;
 }
+.verso-fill > .verso-block > .verso-embed[data-aspect="auto"] {
+  flex: 1;
+  width: 100%;
+}
 .verso-fill > .verso-block[data-block="image"] {
   flex: 0 1 auto;
   min-height: 0;

@@ -101,7 +101,7 @@ export const agenda = defineLayout({
         <ol class="verso-agenda" data-cols="${cols}" style="--rows:${rows}">
           ${items.map(
             (it) =>
-              html`<li class="verso-agenda-item${it.isSection ? ' is-section' : ''}">${it.text}</li>`,
+              html`<li class="verso-agenda-item${it.isSection ? ' is-section' : ''}"><span>${it.text}</span></li>`,
           )}
         </ol>
       `,

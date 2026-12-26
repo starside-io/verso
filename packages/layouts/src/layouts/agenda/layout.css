@@ -1,9 +1,10 @@
 /* Numbered rows that share the height; long lists wrap into columns, read down. */
 .verso-agenda {
   flex: 1 1 0;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(var(--rows), minmax(0, calc(140px * var(--fit-scale))));
+  grid-template-rows: repeat(var(--rows), minmax(min-content, calc(140px * var(--fit-scale))));
   align-content: var(--v-align, start);
   margin: 0;
   padding: 0;

@@ -1,0 +1,62 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { buildHtml, isBrowserAvailable, snapshotDeck } from './index.js'
+
+const PIXEL =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+let root: string
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), 'verso-build-'))
+  mkdirSync(join(root, 'slides'))
+  mkdirSync(join(root, 'assets'))
+  writeFileSync(join(root, 'assets/brand.woff2'), 'not really a font')
+  writeFileSync(join(root, 'assets/dot.png'), Buffer.from(PIXEL, 'base64'))
+  const write = (file: string, value: unknown) =>
+    writeFileSync(join(root, file), JSON.stringify(value))
+  write('deck.json', {
+    title: 'A <b> & c',
+    theme: {
+      name: 'brand',
+      colors: { primary: '#123456', secondary: '#4A90D9', classic: '#FFFFFF' },
+      typography: { heading: 'Brand' },
+      fonts: [{ family: 'Brand', src: 'assets/brand.woff2' }],
+    },
+    slide_order: ['fits', 'tight', 'hopeless'],
+  })
+  const items = (n: number) => [
+    { type: 'bullets', items: Array.from({ length: n }, (_, i) => `Point number ${i + 1}`) },
+  ]
+  write('slides/fits.json', { id: 'fits', title: 'Fits', content: [...items(3), { type: 'image', src: 'assets/dot.png' }] })
+  write('slides/tight.json', { id: 'tight', title: 'Tight', content: items(17) })
+  write('slides/hopeless.json', { id: 'hopeless', title: 'Hopeless', content: items(60) })
+})
+afterAll(() => rmSync(root, { recursive: true, force: true }))
+
+describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
+  it('exports html that depends on nothing outside the file', async () => {
+    const { files, overflows } = await buildHtml({ projectRoot: root, quiet: true })
+    const html = readFileSync(files[0]!.file, 'utf-8')
+    expect(html).toContain('<title>A &lt;b> &amp; c - full</title>')
+    const brand = Buffer.from('not really a font').toString('base64')
+    expect(html).toContain(`url("data:font/woff2;base64,${brand}")`)
+    expect(html).toContain(`src="data:image/png;base64,${PIXEL}"`)
+    expect(html).not.toMatch(/url\("?(\.\/|assets|https?:)/)
+    // The italic is dropped from a deck that never uses it.
+    expect(html.match(/font-style: italic/g)).toBeNull()
+    expect(overflows?.map((o) => o.slideId)).toEqual(['hopeless'])
+  })
+
+  it('shrinks slides that need it and reports the ones that still do not fit', async () => {
+    const { slides } = await snapshotDeck({ projectRoot: root, outDir: join(root, 'shots') })
+    const [fits, tight, hopeless] = slides
+    expect(fits).toMatchObject({ fitScale: 1, overflowPx: 0 })
+    expect(tight!.fitScale).toBeLessThan(1)
+    expect(tight!.overflowPx).toBe(0)
+    expect(tight!.warnings.join()).toMatch(/shrunk/)
+    expect(hopeless!.fitScale).toBeLessThan(0.8)
+    expect(hopeless!.overflowPx).toBeGreaterThan(0)
+  })
+})

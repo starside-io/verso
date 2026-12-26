@@ -7,6 +7,7 @@ import {
   fitAndMeasure,
   loadDeckStyles,
   pageHtml,
+  pageUrl,
   startStaticServer,
 } from './shared.js'
 
@@ -75,7 +76,7 @@ export const withSlidePage = async (
     try {
       const page = await browser.newPage()
       await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 })
-      await page.goto(`${server.url}/__verso/page/${encodeURIComponent(pathId)}`, {
+      await page.goto(pageUrl(server, pathId), {
         waitUntil: 'networkidle0',
       })
       const overflows = await fitAndMeasure(page, pathId, size.height)

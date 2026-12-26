@@ -3,7 +3,7 @@ import { textWidth } from './text.js'
 
 // Type sizes in viewBox units. Chart variants are drawn at 640, 1000 and 1600
 // units wide and shown at roughly that many pixels, so units are near px.
-export const FONT = { value: 23, total: 24, category: 21, axis: 19, note: 21, min: 17 } as const
+export const FONT = { value: 23, total: 24, category: 22, axis: 21, note: 21, min: 17 } as const
 export const LINE = 1.18
 
 export const n = (v: number): string => String(Math.round(v * 10) / 10)

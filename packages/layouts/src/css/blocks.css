@@ -314,9 +314,12 @@
   --callout: var(--color-primary);
   padding: var(--space-3) var(--space-4);
   border-left: 6px solid var(--callout);
-  background: color-mix(in srgb, var(--callout) 8%, var(--color-background));
+  background: color-mix(in srgb, var(--callout) 8%, transparent);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
+}
+:is(.verso-card, .verso-panel)[data-variant="solid"] .verso-callout {
+  --callout: currentColor;
 }
 .verso-callout p {
   margin: 0;
@@ -342,6 +345,7 @@
 }
 .verso-image img {
   display: block;
+  align-self: var(--h-align, flex-start);
   max-width: 100%;
   max-height: calc(620px * var(--fit-scale, 1));
   border-radius: var(--radius);
@@ -370,6 +374,10 @@
 }
 .verso-embed[data-aspect="21:9"] {
   --ratio: 2.3333;
+}
+.verso-embed[data-aspect="auto"] {
+  min-height: 320px;
+  aspect-ratio: auto;
 }
 .verso-embed-iframe {
   position: absolute;
