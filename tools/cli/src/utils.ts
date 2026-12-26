@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import pc from 'picocolors'
 
@@ -25,6 +25,13 @@ export const writeFileSafe = (
 
 export const writeJson = (path: string, value: unknown, opts?: { overwrite?: boolean }): boolean =>
   writeFileSafe(path, `${JSON.stringify(value, null, 2)}\n`, opts)
+
+/** Replace a file in one step, so a crash mid-write cannot leave half of it. */
+export const writeJsonAtomic = (path: string, value: unknown): void => {
+  const tmp = `${path}.${process.pid}.tmp`
+  writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`)
+  renameSync(tmp, path)
+}
 
 export const readJson = <T = unknown>(path: string): T =>
   JSON.parse(readFileSync(path, 'utf-8')) as T

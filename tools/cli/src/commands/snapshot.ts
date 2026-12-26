@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { type SnapshotResult, snapshotDeck } from '@starside-io/verso-build'
 import pc from 'picocolors'
+import { RENDER_BLOCKERS } from '../issue-codes.js'
 import type { DeckIssue } from '../issues.js'
 import { countLabel, failProcess, printIssues, printJson, reserveStdout } from '../output.js'
 import { log } from '../utils.js'
@@ -16,17 +17,6 @@ export interface SnapshotCommandOptions {
 }
 
 const MAX_COLS = 12
-
-/** Issues that stop a deck from loading, as opposed to rendering badly. */
-const LOAD_FAILURES = new Set([
-  'manifest-missing',
-  'manifest-schema',
-  'json-invalid',
-  'slide-schema',
-  'theme-schema',
-  'theme-not-found',
-  'config-load-failed',
-])
 
 const parseCols = (raw = '4'): number => {
   const cols = Number(raw)
@@ -55,10 +45,14 @@ export const runSnapshot = async (opts: SnapshotCommandOptions = {}): Promise<vo
     })
   } catch (err) {
     failProcess()
-    // When the deck itself doesn't load, the validator explains why far better
-    // than the raw parse error does.
-    const issues: DeckIssue[] = (await validateRoot(root)).filter((i) => LOAD_FAILURES.has(i.code))
-    const error = issues.length ? 'The deck could not be loaded.' : (err as Error).message
+    // When the deck itself is the problem, the validator explains why far better
+    // than the raw error does.
+    const issues: DeckIssue[] = (await validateRoot(root)).filter((i) =>
+      RENDER_BLOCKERS.has(i.code),
+    )
+    const error = issues.length
+      ? `The deck cannot be rendered: ${countLabel(issues.length, 'issue')} to fix first.`
+      : (err as Error).message
     if (opts.json) {
       printJson({ ok: false, error, issues, sheets: [], slides: [] })
     } else {

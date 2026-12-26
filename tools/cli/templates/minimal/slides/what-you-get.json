@@ -3,45 +3,61 @@
   "header": "What's in the box",
   "title": "A presentation runtime, not a file format",
   "layout": "bento",
-  "content": [
-    {
-      "type": "card",
-      "tone": "primary",
-      "variant": "soft",
-      "header": "JSON in, slides out",
-      "icon": "file-code",
-      "iconWeight": "fill",
-      "content": [
-        { "type": "text", "text": "Each slide is a JSON file in slides/. Edit it in your IDE, your CMS, or the bundled visual editor. The deck file lists the order and theme. That's the whole format." }
-      ]
-    },
-    {
-      "type": "card",
-      "tone": "secondary",
-      "variant": "soft",
-      "header": "Live preview",
-      "content": [
-        { "type": "text", "text": "verso dev opens a browser preview that reloads on save." }
-      ]
-    },
-    {
-      "type": "card",
-      "tone": "accent",
-      "variant": "soft",
-      "header": "Export anywhere",
-      "content": [
-        { "type": "text", "text": "PDF, single-file HTML, or per-slide PNG via verso build." }
-      ]
-    },
-    {
-      "type": "card",
-      "tone": "muted",
-      "variant": "soft",
-      "header": "Theme by variable",
-      "content": [
-        { "type": "text", "text": "Swap a theme name in deck.json, every color cascades." }
-      ]
-    }
-  ],
+  "slots": {
+    "hero": [
+      {
+        "type": "card",
+        "tone": "primary",
+        "variant": "soft",
+        "header": "JSON in, slides out",
+        "icon": "file-code",
+        "iconWeight": "fill",
+        "content": [
+          {
+            "type": "text",
+            "text": "Each slide is a JSON file in slides/. Edit it in your IDE, your CMS, or the bundled visual editor. The deck file lists the order and theme. That's the whole format."
+          }
+        ]
+      }
+    ],
+    "cells": [
+      {
+        "type": "card",
+        "tone": "secondary",
+        "variant": "soft",
+        "header": "Live preview",
+        "content": [
+          {
+            "type": "text",
+            "text": "verso dev opens a browser preview that reloads on save."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "accent",
+        "variant": "soft",
+        "header": "Export anywhere",
+        "content": [
+          {
+            "type": "text",
+            "text": "PDF, single-file HTML, or per-slide PNG via verso build."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "muted",
+        "variant": "soft",
+        "header": "Theme by variable",
+        "content": [
+          {
+            "type": "text",
+            "text": "Swap a theme name in deck.json, every color cascades."
+          }
+        ]
+      }
+    ]
+  },
   "notes": "Three sentences max. Mention paths only if asked."
 }

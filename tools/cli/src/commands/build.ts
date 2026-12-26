@@ -114,6 +114,7 @@ export const runBuild = async (opts: BuildOptions = {}): Promise<void> => {
       outDir: opts.out ? resolve(process.cwd(), opts.out) : undefined,
       size,
       quiet: opts.json,
+      validate: opts.validate,
     }
     const result =
       format === 'png'

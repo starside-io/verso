@@ -3,35 +3,57 @@
   "header": "Workflow",
   "title": "From JSON to a presentation",
   "layout": "process",
-  "content": [
-    {
-      "type": "card",
-      "tone": "primary",
-      "variant": "soft",
-      "header": "Author",
-      "content": [{ "type": "text", "text": "Edit slides/*.json in your editor or open the visual editor with verso edit." }]
-    },
-    {
-      "type": "card",
-      "tone": "secondary",
-      "variant": "soft",
-      "header": "Preview",
-      "content": [{ "type": "text", "text": "verso dev hot-reloads the deck in a browser as you save." }]
-    },
-    {
-      "type": "card",
-      "tone": "accent",
-      "variant": "soft",
-      "header": "Present",
-      "content": [{ "type": "text", "text": "Open the dev URL fullscreen, or hit S for speaker mode." }]
-    },
-    {
-      "type": "card",
-      "tone": "muted",
-      "variant": "soft",
-      "header": "Export",
-      "content": [{ "type": "text", "text": "verso build emits PDF, single-file HTML, or per-slide PNG." }]
-    }
-  ],
+  "slots": {
+    "steps": [
+      {
+        "type": "card",
+        "tone": "primary",
+        "variant": "soft",
+        "header": "Author",
+        "content": [
+          {
+            "type": "text",
+            "text": "Edit slides/*.json in your editor or open the visual editor with verso edit."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "secondary",
+        "variant": "soft",
+        "header": "Preview",
+        "content": [
+          {
+            "type": "text",
+            "text": "verso dev hot-reloads the deck in a browser as you save."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "accent",
+        "variant": "soft",
+        "header": "Present",
+        "content": [
+          {
+            "type": "text",
+            "text": "Open the dev URL fullscreen, or hit S for speaker mode."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "muted",
+        "variant": "soft",
+        "header": "Export",
+        "content": [
+          {
+            "type": "text",
+            "text": "verso build emits PDF, single-file HTML, or per-slide PNG."
+          }
+        ]
+      }
+    ]
+  },
   "notes": "The loop is intentionally tight. No build step, no IDE plugin, no proprietary file."
 }

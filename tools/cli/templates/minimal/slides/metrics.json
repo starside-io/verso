@@ -3,29 +3,54 @@
   "header": "By the numbers",
   "title": "Verso at a glance",
   "layout": "kpi-band",
-  "content": [
-    {
-      "type": "card",
-      "tone": "primary",
-      "variant": "soft",
-      "header": "Built-in layouts",
-      "content": [{ "type": "heading", "level": 2, "text": "36" }]
-    },
-    {
-      "type": "card",
-      "tone": "secondary",
-      "variant": "soft",
-      "header": "Block types",
-      "content": [{ "type": "heading", "level": 2, "text": "13" }]
-    },
-    {
-      "type": "card",
-      "tone": "accent",
-      "variant": "soft",
-      "header": "Phosphor icons",
-      "content": [{ "type": "heading", "level": 2, "text": "1,500+" }]
-    },
-    { "type": "text", "text": "Everything ships in one CLI: dev server, visual editor, PDF and HTML exporters, theme registry, schema validation. Pick a layout, fill in a few JSON fields, run verso dev." }
-  ],
+  "slots": {
+    "kpis": [
+      {
+        "type": "card",
+        "tone": "primary",
+        "variant": "soft",
+        "header": "Built-in layouts",
+        "content": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "36"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "secondary",
+        "variant": "soft",
+        "header": "Block types",
+        "content": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "18"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "accent",
+        "variant": "soft",
+        "header": "Phosphor icons",
+        "content": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "1,500+"
+          }
+        ]
+      }
+    ],
+    "body": [
+      {
+        "type": "text",
+        "text": "Everything ships in one CLI: dev server, visual editor, PDF and HTML exporters, theme registry, schema validation. Pick a layout, fill in a few JSON fields, run verso dev."
+      }
+    ]
+  },
   "notes": "The bottom paragraph is supporting context, not a sales pitch. Keep it factual."
 }

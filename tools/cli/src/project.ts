@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { createProjectRegistry, loadUserConfig } from '@starside-io/verso-build'
+import { createProjectRegistry, findUserConfig, loadUserConfig } from '@starside-io/verso-build'
 import type { ResolvedRegistry, VersoConfig } from '@starside-io/verso-runtime'
 import { Manifest, Slide, Theme, type z } from '@starside-io/verso-schema'
 import { type DeckIssue, describeZodError } from './issues.js'
@@ -158,4 +158,15 @@ export const loadProject = async (projectRoot: string): Promise<LoadedProject> =
     registry: createProjectRegistry(userConfig, themes),
     issues,
   }
+}
+
+/**
+ * The project the catalog commands describe: the one in `dir`, or in the
+ * current directory if there is one. Undefined means built-ins only.
+ */
+export const loadCatalogProject = async (dir?: string): Promise<LoadedProject | undefined> => {
+  const root = resolve(process.cwd(), dir ?? '.')
+  const isProject = existsSync(join(root, 'deck.json')) || findUserConfig(root) !== undefined
+  if (!isProject && dir) throw new Error(`No Verso project found in ${root}.`)
+  return isProject ? loadProject(root) : undefined
 }
