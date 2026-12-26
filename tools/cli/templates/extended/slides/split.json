@@ -1,7 +1,7 @@
 {
   "id": "split",
   "header": "Custom Layout",
-  "title": "Split Image",
+  "title": "A custom layout works like a built-in one",
   "layout": "split-image",
   "content": [
     {

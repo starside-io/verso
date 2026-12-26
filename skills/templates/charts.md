@@ -17,6 +17,10 @@ Write the slide title first. Its verb picks the chart.
 | One part dominates the whole | `donut` | Up to 6 slices. With more, use `bar`. |
 | This is how we got from X to Y | `waterfall` | The steps must add up to the total. |
 | Two things move together | `scatter` | Name both axes. |
+| It misses or beats a target, a threshold or break-even | `column`, `bar` or `line` with `reference_lines` | A dashed line across the plot. Never fake it with a series that repeats one number, or with words in the title. |
+| Actuals versus forecast | `column` or `line` | One series over both. Mark the period where the forecast begins with the forecast field, if the table below lists one. Else say it in an annotation. Never let a forecast pass for a result. |
+| Growth between two periods | `column` with an entry in `annotations` | State the change and the period ("+53% in one year"), and compute it from the values shown. |
+| A bridge with a subtotal | `waterfall` | `"total"` as a value draws the level reached so far, in the middle as well as at the end. |
 
 One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` layout.
 
@@ -24,7 +28,8 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 
 - **One message, one highlight.** `highlight` keeps the subject in color and turns the rest grey. A chart without a highlight usually means the title has no point.
 - **The slide title carries the takeaway.** Use the chart's own `title` only when two charts share a slide, to say what each one measures.
-- **Always say where the data comes from.** Use the `source` field of the slide. Use the `source` of the chart only when two charts on one slide come from different places. Mark estimates and illustrative data as such.
+- **Always say where the data comes from.** Use the `source` field of the slide by default. The chart has a `source` of its own for the case where two charts on one slide come from different places. `verso validate` accepts either one, so never set both to the same text. Mark estimates and illustrative data as such.
+- **A reference line has a short name.** Write only the name in `reference_lines[].label` ("Break-even"). The value is added for you.
 - **Say the unit** with `unit` and leave it out of the labels.
 - Keep direct value labels on. Do not repeat the numbers in bullets next to the chart: use that space for what they mean.
 - Match the chart to the space. A chart with few bars is short and leaves room below it. Pair it with a takeaway column in a one-third layout, or with a `callout` under it, or use the column form.
@@ -78,6 +83,32 @@ Volume over time:
   "kind": "area",
   "categories": ["Q1", "Q2", "Q3", "Q4"],
   "series": [{ "name": "Orders per day", "values": [8200, 9100, 14100, 18600] }]
+}
+```
+
+Results against a break-even:
+
+```json
+{
+  "type": "chart",
+  "kind": "line",
+  "categories": ["Week 2", "Week 6", "Week 10", "Week 14", "Week 18", "Week 22"],
+  "series": [{ "name": "Pilot stores", "values": [22, 41, 58, 71, 92, 104] }],
+  "reference_lines": [{ "value": 90, "label": "Break-even" }],
+  "y_axis": { "label": "Orders per store per day" }
+}
+```
+
+A bridge with a subtotal:
+
+```json
+{
+  "type": "chart",
+  "kind": "waterfall",
+  "categories": ["Price", "Delivery fee", "Revenue per order", "Goods", "Courier", "Margin per order"],
+  "series": [{ "name": "Per order", "values": [41, 3, "total", -29, -9.5, "total"] }],
+  "unit": "$",
+  "highlight": { "category": "Margin per order" }
 }
 ```
 

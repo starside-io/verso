@@ -24,7 +24,7 @@ Exit code: `0` on success, `1` for an unknown template or a directory that is no
 
 | Name | What you get |
 |------|--------------|
-| `blank` | An empty deck: `deck.json` and no slides. The best start when every slide will be written anyway. |
+| `blank` | An empty deck: `deck.json` and empty `slides/` and `assets/` folders. The best start when every slide will be written anyway. |
 | `minimal` | A short sample deck on the default theme. |
 | `branded` | A deck themed with a custom brand color palette, cover + closing slides. |
 | `inline-theme` | Theme defined inline in `deck.json` rather than in `themes/`. |

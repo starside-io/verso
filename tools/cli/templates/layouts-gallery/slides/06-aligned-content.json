@@ -1,7 +1,7 @@
 {
   "id": "06-aligned-content",
-  "header": "Bonus",
-  "title": "Aligned content",
+  "header": "Alignment",
+  "title": "align moves the content of any slide",
   "layout": "content",
   "align": { "horizontal": "center", "vertical": "middle" },
   "content": [

@@ -2,7 +2,7 @@
 
 # Validation
 
-Two checks, in this order. `verso validate` reads the files, `verso snapshot` renders the slides. The first proves structure only: names, counts and files. Whether the titles are true, the argument holds and the slides look good comes from reading them. A deck is finished when both are clean and you have read every slide.
+Two checks, in this order. `verso validate` reads the files, `verso snapshot` renders the slides. The first proves structure only: names, counts and files. Whether the titles are true, the numbers agree and the slides look good comes from reading them, with the checklist in [review.md](review.md). A deck is finished when both are clean and the checklist is done.
 
 ## `verso validate --json`
 
@@ -51,13 +51,18 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 | `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
 | `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
 | `unknown-icon` | An icon name is not in the Phosphor set. A blank square is drawn. | Use one of the names in the hint, or remove the icon. |
-| `source-missing` | The slide has a chart or table and no `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
+| `source-missing` | The slide has a chart or table, and neither the slide nor one of its charts has a `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
 | `footer-missing` | A deck of 6 or more slides has no `footer`, so there are no page numbers. | Add `"footer": {}` to `deck.json`. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
-| `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`. |
+| `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`, unless the decision depends on it. |
+| `title-not-sentence` | The title is one or two words, such as "Risks". Covers, dividers, agendas and statement layouts are exempt. | Write what the slide proves: "Three risks could delay the launch". |
+| `numbers-as-bullets` | More than half of a list of three or more bullets are figures with a label ("Rent: $1.42 against $0.78"). | Use a `chart`, a `table`, or the `stats` or `kpi-band` layout. Beside a chart, say what the numbers mean. |
+| `kicker-inconsistent` | More than 70% of the `header` texts are different, on 8 or more content slides, so the kicker does not track the parts of the deck. | Name three to five parts. Use the same words on every slide of a part. |
 | `layout-overused` | One layout is on more than half of the slides (decks of 6 or more). | Match each slide to the layout that fits its content shape. |
 | `layout-repeated` | 3 or more slides in a row use the same layout, judged per path. | Change the middle one. |
+
+The slide `source` is the default. A chart's own `source` is accepted in its place, and is meant for two charts from different places on one slide. A table of plans, risks or decisions names the document it comes from ("Programme plan, January 2027").
 
 ## `verso snapshot --json`
 
@@ -76,6 +81,8 @@ Three more warnings come without a measure of their own:
 - "Text runs 40px past the slide's side edge": a long unbroken word or URL, a table with too many columns, or a fixed width in custom markup.
 - "Block svg at body:0 renders with no visible size": custom markup without a size. Give the SVG a `viewBox`.
 - "Text was shrunk to 88% to fit": the same as `fitScale` 0.88.
+
+Statement layouts are sparse on purpose and never get the `fillRatio` warning: `big-number`, `callout-banner`, `chapter`, `closing`, `cover`, `hero`, `quote`, `section`, `title-only`. On the others, a low value on a keynote slide can be what you want. Look at it and decide.
 
 A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled. The full result is also in `report.json` next to the images.
 

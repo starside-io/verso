@@ -58,6 +58,7 @@ The same works for `closing`, and for the last text of a slide where only the co
 ## Rules
 
 - Each path must tell a complete story. Read the titles of every path in order, not only those of the whole deck.
+- Compare the paths before you deliver: list the risks, failed tests, conditions, amounts and dates each one shows. A material risk that one audience sees must not be missing for another.
 - Prefer whole slides over blocks. A slide that loses blocks on one path can end up half empty.
 - Check slot minimums per path: a required slot whose only block is filtered out leaves a hole.
 - Snapshot every path: `verso snapshot --path board --json`, then the next one.

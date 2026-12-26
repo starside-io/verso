@@ -1,7 +1,7 @@
 {
   "id": "pm-overview",
   "header": "PM only",
-  "title": "Delivery Overview",
+  "title": "Delivery needs dates, owners and a risk list",
   "layout": "two-col",
   "path_include": ["pm", "full"],
   "content": [

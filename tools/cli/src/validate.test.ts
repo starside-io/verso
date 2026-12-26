@@ -45,7 +45,7 @@ const find = (issues: DeckIssue[], code: string): DeckIssue => {
 
 describe('validateRoot', () => {
   it('accepts a valid deck', async () => {
-    const root = deck([{ id: 'a', title: 'A' }], {}, { 'slides/.keep': '' })
+    const root = deck([{ id: 'a', title: 'One plain claim' }], {}, { 'slides/.keep': '' })
     expect(await validateRoot(root)).toEqual([])
   })
 
@@ -220,7 +220,7 @@ describe('validateRoot', () => {
   it('warns about empty slides unless the title is the content', async () => {
     const issues = await validateRoot(
       deck([
-        { id: 'a', title: 'A', content: [] },
+        { id: 'a', title: 'One plain claim', content: [] },
         { id: 'b', title: 'B', layout: 'section', content: [] },
         { id: 'c', layout: 'cover', content: [] },
       ]),
@@ -235,10 +235,10 @@ describe('validateRoot', () => {
     const bullets = { type: 'bullets', items: ['x'.repeat(141), ...Array(6).fill('ok')] }
     const issues = await validateRoot(
       deck([
-        { id: 'a', title: 'x'.repeat(91), content: [bullets] },
+        { id: 'a', title: `${'x '.repeat(45)}x`, content: [bullets] },
         {
           id: 'b',
-          title: 'x'.repeat(90),
+          title: `${'x '.repeat(44)}xx`,
           content: [{ type: 'bullets', items: Array(6).fill('x') }],
         },
       ]),
@@ -301,7 +301,7 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
       deck([
         {
           id: 'a',
-          title: 'A',
+          title: 'One plain claim',
           content: [
             { type: 'icon', name: 'truck' },
             {
@@ -350,11 +350,83 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
     ])
   })
 
+  it('accepts the source of a chart in place of the source of the slide', async () => {
+    const chart = {
+      type: 'chart',
+      kind: 'bar',
+      categories: ['a'],
+      series: [{ name: 's', values: [1] }],
+    }
+    const table = { type: 'table', columns: ['A'], rows: [['1']] }
+    const root = deck([{ id: 'a', content: [table, { ...chart, source: 'Ledger' }] }])
+    expect(await validateRoot(root)).toEqual([])
+  })
+
+  it('flags topic titles, but not short titles where they belong', async () => {
+    const titles: Array<[title: string, layout?: string]> = [
+      ['Risks'],
+      ['Next & steps'],
+      ['Three risks remain'],
+      ['We won.'],
+      ['{{deckTitle}}'],
+      ['\u98a8\u9669\u53ef\u63a7'],
+      ['Appendix', 'section'],
+      ['Thanks', 'closing'],
+      ['Agenda', 'agenda'],
+      ['Onwards', 'hero'],
+    ]
+    const root = deck(
+      titles.map(([title, layout = 'content'], i) => ({ id: `s${i}`, title, layout })),
+      { footer: {} },
+    )
+    const flagged = (await validateRoot(root)).filter((i) => i.code === 'title-not-sentence')
+    expect(flagged.map((i) => [i.slideId, i.path])).toEqual([
+      ['s0', 'title'],
+      ['s1', 'title'],
+    ])
+  })
+
+  it('flags lists that are mostly labelled figures', async () => {
+    const list = (id: string, items: unknown[]) => ({ id, content: [{ type: 'bullets', items }] })
+    const root = deck([
+      list('labels', ['Rent: $1.42 against $0.78', 'Labour: \u20ac0.96', 'Fuel falls']),
+      list('pairs', ['4 hubs instead of 7', '58% used, 86% planned', { text: '12 of 40 sites' }]),
+      list('bold', ['**91%** on time', '**\u20ac41** basket', 'Peaks need more couriers']),
+      list('short', ['Rent: 1', 'Labour: 2']),
+      list('half', ['Rent: 1', 'Labour: 2', 'Fuel falls', 'Tolls stay']),
+      list('dates', ['**2027:** Lyon (32 stores)', '**2028:** Turin (32)', 'Weeks 1 to 3: train']),
+      list('single', ['$44M capital spend', '4% lower cost by 2028', 'No closures in week 26']),
+      list(
+        'sentences',
+        Array(3).fill(
+          'The programme saves $31M a year against a one-off spend of $19M, so it pays back in eight months.',
+        ),
+      ),
+    ])
+    const flagged = (await validateRoot(root)).filter((i) => i.code === 'numbers-as-bullets')
+    expect(flagged.map((i) => i.slideId)).toEqual(['bold', 'labels', 'pairs'])
+    expect(flagged[0]).toMatchObject({ path: 'content[0].items', severity: 'warning' })
+  })
+
+  it('flags kickers that change on nearly every slide', async () => {
+    const headers = (list: string[], layout = 'content') =>
+      deck(
+        list.map((header, i) => ({ id: `s${i}`, layout, header })),
+        { footer: {} },
+      )
+    const flagged = async (root: string) =>
+      (await validateRoot(root)).some((i) => i.code === 'kicker-inconsistent')
+    expect(await flagged(headers(['a', 'b', 'c', 'd', 'e', 'f', 'a', 'A']))).toBe(true)
+    expect(await flagged(headers(['a', 'a', 'c', 'd', 'e', 'c', 'a', 'a']))).toBe(false)
+    expect(await flagged(headers(['a', 'b', 'c', 'd', 'e', 'f', 'g']))).toBe(false)
+    expect(await flagged(headers([...'abcdefgh'], 'section'))).toBe(false)
+  })
+
   it('asks for a footer on decks of six slides or more', async () => {
     const layouts = ['content', 'title-only', 'content', 'title-only', 'content', 'title-only']
     const slides = layouts.map((layout, i) => ({
       id: `s${i}`,
-      title: 'T',
+      title: 'One plain claim',
       layout,
       content: layout === 'content' ? [text] : [],
     }))

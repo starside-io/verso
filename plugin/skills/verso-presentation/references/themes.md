@@ -70,7 +70,7 @@ For a brand, write one project theme, `themes/acme.json`. Only `name` and three 
 Then set `"theme": "acme"` in `deck.json`.
 
 - Inter is built in and embedded in every export. Any other family needs an entry in `fonts`, or readers without it see a fallback.
-- `scale` (0.8 to 1.25) evens out a typeface that runs small or large. It is not a way to fit more text.
+- `scale` (0.8 to 1.25) evens out a typeface that runs small or large, and 1.1 to 1.2 makes a keynote legible from the back of the room. It is not a way to fit more text.
 - `radius` is in pixels, 0 is square.
 - A brand color that is too light for text is darkened automatically where it is used as text, and text on top of it switches between light and dark. Still look at the snapshot.
 
@@ -83,3 +83,29 @@ Then set `"theme": "acme"` in `deck.json`.
 ```
 
 Use it rarely. One dark slide can mark a turning point. Different colors on every slide look like a mistake.
+
+## Project CSS
+
+`styles.css` in the project folder is added to every page and export, and it wins over the built-in styles. The built-in layouts read their measures from custom properties, so most changes are one line:
+
+```css
+.verso-slide { --margin-x: 120px; --tile-gap: 36px; }
+```
+
+| Property | Default | What it sets |
+| --- | --- | --- |
+| `--margin-x`, `--margin-top`, `--margin-bottom` | 96px, 72px, 100px | Slide margins. The bottom one holds the footer. |
+| `--title-gap` | 48px | Space between title and content |
+| `--grid-gap`, `--tile-gap`, `--tile-pad` | 64px, 28px, 40px | Between columns, between cards, inside cards |
+| `--space-1` to `--space-7` | 8px to 96px | The spacing scale |
+| `--row-max`, `--measure` | 148px, 1320px | Tallest list row, longest line of text |
+| `--fs-display`, `--fs-figure`, `--fs-headline` | 108px, 136px, 76px | Display type and large figures |
+| `--fs-title`, `--fs-h2`, `--fs-h3`, `--fs-lead` | 52px, 40px, 34px, 36px | Titles, headings, opening text |
+| `--fs-body`, `--fs-small`, `--fs-caption`, `--fs-kicker` | 30px, 26px, 20px, 21px | Body, card text, captions, kicker |
+| `--lh-title`, `--lh-body` | 1.17, 1.42 | Line heights |
+| `--fw-heading`, `--fw-strong` | 620, 650 | Weights |
+
+- Colors, fonts and the radius are stamped on each slide from the theme. Change them in the theme or in `style_overrides`, not in CSS.
+- To make all type larger use `typography.scale`, not the `--fs` properties: it keeps the proportions.
+- A size you write in `px` does not shrink with the slide. Use the properties where you can.
+- Look at every layout in the snapshot after a change. One line here moves the whole deck.

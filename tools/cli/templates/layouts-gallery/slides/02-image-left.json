@@ -1,7 +1,7 @@
 {
   "id": "02-image-left",
-  "header": "Layout 3 of 6",
-  "title": "image-left",
+  "header": "Built-in layouts",
+  "title": "image-left opens with the picture",
   "layout": "image-left",
   "content": [
     {
