@@ -21,13 +21,30 @@
 .verso-section-title {
   max-width: 1440px;
   margin: 0;
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-family: var(--font-heading);
   font-size: calc(104px * var(--_type));
   font-weight: var(--fw-heading);
   line-height: var(--lh-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
+}
+/* One accent rule under the title, unless the body brings its own. */
+.verso-section-title:not(
+    :has(+ .verso-flow > .verso-block[data-block="accent-bar"]:first-child)
+  )::after {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 6px;
+  margin-top: var(--space-4);
+  background: var(--color-accent);
+}
+[data-h="center"] > .verso-section-title::after {
+  margin-inline: auto;
+}
+[data-h="right"] > .verso-section-title::after {
+  margin-left: auto;
 }
 .verso-section-body {
   max-width: 1100px;

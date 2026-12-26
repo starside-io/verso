@@ -560,6 +560,17 @@ Four habits make the difference:
 - **Keep direct labels on.** The value axis disappears when every mark is labelled, because it would say the same thing twice.
 - **Always give a `source`.**
 
+### Forecasts, growth and targets
+
+| Field | What it draws |
+|-------|---------------|
+| `forecast_from` | The first category that is a forecast. Everything from there on is light with an outline, dashed on line charts, behind a divider. "2027" is printed as "2027F". |
+| `growth` | Brackets above the plot, `[{ "from": "2022", "to": "2025" }]`. Without a `label` they print the percent change, or the CAGR when both ends are years at least two apart. On a chart with several series the bracket follows the highlighted one, or the one named in `series`. Stacks use their total. |
+| `reference_lines` | Dashed lines for a target, a budget or break-even. The value is added to the label unless the label already contains it: `"Break-even"` prints "Break-even $90M", `"Break-even: 90"` stays as it is. Neutral by default, `tone` gives a line a theme color. Value labels move out of its way. |
+| `x_axis.label` | The name of the category axis, under the columns or above the names of the bars. `y_axis.label` names the values. |
+
+In a waterfall, `"total"` in the middle of the values draws a subtotal and at the end the result. Totals carry the brand color, rises and falls have quieter colors of their own. Highlight the last total to single it out.
+
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, a bar chart that does not start at zero, a waterfall that does not add up.
 
 ### Examples
@@ -645,6 +656,22 @@ Share of a whole:
   "series": [{ "name": "Revenue by channel", "values": [54, 31, 15] }],
   "unit": "%",
   "highlight": { "category": "Direct sales" }
+}
+```
+
+Actuals, forecast, growth and a target in one chart:
+
+```json
+{
+  "type": "chart",
+  "kind": "column",
+  "categories": ["2023", "2024", "2025", "2026", "2027"],
+  "series": [{ "name": "Revenue", "values": [58, 79, 121, 148, 170] }],
+  "unit": "$M",
+  "forecast_from": "2026",
+  "growth": [{ "from": "2023", "to": "2025" }, { "from": "2025", "to": "2027" }],
+  "reference_lines": [{ "value": 100, "label": "Break-even" }],
+  "x_axis": { "label": "Financial year" }
 }
 ```
 

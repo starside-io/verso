@@ -7,39 +7,53 @@
     "message": [
       {
         "type": "text",
-        "text": "If we miss the date, the lease renews for five years and $5.9M of the annual saving is gone."
+        "text": "Miss it, and the lease renews for five years. That costs $5.9M a year."
       }
     ],
     "body": [
       {
-        "type": "chart",
-        "kind": "column",
-        "categories": [
-          "Dijon",
-          "Novara",
-          "Ulm",
-          "Grenoble"
-        ],
-        "series": [
+        "type": "table",
+        "density": "compact",
+        "columns": [
           {
-            "name": "Annual saving",
-            "values": [
-              6.1,
-              5.9,
-              5.2,
-              4.8
-            ]
-          }
+            "label": "Closing site",
+            "width": "28%"
+          },
+          "Notice due",
+          "Lease ends",
+          "Annual saving"
         ],
-        "unit": "$M",
-        "highlight": {
-          "category": "Novara"
-        },
-        "y_axis": {
-          "label": "Annual saving by closing site"
-        }
+        "rows": [
+          [
+            "**Novara**",
+            "30 June 2026",
+            "March 2027",
+            "$5.9M"
+          ],
+          [
+            "Dijon",
+            "31 July 2026",
+            "March 2027",
+            "$6.1M"
+          ],
+          [
+            "Ulm",
+            "31 December 2026",
+            "September 2027",
+            "$5.2M"
+          ],
+          [
+            "Grenoble",
+            "31 December 2026",
+            "September 2027",
+            "$4.8M"
+          ]
+        ],
+        "highlight_rows": [
+          0
+        ]
       }
     ]
   },
-  "source": "Meridian Parcel cost model and lease register (illustrative)"
+  "source": "Meridian Parcel lease register and cost model (illustrative)"
 }

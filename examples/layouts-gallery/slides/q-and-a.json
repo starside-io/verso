@@ -7,13 +7,13 @@
     "question": [
       {
         "type": "text",
-        "text": "With three hubs instead of seven, does one outage stop deliveries?"
+        "text": "With only three hubs, does one outage stop deliveries?"
       }
     ],
     "answer": [
       {
         "type": "text",
-        "text": "No. The other two carry at least 73% of the volume, and contracted carriers take the rest for up to ten days."
+        "text": "No. Any two hubs carry at least 73% of the volume, and carriers take the rest."
       }
     ],
     "support": [

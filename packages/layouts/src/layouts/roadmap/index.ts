@@ -6,9 +6,9 @@ const meta: LayoutMeta = {
   label: 'Roadmap (quarters)',
   category: 'Structured',
   description:
-    'Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over full-height lanes of deliverables.',
+    'Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over equally tall lanes of deliverables.',
   whenToUse: 'A plan by quarter or phase where every period contains several deliverables.',
-  avoidWhen: 'Every period holds a single event. Use timeline, which sets each date in large type.',
+  avoidWhen: 'Every period holds a single event. Use timeline.',
   usesTitle: true,
   usesHeader: true,
   slots: [

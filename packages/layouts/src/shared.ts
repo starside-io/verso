@@ -3,6 +3,7 @@ import {
   type LegacyContentDef,
   type RenderResult,
   type SlotBlock,
+  figureChars,
   html,
   inline,
   raw,
@@ -93,9 +94,8 @@ export const statement = (
   return html`<div class="verso-layout verso-statement layout-${name}" data-h="${h}" data-v="${v}">${body}</div>`
 }
 
-/** Ornament for a flooded opening or closing slide. */
-export const skyline = () =>
-  html`<div class="verso-skyline" aria-hidden="true"><i></i><i></i><i></i></div>`
+/** Ornament for a flooded opening or closing slide: two bands and a rule. */
+export const ornament = () => html`<div class="verso-ornament" aria-hidden="true"></div>`
 
 /** A vertical run of blocks with even spacing. Nothing at all when it is empty. */
 export const flow = (entries: readonly SlotBlock[], ctx: LayoutContext, className = '') =>
@@ -118,6 +118,13 @@ export const partCount = (block: ContentBlock): number => {
   if (block.type !== 'card' && block.type !== 'panel') return 1
   const { header, icon, content } = block as CardBlock
   return (header || icon ? 1 : 0) + content.length
+}
+
+/** Width in characters of the figure that leads a card: its first heading, else its first text. */
+export const leadFigureChars = (block: ContentBlock): number => {
+  const content = (block as Partial<CardBlock>).content ?? []
+  const lead = content.find((b) => b.type === 'heading') ?? content.find((b) => b.type === 'text')
+  return figureChars((lead as { text?: string } | undefined)?.text)
 }
 
 const isProseCard = (entries: readonly SlotBlock[]): boolean => {

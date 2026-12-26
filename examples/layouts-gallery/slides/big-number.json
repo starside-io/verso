@@ -15,6 +15,29 @@
       {
         "type": "text",
         "text": "of parcels pass through two hubs before delivery. At the best-run competitor it is 9%."
+      },
+      {
+        "type": "chart",
+        "kind": "bar",
+        "categories": [
+          "Meridian Parcel",
+          "Sector median",
+          "Best in sector"
+        ],
+        "series": [
+          {
+            "name": "Parcels through two hubs",
+            "values": [
+              37,
+              21,
+              9
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "category": "Meridian Parcel"
+        }
       }
     ]
   },

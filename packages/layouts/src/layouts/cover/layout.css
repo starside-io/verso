@@ -2,7 +2,7 @@
 .layout-cover {
   gap: var(--space-4);
 }
-/* The right side belongs to a picture, or to the skyline (see frame.css). */
+/* The right side belongs to a picture, or to the ornament (see frame.css). */
 .verso-cover-image {
   position: absolute;
   top: calc(-1 * var(--margin-top));
@@ -24,7 +24,7 @@
   position: relative;
   max-width: 1300px;
   margin: 0;
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-family: var(--font-heading);
   font-size: calc(116px * var(--_type));
   font-weight: var(--fw-heading);

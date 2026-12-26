@@ -6,7 +6,8 @@
 }
 .verso-pullquote {
   align-self: var(--h-align);
-  max-width: 1560px;
+  max-width: 1728px;
+  --quote: 68px;
   margin: 0;
 }
 .verso-pullquote::before {
@@ -22,13 +23,30 @@
 }
 .verso-pullquote p {
   margin: 0;
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-family: var(--font-heading);
-  font-size: calc(68px * var(--_type));
+  font-size: calc(var(--quote) * var(--_type));
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.14;
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
+}
+/* Set to fill the slide: the shorter the quote, the larger. */
+.verso-pullquote[data-size="xl"] {
+  --quote: 124px;
+}
+.verso-pullquote[data-size="lg"] {
+  --quote: 100px;
+}
+.verso-pullquote[data-size="md"] {
+  --quote: 76px;
+}
+.verso-pullquote[data-size="sm"] {
+  --quote: 58px;
+}
+/* Under a title there is less height. */
+.verso-content-zone > .verso-pullquote p {
+  font-size: calc(var(--quote) * 0.8 * var(--_type));
 }
 .verso-pullquote cite {
   display: block;
@@ -46,5 +64,4 @@
 /* Under a title the quote is evidence, set in the text color. */
 .layout-quote > .verso-content-zone .verso-pullquote p {
   color: var(--color-foreground);
-  font-size: calc(60px * var(--_type));
 }

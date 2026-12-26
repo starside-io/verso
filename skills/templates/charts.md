@@ -18,9 +18,9 @@ Write the slide title first. Its verb picks the chart.
 | This is how we got from X to Y | `waterfall` | The steps must add up to the total. |
 | Two things move together | `scatter` | Name both axes. |
 | It misses or beats a target, a threshold or break-even | `column`, `bar` or `line` with `reference_lines` | A dashed line across the plot. Never fake it with a series that repeats one number, or with words in the title. |
-| Actuals versus forecast | `column` or `line` | One series over both. Mark the period where the forecast begins with the forecast field, if the table below lists one. Else say it in an annotation. Never let a forecast pass for a result. |
-| Growth between two periods | `column` with an entry in `annotations` | State the change and the period ("+53% in one year"), and compute it from the values shown. |
-| A bridge with a subtotal | `waterfall` | `"total"` as a value draws the level reached so far, in the middle as well as at the end. |
+| Actuals versus forecast | `column` or `line` | One series over both, with `forecast_from` set to the first forecast period. It renders lighter, or dashed on a line. Never let a forecast pass for a result. |
+| Growth between two periods | `column` with an entry in `growth` | A bracket from one period to the other. It computes the percent change, or the CAGR between years, from the values shown. |
+| A bridge with a subtotal | `waterfall` | `"total"` as a value draws the level reached so far: a subtotal in the middle, the result at the end. Highlight the last one to single it out. |
 
 One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` layout.
 

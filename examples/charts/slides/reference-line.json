@@ -1,0 +1,55 @@
+{
+  "id": "reference-line",
+  "header": "Comparison",
+  "title": "Two of six products still miss the release bar",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "bar",
+        "categories": [
+          "Payments",
+          "Search",
+          "Checkout",
+          "Accounts",
+          "Reports",
+          "Mobile app"
+        ],
+        "series": [
+          {
+            "name": "Tests passed",
+            "values": [
+              94,
+              92,
+              91,
+              87,
+              79,
+              76
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "category": [
+            "Reports",
+            "Mobile app"
+          ]
+        },
+        "reference_lines": [
+          {
+            "value": 85,
+            "label": "Release bar"
+          }
+        ],
+        "x_axis": {
+          "label": "Product"
+        },
+        "y_axis": {
+          "label": "Tests passed in the last run"
+        }
+      }
+    ]
+  },
+  "source": "Illustrative data"
+}

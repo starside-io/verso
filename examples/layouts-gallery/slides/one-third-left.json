@@ -28,7 +28,7 @@
             "width": "36%"
           },
           "Today",
-          "Pause at",
+          "Limit",
           "Then we"
         ],
         "rows": [
@@ -54,7 +54,7 @@
             "**Parcels sorted wrongly**",
             "1.9%",
             "2.5%",
-            "Hold the next volume step"
+            "Stop moving volume"
           ]
         ]
       }

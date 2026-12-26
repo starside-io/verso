@@ -12,11 +12,14 @@
   },
   "slide_order": [
     "intro",
-    "split",
     "rich-table",
+    "split",
     "rich-table-compact",
     "rich-inline",
     "rich-svg",
     "rich-html"
-  ]
+  ],
+  "footer": {
+    "text": "Verso, extended example"
+  }
 }

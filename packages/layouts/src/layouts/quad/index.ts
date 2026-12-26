@@ -88,7 +88,7 @@ export const quad = defineLayout({
     return frame(
       'quad',
       slide,
-      html`<div class="verso-tiles verso-quad" data-count="${entries.length}">${entries.map(
+      html`<div class="verso-tiles verso-quad" data-balance data-count="${entries.length}">${entries.map(
         (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
       )}</div>`,
     )

@@ -1,45 +1,48 @@
 {
   "id": "chart-and-bullets",
-  "header": "Trend",
+  "header": "Change over time",
   "title": "Support cost per ticket fell by a third while volume kept rising",
   "layout": "two-col",
-  "content": [
-    {
-      "type": "chart",
-      "kind": "line",
-      "aspect": "4:3",
-      "title": "Cost per resolved ticket",
-      "categories": [
-        "Q1",
-        "Q2",
-        "Q3",
-        "Q4",
-        "Q1 '25",
-        "Q2 '25"
-      ],
-      "series": [
-        {
-          "name": "Cost",
-          "values": [
-            18.4,
-            17.9,
-            16.2,
-            14.8,
-            13.1,
-            12.3
-          ]
-        }
-      ],
-      "unit": "$",
-      "source": "Illustrative data"
-    },
-    {
-      "type": "bullets",
-      "items": [
-        "Self-service answers now close four in ten tickets before an agent sees them",
-        "Escalations dropped once product specialists joined the first line",
-        "Next step: extend the same model to the partner portal"
-      ]
-    }
-  ]
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "line",
+        "title": "Cost per resolved ticket",
+        "categories": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q1 '25",
+          "Q2 '25"
+        ],
+        "series": [
+          {
+            "name": "Cost",
+            "values": [
+              18.4,
+              17.9,
+              16.2,
+              14.8,
+              13.1,
+              12.3
+            ]
+          }
+        ],
+        "unit": "$"
+      }
+    ],
+    "right": [
+      {
+        "type": "bullets",
+        "items": [
+          "Self-service answers now close four in ten tickets before an agent sees them",
+          "Escalations dropped once product specialists joined the first line",
+          "Next step: extend the same model to the partner portal"
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data"
 }

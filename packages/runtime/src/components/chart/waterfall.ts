@@ -55,7 +55,14 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
   const peaks = steps.map((s) => Math.max(s.from, s.to))
   const notes = categories.map((c, i) => {
     const text = m.noteFor(c)
-    return text ? note(text, noteRoom(m, i, peaks, x.step), m.noteInk(c), showAxis) : undefined
+    return text
+      ? note(
+          text,
+          noteRoom(m, i, peaks, x.step),
+          steps[i]?.total ? m.noteInk(c) : undefined,
+          showAxis,
+        )
+      : undefined
   })
   const plotTop = fitStart(
     bottom,

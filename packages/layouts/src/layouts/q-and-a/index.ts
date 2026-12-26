@@ -5,7 +5,7 @@ const meta: LayoutMeta = {
   label: 'Q & A',
   category: 'Structured',
   description:
-    'The question in a filled band, its answer in a tinted one below, each led by a large Q or A.',
+    'The question in large type in a filled band, its answer below it on the page, each led by a large Q or A.',
   whenToUse: 'Tackling one objection or frequent question head-on.',
   avoidWhen: 'You have a list of questions. Use two-col, or one slide per question.',
   usesTitle: true,
@@ -29,16 +29,11 @@ const meta: LayoutMeta = {
     title: 'One hub can fail without stopping the network',
     layout: 'q-and-a',
     slots: {
-      question: [
-        {
-          type: 'text',
-          text: 'With three hubs instead of seven, does one outage stop deliveries?',
-        },
-      ],
+      question: [{ type: 'text', text: 'With only three hubs, does one outage stop deliveries?' }],
       answer: [
         {
           type: 'text',
-          text: 'No. The other two carry at least 73% of the volume, and contracted carriers take the rest for up to ten days.',
+          text: 'No. Any two hubs carry at least 73% of the volume, and carriers take the rest.',
         },
       ],
       support: [

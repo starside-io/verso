@@ -5,7 +5,7 @@ const meta: LayoutMeta = {
   label: 'Process (steps)',
   category: 'Flow',
   description:
-    'Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.',
+    'Tiles from left to right, each opened by a step number with an arrow to the next, then the action and its detail.',
   whenToUse:
     'A sequence where each step leads to the next and the order matters more than the dates.',
   avoidWhen: 'Steps are tied to dates (use timeline), or the items have no order (use icon-grid).',
@@ -80,7 +80,7 @@ export const processFlow = defineLayout({
     return frame(
       'process',
       slide,
-      html`<ol class="verso-process" data-count="${steps.length}">${steps.map(
+      html`<ol class="verso-process" data-balance data-count="${steps.length}">${steps.map(
         (entry, i) => html`
           <li class="verso-process-step">
             <div class="verso-process-num">${i + 1}</div>

@@ -1,0 +1,53 @@
+{
+  "id": "forecast",
+  "header": "Change over time",
+  "title": "Revenue passes $200M in 2028 even if growth slows to 19% a year",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2027",
+          "2028"
+        ],
+        "series": [
+          {
+            "name": "Revenue",
+            "values": [
+              51,
+              58,
+              79,
+              121,
+              152,
+              181,
+              206
+            ]
+          }
+        ],
+        "unit": "$M",
+        "forecast_from": "2026",
+        "growth": [
+          {
+            "from": "2022",
+            "to": "2025"
+          },
+          {
+            "from": "2025",
+            "to": "2028"
+          }
+        ],
+        "highlight": {
+          "category": "2028"
+        }
+      }
+    ]
+  },
+  "source": "Illustrative data, 2026 to 2028 from the approved plan"
+}

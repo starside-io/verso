@@ -51,8 +51,6 @@ describe('skill', () => {
       'unknown-path',
       'asset-missing',
       ...(value.type ? ['source-missing'] : []),
-      // The catalog example of this layout lists figures beside its chart.
-      ...(value.id === 'one-third-right' ? ['numbers-as-bullets'] : []),
     ])
     expect(issues.filter((i) => !ignored.has(i.code))).toEqual([])
   })

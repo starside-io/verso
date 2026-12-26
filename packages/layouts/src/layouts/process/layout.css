@@ -1,16 +1,18 @@
-/* One tile per step: a poster-size number, an arrow to the next, the detail. */
+/* One tile per step: its number on the line that leads to the next, the action
+   and its detail right below. */
 .verso-process {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-height: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  /* Number, slack, detail: the details start on one line and end the tile. */
-  grid-template-rows: auto minmax(var(--space-4), 1fr) auto;
+  /* Numbers share a line, and so do the details under them. */
+  grid-template-rows: auto minmax(calc(230px * var(--fit-scale)), auto);
   gap: 0 var(--tile-gap);
   margin: 0;
   padding: 0;
-  --fs-h2: calc(56px * var(--_text));
+  --num: calc(60px * var(--_type));
+  --fs-h2: calc(46px * var(--_text));
   --fs-h3: calc(40px * var(--_text));
   --fs-small: max(20px, calc(31px * var(--_text)));
   list-style: none;
@@ -22,8 +24,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
+  row-gap: var(--space-4);
   min-width: 0;
-  padding: var(--tile-pad);
+  padding: calc(var(--tile-pad) * 0.9) var(--tile-pad) var(--tile-pad);
   border-top: 6px solid var(--color-primary);
   background: var(--color-surface);
 }
@@ -34,9 +37,9 @@
   gap: var(--space-3);
   color: var(--color-primary-text);
   font-family: var(--font-heading);
-  font-size: calc(132px * var(--_type));
+  font-size: var(--num);
   font-weight: var(--fw-heading);
-  line-height: 0.9;
+  line-height: 1;
   letter-spacing: var(--tracking-figure);
   font-variant-numeric: lining-nums;
 }
@@ -50,7 +53,7 @@
 .verso-process-step:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: calc(var(--tile-pad) + 59px * var(--_type) - 9px);
+  top: calc(var(--tile-pad) * 0.9 + var(--num) / 2 - 9px);
   right: calc(var(--tile-pad) + 3px);
   width: 17px;
   height: 17px;
@@ -59,7 +62,7 @@
   transform: rotate(45deg);
 }
 .verso-process-body {
-  grid-row: 3;
+  grid-row: 2;
 }
 .verso-process-body,
 .verso-process-body > .verso-block {
@@ -78,23 +81,10 @@
   padding: 0;
   background: none;
 }
-/* Lists end on the last line of the tile, whatever the text above them needs. */
-.verso-process-body .verso-block[data-block="bullets"]:last-child {
-  margin-top: auto;
-}
-.verso-process-body .verso-block[data-block="bullets"]:first-child {
-  margin-top: 0;
-}
 .verso-process:is([data-count="5"], [data-count="6"], [data-count="7"]) {
   --tile-pad: calc(26px * var(--_gap));
   --tile-gap: calc(18px * var(--fit-scale));
+  --num: calc(56px * var(--_type));
   --fs-h3: calc(32px * var(--_text));
   --fs-small: max(20px, calc(26px * var(--_text)));
-}
-.verso-process:is([data-count="5"], [data-count="6"], [data-count="7"]) .verso-process-num {
-  font-size: calc(100px * var(--_type));
-}
-.verso-process:is([data-count="5"], [data-count="6"], [data-count="7"])
-  .verso-process-step:not(:last-child)::after {
-  top: calc(var(--tile-pad) + 45px * var(--_type) - 9px);
 }

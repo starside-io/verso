@@ -63,8 +63,10 @@
   --grid-gap: calc(64px * var(--fit-scale));
   --tile-gap: calc(28px * var(--fit-scale));
   --tile-pad: calc(40px * var(--_gap));
-  /* Tallest a list or table row may grow while filling the slide. */
-  --row-max: calc(148px * var(--fit-scale));
+  /* Between the items of a list. */
+  --row-gap: calc(28px * var(--_gap));
+  /* Tallest a table row may grow while filling the slide. */
+  --row-max: calc(118px * var(--fit-scale));
   --measure: 1320px;
 
   /* Shape */

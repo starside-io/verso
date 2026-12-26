@@ -14,11 +14,11 @@ Each level can override any subset of color roles. Later levels win.
 
 | Role | What it's for |
 |------|---------------|
-| `primary` | Brand color. Headings, accent bars, primary buttons. |
+| `primary` | Brand color. Titles on light themes, figures, rules and highlights on all. On dark themes titles take `foreground`, see `--color-title` in [Design system](./design-system.md). |
 | `secondary` | Supporting brand color. Subheadings, dim text, secondary buttons. |
 | `classic` | Canvas / page background. The cream / paper color. |
 | `accent` | Highlights, hover states. Defaults to `secondary` if not set. |
-| `surface` | Card / panel backgrounds. Defaults to 6% `primary` on the background. |
+| `surface` | Card / panel backgrounds, and on dark themes the fill of covers and banners. Defaults to 6% `primary` on the background. On a dark page lift it well clear of `background` (contrast 1.25 or more), projectors swallow less. |
 | `muted` | Borders, soft dividers. Defaults to `secondary` at half strength. |
 | `background` | Whole-deck background. Defaults to `classic`. Set explicitly for self-contained dark modes. |
 | `foreground` | Body text. Defaults to near-black or near-white, whichever contrasts with `background`. |

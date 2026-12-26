@@ -10,7 +10,7 @@
 .verso-title,
 .verso-heading {
   margin: 0;
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-family: var(--font-heading);
   font-weight: var(--fw-heading);
   text-wrap: balance;
@@ -29,6 +29,20 @@
 }
 h3.verso-heading {
   font-size: var(--fs-h3);
+}
+/* The word after a figure ("8 months"), where a layout sets it at poster size. */
+:is(
+    .verso-stat-number,
+    .verso-big-number,
+    .verso-stats .verso-heading,
+    .verso-kpi-row .verso-heading,
+    .verso-bento > .verso-tile:first-child .verso-heading,
+    .verso-compare-side h1.verso-heading,
+    .verso-aside h1.verso-heading
+  )
+  > .verso-unit {
+  font-size: 0.5em;
+  letter-spacing: 0;
 }
 .verso-text {
   margin: 0;

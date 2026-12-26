@@ -36,6 +36,11 @@ export const Slide = z.object({
   // for housekeeping slides (cover, the agenda itself, closing) so they don't
   // appear in their own table of contents.
   omit_from_agenda: z.boolean().optional(),
+  // Only on `agenda` slides: the topic the talk is at. Its 1-based position, or
+  // for an auto-built agenda the id of its section or slide. That row is
+  // emphasized and the others step back, so the agenda can return between
+  // chapters as a tracker.
+  agenda_current: z.union([z.number().int().positive(), z.string().min(1)]).optional(),
   // Per-slide transition played in present/speaker mode when this slide
   // becomes active. Free-form string so projects can add custom CSS animations,
   // but the renderer ships these out-of-the-box: "none" (default), "fade",

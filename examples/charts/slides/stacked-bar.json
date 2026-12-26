@@ -1,50 +1,67 @@
 {
   "id": "stacked-bar",
-  "header": "Composition by group",
+  "header": "Composition",
   "title": "Enterprise accounts are the only segment with majority multi-year contracts",
-  "layout": "content",
-  "content": [
-    {
-      "type": "chart",
-      "kind": "stacked-bar",
-      "categories": [
-        "Enterprise",
-        "Mid-market",
-        "Small business",
-        "Public sector"
-      ],
-      "series": [
-        {
-          "name": "Multi-year",
-          "values": [
-            58,
-            34,
-            12,
-            41
-          ]
-        },
-        {
-          "name": "Annual",
-          "values": [
-            33,
-            47,
-            39,
-            52
-          ]
-        },
-        {
-          "name": "Monthly",
-          "values": [
-            9,
-            19,
-            49,
-            7
-          ]
-        }
-      ],
-      "unit": "%",
-      "legend": "top",
-      "source": "Illustrative data"
-    }
-  ]
+  "layout": "one-third-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Why it matters"
+      },
+      {
+        "type": "text",
+        "text": "Multi-year contracts renew at twice the rate of monthly ones, so the mix decides how much revenue is safe."
+      },
+      {
+        "type": "text",
+        "text": "Small business is the segment to move first."
+      }
+    ],
+    "right": [
+      {
+        "type": "chart",
+        "kind": "stacked-bar",
+        "categories": [
+          "Enterprise",
+          "Mid-market",
+          "Small business",
+          "Public sector"
+        ],
+        "series": [
+          {
+            "name": "Multi-year",
+            "values": [
+              58,
+              34,
+              12,
+              41
+            ]
+          },
+          {
+            "name": "Annual",
+            "values": [
+              33,
+              47,
+              39,
+              52
+            ]
+          },
+          {
+            "name": "Monthly",
+            "values": [
+              9,
+              19,
+              49,
+              7
+            ]
+          }
+        ],
+        "unit": "%",
+        "legend": "top"
+      }
+    ]
+  },
+  "source": "Illustrative data"
 }

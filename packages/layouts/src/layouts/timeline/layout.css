@@ -1,31 +1,30 @@
-/* One line across the middle, milestones flagged above and below it in turn.
-   Every flag spans two columns, so six dates still get readable type. */
+/* Up to five milestones: one line over the full width, a dot per column, the
+   date and its detail under it, read left to right. */
 .verso-timeline {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(var(--steps), minmax(0, 1fr)) minmax(0, 0.6fr);
-  grid-template-rows: minmax(min-content, 1fr) 28px minmax(min-content, 1fr);
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  grid-template-rows: 28px auto;
+  column-gap: calc(var(--grid-gap) * 0.7);
   margin: 0;
   padding: 0;
   list-style: none;
   text-align: left;
+  --fs-body: calc(32px * var(--_text));
 }
 .verso-timeline::before {
   content: "";
-  grid-row: 2;
-  grid-column: 1 / var(--steps);
-  /* Ends in the last dot: nothing is planned beyond it. */
+  grid-row: 1;
+  grid-column: 1 / -1;
   align-self: center;
   height: 4px;
-  background: var(--color-primary);
-  opacity: 0.35;
+  background: color-mix(in srgb, var(--color-primary) 40%, var(--color-background));
 }
 .verso-timeline-step {
   display: contents;
 }
 .verso-timeline-dot {
-  grid-row: 2;
+  grid-row: 1;
   grid-column: var(--at);
   position: relative;
   width: 28px;
@@ -34,40 +33,57 @@
   background: var(--color-accent);
 }
 .verso-timeline-flag {
-  grid-row: 1;
-  grid-column: var(--at) / span 2;
-  align-self: end;
+  grid-row: 2;
+  grid-column: var(--at);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  min-height: 88%;
-  margin-left: 13px;
-  padding: 0 var(--space-4) var(--space-5);
-  border-left: 2px solid color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
-}
-.verso-timeline-step:nth-child(even) > .verso-timeline-flag {
-  grid-row: 3;
-  align-self: start;
-  justify-content: flex-end;
-  padding-block: var(--space-5) 0;
+  padding-top: var(--space-4);
 }
 .verso-timeline-label {
   margin: 0;
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-family: var(--font-heading);
-  font-size: calc(50px * var(--_type));
+  font-size: calc(38px * var(--_type));
   font-weight: var(--fw-heading);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.16;
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 .verso-timeline[data-prose] {
   --fs-body: calc(35px * var(--_text));
 }
-.verso-timeline:is([data-count="5"], [data-count="6"]) {
+.verso-timeline[data-count="5"] {
+  --fs-body: calc(29px * var(--_text));
+}
+
+/* Six or more: flags above and below the line in turn, each two columns wide, so
+   that every date still gets readable type. */
+.verso-timeline[data-alternate] {
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr)) minmax(0, 0.6fr);
+  grid-template-rows: minmax(min-content, 1fr) 28px minmax(min-content, 1fr);
+  column-gap: 0;
   --fs-body: calc(27px * var(--_text));
 }
-.verso-timeline:is([data-count="5"], [data-count="6"]) .verso-timeline-label {
-  font-size: calc(38px * var(--_type));
+.verso-timeline[data-alternate]::before,
+.verso-timeline[data-alternate] .verso-timeline-dot {
+  grid-row: 2;
+}
+.verso-timeline[data-alternate] .verso-timeline-flag {
+  grid-row: 1;
+  grid-column: var(--at) / span 2;
+  align-self: end;
+  min-height: 88%;
+  margin-left: 13px;
+  padding: 0 var(--space-4) var(--space-5);
+  border-left: 2px solid color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
+}
+.verso-timeline[data-alternate] .verso-timeline-step:nth-child(even) > .verso-timeline-flag {
+  grid-row: 3;
+  align-self: start;
+  justify-content: flex-end;
+  padding-block: var(--space-5) 0;
 }

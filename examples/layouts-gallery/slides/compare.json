@@ -37,7 +37,7 @@
       },
       {
         "type": "text",
-        "text": "Keeps every site and every lease. Capacity grows where demand has already left."
+        "text": "Adds capacity where demand has already left."
       }
     ],
     "right": [
@@ -73,7 +73,7 @@
       },
       {
         "type": "text",
-        "text": "Puts volume where customers are. The people plan decides whether it succeeds."
+        "text": "Puts capacity where customers are."
       }
     ]
   },

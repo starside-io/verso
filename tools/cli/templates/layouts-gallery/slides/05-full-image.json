@@ -6,8 +6,8 @@
   "content": [
     {
       "type": "image",
-      "src": "https://placehold.co/1600x900/1A3C6E/FFFFFF?text=Full+Bleed",
-      "alt": "Full bleed background"
+      "src": "assets/loading-bay.svg",
+      "alt": "Vans at a loading bay at night"
     },
     {
       "type": "text",

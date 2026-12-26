@@ -1,0 +1,67 @@
+{
+  "id": "waterfall-subtotal",
+  "header": "Bridge",
+  "title": "Operations earn $26M more, and one-off costs hide half of it",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "waterfall",
+        "categories": [
+          "2024",
+          "Volume",
+          "Pricing",
+          "Wages",
+          "Before one-offs",
+          "Site move",
+          "Legal case",
+          "2025"
+        ],
+        "series": [
+          {
+            "name": "EBITDA",
+            "values": [
+              64,
+              18,
+              14,
+              -6,
+              "total",
+              -9,
+              -4,
+              "total"
+            ]
+          }
+        ],
+        "totals": [
+          0
+        ],
+        "unit": "$M",
+        "highlight": {
+          "category": [
+            "Before one-offs",
+            "2025"
+          ]
+        }
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "Neither the site move nor the legal case comes back next year."
+          },
+          {
+            "type": "text",
+            "text": "The run rate to plan with is **$90M**, not the $77M in the accounts."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data"
+}

@@ -16,6 +16,7 @@ import type {
   TextBlock,
 } from '@starside-io/verso-schema'
 import { defineComponent } from '../define.js'
+import { figure, figureChars, isFigure } from '../figure.js'
 import { type RawHtml, html, raw } from '../html.js'
 import { type IconWeightName, applyIconAttrs, requestIconLoad, resolveIcon } from '../icons.js'
 import { inline } from '../inline.js'
@@ -27,9 +28,12 @@ export const Heading = defineComponent<HeadingBlock>({
   name: 'heading',
   render: (props) => {
     const level = props.level ?? 2
-    if (level === 1) return html`<h1 class="verso-heading">${inline(props.text)}</h1>`
-    if (level === 3) return html`<h3 class="verso-heading">${inline(props.text)}</h3>`
-    return html`<h2 class="verso-heading">${inline(props.text)}</h2>`
+    const tag = raw(`h${level === 1 || level === 3 ? level : 2}`)
+    // Layouts with room for it set a short number as a poster figure.
+    if (isFigure(props.text)) {
+      return html`<${tag} class="verso-heading" data-figure style="--chars:${figureChars(props.text)}">${figure(props.text)}</${tag}>`
+    }
+    return html`<${tag} class="verso-heading">${inline(props.text)}</${tag}>`
   },
 })
 

@@ -21,57 +21,53 @@ const meta: LayoutMeta = {
   ],
   example: {
     id: 'three-col',
-    header: 'Programme structure',
-    title: 'Three workstreams run in parallel, each with one accountable owner',
+    header: 'Pilot results',
+    title: 'On all three measures the pilot line beats sorting by hand',
     layout: 'three-col',
     slots: {
       left: [
-        { type: 'heading', level: 3, text: 'Footprint' },
         {
-          type: 'text',
-          text: 'Exit four leases and fill the hubs that stay open. Worth **$22M a year**.',
+          type: 'chart',
+          kind: 'column',
+          title: 'Sorting cost per parcel',
+          categories: ['By hand', 'Pilot line'],
+          series: [{ name: 'Cost', values: [0.96, 0.79] }],
+          unit: { prefix: '$', decimals: 2 },
+          highlight: { category: 'Pilot line' },
         },
-        {
-          type: 'bullets',
-          items: [
-            'Owned by the VP Operations, who signs every closure',
-            'Starts with Dijon, where the lease ends first',
-            'Depends on the works council agreement',
-          ],
-        },
+        { type: 'text', text: 'One scan replaces three rounds of lifting, and overtime is gone.' },
       ],
       center: [
-        { type: 'heading', level: 3, text: 'Automation' },
         {
-          type: 'text',
-          text: 'Install sorting lines in the three hubs that stay open. Worth **$6M a year**.',
+          type: 'chart',
+          kind: 'column',
+          title: 'Parcels an hour',
+          categories: ['By hand', 'Pilot line'],
+          series: [{ name: 'Throughput', values: [4500, 10800] }],
+          highlight: { category: 'Pilot line' },
         },
         {
-          type: 'bullets',
-          items: [
-            'Owned by the CTO, with one site lead for each line',
-            'Starts in Lyon, already proven in the pilot',
-            'Depends on power upgrades in Turin and Mainz',
-          ],
+          type: 'text',
+          text: 'Enough to clear the morning queue before the first trucks leave at 04:30.',
         },
       ],
       right: [
-        { type: 'heading', level: 3, text: 'Carriers' },
         {
-          type: 'text',
-          text: 'Tender line-haul again on fewer and fuller lanes. Worth **$3M a year**.',
+          type: 'chart',
+          kind: 'column',
+          title: 'Parcels sorted wrongly',
+          categories: ['By hand', 'Pilot line'],
+          series: [{ name: 'Errors', values: [1.9, 0.3] }],
+          unit: '%',
+          highlight: { category: 'Pilot line' },
         },
         {
-          type: 'bullets',
-          items: [
-            'Owned by the CPO, together with regional planning',
-            'Starts once the final list of lanes is frozen',
-            'Depends on dates the other two streams confirm',
-          ],
+          type: 'text',
+          text: 'What remains are damaged labels, which the next release reads as well.',
         },
       ],
     },
-    source: 'Meridian Parcel programme charter; savings from 2028 (illustrative)',
+    source: 'Meridian Parcel operations data, Lyon, weeks 5 to 14 of 2026 (illustrative)',
   },
 }
 

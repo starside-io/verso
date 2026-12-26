@@ -67,6 +67,5 @@ export const pictureWithCaption = defineLayout({
       'picture-with-caption',
       slide,
       html`<div class="verso-cols">${column(slot(ctx, 'image'), ctx, 'verso-image-side')}${column(slot(ctx, 'caption'), ctx, 'verso-caption-side')}</div>`,
-      { vertical: 'middle' },
     ),
 })

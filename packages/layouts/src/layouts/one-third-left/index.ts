@@ -14,7 +14,8 @@ const meta: LayoutMeta = {
   slots: [
     {
       name: 'left',
-      description: 'Narrow column (one third): a heading and a sentence, or one figure.',
+      description:
+        'Narrow column (one third): a heading and a sentence, or a figure: a level 1 heading holding a number ("$15M") is set at poster size.',
       min: 1,
     },
     { name: 'right', description: 'Wide column (two thirds): the main content.', min: 1 },
@@ -39,12 +40,12 @@ const meta: LayoutMeta = {
       right: [
         {
           type: 'table',
-          columns: [{ label: 'What we watch', width: '36%' }, 'Today', 'Pause at', 'Then we'],
+          columns: [{ label: 'What we watch', width: '36%' }, 'Today', 'Limit', 'Then we'],
           rows: [
             ['**Next-day coverage**', '94%', '92%', 'Keep both hubs running'],
             ['**Utilisation before peak**', '58%', '90%', 'Add carrier capacity'],
             ['**Leavers within 60 days**', '4%', '10%', 'Review the people plan'],
-            ['**Parcels sorted wrongly**', '1.9%', '2.5%', 'Hold the next volume step'],
+            ['**Parcels sorted wrongly**', '1.9%', '2.5%', 'Stop moving volume'],
           ],
         },
       ],

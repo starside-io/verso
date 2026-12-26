@@ -46,6 +46,28 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* One topic at a time: the current one in full, the rest a step back. */
+.verso-agenda[data-tracking] > .verso-agenda-item {
+  position: relative;
+  color: color-mix(in srgb, var(--color-foreground) 62%, var(--color-background));
+  font-weight: 400;
+}
+.verso-agenda[data-tracking] > .verso-agenda-item.is-current {
+  color: var(--color-title);
+  font-weight: 650;
+}
+.verso-agenda-item.is-current::before {
+  color: inherit;
+}
+.verso-agenda-item.is-current::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -28px;
+  width: 8px;
+  background: var(--color-accent);
+}
 .verso-agenda-item.is-section {
   font-weight: 600;
 }

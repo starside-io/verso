@@ -7,18 +7,46 @@
     }
   },
   "slide_order": [
+    {
+      "type": "section",
+      "id": "change-over-time",
+      "title": "Change over time"
+    },
     "column",
+    "area",
+    "forecast",
+    "forecast-line",
+    "line",
+    "chart-and-bullets",
+    {
+      "type": "section",
+      "id": "comparison",
+      "title": "Comparison"
+    },
+    "reference-line",
+    "grouped-column",
+    "two-charts",
     "bar",
+    {
+      "type": "section",
+      "id": "composition",
+      "title": "Composition"
+    },
     "stacked-column",
     "stacked-bar",
-    "line",
-    "area",
-    "waterfall",
-    "scatter",
     "donut",
-    "two-charts",
-    "chart-and-bullets",
     "stacked-area",
-    "grouped-column"
-  ]
+    {
+      "type": "section",
+      "id": "bridge-and-relationship",
+      "title": "Bridge and relationship"
+    },
+    "waterfall",
+    "waterfall-subtotal",
+    "scatter"
+  ],
+  "footer": {
+    "text": "{{deckTitle}}",
+    "section": true
+  }
 }

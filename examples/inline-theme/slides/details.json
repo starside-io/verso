@@ -1,16 +1,16 @@
 {
   "id": "details",
   "header": "How it works",
-  "title": "deck.json fields",
+  "title": "A whole theme fits in deck.json",
   "layout": "content",
   "content": [
     {
       "type": "bullets",
       "items": [
-        "theme is an object, not a string",
-        "name and colors are required",
-        "style_overrides set background and foreground for the chrome",
-        "AI can write a complete deck.json without ever touching another file"
+        "`theme` takes an object where other decks name a built-in theme",
+        "Only `name` and three `colors` are required, everything else is derived from them",
+        "`style_overrides` adjust single colors for the deck, a slide or a block",
+        "The deck stays a single folder of JSON that anyone, or any tool, can edit"
       ]
     }
   ]

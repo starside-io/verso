@@ -2,16 +2,18 @@ import type { Manifest, Slide } from '@starside-io/verso-schema'
 import { type RawHtml, html } from './html.js'
 import { inline } from './inline.js'
 import type { LayoutDef } from './types.js'
+import { typographic } from './typography.js'
 
 // Slide furniture drawn by the renderer rather than by layouts, so it sits in
 // the same place on every slide and shows up in every output.
 
-// A figure or table reference ("1 Excludes ...") is already a footnote.
-const HAS_LABEL = /^\W*(sources?|notes?)\b|^\W*\d+[\s.)]/i
+// A figure or table reference ("1 Excludes ...") is already a footnote, a count
+// ("212 tenders") is not.
+const HAS_LABEL = /^\W*(sources?|notes?)\b|^\W*\d[\s.)]/i
 
 /** Small source or footnote line at the bottom of the content area. */
-export const sourceLine = (slide: Slide): RawHtml | string => {
-  const text = slide.source?.trim()
+export const sourceLine = (source: string | undefined): RawHtml | string => {
+  const text = source?.trim()
   if (!text) return ''
   return html`<div class="verso-source">${HAS_LABEL.test(text) ? '' : 'Source: '}${inline(text)}</div>`
 }
@@ -30,7 +32,7 @@ export interface FooterContext {
 const watermark = (manifest: Manifest, position: string): RawHtml | string => {
   const wm = manifest.watermark
   if (!wm || (wm.position ?? 'bottom-right') !== position) return ''
-  return html`<div class="verso-watermark" data-position="${position}" style="--wm-opacity:${wm.opacity ?? 0.18}">${wm.text}</div>`
+  return html`<div class="verso-watermark" data-position="${position}" style="--wm-opacity:${wm.opacity ?? 0.18}">${typographic(wm.text)}</div>`
 }
 
 /**
@@ -48,7 +50,7 @@ export const bottomRow = (
   return html`<footer class="verso-footer">
     <div class="verso-footer-start">
       ${f?.logo ? html`<img class="verso-footer-logo" src="${f.logo}" alt="" />` : ''}
-      ${f?.text ? html`<span class="verso-footer-text">${f.text}</span>` : ''}
+      ${f?.text ? html`<span class="verso-footer-text">${typographic(f.text)}</span>` : ''}
       ${name ? html`<span class="verso-footer-section">${name}</span>` : ''}
       ${watermark(manifest, 'bottom-left')}
     </div>

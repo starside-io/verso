@@ -14,7 +14,7 @@ const meta: LayoutMeta = {
     {
       name: 'hero',
       description:
-        'The lead tile, about twice the size of the others. One card with the main message.',
+        'The lead tile, about twice the size of the others. One card with the main message; a heading holding a number is set as a large figure.',
       min: 1,
       max: 1,
     },
@@ -28,22 +28,19 @@ const meta: LayoutMeta = {
   example: {
     id: 'bento',
     header: 'Value at stake',
-    title: 'The footprint is the largest lever, and it unlocks the other two',
+    title: 'Closing sites is the largest lever, and it unlocks the other two',
     layout: 'bento',
     slots: {
       hero: [
         {
           type: 'card',
-          header: '$31M a year from 2028',
-          icon: 'chart-donut',
+          header: 'Fewer sites',
+          icon: 'buildings',
           content: [
+            { type: 'heading', level: 1, text: '$22M a year' },
             {
-              type: 'chart',
-              kind: 'donut',
-              categories: ['Fewer sites', 'Automation', 'Carriers'],
-              series: [{ name: 'Annual saving', values: [22, 6, 3] }],
-              unit: '$M',
-              highlight: { category: 'Fewer sites' },
+              type: 'text',
+              text: 'Four leases and their overhead go. Confirmed with finance site by site, and complete once the last hub closes in September 2027.',
             },
           ],
         },
@@ -51,31 +48,40 @@ const meta: LayoutMeta = {
       cells: [
         {
           type: 'card',
-          header: 'Fewer sites',
+          header: 'Automation',
+          icon: 'robot',
           content: [
             {
               type: 'text',
-              text: 'Four leases and their overhead go. Confirmed with finance, site by site.',
+              text: 'Worth **$6M a year**. New lines only pay back in full hubs, so they need the closures first.',
             },
           ],
         },
         {
           type: 'card',
-          header: 'Automation',
+          header: 'Carrier contracts',
+          icon: 'truck',
           content: [
-            { type: 'text', text: 'Pays back only in full hubs, so it needs the closures first.' },
+            {
+              type: 'text',
+              text: 'Worth **$3M a year**. Lanes get shorter and trucks fuller once the network is fixed.',
+            },
           ],
         },
         {
           type: 'card',
-          header: 'Carriers',
+          header: 'Later cut-off',
+          icon: 'clock',
           content: [
-            { type: 'text', text: 'Shorter lanes and fuller trucks, once the network is fixed.' },
+            {
+              type: 'text',
+              text: 'Not in the business case. In two test regions it won new orders within weeks.',
+            },
           ],
         },
       ],
     },
-    source: 'Meridian Parcel cost model, base case (illustrative)',
+    source: 'Meridian Parcel cost model, base case, savings from 2028 (illustrative)',
   },
 }
 
@@ -88,7 +94,7 @@ export const bento = defineLayout({
     return frame(
       'bento',
       slide,
-      html`<div class="verso-tiles verso-bento" data-count="${entries.length}">${entries.map(
+      html`<div class="verso-tiles verso-bento" data-balance data-count="${entries.length}">${entries.map(
         (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
       )}</div>`,
     )

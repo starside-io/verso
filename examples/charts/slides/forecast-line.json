@@ -1,0 +1,81 @@
+{
+  "id": "forecast-line",
+  "header": "Change over time",
+  "title": "Two new plants keep emissions below the limit from 2027",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "line",
+        "categories": [
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2027",
+          "2028"
+        ],
+        "series": [
+          {
+            "name": "With new plants",
+            "values": [
+              88,
+              90,
+              91,
+              93,
+              90,
+              78,
+              70
+            ]
+          },
+          {
+            "name": "Without",
+            "values": [
+              null,
+              null,
+              null,
+              93,
+              95,
+              97,
+              99
+            ]
+          }
+        ],
+        "unit": "kt",
+        "highlight": {
+          "series": "With new plants"
+        },
+        "forecast_from": "2026",
+        "reference_lines": [
+          {
+            "value": 84,
+            "label": "Limit from 2027: 84 kt"
+          }
+        ],
+        "y_axis": {
+          "label": "Emissions a year"
+        }
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "Both plants have to run by December 2026. A delay of one quarter breaks the limit."
+          },
+          {
+            "type": "text",
+            "text": "Without them we would buy certificates for good."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data, 2026 to 2028 modelled"
+}

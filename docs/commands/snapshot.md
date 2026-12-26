@@ -79,7 +79,7 @@ The fill warning is skipped for layouts that are sparse by design:
 
 <!-- generated:fill-exempt:start -->
 
-`big-number`, `callout-banner`, `chapter`, `closing`, `cover`, `hero`, `quote`, `section`, `title-only`
+`agenda`, `big-number`, `callout-banner`, `chapter`, `closing`, `cover`, `hero`, `quote`, `section`, `title-only`
 
 <!-- generated:fill-exempt:end -->
 

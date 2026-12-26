@@ -30,7 +30,9 @@ describe.each(builtInThemes)('$name', (theme) => {
     const subtle = `#${mix(1)}${mix(3)}${mix(5)}`
     expect(contrast(subtle, background!)).toBeGreaterThan(4.5)
     expect(contrast(subtle, surface!)).toBeGreaterThan(4.5)
-    expect(contrast(surface!, background!)).toBeGreaterThan(1.1)
+    // Projectors crush the dark end, so dark tiles have to lift further.
+    const dark = luminance(background!) < 0.18
+    expect(contrast(surface!, background!)).toBeGreaterThan(dark ? 1.25 : 1.1)
   })
 
   it('keeps text legible (WCAG AA) on the page and on cards', () => {

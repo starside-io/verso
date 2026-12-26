@@ -75,6 +75,11 @@ describe('number formatting', () => {
     expect(one({ suffix: '%', decimals: 2 }, 99.95)).toBe('99.95%')
   })
 
+  it('prints cents in full', () => {
+    expect(one('$', 2.5)).toBe('$2.50')
+    expect(one('$M', 2.5)).toBe('$2.5M')
+  })
+
   it('puts the sign before the currency', () => {
     expect(one('$M', -7)).toBe('\u2212$7M')
     expect(makeFormat('$M', [7])(7, { signed: true })).toBe('+$7M')

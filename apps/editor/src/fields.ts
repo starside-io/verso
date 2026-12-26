@@ -49,6 +49,13 @@ export const SLIDE_MORE_FIELDS: FieldDef[] = [
   { path: ['tags'], label: 'Tags', kind: 'list', placeholder: 'pricing, draft' },
   { path: ['omit_from_agenda'], label: 'Leave out of the automatic agenda', kind: 'toggle' },
   {
+    path: ['agenda_current'],
+    label: 'Current topic (agenda slides)',
+    kind: 'text',
+    placeholder: '2',
+    hint: 'Position in the list, or the id of the section. The other topics step back.',
+  },
+  {
     path: ['path_include'],
     label: 'Only in these paths',
     kind: 'paths',

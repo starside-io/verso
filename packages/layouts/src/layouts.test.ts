@@ -137,6 +137,58 @@ describe('roadmap labels', () => {
   })
 })
 
+describe('agenda tracker', () => {
+  const current = (agenda_current?: number | string) =>
+    render(
+      Slide.parse({
+        id: 's',
+        layout: 'agenda',
+        agenda_current,
+        slots: { items: [{ type: 'bullets', items: ['One', 'Two'] }] },
+      }),
+    )
+
+  it('marks one topic by position and ignores a position that does not exist', () => {
+    for (const at of [2, '2']) {
+      expect(current(at)).toMatch(/is-current" aria-current="step"><span>Two/)
+      expect(current(at)).toContain('data-tracking')
+    }
+    for (const at of [undefined, 9, 'gone']) expect(current(at)).not.toContain('data-tracking')
+  })
+
+  it('finds a section of the deck outline by id', () => {
+    const slide = Slide.parse({ id: 's', layout: 'agenda', agenda_current: 'b' })
+    const section = (id: string) => ({ type: 'section' as const, id, title: `Part ${id}` })
+    const { html } = renderDeck({
+      manifest: { ...manifest, slide_order: [section('a'), 's', section('b')] },
+      slides: { s: slide },
+      registry,
+      pathId: 'a',
+    }).slides[0]!
+    expect(html).toMatch(/is-current" aria-current="step"><span>Part b/)
+  })
+})
+
+describe('compare figures', () => {
+  it('keeps a level 1 number as a figure and other headings as the strip', () => {
+    const html = render(
+      Slide.parse({
+        id: 's',
+        layout: 'compare',
+        slots: {
+          left: [
+            { type: 'heading', text: 'Today' },
+            { type: 'heading', level: 1, text: '11 days' },
+          ],
+          right: [{ type: 'heading', level: 1, text: '4 hours' }],
+        },
+      }),
+    )
+    expect(html.match(/verso-compare-header/g)).toHaveLength(1)
+    expect(html.match(/data-figure/g)).toHaveLength(2)
+  })
+})
+
 describe('legacy content rules', () => {
   it('two-col needs an even number of blocks, at least 2', () => {
     expect(messages(legacy('two-col', [text('lonely')]))).toMatch(

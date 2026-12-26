@@ -59,7 +59,7 @@ A one-line title holds roughly 65 characters. Titles balance over two lines when
 | `--space-1` | 8px | | `--grid-gap` | 64px, between columns |
 | `--space-2` | 16px | | `--tile-gap` | 28px, between cards and tiles |
 | `--space-3` | 24px | | `--tile-pad` | 40px, inside cards and tiles |
-| `--space-4` | 32px | | `--row-max` | 148px, tallest a list row grows. Lists under five items get `--row-bonus` more per missing item. |
+| `--space-4` | 32px | | `--row-gap` | 28px between the items of a list, 18px in cards. `--row-max` (118px) caps the rows of a table. |
 | `--space-5` | 48px | | `--measure` | 1320px, longest line of text |
 | `--space-6` | 64px | | `--radius` | 8px, or the theme's `radius` |
 | `--space-7` | 96px | | `--rule`, `--rule-strong` | 1px, 3px |
@@ -74,6 +74,7 @@ Themes declare up to eight roles (see [Themes](./themes.md)). These are derived 
 |-------|---------|
 | `--color-primary`, `--color-secondary`, `--color-accent`, `--color-surface`, `--color-muted`, `--color-classic`, `--color-background`, `--color-foreground` | The roles. Use the brand colors for fills and rules. |
 | `--color-primary-text`, `--color-secondary-text`, `--color-accent-text` | The brand color, darkened or lightened only as far as needed to read as text (4.5:1) on the slide background. |
+| `--color-title` | Titles and headings: `primary-text` on light themes, `foreground` on dark ones, where primary is kept for figures, highlights and rules. Set it in `styles.css` to change it: `.verso-slide { --color-title: var(--color-primary) !important; }`. |
 | `--color-on-primary`, `--color-on-secondary`, `--color-on-accent` | Ink on top of a fill in that color. |
 | `--color-emphasis`, `--color-on-emphasis` | The flooded treatment of covers and bands: `primary` on light themes, `surface` on dark ones. |
 | `--color-subtle` | Secondary text. |
@@ -85,7 +86,7 @@ The renderer counts the words and items on a slide and stamps `data-density`:
 
 | Value | When | Effect |
 |-------|------|--------|
-| `sparse` | up to 40 words and 6 items, no table, chart, code, svg, html or embed | body type 14% larger, spacing 15% wider |
+| `sparse` | up to 65 words and 10 items, no table, chart, code, svg, html or embed | body type 14% larger, spacing 15% wider |
 | `normal` | everything in between | |
 | `dense` | 130 words or more, or 22 items or more | body type 12% smaller, spacing 20% tighter |
 
@@ -104,17 +105,25 @@ It runs in the browser on every navigation and in the build before a PDF or PNG 
 
 Titled layouts share one frame: title zone at the top, content zone below. Inside the content zone:
 
-- Lists stretch, up to `--row-max` per row, with a hairline between rows. Rows are equal, so lists with the same number of items share their rules across columns.
+- Lists never stretch. A row is as tall as its text plus one even gap, so a list reads as one group. What is left over stays at the bottom. Slides with few words, and columns whose lists have at most four points, are set larger instead.
+- Only a list over the full width (`content`, `title-band`) and the `agenda` have hairlines between their rows.
 - A table stretches only when it is content of the whole slide. In a column, a tile or with `density: "compact"` its rows keep the height of their text.
-- Cards and tiles in a row are equally high, and their content starts on one line. `stats` and `kpi-band` line up label, figure and change part by part.
+- Cards and tiles in a row are as high as the fullest one needs, with their content set from the top. `process`, `quad`, `icon-grid`, `swot`, `bento` and short `timeline`s sit slightly above the middle of the space. `stats` and `kpi-band` start on the content line and line up label, figure and change part by part.
 - Charts, embeds and pictures take the space that is left. A chart always spans its column: it is drawn at several heights and the drawing that fits is shown.
 - Headings in a column, and the title of a chart that opens one, are ruled column headers on a shared line.
-- In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar over the full height.
-- Without lists or charts to fill the height, rows of cards form a band at mid height.
+- In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar as tall as the other column. A few lines of text beside a chart without a title sit at its mid height.
 
-A `source` on a chart that ends its column sits on the same line as the `source` of a slide.
+When exactly one chart on a slide has a `source` and the slide has none, that source is printed where the `source` of a slide goes. Several sourced charts keep theirs under each drawing.
 
-`align.vertical: "middle"` or `"bottom"` turns the stretching off and places the content as a block. In `content`, `agenda` and `big-number` the title moves with it.
+`align.vertical: "middle"` or `"bottom"` places the content as a block and stops tables from stretching. In `content`, `agenda` and `big-number` the title moves with it.
+
+## Figures
+
+A heading of up to 16 characters that holds a number ("$31M", "4 of 6", "8 months") is marked `data-figure`, and `--chars` holds its width. `stats`, `kpi-band`, `big-number`, the lead tile of `bento`, and level 1 headings in `compare` and in the narrow column of the one-third layouts set it at poster size, as large as its space allows. A word after the number is set at half size.
+
+## Typographic characters
+
+Rendered text gets curly quotes and apostrophes, a true minus sign before negative numbers, and a non-breaking space between a number and the word it counts. Sources keep plain characters. Code, `svg` and `html` blocks are left alone, and a backslash (`\"`) keeps one straight quote.
 
 ## Cascade layers
 
@@ -135,7 +144,7 @@ A fixed size you write yourself does not shrink with the slide. Prefer tokens, o
 |----------------|-------------------|
 | `.verso-title`, `.verso-kicker` | Title and kicker type |
 | `.verso-flow` | A vertical run of blocks with even spacing |
-| `.verso-fill` | Makes a flow take the height and stretch its lists and cards |
+| `.verso-fill` | Makes a flow take the height and stretch its tables, charts and cards |
 | `.verso-tiles` > `.verso-tile` | Equal tiles. A card inside becomes the tile, so boxes never nest. |
 | `.verso-level` | One row of cells whose parts share their lines. Set `--cells` and `--parts` (the most parts in any cell). |
 | `.verso-cols` > `.verso-col` | Column grid. Set `grid-template-columns` for other proportions. |

@@ -203,69 +203,98 @@
     ],
     "example": {
       "id": "three-col",
-      "header": "Programme structure",
-      "title": "Three workstreams run in parallel, each with one accountable owner",
+      "header": "Pilot results",
+      "title": "On all three measures the pilot line beats sorting by hand",
       "layout": "three-col",
       "slots": {
         "left": [
           {
-            "type": "heading",
-            "level": 3,
-            "text": "Footprint"
+            "type": "chart",
+            "kind": "column",
+            "title": "Sorting cost per parcel",
+            "categories": [
+              "By hand",
+              "Pilot line"
+            ],
+            "series": [
+              {
+                "name": "Cost",
+                "values": [
+                  0.96,
+                  0.79
+                ]
+              }
+            ],
+            "unit": {
+              "prefix": "$",
+              "decimals": 2
+            },
+            "highlight": {
+              "category": "Pilot line"
+            }
           },
           {
             "type": "text",
-            "text": "Exit four leases and fill the hubs that stay open. Worth **$22M a year**."
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Owned by the VP Operations, who signs every closure",
-              "Starts with Dijon, where the lease ends first",
-              "Depends on the works council agreement"
-            ]
+            "text": "One scan replaces three rounds of lifting, and overtime is gone."
           }
         ],
         "center": [
           {
-            "type": "heading",
-            "level": 3,
-            "text": "Automation"
+            "type": "chart",
+            "kind": "column",
+            "title": "Parcels an hour",
+            "categories": [
+              "By hand",
+              "Pilot line"
+            ],
+            "series": [
+              {
+                "name": "Throughput",
+                "values": [
+                  4500,
+                  10800
+                ]
+              }
+            ],
+            "highlight": {
+              "category": "Pilot line"
+            }
           },
           {
             "type": "text",
-            "text": "Install sorting lines in the three hubs that stay open. Worth **$6M a year**."
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Owned by the CTO, with one site lead for each line",
-              "Starts in Lyon, already proven in the pilot",
-              "Depends on power upgrades in Turin and Mainz"
-            ]
+            "text": "Enough to clear the morning queue before the first trucks leave at 04:30."
           }
         ],
         "right": [
           {
-            "type": "heading",
-            "level": 3,
-            "text": "Carriers"
+            "type": "chart",
+            "kind": "column",
+            "title": "Parcels sorted wrongly",
+            "categories": [
+              "By hand",
+              "Pilot line"
+            ],
+            "series": [
+              {
+                "name": "Errors",
+                "values": [
+                  1.9,
+                  0.3
+                ]
+              }
+            ],
+            "unit": "%",
+            "highlight": {
+              "category": "Pilot line"
+            }
           },
           {
             "type": "text",
-            "text": "Tender line-haul again on fewer and fuller lanes. Worth **$3M a year**."
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Owned by the CPO, together with regional planning",
-              "Starts once the final list of lanes is frozen",
-              "Depends on dates the other two streams confirm"
-            ]
+            "text": "What remains are damaged labels, which the next release reads as well."
           }
         ]
       },
-      "source": "Meridian Parcel programme charter; savings from 2028 (illustrative)"
+      "source": "Meridian Parcel operations data, Lyon, weeks 5 to 14 of 2026 (illustrative)"
     }
   },
   {
@@ -461,7 +490,7 @@
     "name": "cover",
     "label": "Cover",
     "category": "Openers / closers",
-    "description": "Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule. Rising columns in tints of the brand color fill the right side, or a picture if you give one.",
+    "description": "Filled opening slide: large title on the left, a kicker above, a byline under a short accent rule. A quiet band down the right edge, or a picture if you give one. The fill is the primary color on light themes and the surface color on dark ones. Cover art with a background of its own should use the same.",
     "whenToUse": "First slide of the deck: what this is, for whom, and when.",
     "avoidWhen": "You are opening a part inside the deck. Use section or chapter.",
     "usesTitle": true,
@@ -518,7 +547,7 @@
     "slots": [
       {
         "name": "body",
-        "description": "One sentence saying what this part answers, optionally after an accent-bar."
+        "description": "One sentence saying what this part answers. An accent rule is drawn above it."
       }
     ],
     "example": {
@@ -545,7 +574,7 @@
     "name": "chapter",
     "label": "Chapter divider",
     "category": "Openers / closers",
-    "description": "Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it.",
+    "description": "Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it. The fill is the primary color on light themes and the surface color on dark ones.",
     "whenToUse": "Separating two to four major parts of a long deck, where each part opens with its own summary.",
     "avoidWhen": "Dividers come every few slides. Use section, which is lighter.",
     "usesTitle": true,
@@ -575,7 +604,7 @@
     "name": "closing",
     "label": "Closing",
     "category": "Openers / closers",
-    "description": "Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, rising columns in tints of the brand color on the right.",
+    "description": "Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, a quiet band down the right edge. The fill is the primary color on light themes and the surface color on dark ones.",
     "whenToUse": "Last slide: thanks, an invitation to discuss, or a single call to action.",
     "avoidWhen": "You need to list several next steps. Use content or process, then close.",
     "usesTitle": true,
@@ -674,8 +703,8 @@
     "name": "agenda",
     "label": "Agenda",
     "category": "Structured",
-    "description": "Numbered list of topics that reflows into two or three columns as it grows.",
-    "whenToUse": "Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles.",
+    "description": "Numbered list of topics that reflows into two or three columns as it grows. Set the slide field `agenda_current` (a position from 1, or the id of a section) to emphasize one topic and dim the rest.",
+    "whenToUse": "Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles. Repeat it between chapters with `agenda_current` as a tracker.",
     "avoidWhen": "The list is an argument, not a running order. Use content.",
     "usesTitle": true,
     "usesHeader": true,
@@ -713,7 +742,7 @@
     "name": "compare",
     "label": "Compare",
     "category": "Structured",
-    "description": "Two equal panels side by side, each with a header strip naming the option; the right strip is the stronger one.",
+    "description": "Two equal panels side by side, each with a header strip naming the option; the left strip is neutral, the right one carries the brand color.",
     "whenToUse": "Judging two alternatives on the same points: before and after, option A and B, us and them.",
     "avoidWhen": "The two sides are not alternatives. Use two-col.",
     "usesTitle": true,
@@ -721,12 +750,12 @@
     "slots": [
       {
         "name": "left",
-        "description": "First option, usually the baseline. Start with a heading (it becomes the header strip), then the points.",
+        "description": "First option, usually the baseline. Start with a heading (it becomes the header strip), then the points. A level 1 heading holding a number (\"11 days\") is set as a poster-size figure.",
         "min": 1
       },
       {
         "name": "right",
-        "description": "Second option, usually the recommended one. Same structure and same order of points.",
+        "description": "Second option, usually the recommended one. Same structure and same order of points, and a figure when the other side has one.",
         "min": 1
       }
     ],
@@ -769,7 +798,7 @@
           },
           {
             "type": "text",
-            "text": "Keeps every site and every lease. Capacity grows where demand has already left."
+            "text": "Adds capacity where demand has already left."
           }
         ],
         "right": [
@@ -805,7 +834,7 @@
           },
           {
             "type": "text",
-            "text": "Puts volume where customers are. The people plan decides whether it succeeds."
+            "text": "Puts capacity where customers are."
           }
         ]
       },
@@ -842,7 +871,7 @@
           },
           {
             "type": "text",
-            "text": "one-off investment, $11M of it in phase one"
+            "text": "invested once, paid back by March 2028"
           },
           {
             "type": "heading",
@@ -851,16 +880,16 @@
           },
           {
             "type": "text",
-            "text": "saved every year from 2028, 14% of logistics cost"
+            "text": "saved every year from 2028 onwards"
           },
           {
             "type": "heading",
             "level": 2,
-            "text": "$24M"
+            "text": "14%"
           },
           {
             "type": "text",
-            "text": "ahead after all costs by the end of 2028, with payback in March"
+            "text": "off the logistics cost of every parcel"
           }
         ]
       },
@@ -908,6 +937,29 @@
           {
             "type": "text",
             "text": "of parcels pass through two hubs before delivery. At the best-run competitor it is 9%."
+          },
+          {
+            "type": "chart",
+            "kind": "bar",
+            "categories": [
+              "Meridian Parcel",
+              "Sector median",
+              "Best in sector"
+            ],
+            "series": [
+              {
+                "name": "Parcels through two hubs",
+                "values": [
+                  37,
+                  21,
+                  9
+                ]
+              }
+            ],
+            "unit": "%",
+            "highlight": {
+              "category": "Meridian Parcel"
+            }
           }
         ]
       },
@@ -918,7 +970,7 @@
     "name": "quote",
     "label": "Quote",
     "category": "Structured",
-    "description": "A pull quote in large type, left aligned at mid height, with its attribution below. With a title, the title takes its usual place and the quote the space under it.",
+    "description": "A pull quote filling the slide, larger the shorter it is, left aligned at mid height with its attribution below. With a title, the title takes its usual place and the quote the space under it.",
     "whenToUse": "A customer, employee or expert says it better than your own claim would.",
     "avoidWhen": "The quote is one of several pieces of evidence. Put a quote block inside another layout.",
     "usesTitle": true,
@@ -958,7 +1010,7 @@
     "name": "timeline",
     "label": "Timeline",
     "category": "Structured",
-    "description": "Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.",
+    "description": "Horizontal line over the full width with a dot per milestone, and under each dot its date and detail in equal columns. From six milestones on they hang above and below the line in turn.",
     "whenToUse": "Dated milestones in order, past or future, with one line of text each.",
     "avoidWhen": "A phase holds a list, a gate or a budget (use roadmap), or the steps have no dates (use process).",
     "usesTitle": true,
@@ -1021,9 +1073,9 @@
     "name": "roadmap",
     "label": "Roadmap (quarters)",
     "category": "Structured",
-    "description": "Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over full-height lanes of deliverables.",
+    "description": "Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over equally tall lanes of deliverables.",
     "whenToUse": "A plan by quarter or phase where every period contains several deliverables.",
-    "avoidWhen": "Every period holds a single event. Use timeline, which sets each date in large type.",
+    "avoidWhen": "Every period holds a single event. Use timeline.",
     "usesTitle": true,
     "usesHeader": true,
     "slots": [
@@ -1116,7 +1168,7 @@
     "name": "q-and-a",
     "label": "Q & A",
     "category": "Structured",
-    "description": "The question in a filled band, its answer in a tinted one below, each led by a large Q or A.",
+    "description": "The question in large type in a filled band, its answer below it on the page, each led by a large Q or A.",
     "whenToUse": "Tackling one objection or frequent question head-on.",
     "avoidWhen": "You have a list of questions. Use two-col, or one slide per question.",
     "usesTitle": true,
@@ -1147,13 +1199,13 @@
         "question": [
           {
             "type": "text",
-            "text": "With three hubs instead of seven, does one outage stop deliveries?"
+            "text": "With only three hubs, does one outage stop deliveries?"
           }
         ],
         "answer": [
           {
             "type": "text",
-            "text": "No. The other two carry at least 73% of the volume, and contracted carriers take the rest for up to ten days."
+            "text": "No. Any two hubs carry at least 73% of the volume, and carriers take the rest."
           }
         ],
         "support": [
@@ -1202,7 +1254,7 @@
     "slots": [
       {
         "name": "left",
-        "description": "Narrow column (one third): a heading and a sentence, or one figure.",
+        "description": "Narrow column (one third): a heading and a sentence, or a figure: a level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       },
       {
@@ -1241,7 +1293,7 @@
                 "width": "36%"
               },
               "Today",
-              "Pause at",
+              "Limit",
               "Then we"
             ],
             "rows": [
@@ -1267,7 +1319,7 @@
                 "**Parcels sorted wrongly**",
                 "1.9%",
                 "2.5%",
-                "Hold the next volume step"
+                "Stop moving volume"
               ]
             ]
           }
@@ -1293,7 +1345,7 @@
       },
       {
         "name": "right",
-        "description": "Narrow column (one third): a takeaway, risk or note.",
+        "description": "Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       }
     ],
@@ -1379,7 +1431,7 @@
       },
       {
         "name": "right",
-        "description": "Narrow column (one third): a takeaway, risk or note.",
+        "description": "Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       }
     ],
@@ -1392,41 +1444,26 @@
       "slots": {
         "left": [
           {
-            "type": "table",
-            "columns": [
+            "type": "chart",
+            "kind": "donut",
+            "categories": [
+              "Move to a hub we keep",
+              "Retire or leave by choice",
+              "Redundancy package"
+            ],
+            "series": [
               {
-                "label": "What happens to the role",
-                "width": "56%"
-              },
-              "Roles",
-              "Share"
+                "name": "Roles affected",
+                "values": [
+                  260,
+                  85,
+                  65
+                ]
+              }
             ],
-            "rows": [
-              [
-                "Moves to Lyon, Turin, Mainz or a delivery team",
-                "260",
-                "63%"
-              ],
-              [
-                "Ends with retirement or voluntary leave",
-                "85",
-                "21%"
-              ],
-              [
-                "Ends with a redundancy package",
-                "65",
-                "16%"
-              ],
-              [
-                "**Total**",
-                "**410**",
-                "**100%**"
-              ]
-            ],
-            "highlight_rows": [
-              0
-            ],
-            "total_row": true
+            "highlight": {
+              "category": "Move to a hub we keep"
+            }
           }
         ],
         "right": [
@@ -1437,7 +1474,7 @@
           }
         ]
       },
-      "source": "Meridian Parcel people plan, April 2026 (illustrative)"
+      "source": "Meridian Parcel people plan, April 2026; 410 roles in total (illustrative)"
     }
   },
   {
@@ -1452,7 +1489,7 @@
     "slots": [
       {
         "name": "left",
-        "description": "Narrow column (one third): a heading and a sentence, or one figure.",
+        "description": "Narrow column (one third): a heading and a sentence, or a figure: a level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       },
       {
@@ -2074,8 +2111,8 @@
             ],
             "annotations": [
               {
-                "category": "3",
-                "text": "Single scan goes live"
+                "category": "7",
+                "text": "Morning queue is gone"
               }
             ]
           }
@@ -2096,7 +2133,7 @@
     "slots": [
       {
         "name": "hero",
-        "description": "The lead tile, about twice the size of the others. One card with the main message.",
+        "description": "The lead tile, about twice the size of the others. One card with the main message; a heading holding a number is set as a large figure.",
         "min": 1,
         "max": 1
       },
@@ -2109,37 +2146,23 @@
     "example": {
       "id": "bento",
       "header": "Value at stake",
-      "title": "The footprint is the largest lever, and it unlocks the other two",
+      "title": "Closing sites is the largest lever, and it unlocks the other two",
       "layout": "bento",
       "slots": {
         "hero": [
           {
             "type": "card",
-            "header": "$31M a year from 2028",
-            "icon": "chart-donut",
+            "header": "Fewer sites",
+            "icon": "buildings",
             "content": [
               {
-                "type": "chart",
-                "kind": "donut",
-                "categories": [
-                  "Fewer sites",
-                  "Automation",
-                  "Carriers"
-                ],
-                "series": [
-                  {
-                    "name": "Annual saving",
-                    "values": [
-                      22,
-                      6,
-                      3
-                    ]
-                  }
-                ],
-                "unit": "$M",
-                "highlight": {
-                  "category": "Fewer sites"
-                }
+                "type": "heading",
+                "level": 1,
+                "text": "$22M a year"
+              },
+              {
+                "type": "text",
+                "text": "Four leases and their overhead go. Confirmed with finance site by site, and complete once the last hub closes in September 2027."
               }
             ]
           }
@@ -2147,37 +2170,40 @@
         "cells": [
           {
             "type": "card",
-            "header": "Fewer sites",
-            "content": [
-              {
-                "type": "text",
-                "text": "Four leases and their overhead go. Confirmed with finance, site by site."
-              }
-            ]
-          },
-          {
-            "type": "card",
             "header": "Automation",
+            "icon": "robot",
             "content": [
               {
                 "type": "text",
-                "text": "Pays back only in full hubs, so it needs the closures first."
+                "text": "Worth **$6M a year**. New lines only pay back in full hubs, so they need the closures first."
               }
             ]
           },
           {
             "type": "card",
-            "header": "Carriers",
+            "header": "Carrier contracts",
+            "icon": "truck",
             "content": [
               {
                 "type": "text",
-                "text": "Shorter lanes and fuller trucks, once the network is fixed."
+                "text": "Worth **$3M a year**. Lanes get shorter and trucks fuller once the network is fixed."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Later cut-off",
+            "icon": "clock",
+            "content": [
+              {
+                "type": "text",
+                "text": "Not in the business case. In two test regions it won new orders within weeks."
               }
             ]
           }
         ]
       },
-      "source": "Meridian Parcel cost model, base case (illustrative)"
+      "source": "Meridian Parcel cost model, base case, savings from 2028 (illustrative)"
     }
   },
   {
@@ -2287,7 +2313,7 @@
     "name": "process",
     "label": "Process (steps)",
     "category": "Flow",
-    "description": "Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.",
+    "description": "Tiles from left to right, each opened by a step number with an arrow to the next, then the action and its detail.",
     "whenToUse": "A sequence where each step leads to the next and the order matters more than the dates.",
     "avoidWhen": "Steps are tied to dates (use timeline), or the items have no order (use icon-grid).",
     "usesTitle": true,
@@ -2425,7 +2451,7 @@
     "name": "callout-banner",
     "label": "Callout banner",
     "category": "Special",
-    "description": "One filled panel across the slide holding a large title and a sentence, at mid height.",
+    "description": "One filled panel across the slide near the top, holding a large title and a sentence.",
     "whenToUse": "A warning, a decision or a deadline the audience must not miss.",
     "avoidWhen": "The message is a claim to remember, not something to act on. Use hero.",
     "usesTitle": true,
@@ -2451,41 +2477,55 @@
         "message": [
           {
             "type": "text",
-            "text": "If we miss the date, the lease renews for five years and $5.9M of the annual saving is gone."
+            "text": "Miss it, and the lease renews for five years. That costs $5.9M a year."
           }
         ],
         "body": [
           {
-            "type": "chart",
-            "kind": "column",
-            "categories": [
-              "Dijon",
-              "Novara",
-              "Ulm",
-              "Grenoble"
-            ],
-            "series": [
+            "type": "table",
+            "density": "compact",
+            "columns": [
               {
-                "name": "Annual saving",
-                "values": [
-                  6.1,
-                  5.9,
-                  5.2,
-                  4.8
-                ]
-              }
+                "label": "Closing site",
+                "width": "28%"
+              },
+              "Notice due",
+              "Lease ends",
+              "Annual saving"
             ],
-            "unit": "$M",
-            "highlight": {
-              "category": "Novara"
-            },
-            "y_axis": {
-              "label": "Annual saving by closing site"
-            }
+            "rows": [
+              [
+                "**Novara**",
+                "30 June 2026",
+                "March 2027",
+                "$5.9M"
+              ],
+              [
+                "Dijon",
+                "31 July 2026",
+                "March 2027",
+                "$6.1M"
+              ],
+              [
+                "Ulm",
+                "31 December 2026",
+                "September 2027",
+                "$5.2M"
+              ],
+              [
+                "Grenoble",
+                "31 December 2026",
+                "September 2027",
+                "$4.8M"
+              ]
+            ],
+            "highlight_rows": [
+              0
+            ]
           }
         ]
       },
-      "source": "Meridian Parcel cost model and lease register (illustrative)"
+      "source": "Meridian Parcel lease register and cost model (illustrative)"
     }
   }
 ]

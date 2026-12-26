@@ -6,41 +6,26 @@
   "slots": {
     "left": [
       {
-        "type": "table",
-        "columns": [
+        "type": "chart",
+        "kind": "donut",
+        "categories": [
+          "Move to a hub we keep",
+          "Retire or leave by choice",
+          "Redundancy package"
+        ],
+        "series": [
           {
-            "label": "What happens to the role",
-            "width": "56%"
-          },
-          "Roles",
-          "Share"
+            "name": "Roles affected",
+            "values": [
+              260,
+              85,
+              65
+            ]
+          }
         ],
-        "rows": [
-          [
-            "Moves to Lyon, Turin, Mainz or a delivery team",
-            "260",
-            "63%"
-          ],
-          [
-            "Ends with retirement or voluntary leave",
-            "85",
-            "21%"
-          ],
-          [
-            "Ends with a redundancy package",
-            "65",
-            "16%"
-          ],
-          [
-            "**Total**",
-            "**410**",
-            "**100%**"
-          ]
-        ],
-        "highlight_rows": [
-          0
-        ],
-        "total_row": true
+        "highlight": {
+          "category": "Move to a hub we keep"
+        }
       }
     ],
     "right": [
@@ -51,5 +36,5 @@
       }
     ]
   },
-  "source": "Meridian Parcel people plan, April 2026 (illustrative)"
+  "source": "Meridian Parcel people plan, April 2026; 410 roles in total (illustrative)"
 }

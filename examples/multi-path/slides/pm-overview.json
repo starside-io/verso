@@ -1,21 +1,21 @@
 {
   "id": "pm-overview",
   "header": "PM only",
-  "title": "Delivery Overview",
+  "title": "Three phases take us from pilot to rollout",
   "layout": "two-col",
   "path_include": ["pm", "full"],
   "content": [
     {
       "type": "bullets",
       "items": [
-        "Milestones and phases",
-        "Risk register",
-        "Resource plan"
+        "The pilot proves the process with one team",
+        "The second phase adds two regions and the data migration",
+        "The rollout follows once support can handle the volume"
       ]
     },
     {
       "type": "text",
-      "text": "What we deliver, when, and the dependencies that gate each step."
+      "text": "Every phase ends with a decision to go on. The data migration is the step the others wait for, so it has the earliest start and the largest reserve."
     }
   ]
 }

@@ -1,37 +1,23 @@
 {
   "id": "bento",
   "header": "Value at stake",
-  "title": "The footprint is the largest lever, and it unlocks the other two",
+  "title": "Closing sites is the largest lever, and it unlocks the other two",
   "layout": "bento",
   "slots": {
     "hero": [
       {
         "type": "card",
-        "header": "$31M a year from 2028",
-        "icon": "chart-donut",
+        "header": "Fewer sites",
+        "icon": "buildings",
         "content": [
           {
-            "type": "chart",
-            "kind": "donut",
-            "categories": [
-              "Fewer sites",
-              "Automation",
-              "Carriers"
-            ],
-            "series": [
-              {
-                "name": "Annual saving",
-                "values": [
-                  22,
-                  6,
-                  3
-                ]
-              }
-            ],
-            "unit": "$M",
-            "highlight": {
-              "category": "Fewer sites"
-            }
+            "type": "heading",
+            "level": 1,
+            "text": "$22M a year"
+          },
+          {
+            "type": "text",
+            "text": "Four leases and their overhead go. Confirmed with finance site by site, and complete once the last hub closes in September 2027."
           }
         ]
       }
@@ -39,35 +25,38 @@
     "cells": [
       {
         "type": "card",
-        "header": "Fewer sites",
-        "content": [
-          {
-            "type": "text",
-            "text": "Four leases and their overhead go. Confirmed with finance, site by site."
-          }
-        ]
-      },
-      {
-        "type": "card",
         "header": "Automation",
+        "icon": "robot",
         "content": [
           {
             "type": "text",
-            "text": "Pays back only in full hubs, so it needs the closures first."
+            "text": "Worth **$6M a year**. New lines only pay back in full hubs, so they need the closures first."
           }
         ]
       },
       {
         "type": "card",
-        "header": "Carriers",
+        "header": "Carrier contracts",
+        "icon": "truck",
         "content": [
           {
             "type": "text",
-            "text": "Shorter lanes and fuller trucks, once the network is fixed."
+            "text": "Worth **$3M a year**. Lanes get shorter and trucks fuller once the network is fixed."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Later cut-off",
+        "icon": "clock",
+        "content": [
+          {
+            "type": "text",
+            "text": "Not in the business case. In two test regions it won new orders within weeks."
           }
         ]
       }
     ]
   },
-  "source": "Meridian Parcel cost model, base case (illustrative)"
+  "source": "Meridian Parcel cost model, base case, savings from 2028 (illustrative)"
 }

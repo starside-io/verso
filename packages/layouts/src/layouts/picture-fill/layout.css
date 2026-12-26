@@ -14,12 +14,17 @@
   flex-direction: column;
   gap: var(--space-3);
   align-items: var(--h-align);
-  padding: 260px var(--margin-x) 88px;
-  background: linear-gradient(to top, rgb(8 12 18 / 0.88), rgb(8 12 18 / 0.62) 50%, transparent);
+  /* Dark by the first line of text however many lines there are: the fade is
+     the padding above it. */
+  --fade: 240px;
+  --scrim: transparent, rgb(8 12 18 / 0.3) calc(var(--fade) * 0.4), rgb(8 12 18 / 0.84)
+    calc(var(--fade) * 0.95), rgb(8 12 18 / 0.94);
+  padding: var(--fade) var(--margin-x) 88px;
+  background: linear-gradient(to bottom, var(--scrim));
 }
 .layout-picture-fill[data-v="top"] .verso-picture-fill-overlay {
-  padding-block: var(--margin-top) 260px;
-  background: linear-gradient(to bottom, rgb(8 12 18 / 0.88), rgb(8 12 18 / 0.62) 50%, transparent);
+  padding-block: var(--margin-top) var(--fade);
+  background: linear-gradient(to top, var(--scrim));
 }
 .layout-picture-fill[data-v="middle"] .verso-picture-fill-overlay {
   flex: 1;

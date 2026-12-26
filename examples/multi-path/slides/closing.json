@@ -1,24 +1,24 @@
 {
   "id": "closing",
   "header": "Closing",
-  "title": "Next Actions",
+  "title": "Each audience leaves with its own next steps",
   "layout": "content",
   "content": [
     {
       "type": "bullets",
       "items": [
-        "Summary of decisions",
-        "Owners and dates",
-        "Where notes live"
+        "Send the summary of decisions by Friday",
+        "Confirm an owner and a date for every action",
+        "Keep the notes in the shared project folder"
       ],
       "path_include": ["pm", "full"]
     },
     {
       "type": "bullets",
       "items": [
-        "Open questions to take back",
-        "Documents to update",
-        "Next interview slots"
+        "Take the open questions back to the process owners",
+        "Update the process map and the glossary",
+        "Book the next round of interviews"
       ],
       "path_include": ["ba", "full"]
     }

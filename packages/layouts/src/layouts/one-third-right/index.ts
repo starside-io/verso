@@ -14,7 +14,12 @@ const meta: LayoutMeta = {
   usesHeader: true,
   slots: [
     { name: 'left', description: 'Wide column (two thirds): the main content.', min: 1 },
-    { name: 'right', description: 'Narrow column (one third): a takeaway, risk or note.', min: 1 },
+    {
+      name: 'right',
+      description:
+        'Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number ("$15M") is set at poster size.',
+      min: 1,
+    },
   ],
   example: {
     id: 'one-third-right',

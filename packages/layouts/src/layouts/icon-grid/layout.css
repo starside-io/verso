@@ -27,8 +27,7 @@
   width: 72px;
   height: 72px;
 }
-/* A single row: a band at mid height, not three towers. */
-.verso-icon-grid:is([data-count="1"], [data-count="2"], [data-count="3"]) {
-  grid-auto-rows: minmax(min-content, calc(500px * var(--fit-scale)));
-  align-content: center;
+/* Glyphs have air inside their box. Shift them onto the edge of the text. */
+.verso-icon-grid .verso-card-icon {
+  margin-left: -7px;
 }

@@ -1,20 +1,20 @@
 {
   "id": "warning",
   "header": "Heads up",
-  "title": "Risk Slide",
+  "title": "One slide can turn red while the rest of the deck stays warm",
   "layout": "content",
   "style_overrides": { "primary": "#C0392B" },
   "content": [
     {
       "type": "text",
-      "text": "This slide overrides the primary color to feel urgent. Theme stays warm everywhere else."
+      "text": "This slide sets its own primary color, so a warning looks like one. The theme is untouched."
     },
     {
       "type": "bullets",
       "items": [
-        "Slide-level override: title turns red",
-        "Block-level override possible too",
-        "Other slides remain unaffected"
+        "The override sits on the slide, and the title, the rules and the bullets follow it",
+        "A single block can take one as well, for a card that has to stand out",
+        "The slides before and after keep the colors of the theme"
       ]
     }
   ],

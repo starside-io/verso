@@ -12,7 +12,12 @@ const meta: LayoutMeta = {
   usesHeader: true,
   slots: [
     { name: 'left', description: 'Wide column (two thirds): the main content.', min: 1 },
-    { name: 'right', description: 'Narrow column (one third): a takeaway, risk or note.', min: 1 },
+    {
+      name: 'right',
+      description:
+        'Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number ("$15M") is set at poster size.',
+      min: 1,
+    },
   ],
   aliasOf: 'one-third-right',
   example: {
@@ -23,16 +28,11 @@ const meta: LayoutMeta = {
     slots: {
       left: [
         {
-          type: 'table',
-          columns: [{ label: 'What happens to the role', width: '56%' }, 'Roles', 'Share'],
-          rows: [
-            ['Moves to Lyon, Turin, Mainz or a delivery team', '260', '63%'],
-            ['Ends with retirement or voluntary leave', '85', '21%'],
-            ['Ends with a redundancy package', '65', '16%'],
-            ['**Total**', '**410**', '**100%**'],
-          ],
-          highlight_rows: [0],
-          total_row: true,
+          type: 'chart',
+          kind: 'donut',
+          categories: ['Move to a hub we keep', 'Retire or leave by choice', 'Redundancy package'],
+          series: [{ name: 'Roles affected', values: [260, 85, 65] }],
+          highlight: { category: 'Move to a hub we keep' },
         },
       ],
       right: [
@@ -43,7 +43,7 @@ const meta: LayoutMeta = {
         },
       ],
     },
-    source: 'Meridian Parcel people plan, April 2026 (illustrative)',
+    source: 'Meridian Parcel people plan, April 2026; 410 roles in total (illustrative)',
   },
 }
 

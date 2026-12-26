@@ -89,7 +89,7 @@ export const iconGrid = defineLayout({
     return frame(
       'icon-grid',
       slide,
-      html`<div class="verso-tiles verso-icon-grid" data-count="${entries.length}">${entries.map(
+      html`<div class="verso-tiles verso-icon-grid" data-balance data-count="${entries.length}">${entries.map(
         (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
       )}</div>`,
     )

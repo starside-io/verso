@@ -25,8 +25,11 @@
   > .verso-text {
   color: var(--color-primary-text);
   font-family: var(--font-heading);
-  /* 100cqi is the row. A figure of eight characters still fits its cell. */
-  font-size: min(var(--fs-headline), calc(20cqi / var(--cells)));
+  /* 100cqi is the row. The longest figure still fits its cell. */
+  font-size: min(
+    var(--fs-headline),
+    calc((100cqi / var(--cells) - 2 * var(--tile-pad) - 28px) / (var(--row-chars) * 0.6))
+  );
   font-weight: var(--fw-heading);
   line-height: 1.1;
   letter-spacing: var(--tracking-figure);
@@ -36,7 +39,7 @@
   font-size: var(--fs-small);
 }
 .verso-kpi-body {
-  --row-max: calc(112px * var(--fit-scale));
+  --fs-body: min(calc(32px * var(--_text)), calc(36px * var(--fit-scale)));
 }
 /* Nothing below but a sentence or two: the figures carry the slide. */
 .verso-content-zone:has(> .verso-kpi-row[data-hero]) {
@@ -56,7 +59,4 @@
 .verso-kpi-row[data-hero] + .verso-kpi-body {
   flex: none;
   --fs-body: var(--fs-lead);
-}
-.verso-kpi-body > .verso-block > .verso-bullets > li {
-  padding-block: calc(10px * var(--_gap));
 }

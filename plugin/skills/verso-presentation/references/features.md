@@ -23,6 +23,7 @@ The slide fields, `source` and the footer belong in every business deck. The res
 | `path_include` | Show the slide only in these paths. See [path-branching.md](path-branching.md). |
 | `path_exclude` | Hide the slide in these paths. |
 | `omit_from_agenda` | `true` keeps the slide out of an automatic agenda. Use it on the cover, the agenda and the closing. |
+| `agenda_current` | Only on `agenda` slides: the topic the talk is at, as a position from 1 or the id of a section. It is emphasized and the others are dimmed, so the agenda can return between chapters. |
 | `transition` | See below. |
 | `style_overrides` | Other colors on this slide. See [themes.md](themes.md). |
 | `align` | `{ "horizontal": "left", "vertical": "top" }`. Layouts have good defaults, leave it out unless a snapshot looks wrong. |

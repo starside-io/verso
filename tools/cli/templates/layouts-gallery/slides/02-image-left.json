@@ -6,8 +6,8 @@
   "content": [
     {
       "type": "image",
-      "src": "https://placehold.co/600x400/1A3C6E/FFFFFF?text=Image",
-      "alt": "Placeholder"
+      "src": "assets/hub-floor.svg",
+      "alt": "Three workers sorting parcels by hand"
     },
     {
       "type": "bullets",

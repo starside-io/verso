@@ -1,70 +1,72 @@
 {
   "id": "line",
-  "header": "Trend",
+  "header": "Change over time",
   "title": "Cloud overtook on-premise in 2023 and is still pulling away",
   "layout": "content",
-  "content": [
-    {
-      "type": "chart",
-      "kind": "line",
-      "categories": [
-        "2019",
-        "2020",
-        "2021",
-        "2022",
-        "2023",
-        "2024",
-        "2025"
-      ],
-      "series": [
-        {
-          "name": "Cloud",
-          "values": [
-            12,
-            19,
-            27,
-            36,
-            45,
-            54,
-            63
-          ]
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "line",
+        "categories": [
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "series": [
+          {
+            "name": "Cloud",
+            "values": [
+              12,
+              19,
+              27,
+              36,
+              45,
+              54,
+              63
+            ]
+          },
+          {
+            "name": "On-premise",
+            "values": [
+              71,
+              64,
+              57,
+              48,
+              39,
+              31,
+              24
+            ]
+          },
+          {
+            "name": "Hybrid",
+            "values": [
+              17,
+              17,
+              16,
+              16,
+              16,
+              15,
+              13
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "series": "Cloud"
         },
-        {
-          "name": "On-premise",
-          "values": [
-            71,
-            64,
-            57,
-            48,
-            39,
-            31,
-            24
-          ]
-        },
-        {
-          "name": "Hybrid",
-          "values": [
-            17,
-            17,
-            16,
-            16,
-            16,
-            15,
-            13
-          ]
-        }
-      ],
-      "unit": "%",
-      "highlight": {
-        "series": "Cloud"
-      },
-      "annotations": [
-        {
-          "category": "2023",
-          "text": "Cloud takes the lead"
-        }
-      ],
-      "source": "Illustrative data"
-    }
-  ]
+        "annotations": [
+          {
+            "category": "2023",
+            "text": "Cloud takes the lead"
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data"
 }

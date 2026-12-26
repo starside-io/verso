@@ -2,7 +2,7 @@
   "id": "rich-table-compact",
   "header": "Table block, compact",
   "title": "Option B wins on time to value at a comparable cost",
-  "layout": "content",
+  "layout": "title-band",
   "content": [
     {
       "type": "table",
@@ -76,5 +76,6 @@
         ]
       ]
     }
-  ]
+  ],
+  "source": "Workshop with the delivery team, five criteria (illustrative)"
 }

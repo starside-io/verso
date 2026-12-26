@@ -5,7 +5,7 @@ const meta: LayoutMeta = {
   label: 'Callout banner',
   category: 'Special',
   description:
-    'One filled panel across the slide holding a large title and a sentence, at mid height.',
+    'One filled panel across the slide near the top, holding a large title and a sentence.',
   whenToUse: 'A warning, a decision or a deadline the audience must not miss.',
   avoidWhen: 'The message is a claim to remember, not something to act on. Use hero.',
   usesTitle: true,
@@ -28,22 +28,30 @@ const meta: LayoutMeta = {
       message: [
         {
           type: 'text',
-          text: 'If we miss the date, the lease renews for five years and $5.9M of the annual saving is gone.',
+          text: 'Miss it, and the lease renews for five years. That costs $5.9M a year.',
         },
       ],
       body: [
         {
-          type: 'chart',
-          kind: 'column',
-          categories: ['Dijon', 'Novara', 'Ulm', 'Grenoble'],
-          series: [{ name: 'Annual saving', values: [6.1, 5.9, 5.2, 4.8] }],
-          unit: '$M',
-          highlight: { category: 'Novara' },
-          y_axis: { label: 'Annual saving by closing site' },
+          type: 'table',
+          density: 'compact',
+          columns: [
+            { label: 'Closing site', width: '28%' },
+            'Notice due',
+            'Lease ends',
+            'Annual saving',
+          ],
+          rows: [
+            ['**Novara**', '30 June 2026', 'March 2027', '$5.9M'],
+            ['Dijon', '31 July 2026', 'March 2027', '$6.1M'],
+            ['Ulm', '31 December 2026', 'September 2027', '$5.2M'],
+            ['Grenoble', '31 December 2026', 'September 2027', '$4.8M'],
+          ],
+          highlight_rows: [0],
         },
       ],
     },
-    source: 'Meridian Parcel cost model and lease register (illustrative)',
+    source: 'Meridian Parcel lease register and cost model (illustrative)',
   },
 }
 
@@ -63,5 +71,7 @@ export const calloutBanner = defineLayout({
         </div>
         ${flow(slot(ctx, 'body'), ctx, 'verso-callout-banner-after')}
       `,
+      // From the top, so that the title keeps its place whatever follows it.
+      { vertical: 'top' },
     ),
 })

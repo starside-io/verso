@@ -67,6 +67,7 @@
   --color-foreground: currentColor;
   --color-primary: currentColor;
   --color-primary-text: currentColor;
+  --color-title: currentColor;
   --color-secondary-text: color-mix(in srgb, currentColor 78%, transparent);
   --color-accent-text: currentColor;
   --color-subtle: color-mix(in srgb, currentColor 82%, transparent);

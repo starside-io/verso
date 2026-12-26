@@ -1,5 +1,6 @@
 /* Two framed panels with a filled header strip each. The right side is the one
-   being argued for by convention, so it carries the stronger color. */
+   being argued for by convention, so it carries the brand color and the baseline
+   stays neutral. */
 .layout-compare .verso-cols {
   gap: calc(var(--tile-gap) * 1.4);
 }
@@ -11,12 +12,14 @@
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--color-surface);
+  container-type: inline-size;
+  --fs-body: calc(34px * var(--_text));
 }
 .verso-compare-header {
   flex: none;
   margin: 0;
   padding: var(--space-3) var(--tile-pad);
-  background: color-mix(in srgb, var(--color-secondary) 24%, var(--color-background));
+  background: color-mix(in srgb, var(--color-foreground) 15%, var(--color-background));
   color: var(--color-foreground);
   font-family: var(--font-heading);
   font-size: var(--fs-h3);
@@ -30,5 +33,20 @@
 .verso-compare-side > .verso-flow {
   flex: 1;
   min-height: 0;
-  padding: var(--space-3) var(--tile-pad);
+  padding: var(--space-4) var(--tile-pad) var(--tile-pad);
+}
+/* A number as level 1 heading: the measure both sides are judged by. */
+.verso-compare-side h1.verso-heading[data-figure] {
+  font-size: min(
+    calc(168px * var(--_type)),
+    calc((100cqi - 2 * var(--tile-pad)) / (var(--chars) * 0.62))
+  );
+  line-height: 1.02;
+  letter-spacing: var(--tracking-figure);
+}
+.verso-compare-left h1.verso-heading[data-figure] {
+  color: var(--color-subtle);
+}
+.verso-compare-right h1.verso-heading[data-figure] {
+  color: var(--color-primary-text);
 }

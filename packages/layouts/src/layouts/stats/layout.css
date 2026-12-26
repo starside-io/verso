@@ -1,7 +1,11 @@
 .verso-stats {
-  flex: 1 1 0;
-  max-height: calc(560px * var(--fit-scale));
+  flex: 0 1 calc(560px * var(--fit-scale));
   --part-gap: var(--space-3);
+  --fs-stat: calc(200px * var(--_type));
+}
+/* Four figures are smaller, and so are their tiles. */
+.verso-stats:has(> :nth-child(4)) {
+  flex-basis: calc(460px * var(--fit-scale));
 }
 .verso-stat,
 .verso-stats > .verso-block > .verso-card[data-variant="soft"] {
@@ -31,7 +35,10 @@
   color: var(--color-primary-text);
   font-family: var(--font-heading);
   /* 100cqi is the row. */
-  font-size: min(calc(var(--fs-figure) * 0.9), calc(18cqi / var(--cells)));
+  font-size: min(
+    var(--fs-stat),
+    calc((100cqi / var(--cells) - 2.2 * var(--tile-pad) - 28px) / (var(--row-chars) * 0.6))
+  );
   font-weight: var(--fw-heading);
   line-height: 1.04;
   letter-spacing: var(--tracking-figure);
@@ -47,11 +54,12 @@
 }
 .verso-stat-label,
 .verso-stats .verso-card {
-  --fs-body: calc(29px * var(--_text));
+  --fs-body: calc(32px * var(--_text));
 }
 /* Five or six cells: two rows. */
-.verso-stats[data-wide] {
-  max-height: none;
+.verso-stats[data-wide]:has(> :nth-child(4)) {
+  flex: 0 1 auto;
+  --fs-stat: calc(110px * var(--_type));
   grid-template-rows: none;
   grid-auto-rows: minmax(min-content, 1fr);
   row-gap: var(--tile-gap);
@@ -62,7 +70,4 @@
   flex-direction: column;
   justify-content: center;
   padding-block: var(--tile-pad);
-}
-.verso-stats[data-wide] .verso-stat-number {
-  font-size: calc(var(--fs-figure) * 0.66);
 }

@@ -2,52 +2,71 @@
   "id": "grouped-column",
   "header": "Comparison",
   "title": "Mobile overtook desktop in every market except Germany",
-  "layout": "content",
-  "content": [
-    {
-      "type": "chart",
-      "kind": "column",
-      "categories": [
-        "United States",
-        "United Kingdom",
-        "Germany",
-        "France",
-        "Japan"
-      ],
-      "series": [
-        {
-          "name": "Desktop",
-          "values": [
-            41,
-            38,
-            52,
-            37,
-            29
-          ]
-        },
-        {
-          "name": "Mobile",
-          "values": [
-            53,
-            55,
-            43,
-            57,
-            64
-          ]
-        },
-        {
-          "name": "Tablet",
-          "values": [
-            6,
-            7,
-            5,
-            6,
-            7
-          ]
-        }
-      ],
-      "unit": "%",
-      "source": "Illustrative data"
-    }
-  ]
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "United States",
+          "United Kingdom",
+          "Germany",
+          "France",
+          "Japan"
+        ],
+        "series": [
+          {
+            "name": "Desktop",
+            "values": [
+              41,
+              38,
+              52,
+              37,
+              29
+            ]
+          },
+          {
+            "name": "Mobile",
+            "values": [
+              53,
+              55,
+              43,
+              57,
+              64
+            ]
+          },
+          {
+            "name": "Tablet",
+            "values": [
+              6,
+              7,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "unit": "%"
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "Germans still book travel at a desk, so the desktop site stays first there."
+          },
+          {
+            "type": "text",
+            "text": "Everywhere else the phone sets the design."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data"
 }

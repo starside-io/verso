@@ -14,8 +14,8 @@
     },
     {
       "type": "image",
-      "src": "https://placehold.co/600x400/FFA94D/1B1F24?text=Verso",
-      "alt": "Verso placeholder"
+      "src": "assets/layout.svg",
+      "alt": "A slide split in two, text on the left and a picture on the right"
     }
   ]
 }

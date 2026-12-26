@@ -77,7 +77,9 @@ export const makeFormat = (unit: ChartUnit | undefined, values: readonly number[
   const max = Math.max(0, ...values.map(Math.abs))
   const scaled = MAGNITUDE.test(suffix)
   const useCompact = decimals === undefined && max >= 10_000 && !scaled
-  const digits = decimals ?? decimalsFor(values)
+  const auto = decimalsFor(values)
+  // Money without a magnitude has cents or none: "$2.50", never "$2.5".
+  const digits = decimals ?? (auto === 1 && CURRENCY.test(prefix) && !suffix ? 2 : auto)
   return (value, opts) => {
     const abs = Math.abs(value)
     if (abs === 0) return `${prefix}0${scaled ? suffix.replace(MAGNITUDE, '') : suffix}`

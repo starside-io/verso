@@ -2,37 +2,56 @@
   "id": "bar",
   "header": "Comparison",
   "title": "Onboarding drives more churn than price and support combined",
-  "layout": "content",
-  "content": [
-    {
-      "type": "chart",
-      "kind": "bar",
-      "categories": [
-        "Slow or confusing onboarding",
-        "Missing integrations with existing tools",
-        "Price increase at renewal",
-        "Support response time",
-        "Champion left the company",
-        "Other"
-      ],
-      "series": [
-        {
-          "name": "Share of churned accounts",
-          "values": [
-            38,
-            21,
-            17,
-            11,
-            8,
-            5
-          ]
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "bar",
+        "categories": [
+          "Slow or confusing onboarding",
+          "Missing integrations with existing tools",
+          "Price increase at renewal",
+          "Support response time",
+          "Champion left the company",
+          "Other"
+        ],
+        "series": [
+          {
+            "name": "Share of churned accounts",
+            "values": [
+              38,
+              21,
+              17,
+              11,
+              8,
+              5
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "category": "Slow or confusing onboarding"
         }
-      ],
-      "unit": "%",
-      "highlight": {
-        "category": "Slow or confusing onboarding"
-      },
-      "source": "Illustrative data, exit survey of 412 accounts"
-    }
-  ]
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "A customer who is live within two weeks almost never leaves in the first year."
+          },
+          {
+            "type": "text",
+            "text": "Price comes third. A discount would treat the wrong problem."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data, exit survey of 412 accounts"
 }
