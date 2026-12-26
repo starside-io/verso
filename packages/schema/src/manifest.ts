@@ -41,6 +41,8 @@ export const Watermark = z.object({
 export type Watermark = z.infer<typeof Watermark>
 
 export const Manifest = z.object({
+  // Editor hint only: points at the JSON Schema so editors can autocomplete.
+  $schema: z.string().optional(),
   title: z.string(),
   theme: ThemeRef.default('verso-slate'),
   paths: z.record(z.string(), PathDef).default({}),

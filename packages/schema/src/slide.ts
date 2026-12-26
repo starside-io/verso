@@ -71,6 +71,8 @@ export const layoutRequirements: Record<
 }
 
 const BaseSlide = z.object({
+  // Editor hint only: points at the JSON Schema so editors can autocomplete.
+  $schema: z.string().optional(),
   id: z.string().min(1),
   header: z.string().optional(),
   title: z.string().optional(),

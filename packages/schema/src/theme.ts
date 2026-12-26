@@ -13,6 +13,8 @@ export const ThemeColors = z.object({
 export type ThemeColors = z.infer<typeof ThemeColors>
 
 export const Theme = z.object({
+  // Editor hint only: points at the JSON Schema so editors can autocomplete.
+  $schema: z.string().optional(),
   name: z.string().min(1),
   colors: ThemeColors,
 })
