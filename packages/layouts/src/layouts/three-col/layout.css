@@ -1,5 +1,6 @@
 .layout-three-col {
   --row-max: calc(132px * var(--fit-scale));
+  --row-bonus: calc(20px * var(--fit-scale));
   --grid-gap: calc(56px * var(--fit-scale));
 }
 .layout-three-col .verso-cols {

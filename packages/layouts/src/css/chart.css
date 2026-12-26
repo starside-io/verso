@@ -1,18 +1,66 @@
 /* ===== Chart block =====
-   Each chart is drawn at several type scales (viewBox widths) and the container
-   query shows the one whose text lands nearest its intended size. */
+   Each chart carries one drawing per width and height of the space it may land
+   in, and container queries show the one that fits. In a flow that fills its
+   column the plot is a size container and the chart takes the height it gets.
+   Anywhere else only the width is known, and the middle height is shown. */
 .verso-chart {
   display: flex;
   flex-direction: column;
   width: 100%;
   min-height: 0;
   margin: 0;
-  container-type: inline-size;
   text-align: left;
+}
+.verso-chart-plot {
+  width: 100%;
+  min-height: 0;
+  container: chart / inline-size;
 }
 .verso-block[data-block="chart"] {
   align-self: stretch;
   width: 100%;
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel) > .verso-block[data-block="chart"] {
+  display: flex;
+  /* Outgrows every list it shares a column with. */
+  flex: 100 1 0;
+  flex-direction: column;
+  min-height: calc(300px * var(--fit-scale, 1));
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart,
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart
+  > .verso-chart-plot {
+  flex: 1 1 0;
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart
+  > .verso-chart-plot {
+  container-type: size;
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart
+  > .verso-chart-plot
+  > .verso-chart-svg {
+  height: 100%;
+}
+/* An explicit aspect: as wide as the height allows, so that the drawing is
+   picked by the width it really gets. */
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart[data-aspect] {
+  container-type: size;
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart[data-aspect]
+  > .verso-chart-plot {
+  width: min(100cqw, calc(1cqh * var(--ratio)));
 }
 .verso-chart-title {
   flex: none;
@@ -25,39 +73,12 @@
   display: none;
   width: 100%;
   height: auto;
-  min-height: 0;
-  /* Caps are relative to the container: a chart never gets taller than its
-     drawing needs, and shrinks when the slide has less room than that. */
-  max-height: 85cqi;
   overflow: visible;
   /* No native tooltip from <title> while presenting. */
   pointer-events: none;
 }
-.verso-chart-svg[data-variant="sm"] {
-  display: block;
-}
-@container (min-width: 900px) {
-  .verso-chart-svg {
-    max-height: 62cqi;
-  }
-  .verso-chart-svg[data-variant="sm"] {
-    display: none;
-  }
-  .verso-chart-svg[data-variant="md"] {
-    display: block;
-  }
-}
-@container (min-width: 1280px) {
-  .verso-chart-svg {
-    max-height: 42cqi;
-  }
-  .verso-chart-svg[data-variant="md"] {
-    display: none;
-  }
-  .verso-chart-svg[data-variant="lg"] {
-    display: block;
-  }
-}
+/* Which drawing shows is decided by container queries that scripts/build-css.ts
+   appends, from the sizes in packages/runtime/src/components/chart/drawings.ts. */
 .verso-chart-source {
   flex: none;
   margin: var(--space-2) 0 0;

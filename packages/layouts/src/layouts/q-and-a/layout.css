@@ -21,6 +21,14 @@
 .verso-qa-answer {
   --fs-body: var(--fs-lead);
 }
+/* No supporting points: question and answer take the slide. */
+.verso-qa:not(:has(> .verso-qa-support)) {
+  max-height: calc(600px * var(--fit-scale));
+  --fs-lead: calc(40px * var(--_text));
+}
+.verso-qa:not(:has(> .verso-qa-support)) > .verso-qa-row {
+  flex: 1 1 auto;
+}
 .verso-qa-marker {
   font-family: var(--font-heading);
   font-size: calc(76px * var(--_type));
@@ -39,5 +47,5 @@
 }
 .verso-qa-support {
   padding-left: calc(128px + var(--tile-pad));
-  --row-max: calc(92px * var(--fit-scale));
+  --row-max: calc(124px * var(--fit-scale));
 }

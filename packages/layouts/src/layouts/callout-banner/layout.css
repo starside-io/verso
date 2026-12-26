@@ -18,7 +18,6 @@
   margin: 0;
 }
 .verso-callout-banner-title {
-  max-width: 1500px;
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--fs-headline);

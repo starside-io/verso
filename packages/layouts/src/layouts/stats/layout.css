@@ -1,66 +1,68 @@
 .verso-stats {
   flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(min-content, calc(540px * var(--fit-scale)));
-  align-content: var(--v-align, center);
-  gap: var(--tile-gap);
+  max-height: calc(560px * var(--fit-scale));
+  --part-gap: var(--space-3);
 }
-.verso-stats:is([data-count="5"], [data-count="6"]) {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: none;
-  grid-auto-rows: 1fr;
-  align-content: stretch;
-}
-.verso-stat {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-3);
-  min-width: 0;
-  container-type: inline-size;
-  padding: var(--tile-pad) calc(var(--tile-pad) * 1.2);
+.verso-stat,
+.verso-stats > .verso-block > .verso-card[data-variant="soft"] {
+  padding-inline: calc(var(--tile-pad) * 1.1);
   border-top: 8px solid var(--color-primary);
+  border-radius: 0;
   background: var(--color-surface);
 }
-.verso-stat-number {
+.verso-stats > .verso-block > .verso-card[data-variant="soft"]:not([data-tone="surface"]) {
+  border-color: var(--tone);
+}
+/* A short accent stroke under the figure, the one thing to read first. */
+.verso-stat-number::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: var(--space-3);
+  background: var(--color-accent);
+}
+.verso-stat-number,
+.verso-stats
+  > .verso-block
+  > .verso-card
+  > .verso-block[data-block="heading"]:not(.verso-block[data-block="heading"] ~ *)
+  > .verso-heading {
   color: var(--color-primary-text);
   font-family: var(--font-heading);
-  font-size: var(--fs-figure);
+  /* 100cqi is the row. */
+  font-size: min(calc(var(--fs-figure) * 0.9), calc(18cqi / var(--cells)));
   font-weight: var(--fw-heading);
-  line-height: 1;
-  letter-spacing: -0.045em;
+  line-height: 1.04;
+  letter-spacing: var(--tracking-figure);
   font-variant-numeric: lining-nums;
   white-space: nowrap;
 }
-.verso-stats[data-count="3"] .verso-stat-number {
-  font-size: min(calc(var(--fs-figure) * 0.84), 24cqi);
+/* A change or target after the figure never competes with it. */
+.verso-stats .verso-block[data-block="heading"] ~ .verso-block > .verso-heading {
+  font-size: var(--fs-h3);
 }
-.verso-stats:is([data-count="4"], [data-count="5"], [data-count="6"]) .verso-stat-number {
-  font-size: min(calc(var(--fs-figure) * 0.62), 24cqi);
+.verso-stats .verso-card {
+  --part-gap: var(--space-2);
 }
-.verso-stat-label {
-  --fs-body: calc(28px * var(--_text));
+.verso-stat-label,
+.verso-stats .verso-card {
+  --fs-body: calc(29px * var(--_text));
 }
-/* A card is its own cell. Its heading becomes the figure. */
-.verso-stat:has(> .verso-flow > .verso-block > .verso-card) {
-  padding: 0;
-  border: 0;
-  background: none;
+/* Five or six cells: two rows. */
+.verso-stats[data-wide] {
+  max-height: none;
+  grid-template-rows: none;
+  grid-auto-rows: minmax(min-content, 1fr);
+  row-gap: var(--tile-gap);
 }
-.verso-stat > .verso-flow:has(> .verso-block > .verso-card),
-.verso-stat > .verso-flow > .verso-block:has(> .verso-card) {
-  flex: 1;
-}
-.verso-stat .verso-card {
-  flex: 1;
+.verso-stats[data-wide] > * {
+  grid-row: auto;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
+  padding-block: var(--tile-pad);
 }
-.verso-stat .verso-card .verso-heading {
-  font-size: calc(var(--fs-figure) * 0.62);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+.verso-stats[data-wide] .verso-stat-number {
+  font-size: calc(var(--fs-figure) * 0.66);
 }

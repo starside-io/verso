@@ -55,5 +55,5 @@ export const twoThirdsRight = defineLayout({
     minBlocks: 2,
     multipleOf: 2,
   },
-  render: (slide, ctx) => renderAsymmetric('two-thirds-right', slide, ctx),
+  render: (slide, ctx) => renderAsymmetric('two-thirds-right', slide, ctx, 'left'),
 })

@@ -1,5 +1,21 @@
-import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { type HeadingGroup, allInto, flow, frame, groupByHeading, slot } from '../../shared.js'
+import {
+  type LayoutMeta,
+  type SlotBlock,
+  defineLayout,
+  html,
+  inline,
+  raw,
+} from '@starside-io/verso-runtime'
+import {
+  type HeadingGroup,
+  allInto,
+  flow,
+  frame,
+  groupByHeading,
+  partCount,
+  renderBlock,
+  slot,
+} from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Stats',
@@ -47,18 +63,23 @@ export const stats = defineLayout({
     const cells: HeadingGroup[] = hasContainers
       ? entries.map((entry) => ({ body: [entry] }))
       : groupByHeading(entries)
+    // Five or six cells take two rows.
+    const wide = cells.length > 4
+    const parts = hasContainers ? Math.max(1, ...entries.map(({ block }) => partCount(block))) : 2
     return frame(
       'stats',
       slide,
       html`
-        <div class="verso-stats" data-count="${cells.length}">
-          ${cells.map(
-            (g) => html`
-              <div class="verso-stat">
-                ${g.heading ? html`<div class="verso-stat-number">${inline(g.heading.text)}</div>` : ''}
-                ${flow(g.body, ctx, 'verso-stat-label')}
-              </div>
-            `,
+        <div class="verso-stats verso-level"${wide ? raw(' data-wide') : ''} style="--cells:${wide ? 3 : cells.length};--parts:${parts}">
+          ${cells.map((g, i) =>
+            hasContainers
+              ? renderBlock(entries[i] as SlotBlock, ctx)
+              : html`
+                <div class="verso-stat">
+                  ${g.heading ? html`<div class="verso-stat-number">${inline(g.heading.text)}</div>` : ''}
+                  ${flow(g.body, ctx, 'verso-stat-label')}
+                </div>
+              `,
           )}
         </div>
       `,

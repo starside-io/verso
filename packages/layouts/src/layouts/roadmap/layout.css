@@ -1,47 +1,64 @@
-/* Periods as an arrow running left to right, deliverables beneath. */
+/* Periods as an arrow running left to right, a lane of deliverables beneath. */
 .verso-roadmap {
   flex: 1 1 0;
+  min-height: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: calc(var(--tile-gap) * 0.7);
+  gap: calc(var(--tile-gap) * 0.5);
   text-align: left;
 }
 .verso-roadmap-col {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--tile-gap) * 0.7);
   min-width: 0;
-  --row-max: calc(132px * var(--fit-scale));
+  min-height: 0;
 }
 .verso-roadmap-label {
   flex: none;
-  padding: calc(20px * var(--_gap)) 48px;
+  margin: 0;
+  padding: calc(22px * var(--_gap)) 52px;
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-family: var(--font-heading);
-  font-size: var(--fs-h3);
+  font-size: calc(36px * var(--_type));
   font-weight: var(--fw-heading);
   line-height: 1.2;
-  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%, 26px 50%);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%, 28px 50%);
 }
 .verso-roadmap-col:first-child > .verso-roadmap-label {
-  padding-left: var(--space-4);
-  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%);
+  padding-left: calc(var(--tile-pad) * 0.8);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%);
 }
-.verso-roadmap-body,
-.verso-roadmap-body > .verso-block {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-.verso-roadmap-body > .verso-block > .verso-card {
-  flex: 1;
-  --row-max: calc(140px * var(--fit-scale));
-}
-.verso-roadmap-body > .verso-block:not(:has(> .verso-card, > .verso-panel)) {
+.verso-roadmap-body {
+  margin-top: calc(var(--tile-gap) * 0.5);
   padding: calc(var(--tile-pad) * 0.8);
-  border-radius: var(--radius);
   background: var(--color-surface);
+  --fs-h3: calc(35px * var(--_type));
+  /* A lane holds few words however many the slide counts. */
+  --fs-body: calc(29px * var(--_type));
+  min-height: 0;
+  --row-max: calc(150px * var(--fit-scale));
+  --row-bonus: calc(16px * var(--fit-scale));
+}
+.verso-roadmap-body .verso-card,
+.verso-roadmap-body .verso-panel {
+  gap: var(--space-3);
+  --fs-body: calc(29px * var(--_type));
+  --row-max: calc(150px * var(--fit-scale));
+  --row-bonus: calc(16px * var(--fit-scale));
+}
+/* The lane already is the box. */
+.verso-roadmap-body :is(.verso-card, .verso-panel)[data-variant="soft"] {
+  padding: 0;
+  background: none;
+}
+/* The theme of the period, ruled off from its deliverables. */
+.verso-roadmap-body :is(.verso-block[data-block="heading"]:first-child, .verso-card-header) {
+  padding-bottom: calc(16px * var(--_gap));
+  border-bottom: 2px solid var(--color-primary);
+}
+.verso-roadmap[data-count="5"],
+.verso-roadmap[data-count="6"] {
+  --tile-pad: calc(30px * var(--_gap));
 }

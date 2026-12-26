@@ -1,11 +1,11 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { flow, frame, renderAll, slot } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, raw } from '@starside-io/verso-runtime'
+import { flow, frame, partCount, renderAll, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'KPI band',
   category: 'Grids',
   description:
-    'Row of metric cards across the top with explanatory content filling the space below.',
+    'Row of metric cards across the top with explanatory content filling the space below. With no more than a sentence below, the figures grow and take the middle of the slide.',
   whenToUse: 'A performance review where the figures need a short reading of what moved them.',
   avoidWhen: 'The numbers speak for themselves. Use stats.',
   usesTitle: true,
@@ -19,7 +19,8 @@ const meta: LayoutMeta = {
     },
     {
       name: 'body',
-      description: 'What drove the numbers: a heading and a bullets block.',
+      description:
+        'What drove the numbers: a heading and a bullets block, a chart, or a single sentence.',
     },
   ],
   example: {
@@ -92,12 +93,16 @@ export const kpiBand = defineLayout({
   },
   render: (slide, ctx) => {
     const kpis = slot(ctx, 'kpis')
+    const body = slot(ctx, 'body')
+    const parts = Math.max(1, ...kpis.map(({ block }) => partCount(block)))
+    // With only a sentence or two below, the figures carry the slide.
+    const hero = body.every(({ block }) => ['text', 'heading', 'callout'].includes(block.type))
     return frame(
       'kpi-band',
       slide,
       html`
-        <div class="verso-kpi-row" data-count="${kpis.length}">${renderAll(kpis, ctx)}</div>
-        ${flow(slot(ctx, 'body'), ctx, 'verso-kpi-body verso-fill')}
+        <div class="verso-kpi-row verso-level" style="--cells:${kpis.length};--parts:${parts}"${hero ? raw(' data-hero') : ''}>${renderAll(kpis, ctx)}</div>
+        ${flow(body, ctx, 'verso-kpi-body verso-fill')}
       `,
     )
   },

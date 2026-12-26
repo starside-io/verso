@@ -16,6 +16,24 @@
   padding-top: var(--space-2);
   border-top: var(--rule-strong) solid var(--color-primary);
 }
+/* A chart needs more of the height than words do. */
+.verso-rows:has(> .verso-row:last-child .verso-chart):not(
+    :has(> .verso-row:first-child .verso-chart)
+  ) {
+  grid-template-rows: minmax(min-content, 2fr) minmax(0, 3fr);
+}
+.verso-rows:has(> .verso-row:first-child .verso-chart):not(
+    :has(> .verso-row:last-child .verso-chart)
+  ) {
+  grid-template-rows: minmax(0, 3fr) minmax(min-content, 2fr);
+}
+/* A box needs no rule above it. */
+.verso-row:has(
+    > .verso-flow:only-child > .verso-block:only-child > :is(.verso-card, .verso-panel)
+  ) {
+  padding: 0;
+  border: 0;
+}
 .verso-row-label {
   flex: none;
   width: 420px;
@@ -25,6 +43,14 @@
 .verso-row > .verso-flow {
   flex: 1;
 }
-.verso-row > .verso-flow > .verso-block:first-child:not([data-block="bullets"]) {
+.verso-row > .verso-flow > .verso-block:first-child:not([data-block="card"], [data-block="panel"]) {
   padding-top: var(--space-2);
+}
+.verso-row > .verso-flow > .verso-block:only-child > .verso-callout {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.verso-row > .verso-flow > .verso-block[data-block="callout"]:only-child {
+  flex: 1;
 }

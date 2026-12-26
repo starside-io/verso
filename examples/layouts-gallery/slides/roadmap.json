@@ -7,7 +7,6 @@
     "columns": [
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           {
             "type": "heading",
@@ -26,7 +25,6 @@
       },
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           {
             "type": "heading",
@@ -45,7 +43,6 @@
       },
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           {
             "type": "heading",
@@ -64,7 +61,6 @@
       },
       {
         "type": "card",
-        "tone": "primary",
         "content": [
           {
             "type": "heading",

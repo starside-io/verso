@@ -114,6 +114,29 @@ describe('slot rendering', () => {
   })
 })
 
+describe('roadmap labels', () => {
+  const render4 = (columns: ContentBlock[]) =>
+    render(Slide.parse({ id: 's', layout: 'roadmap', slots: { columns } }))
+  const labels = (html: string) =>
+    [...html.matchAll(/verso-roadmap-label">([^<]*)</g)].map((m) => m[1])
+
+  it('numbers quarters when the periods are not named', () => {
+    expect(labels(render4([text('a'), text('b')]))).toEqual(['Q1', 'Q2'])
+  })
+
+  it('takes a heading as the name of its period and prints it once', () => {
+    const html = render4([
+      { type: 'heading', text: 'H1 2027' },
+      text('a'),
+      text('b'),
+      { type: 'heading', text: 'H2 2027' },
+      text('c'),
+    ])
+    expect(labels(html)).toEqual(['H1 2027', 'H2 2027'])
+    expect(html.match(/H1 2027/g)).toHaveLength(1)
+  })
+})
+
 describe('legacy content rules', () => {
   it('two-col needs an even number of blocks, at least 2', () => {
     expect(messages(legacy('two-col', [text('lonely')]))).toMatch(

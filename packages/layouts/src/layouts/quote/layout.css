@@ -1,8 +1,7 @@
 .layout-quote {
   align-items: stretch;
 }
-.layout-quote > .verso-kicker,
-.layout-quote > .verso-title {
+.layout-quote > .verso-kicker {
   align-self: var(--h-align);
 }
 .verso-pullquote {
@@ -14,7 +13,7 @@
   content: "\201C";
   display: block;
   height: 0.62em;
-  margin: var(--space-4) 0 0 -0.06em;
+  margin: 0 0 0 -0.06em;
   color: var(--color-accent);
   font-family: var(--font-heading);
   font-size: calc(200px * var(--_type));
@@ -38,6 +37,14 @@
   font-size: var(--fs-lead);
   font-style: normal;
 }
-.layout-quote > .verso-flow {
+.verso-pullquote + .verso-flow {
   margin-top: var(--space-4);
+}
+.layout-quote > .verso-kicker + .verso-pullquote {
+  margin-top: var(--space-4);
+}
+/* Under a title the quote is evidence, set in the text color. */
+.layout-quote > .verso-content-zone .verso-pullquote p {
+  color: var(--color-foreground);
+  font-size: calc(60px * var(--_type));
 }

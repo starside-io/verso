@@ -87,19 +87,56 @@
   align-items: var(--h-align, flex-start);
 }
 
+/* Ornament of the first and last slide: rising columns in tints of the ink, the
+   tallest capped in the accent color. */
+.verso-skyline {
+  position: absolute;
+  top: calc(-1 * var(--margin-top));
+  right: calc(-1 * var(--margin-x));
+  bottom: calc(-1 * var(--margin-bottom));
+  width: 480px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+}
+.verso-skyline > i {
+  height: 34%;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.verso-skyline > i:nth-child(2) {
+  height: 60%;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.verso-skyline > i:nth-child(3) {
+  height: 86%;
+  border-top: 14px solid var(--color-accent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+[data-h="center"] > .verso-skyline,
+[data-h="right"] > .verso-skyline {
+  opacity: 0.6;
+}
+
 /* ----- Filling the height -----
-   A .verso-fill flow takes the whole content area. Lists and tables in it claim
-   up to --row-max per row and split what they get evenly, with a rule between
-   rows, so three points read as three rows instead of a clump at the top. */
+   A .verso-fill flow takes the whole content area. Its lists grow into the space
+   that is left, up to --row-max per row, with a rule between rows, so three
+   points read as three rows instead of a clump at the top. Their base size stays
+   the size of the text: nothing here can push other content out. */
 .verso-fill {
   flex: 1 1 auto;
   justify-content: var(--v-align, flex-start);
 }
-.verso-content-zone > .verso-fill {
+:is(.verso-content-zone, .verso-col) > .verso-fill {
   min-height: 0;
 }
 .verso-fill > .verso-block:is([data-block="bullets"], [data-block="table"]) {
-  flex: 0 1 calc(var(--items) * var(--row-max));
+  flex: var(--items) 1 auto;
+  min-height: fit-content;
+  /* Short lists take taller rows, so three points hold a slide as well as five. */
+  max-height: calc(
+    var(--items) *
+    (var(--row-max) + max(0, 5 - var(--items)) * var(--row-bonus, 0px))
+  );
 }
 .verso-fill > .verso-block > .verso-bullets {
   flex: 1;
@@ -108,7 +145,9 @@
   max-width: none;
 }
 .verso-fill > .verso-block > .verso-bullets > li {
-  flex: 1 1 auto;
+  /* Equal rows, unless one of them needs more. */
+  flex: 1 1 0;
+  min-height: fit-content;
   padding-block: calc(14px * var(--_gap));
 }
 .verso-fill > .verso-block > .verso-bullets > li:not(.verso-bullet-with-icon) {
@@ -122,6 +161,7 @@
   .verso-fill
   > .verso-block:is([data-block="bullets"], [data-block="table"]) {
   flex: 0 1 auto;
+  max-height: none;
 }
 :is([data-h-content="center"], [data-h-content="right"])
   .verso-fill
@@ -129,20 +169,30 @@
   > .verso-bullets {
   width: auto;
 }
-.verso-fill > .verso-block > .verso-table {
+/* A table on its own may use the height of the slide. In a column, a card or a
+   compact setting the rows keep the height of their text. */
+.verso-content-zone > .verso-fill > .verso-block[data-block="table"] {
+  --row-max: calc(118px * var(--fit-scale));
+}
+.verso-content-zone > .verso-fill > .verso-block > .verso-table {
   flex: 1;
+}
+:is(.verso-col, .verso-row, .verso-tile, .verso-card, .verso-panel, .verso-compare-side)
+  .verso-block[data-block="table"],
+.verso-fill > .verso-block[data-block="table"]:has(> [data-density="compact"]) {
+  flex: none;
+  max-height: none;
+}
+:is(.verso-col, .verso-row, .verso-tile, .verso-card, .verso-panel, .verso-compare-side)
+  .verso-table:not([data-density="compact"]) {
+  --table-pad-y: 0.8em;
 }
 
-/* Charts, pictures and embeds take the space that is left, at least a third. */
-.verso-fill > .verso-block:is([data-block="chart"], [data-block="embed"]) {
-  flex: 1 1 0;
+/* Pictures and embeds take the space that is left, at least a third (charts too,
+   see chart.css). */
+.verso-fill > .verso-block[data-block="embed"] {
+  flex: 100 1 0;
   min-height: 300px;
-}
-.verso-fill > .verso-block > .verso-chart {
-  flex: 1;
-}
-.verso-fill > .verso-block > .verso-chart > .verso-chart-svg {
-  flex: 0 1 auto;
 }
 .verso-fill > .verso-block[data-block="embed"] {
   container-type: size;
@@ -157,6 +207,11 @@
 }
 .verso-fill > .verso-block[data-block="image"] {
   flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* A drawing keeps its proportions and gives way when the height runs out. */
+.verso-fill > .verso-block[data-block="svg"] {
   min-height: 0;
 }
 
@@ -175,6 +230,52 @@
   --fs-body: calc(30px * var(--_text));
   --fs-h3: var(--fs-h2);
 }
+/* A row of cards holding a few lines each: a band at mid height, not towers. */
+.verso-cols[data-band] {
+  grid-template-rows: minmax(min-content, calc(480px * var(--fit-scale)));
+  align-content: center;
+}
+
+/* A card or callout alone next to a wider column is a sidebar: tinted from top
+   to bottom, ruled in its tone, its message at mid height. */
+.verso-aside
+  > .verso-fill
+  > .verso-block:only-child:is([data-block="card"], [data-block="panel"], [data-block="callout"]) {
+  flex: 1 1 0;
+  min-height: fit-content;
+}
+.verso-aside
+  > .verso-fill
+  > .verso-block:only-child
+  > :is(.verso-card, .verso-panel, .verso-callout) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: calc(var(--tile-pad) * 1.2);
+  border-radius: 0;
+}
+.verso-aside
+  > .verso-fill
+  > .verso-block:only-child
+  > :is(.verso-card, .verso-panel)[data-variant="soft"] {
+  border-left: 6px solid var(--tone);
+}
+.verso-aside
+  > .verso-fill
+  > .verso-block:only-child
+  > :is(.verso-card, .verso-panel)[data-tone="surface"] {
+  --tone: var(--color-primary);
+}
+.verso-aside > .verso-fill > .verso-block:only-child > .verso-callout {
+  font-size: var(--fs-lead);
+}
+/* A few lines of prose next to a wide column hold it better a size up. */
+.verso-aside
+  > .verso-fill:not(:has(> .verso-block:not([data-block="text"], [data-block="heading"]))) {
+  --fs-body: calc(33px * var(--_text));
+}
 
 /* ----- Columns ----- */
 .verso-cols {
@@ -191,18 +292,47 @@
   min-width: 0;
   min-height: 0;
 }
-/* A heading that opens a column is its header: ruled, on one shared line. */
+/* Headings of a column, and the title of a chart that opens one, are its headers:
+   one size, ruled, on a line shared with the column next to it. */
 .verso-col:not(.verso-text-side, .verso-caption-side)
   > .verso-flow
-  > .verso-block[data-block="heading"]:first-child {
+  > .verso-block[data-block="heading"],
+.verso-col > .verso-flow > .verso-block[data-block="chart"]:first-child .verso-chart-title {
   padding-bottom: calc(14px * var(--_gap));
   border-bottom: var(--rule-strong) solid var(--color-primary);
 }
-.verso-col:not(.verso-text-side, .verso-caption-side)
-  > .verso-flow
-  > .verso-block[data-block="heading"]:first-child
-  + .verso-block[data-block="bullets"] {
-  margin-top: calc(-1 * var(--space-3));
+.verso-col > .verso-flow > .verso-block[data-block="heading"] > .verso-heading,
+.verso-col > .verso-flow > .verso-block[data-block="chart"]:first-child .verso-chart-title {
+  font-size: var(--fs-h3);
+}
+.verso-col > .verso-flow > .verso-block[data-block="chart"]:first-child .verso-chart-title {
+  margin-bottom: var(--space-3);
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.012em;
+}
+.verso-col > .verso-flow > .verso-block:not(:first-child)[data-block="heading"] {
+  margin-top: var(--space-3);
+}
+
+/* Columns share their baselines. Rows are set from the top, so the first line of
+   a list sits where the first line of a text next to it does. */
+:is(.verso-cols, .verso-rows, .verso-roadmap) .verso-fill > .verso-block > .verso-bullets > li {
+  align-content: start;
+  align-items: flex-start;
+  padding-block: calc(22px * var(--_gap));
+}
+:is(.verso-cols, .verso-rows, .verso-roadmap)
+  .verso-fill
+  > .verso-block
+  > .verso-bullets
+  > li:first-child {
+  padding-top: 0;
+}
+:is(.verso-cols, .verso-rows, .verso-roadmap) .verso-bullet-icon {
+  margin-top: calc((var(--lh-body) * var(--fs-body) - 32px) / 2);
 }
 
 /* Pictures fill their column edge to edge. */
@@ -221,12 +351,14 @@
 }
 
 /* ----- Tiles -----
-   Equal cells that share the height. A card or panel inside becomes the tile
-   itself, so there is never a box in a box. */
+   Equal cells that share the height, their content set from the top so that
+   neighbours line up. A card or panel inside becomes the tile itself, so there
+   is never a box in a box. */
 .verso-tiles {
   flex: 1 1 0;
+  min-height: 0;
   display: grid;
-  grid-auto-rows: 1fr;
+  grid-auto-rows: minmax(min-content, 1fr);
   gap: var(--tile-gap);
 }
 .verso-tile {
@@ -250,4 +382,73 @@
 }
 .verso-tile > .verso-block > :is(.verso-card, .verso-panel) {
   flex: 1;
+}
+
+/* ----- Level cells -----
+   One row of equal cells with their parts on shared lines: label by label,
+   figure by figure, at mid height. --parts is the largest number of parts. */
+.verso-level {
+  display: grid;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+  /* The outer rows are the padding of the cells and take the slack. */
+  --level-pad: calc(var(--tile-pad) * 0.8);
+  grid-template-rows: minmax(var(--level-pad), 1fr) repeat(var(--parts), auto) minmax(
+      var(--level-pad),
+      1fr
+    );
+  column-gap: var(--tile-gap);
+  row-gap: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+.verso-level > * {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.verso-level > *,
+.verso-level > * > :is(.verso-card, .verso-panel) {
+  padding-block: 0;
+}
+.verso-level > * > :is(.verso-card, .verso-panel) {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+}
+.verso-level > * > :not(.verso-card, .verso-panel),
+.verso-level > * > :is(.verso-card, .verso-panel) > * {
+  align-self: start;
+  margin-bottom: var(--part-gap, 0);
+}
+/* The grid would fill its slack row first, so every part names its line. */
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > *,
+.verso-level > * > :is(.verso-card, .verso-panel) > * {
+  grid-row: 2;
+}
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > :nth-child(2),
+.verso-level > * > :is(.verso-card, .verso-panel) > :nth-child(2) {
+  grid-row: 3;
+}
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > :nth-child(3),
+.verso-level > * > :is(.verso-card, .verso-panel) > :nth-child(3) {
+  grid-row: 4;
+}
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > :nth-child(4),
+.verso-level > * > :is(.verso-card, .verso-panel) > :nth-child(4) {
+  grid-row: 5;
+}
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > :nth-child(5),
+.verso-level > * > :is(.verso-card, .verso-panel) > :nth-child(5) {
+  grid-row: 6;
+}
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > :nth-child(6),
+.verso-level > * > :is(.verso-card, .verso-panel) > :nth-child(6) {
+  grid-row: 7;
+}
+.verso-level > :not(:has(> :is(.verso-card, .verso-panel))) > :nth-child(7),
+.verso-level > * > :is(.verso-card, .verso-panel) > :nth-child(7) {
+  grid-row: 8;
 }

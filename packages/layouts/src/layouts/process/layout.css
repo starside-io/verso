@@ -1,78 +1,100 @@
-/* Numbered steps joined by a line, detail in equal cards below. */
+/* One tile per step: a poster-size number, an arrow to the next, the detail. */
 .verso-process {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(min-content, calc(470px * var(--fit-scale)));
-  align-content: center;
-  gap: var(--tile-gap);
+  /* Number, slack, detail: the details start on one line and end the tile. */
+  grid-template-rows: auto minmax(var(--space-4), 1fr) auto;
+  gap: 0 var(--tile-gap);
   margin: 0;
-  padding: 0 0 48px;
-  --fs-h3: calc(38px * var(--_text));
-  --fs-small: max(20px, calc(29px * var(--_text)));
+  padding: 0;
+  --fs-h2: calc(56px * var(--_text));
+  --fs-h3: calc(40px * var(--_text));
+  --fs-small: max(20px, calc(31px * var(--_text)));
   list-style: none;
   text-align: left;
 }
 .verso-process-step {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
   min-width: 0;
+  padding: var(--tile-pad);
+  border-top: 6px solid var(--color-primary);
+  background: var(--color-surface);
 }
 .verso-process-num {
-  position: relative;
-  z-index: 1;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: calc(34px * var(--_type));
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: calc(132px * var(--_type));
+  font-weight: var(--fw-heading);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-figure);
+  font-variant-numeric: lining-nums;
 }
-.verso-process-step:not(:last-child)::before {
+/* The arrow: a rule that fills the rest of the row, and its head. */
+.verso-process-step:not(:last-child) > .verso-process-num::after {
   content: "";
-  position: absolute;
-  top: 36px;
-  right: calc(-1 * var(--tile-gap) + 16px);
-  left: 92px;
-  height: 4px;
-  background: var(--color-muted);
+  flex: 1;
+  height: 3px;
+  background: var(--color-accent);
 }
 .verso-process-step:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 29px;
-  right: calc(-1 * var(--tile-gap) + 16px);
-  width: 18px;
-  height: 18px;
-  border: solid var(--color-muted);
-  border-width: 4px 4px 0 0;
+  top: calc(var(--tile-pad) + 59px * var(--_type) - 9px);
+  right: calc(var(--tile-pad) + 3px);
+  width: 17px;
+  height: 17px;
+  border: solid var(--color-accent);
+  border-width: 3px 3px 0 0;
   transform: rotate(45deg);
+}
+.verso-process-body {
+  grid-row: 3;
 }
 .verso-process-body,
 .verso-process-body > .verso-block {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   margin: 0;
 }
 .verso-process-body > .verso-block > .verso-card {
   flex: 1;
+  gap: var(--space-3);
 }
-.verso-process-body > .verso-block:not(:has(> .verso-card, > .verso-panel)) {
-  padding: var(--tile-pad);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+/* The tile already is the box. */
+.verso-process-body > .verso-block > :is(.verso-card, .verso-panel)[data-variant="soft"] {
+  padding: 0;
+  background: none;
+}
+/* Lists end on the last line of the tile, whatever the text above them needs. */
+.verso-process-body .verso-block[data-block="bullets"]:last-child {
+  margin-top: auto;
+}
+.verso-process-body .verso-block[data-block="bullets"]:first-child {
+  margin-top: 0;
 }
 .verso-process:is([data-count="5"], [data-count="6"], [data-count="7"]) {
-  --tile-pad: calc(28px * var(--_gap));
+  --tile-pad: calc(26px * var(--_gap));
+  --tile-gap: calc(18px * var(--fit-scale));
+  --fs-h3: calc(32px * var(--_text));
+  --fs-small: max(20px, calc(26px * var(--_text)));
+}
+.verso-process:is([data-count="5"], [data-count="6"], [data-count="7"]) .verso-process-num {
+  font-size: calc(100px * var(--_type));
+}
+.verso-process:is([data-count="5"], [data-count="6"], [data-count="7"])
+  .verso-process-step:not(:last-child)::after {
+  top: calc(var(--tile-pad) + 45px * var(--_type) - 9px);
 }
