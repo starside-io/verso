@@ -19,10 +19,15 @@ describe('stylesheet', () => {
       ),
     )
     // Outside the layer blocks only the bundled @font-face rules remain.
-    const unlayered = css
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/^@layer verso\.\w+ \{[\s\S]*?^\}/gm, '')
-    expect(unlayered.replace(/@layer [^;{]+;|@font-face \{[^}]*\}/g, '').trim()).toBe('')
+    let depth = 0
+    let topLevel = ''
+    for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+      if (ch === '}') depth--
+      if (depth === 0) topLevel += ch
+      if (ch === '{') depth++
+    }
+    const rules = topLevel.match(/[^{};]+(?=\{)/g)?.map((r) => r.trim())
+    expect(new Set(rules)).toEqual(new Set(['@font-face', ...order.map((l) => `@layer ${l}`)]))
   })
 
   it('sizes nothing by the window: slides are laid out on a fixed canvas', () => {
