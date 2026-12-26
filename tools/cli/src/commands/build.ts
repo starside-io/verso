@@ -1,5 +1,6 @@
-import { resolve } from 'node:path'
-import { buildHtml, buildPdf } from '@starside-io/verso-build'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { buildHtml, buildPdf, buildPng } from '@starside-io/verso-build'
 import pc from 'picocolors'
 import { log, requireProjectRoot } from '../utils.js'
 
@@ -15,7 +16,7 @@ export interface BuildOptions {
 const SIZE_KEYS = ['16:9', '4:3', 'letter', 'a4'] as const
 type SizeKey = (typeof SIZE_KEYS)[number]
 
-const FORMATS = ['pdf', 'html'] as const
+const FORMATS = ['pdf', 'html', 'png'] as const
 type Format = (typeof FORMATS)[number]
 
 const isSizeKey = (s: string): s is SizeKey => (SIZE_KEYS as readonly string[]).includes(s)
@@ -51,6 +52,61 @@ export const runBuild = async (opts: BuildOptions): Promise<void> => {
   if (format === 'html') log.info(`Inline images: ${inlineImages ? 'yes' : 'no'}`)
 
   const start = Date.now()
+  if (format === 'png') {
+    // PNG export is per-slide. Discover the slide ids from the slides/
+    // directory (the same way the dev server does) and call buildPng for
+    // each. The build package handles slide loading + path resolution.
+    const slidesDir = join(projectRoot, 'slides')
+    if (!existsSync(slidesDir)) {
+      console.error(pc.red(`No slides/ directory at ${projectRoot}`))
+      process.exit(1)
+    }
+    const slideIds = readdirSync(slidesDir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => {
+        try {
+          const j = JSON.parse(readFileSync(join(slidesDir, f), 'utf-8'))
+          return typeof j.id === 'string' ? j.id : f.replace(/\.json$/, '')
+        } catch {
+          return f.replace(/\.json$/, '')
+        }
+      })
+
+    let total = 0
+    let totalBytes = 0
+    const overflows: Array<{ pathId: string; slideId: string; overshoot: number }> = []
+    console.log()
+    for (const slideId of slideIds) {
+      try {
+        const r = await buildPng({
+          projectRoot,
+          pathId: opts.path,
+          slideId,
+          outDir: opts.out,
+          size,
+        })
+        console.log(
+          `  ${pc.green('✓')} ${pc.bold(r.pathId)}/${pc.bold(r.slideId)} ${pc.dim('→')} ${r.file} ${pc.dim(`(${formatBytes(r.bytes)})`)}`,
+        )
+        total += 1
+        totalBytes += r.bytes
+        for (const o of r.overflows ?? []) {
+          overflows.push({ pathId: o.pathId, slideId: o.slideId, overshoot: o.overshoot })
+        }
+      } catch (err) {
+        console.error(
+          `  ${pc.red('✗')} ${pc.bold(slideId)}: ${(err as Error).message}`,
+        )
+      }
+    }
+    console.log()
+    for (const o of overflows) {
+      console.log(pc.yellow(`⚠ Slide "${o.slideId}" overflows by ${o.overshoot}px`))
+    }
+    const elapsed = ((Date.now() - start) / 1000).toFixed(1)
+    log.info(`Built ${total} PNG${total === 1 ? '' : 's'} (${formatBytes(totalBytes)}) in ${elapsed}s`)
+    return
+  }
   const result =
     format === 'html'
       ? await buildHtml({

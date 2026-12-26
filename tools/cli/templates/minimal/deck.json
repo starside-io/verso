@@ -1,6 +1,6 @@
 {
-  "title": "Minimal Verso Deck",
+  "title": "Welcome to Verso",
   "theme": "verso-slate",
   "paths": { "full": { "label": "Full Deck" } },
-  "slide_order": ["intro", "next-steps"]
+  "slide_order": ["cover", "what-you-get", "features", "metrics", "how-it-works", "make-it-yours"]
 }

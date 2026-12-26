@@ -1,0 +1,11 @@
+{
+  "id": "cover",
+  "header": "JSON-driven presentations",
+  "title": "Welcome to Verso",
+  "layout": "cover",
+  "omit_from_agenda": true,
+  "content": [
+    { "type": "text", "text": "Edit slides as plain JSON files. Preview them live. Present from any browser. No proprietary format, no lock-in." }
+  ],
+  "notes": "Set the tone in 20 seconds. Verso is JSON-first, runs in any browser, works offline."
+}

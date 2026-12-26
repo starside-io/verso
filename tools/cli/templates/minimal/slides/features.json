@@ -1,0 +1,63 @@
+{
+  "id": "features",
+  "header": "Features",
+  "title": "Built for real presentations",
+  "layout": "icon-grid",
+  "content": [
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Audience paths",
+      "icon": "git-branch",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "One deck branches by audience. Tag slides; the runtime filters." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Speaker mode",
+      "icon": "microphone",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Notes, timer, next-slide preview. Press S to enter." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Laser pointer",
+      "icon": "cursor-click",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Click and drag to draw attention. Trail fades on its own." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Watermarks",
+      "icon": "seal",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Stamp every slide with text + position + opacity from deck.json." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Markdown import",
+      "icon": "markdown-logo",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "verso new slide --from outline.md scaffolds slides from headings." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Phosphor icons",
+      "icon": "sparkle",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "1,500+ icons usable in any card header or bullet item." }]
+    }
+  ],
+  "notes": "If asked: every feature here is built in, no plugins required."
+}

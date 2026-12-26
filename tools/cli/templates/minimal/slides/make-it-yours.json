@@ -1,0 +1,11 @@
+{
+  "id": "make-it-yours",
+  "header": "Next",
+  "title": "Make it yours",
+  "layout": "callout-banner",
+  "omit_from_agenda": true,
+  "content": [
+    { "type": "text", "text": "Open slides/cover.json in your editor, change the title, save. The browser updates in place. When you're ready, run verso build to ship a PDF." }
+  ],
+  "notes": "Close with the simplest possible call to action. Open one file, change one line."
+}
