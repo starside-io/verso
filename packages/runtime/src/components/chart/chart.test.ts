@@ -1,0 +1,298 @@
+import type { ChartBlock, ChartKind } from '@starside-io/verso-schema'
+import { describe, expect, it } from 'vitest'
+import { renderToString } from '../../html.js'
+import type { RenderContext } from '../../types.js'
+import { foldSlices } from './donut.js'
+import { makeFormat, parseUnit } from './format.js'
+import { fitStart } from './frame.js'
+import { Chart } from './index.js'
+import { type Box, declutter, overlaps, spread } from './labels.js'
+import { makePalette } from './paint.js'
+import { band, linear, niceStep, niceTicks } from './scale.js'
+import { textWidth, truncate, wrap } from './text.js'
+import { waterfallSteps } from './waterfall.js'
+
+describe('scales', () => {
+  it('maps linearly and survives an empty domain', () => {
+    expect(linear([0, 10], [100, 0])(2.5)).toBe(75)
+    expect(linear([5, 5], [0, 100])(5)).toBe(0)
+  })
+
+  it('centres marks in their band and respects the maximum size', () => {
+    const b = band(4, 0, 400, 0.5, 30)
+    expect([b.step, b.size, b.center(0), b.center(3)]).toEqual([100, 30, 50, 350])
+  })
+
+  it('picks round steps', () => {
+    expect([0.7, 1.4, 2.3, 4, 7, 23].map(niceStep)).toEqual([1, 2, 2.5, 5, 10, 25])
+  })
+
+  it('covers the data with round ticks and no float noise', () => {
+    expect(niceTicks(0, 121)).toEqual([0, 50, 100, 150])
+    expect(niceTicks(0, 1, 5)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1])
+    expect(niceTicks(-12, 30)).toEqual([-20, 0, 20, 40])
+    expect(niceTicks(7, 7).length).toBeGreaterThan(1)
+  })
+})
+
+describe('number formatting', () => {
+  const one = (unit: ChartBlock['unit'], v: number, all = [v]) => makeFormat(unit, all)(v)
+
+  it('splits shorthand units', () => {
+    expect(parseUnit('$M')).toMatchObject({ prefix: '$', suffix: 'M' })
+    expect(parseUnit('%')).toMatchObject({ prefix: '', suffix: '%' })
+    expect(parseUnit('users')).toMatchObject({ prefix: '', suffix: ' users' })
+    expect(parseUnit({ suffix: 'x' })).toMatchObject({ prefix: '', suffix: 'x' })
+  })
+
+  it('groups thousands and compacts large numbers', () => {
+    expect(one(undefined, 4200)).toBe('4,200')
+    expect(one(undefined, 12_400)).toBe('12.4K')
+    expect(one('$', 3_400_000)).toBe('$3.4M')
+    expect(one(undefined, 999_960)).toBe('1M')
+    expect(one(undefined, 125_000)).toBe('125K')
+  })
+
+  it('does not stack a compact letter on a unit that has a magnitude', () => {
+    expect(one('$M', 12_400)).toBe('$12,400M')
+  })
+
+  it('shares precision across the chart and prints zero plainly', () => {
+    const f = makeFormat('%', [12.5, 8, 0])
+    expect([f(12.5), f(8), f(0)]).toEqual(['12.5%', '8.0%', '0%'])
+    expect(one({ suffix: '%', decimals: 2 }, 99.95)).toBe('99.95%')
+  })
+
+  it('puts the sign before the currency', () => {
+    expect(one('$M', -7)).toBe('-$7M')
+    expect(makeFormat('$M', [7])(7, { signed: true })).toBe('+$7M')
+  })
+})
+
+describe('text', () => {
+  it('wraps to the line limit and ends overflow with an ellipsis', () => {
+    const rows = wrap('Human resources and general administration', 130, 20, 2)
+    expect(rows).toHaveLength(2)
+    expect(rows[1]).toMatch(/…$/)
+    for (const row of rows) expect(textWidth(row, 20)).toBeLessThanOrEqual(130)
+  })
+
+  it('leaves short text alone', () => {
+    expect(truncate('Sales', 200, 20)).toBe('Sales')
+  })
+})
+
+describe('label collisions', () => {
+  const box = (x: number, y = 0): Box => ({ x, y, w: 40, h: 20 })
+
+  it('keeps the higher priority label of a colliding pair', () => {
+    const items = [
+      { box: box(0), priority: 0, id: 'a' },
+      { box: box(30), priority: 5, id: 'b' },
+      { box: box(100), priority: 0, id: 'c' },
+    ]
+    expect(declutter(items).map((i) => i.id)).toEqual(['b', 'c'])
+    expect(declutter(items, [box(100)]).map((i) => i.id)).toEqual(['b'])
+  })
+
+  it('detects overlap with a gap', () => {
+    expect(overlaps(box(0), box(41))).toBe(false)
+    expect(overlaps(box(0), box(41), 4)).toBe(true)
+  })
+
+  it('spreads positions apart, in order and in range', () => {
+    const out = spread([50, 52, 51, 200], 20, 0, 210)
+    expect(out[1]).toBeGreaterThan(out[2] as number)
+    const sorted = [...out].sort((a, b) => a - b)
+    for (let i = 1; i < sorted.length; i++) {
+      expect((sorted[i] as number) - (sorted[i - 1] as number)).toBeGreaterThanOrEqual(20 - 1e-6)
+    }
+    expect(sorted[0]).toBeGreaterThanOrEqual(0)
+    expect(spread([99, 100], 20, 0, 100)).toEqual([80, 100])
+    expect(spread([10, 90], 20, 0, 100)).toEqual([10, 90])
+  })
+
+  it('reserves headroom above every mark', () => {
+    const top = fitStart(500, 0, [
+      { share: 1, room: 30 },
+      { share: 0.9, room: 120 },
+    ])
+    const markTop = (share: number) => 500 - (500 - top) * share
+    expect(markTop(1)).toBeGreaterThanOrEqual(30)
+    expect(markTop(0.9)).toBeGreaterThanOrEqual(120 - 1e-6)
+  })
+})
+
+describe('kind helpers', () => {
+  it('accumulates waterfall steps', () => {
+    expect(waterfallSteps([10, 5, -3, 'total'], [0])).toEqual([
+      { from: 0, to: 10, total: true },
+      { from: 10, to: 15, total: false },
+      { from: 15, to: 12, total: false },
+      { from: 0, to: 12, total: true },
+    ])
+  })
+
+  it('folds small donut slices into Other but never a highlighted one', () => {
+    const slices = [30, 25, 20, 10, 6, 5, 3, 1].map((value, i) => ({
+      name: `s${i}`,
+      value,
+      lit: i === 7,
+    }))
+    const out = foldSlices(slices)
+    expect(out).toHaveLength(6)
+    expect(out.map((s) => s.name)).toContain('s7')
+    expect(out.at(-1)).toMatchObject({ name: 'Other', value: 14 })
+  })
+
+  it('picks readable ink on light and dark themes', () => {
+    const light = makePalette({ primary: '#1A3C6E', secondary: '#4A90D9', classic: '#F4F4F4' })
+    expect(light.tone('primary').ink).toContain('--color-background')
+    expect(light.neutral().ink).toContain('--color-foreground')
+    const dark = makePalette({
+      primary: '#FF2E88',
+      secondary: '#00E5FF',
+      classic: '#0B0E1F',
+      background: '#0B0E1F',
+      foreground: '#E8F4FF',
+    })
+    expect(dark.tone('secondary').ink).toContain('--color-background')
+    expect(dark.neutral().ink).toContain('--color-foreground')
+  })
+})
+
+// Minimal well-formedness check: balanced tags, quoted attributes, and no bare
+// ampersands or angle brackets in text.
+const assertWellFormed = (xml: string) => {
+  const stack: string[] = []
+  const token = /<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>/g
+  let last = 0
+  for (const m of xml.matchAll(token)) {
+    expect(xml.slice(last, m.index)).not.toMatch(/[<>]|&(?!(amp|lt|gt|quot|#39);)/)
+    last = (m.index ?? 0) + m[0].length
+    if (m[1]) expect(stack.pop()).toBe(m[2])
+    else if (!m[4]) stack.push(m[2] as string)
+  }
+  expect(xml.slice(last)).toBe('')
+  expect(stack).toEqual([])
+}
+
+const ctx = {
+  colors: { primary: '#1A3C6E', secondary: '#4A90D9', classic: '#F4F4F4' },
+} as unknown as RenderContext
+const render = (block: unknown): string => renderToString(Chart.render(block as ChartBlock, ctx))
+const svgs = (out: string): string[] => out.match(/<svg[\s\S]*?<\/svg>/g) ?? []
+
+const EVIL = '<script>"&\''
+const table = {
+  type: 'chart',
+  categories: ['A', EVIL, 'C'],
+  unit: EVIL,
+  title: EVIL,
+  source: EVIL,
+}
+const two = [
+  { name: EVIL, values: [4, 9, 2] },
+  { name: 'Other', values: [3, 5, 6] },
+]
+const note = [{ category: EVIL, text: EVIL }]
+const CASES: Record<ChartKind, object> = {
+  bar: { ...table, series: two, annotations: note },
+  column: { ...table, series: two, annotations: note },
+  'stacked-bar': { ...table, series: two, annotations: note },
+  'stacked-column': { ...table, series: two, annotations: note },
+  line: { ...table, series: two, annotations: note },
+  area: { ...table, series: two, annotations: note },
+  donut: { ...table, series: two.slice(0, 1), highlight: { category: EVIL } },
+  waterfall: { ...table, series: [{ name: EVIL, values: [4, 9, 'total'] }], annotations: note },
+  scatter: {
+    type: 'chart',
+    title: EVIL,
+    points: [
+      { x: 1, y: 2, label: EVIL, size: 3 },
+      { x: 4, y: 1, label: 'B' },
+    ],
+    x_axis: { label: EVIL, unit: EVIL },
+    y_axis: { label: EVIL },
+    annotations: note,
+  },
+}
+
+describe('Chart component', () => {
+  it.each(Object.entries(CASES))('renders %s as well-formed, escaped svg', (kind, block) => {
+    const out = render({ ...block, kind })
+    expect(out).not.toContain('<script>')
+    expect(out).not.toMatch(/NaN|Infinity|undefined/)
+    const all = svgs(out)
+    expect(all).toHaveLength(3)
+    for (const svg of all) {
+      assertWellFormed(svg)
+      expect(svg).toMatch(/role="img"/)
+      expect(svg).toMatch(/<title>.+<\/title><desc>.+<\/desc>/)
+    }
+  })
+
+  it('uses theme variables only, never literal colors', () => {
+    for (const [kind, block] of Object.entries(CASES)) {
+      const out = render({ ...block, kind }).replaceAll('var(--color-foreground, #1c1c1c)', '')
+      expect(out).not.toMatch(/(fill|stroke)="[^"]*#[0-9a-f]{3,6}/i)
+    }
+  })
+
+  it('paints the highlight in primary and everything else neutral', () => {
+    const out = render({
+      type: 'chart',
+      kind: 'column',
+      categories: ['A', 'B', 'C'],
+      series: [{ name: 'x', values: [1, 2, 3] }],
+      highlight: { category: 'B' },
+    })
+    const fills = [...(svgs(out)[1] as string).matchAll(/<rect[^>]*fill="([^"]+)"/g)].map(
+      (m) => m[1],
+    )
+    expect(fills[1]).toBe('var(--color-primary)')
+    expect(fills[0]).toContain('--color-foreground')
+    expect(fills[2]).toBe(fills[0])
+  })
+
+  it('hides the value axis when marks are labelled and shows it when they are not', () => {
+    const base = { type: 'chart', kind: 'column', categories: ['A'], series: [{ values: [7] }] }
+    expect(svgs(render(base))[1]).not.toContain('>8<')
+    expect(svgs(render({ ...base, value_labels: false }))[1]).toContain('>8<')
+  })
+
+  it('sorts categories together with their values', () => {
+    const out = render({
+      type: 'chart',
+      kind: 'bar',
+      categories: ['Low', 'High'],
+      series: [{ values: [1, 9] }],
+      sort: 'desc',
+    })
+    expect(out.indexOf('>High<')).toBeLessThan(out.indexOf('>Low<'))
+  })
+
+  it('honours an explicit aspect ratio', () => {
+    const out = render({ ...CASES.column, kind: 'column', aspect: '4:3' })
+    expect(out).toContain('viewBox="0 0 1000 750"')
+  })
+
+  it.each([
+    ['single point', { kind: 'line', categories: ['A'], series: [{ values: [5] }] }],
+    ['gaps', { kind: 'line', categories: ['A', 'B', 'C'], series: [{ values: [5, null, 7] }] }],
+    ['all zero', { kind: 'column', categories: ['A', 'B'], series: [{ values: [0, 0] }] }],
+    ['all negative', { kind: 'bar', categories: ['A', 'B'], series: [{ values: [-3, -8] }] }],
+    ['one slice', { kind: 'donut', categories: ['A'], series: [{ values: [5] }] }],
+    ['one point', { kind: 'scatter', points: [{ x: 0, y: 0 }] }],
+  ])('draws the degenerate case: %s', (_, block) => {
+    const out = render({ type: 'chart', ...block })
+    expect(svgs(out)).toHaveLength(3)
+    expect(out).not.toMatch(/NaN|Infinity/)
+  })
+
+  it('explains an invalid chart instead of throwing', () => {
+    const out = render({ type: 'chart', kind: 'column', categories: ['A'], series: [] })
+    expect(out).toContain('verso-chart-error')
+    expect(out).toContain('at least one entry in &quot;series&quot;')
+  })
+})

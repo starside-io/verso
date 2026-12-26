@@ -1,0 +1,107 @@
+import { makeFormat } from './format.js'
+import { categoryAxis, drawValueAxis, fitStart, note, valueAxis } from './frame.js'
+import type { ChartModel, Drawing } from './model.js'
+import { band, linear } from './scale.js'
+import { FONT, baseline, label, line, rect, widest } from './svg.js'
+
+export interface WaterfallStep {
+  from: number
+  to: number
+  total: boolean
+}
+
+/** Turn deltas, totals and "total" markers into floating bars. */
+export const waterfallSteps = (
+  values: readonly (number | null | 'total')[],
+  totals: readonly number[] = [],
+): WaterfallStep[] => {
+  let level = 0
+  return values.map((v, i) => {
+    if (v === 'total') return { from: 0, to: level, total: true }
+    if (totals.includes(i)) {
+      if (v !== null) level = v
+      return { from: 0, to: level, total: true }
+    }
+    const from = level
+    level += v ?? 0
+    // Avoid 0.30000000000000004 style labels.
+    level = Number(level.toPrecision(12))
+    return { from, to: level, total: false }
+  })
+}
+
+const ROOM = FONT.value + 11
+
+export const drawWaterfall = (m: ChartModel): Drawing => {
+  const { width, height, categories } = m
+  const steps = waterfallSteps(m.block.series?.[0]?.values ?? [], m.block.totals)
+  const delta = (s: WaterfallStep) => (s.total ? s.to : s.to - s.from)
+  const format = makeFormat(m.block.unit, steps.map(delta))
+  const texts = steps.map((s) => format(delta(s), { signed: !s.total }))
+
+  const showAxis = m.block.y_axis?.show ?? !m.showLabels
+  const levels = steps.flatMap((s) => [s.from, s.to])
+  const axis = valueAxis(m, levels, { show: showAxis, zero: true })
+  const x = band(categories.length, axis.width, width, 0.72, 90 + width * 0.08)
+  const cats = categoryAxis(m, x.step, width)
+  const [lo, hi] = axis.domain
+  const under = levels.some((v) => v < 0) && m.showLabels ? ROOM : 0
+  const bottom = height - cats.height - under
+  const need = widest(texts, FONT.value, 600)
+  const size = Math.max(
+    FONT.min - 2,
+    Math.min(FONT.value, (FONT.value * (x.step - 4)) / (need || 1)),
+  )
+  const notes = categories.map((c) => {
+    const text = m.noteFor(c)
+    return text ? note(text, Math.max(x.step - 8, 110)) : undefined
+  })
+  const plotTop = fitStart(
+    bottom,
+    showAxis ? 10 : 0,
+    steps.map((s, i) => ({
+      share: (Math.max(s.from, s.to) - lo) / (hi - lo),
+      room: (m.showLabels ? ROOM : 6) + (notes[i]?.height ?? 0),
+    })),
+  )
+  const y = linear([lo, hi], [bottom, plotTop])
+
+  let body = drawValueAxis(m, axis, y, width)
+  let labels = ''
+  steps.forEach((s, i) => {
+    const c = categories[i] as string
+    const cx = x.center(i)
+    const up = s.to >= s.from
+    const upper = y(Math.max(s.from, s.to))
+    const lower = y(Math.min(s.from, s.to))
+    const lit = !m.hasHighlight || m.isLit(0, c)
+    const paint = m.hasHighlight
+      ? lit
+        ? m.palette.tone('primary')
+        : m.palette.neutral(s.total ? 2 : 1)
+      : m.palette.tone(s.total ? 'primary' : up ? 'secondary' : 'accent')
+    if (i < steps.length - 1) {
+      body += line(cx + x.size / 2, y(s.to), x.center(i + 1) - x.size / 2, y(s.to), {
+        opacity: 0.45,
+      })
+    }
+    body += rect(cx - x.size / 2, upper, x.size, Math.max(2, lower - upper), paint.css)
+    // Falling steps read best labelled below, as long as the label stays clear
+    // of the baseline.
+    const below = !up && (s.total || lower + ROOM <= y(0) || s.to < 0)
+    const crossing = below && lower > y(0) && under === 0
+    if (m.showLabels) {
+      const ly = below && !crossing ? lower + ROOM / 2 : upper - ROOM / 2
+      labels += label(cx, ly, texts[i] as string, {
+        size,
+        weight: s.total ? 700 : 600,
+        anchor: 'middle',
+        opacity: lit ? undefined : 0.75,
+      })
+    }
+    const lift = m.showLabels && !below ? ROOM : 6
+    labels += notes[i]?.draw(cx, upper - lift, width) ?? ''
+  })
+  body += baseline(axis.width, y(0), width, y(0))
+  return { height, body: body + labels + cats.draw(x.center, bottom + under) }
+}

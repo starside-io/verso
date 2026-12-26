@@ -17,6 +17,7 @@ import type {
 import { defineComponent } from '../define.js'
 import { html, raw } from '../html.js'
 import { type IconWeightName, applyIconAttrs, requestIconLoad, resolveIcon } from '../icons.js'
+import { Chart } from './chart/index.js'
 
 export const Heading = defineComponent<HeadingBlock>({
   name: 'heading',
@@ -247,6 +248,8 @@ export const Icon = defineComponent<IconBlock>({
   },
 })
 
+export { Chart }
+
 export const builtInComponents = [
   Heading,
   Text,
@@ -262,4 +265,5 @@ export const builtInComponents = [
   Divider,
   Embed,
   Icon,
+  Chart,
 ]
