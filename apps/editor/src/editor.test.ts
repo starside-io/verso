@@ -1,8 +1,18 @@
 import { layoutCatalog } from '@starside-io/verso-layouts'
 import { parseSlideFiles } from '@starside-io/verso-runtime'
-import { Manifest, Slide } from '@starside-io/verso-schema'
+import { Footer, Manifest, Slide, Theme, ThemeTypography } from '@starside-io/verso-schema'
 import { describe, expect, it } from 'vitest'
-import { DECK_FIELDS, SLIDE_FIELDS, SLIDE_MORE_FIELDS, getField, setField } from './fields'
+import {
+  DECK_FIELDS,
+  FOOTER_FIELDS,
+  SLIDE_FIELDS,
+  SLIDE_MORE_FIELDS,
+  THEME_FIELDS,
+  cleanFooter,
+  getField,
+  isOn,
+  setField,
+} from './fields'
 import { collectIssues, groupIssues, issueTarget, shortMessage } from './issues'
 import { SKETCH_HEIGHT, SKETCH_WIDTH, sketchLayout } from './layoutSketch'
 import { searchLayouts } from './layouts'
@@ -98,7 +108,14 @@ describe('fields', () => {
     for (const f of [...SLIDE_FIELDS, ...SLIDE_MORE_FIELDS]) {
       expect(Object.keys(Slide.shape)).toContain(f.path[0])
     }
-    for (const f of DECK_FIELDS) expect(Object.keys(Manifest.shape)).toContain(f.path[0])
+    for (const f of [...DECK_FIELDS, ...FOOTER_FIELDS]) {
+      expect(Object.keys(Manifest.shape)).toContain(f.path[0])
+    }
+    for (const f of FOOTER_FIELDS) expect(Object.keys(Footer.shape)).toContain(f.path[1])
+    for (const f of THEME_FIELDS) {
+      const inTheme = f.path[0] === 'typography' ? ThemeTypography.shape : Theme.shape
+      expect(Object.keys(inTheme)).toContain(f.path.at(-1))
+    }
   })
 
   it('sets nested values and removes empty ones', () => {
@@ -107,6 +124,25 @@ describe('fields', () => {
     expect(getField(red, ['style_overrides', 'primary'])).toBe('#f00')
     expect(setField(red, ['style_overrides', 'primary'], '')).toEqual(base)
     expect(setField({ ...base, tags: ['a'] }, ['tags'], [])).toEqual(base)
+  })
+})
+
+describe('footer fields', () => {
+  const pageNumber = FOOTER_FIELDS.find((f) => f.path[1] === 'page_number')!
+  const deck = Manifest.parse({ title: 'T' })
+
+  it('shows page numbers as on whenever the renderer draws them', () => {
+    expect(isOn(deck, pageNumber)).toBe(false)
+    expect(isOn({ ...deck, footer: {} }, pageNumber)).toBe(true)
+    expect(isOn(setField(deck, ['footer', 'text'], 'x'), pageNumber)).toBe(true)
+    expect(isOn({ ...deck, footer: { page_number: false } }, pageNumber)).toBe(false)
+  })
+
+  it('removes a footer that shows nothing', () => {
+    expect(cleanFooter({ ...deck, footer: { page_number: false } })).not.toHaveProperty('footer')
+    const text = { ...deck, footer: { page_number: false, text: 'x' } }
+    expect(cleanFooter(text)).toBe(text)
+    expect(cleanFooter({ ...deck, footer: {} })).toHaveProperty('footer')
   })
 })
 

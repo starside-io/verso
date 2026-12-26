@@ -1,6 +1,5 @@
-import type { Manifest, Slide } from '@starside-io/verso-schema'
 import { useState } from 'preact/hooks'
-import { type FieldDef, getField, setField } from '../fields'
+import { type FieldDef, getField, isOn, setField } from '../fields'
 import { manifest } from '../state'
 
 const COLOR_ROLES = [
@@ -120,9 +119,11 @@ interface FieldsProps<T> {
   defs: FieldDef[]
   target: T
   onChange: (next: T) => void
+  /** Report text when the input loses focus instead of on every key. */
+  lazy?: boolean
 }
 
-export const Fields = <T extends Slide | Manifest>({ defs, target, onChange }: FieldsProps<T>) => (
+export const Fields = <T extends object>({ defs, target, onChange, lazy }: FieldsProps<T>) => (
   <>
     {defs.map((def) => {
       const value = getField(target, def.path)
@@ -133,14 +134,16 @@ export const Fields = <T extends Slide | Manifest>({ defs, target, onChange }: F
           <label class="form-check" key={key}>
             <input
               type="checkbox"
-              checked={value === true}
-              onChange={(e) => set(e.currentTarget.checked || undefined)}
+              data-field={key}
+              checked={isOn(target, def)}
+              onChange={(e) => set(e.currentTarget.checked || (def.implied ? false : undefined))}
             />
             {def.label}
           </label>
         )
       }
-      const single = def.kind === 'text' || def.kind === 'textarea' || def.kind === 'list'
+      const single = def.kind !== 'paths' && def.kind !== 'colors'
+      const onText = (e: { currentTarget: HTMLInputElement }) => set(e.currentTarget.value.trim())
       const Row = single ? 'label' : 'div'
       return (
         <Row class="form-row" key={key}>
@@ -152,8 +155,44 @@ export const Fields = <T extends Slide | Manifest>({ defs, target, onChange }: F
               data-field={key}
               value={(value as string) ?? ''}
               placeholder={def.placeholder}
-              onInput={(e) => set(e.currentTarget.value)}
+              {...(lazy
+                ? { onChange: onText }
+                : {
+                    onInput: (e: { currentTarget: HTMLInputElement }) => set(e.currentTarget.value),
+                  })}
             />
+          )}
+          {def.kind === 'number' && (
+            <input
+              class="form-input"
+              type="number"
+              data-field={key}
+              value={(value as number) ?? ''}
+              placeholder={def.placeholder}
+              min={def.min}
+              max={def.max}
+              step={def.step}
+              // On every key a half-typed number would be out of range.
+              onChange={(e) => {
+                const n = e.currentTarget.valueAsNumber
+                const { min = Number.NEGATIVE_INFINITY, max = Number.POSITIVE_INFINITY } = def
+                set(Number.isNaN(n) ? undefined : Math.min(max, Math.max(min, n)))
+              }}
+            />
+          )}
+          {def.kind === 'select' && (
+            <select
+              class="form-input"
+              data-field={key}
+              value={(value as string) ?? ''}
+              onChange={(e) => set(e.currentTarget.value)}
+            >
+              {def.options?.map(([option, label]) => (
+                <option value={option} key={option}>
+                  {label}
+                </option>
+              ))}
+            </select>
           )}
           {def.kind === 'textarea' && (
             <textarea

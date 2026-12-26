@@ -7,7 +7,7 @@ import { flattenBlocks, getBlockAt, replaceBlockAt } from './blockTree'
 // rewrite when the user accepts a replacement.
 export interface MatchLocation {
   slideId: string
-  blockPath: BlockPath | null // null = slide-level field (title/header/notes/annotation)
+  blockPath: BlockPath | null // null = slide-level field (title, header, notes, annotation, source)
   field: SearchableField
   // Position inside a list-like field. bullets: [item] or [item, child, ...].
   // columns: [column]. cells: [row, column]. Chart lists: [index].
@@ -23,7 +23,7 @@ export type SearchableField =
   | 'attribution' // quote
   | 'caption' // image, table
   | 'alt' // image, svg
-  | 'source' // code, svg, html, chart
+  | 'source' // slide, code, svg, html, chart
   | 'fallback_text' // embed
   | 'bullets' // bullets.items
   | 'columns' // table.columns labels
@@ -48,6 +48,7 @@ const SLIDE_TEXT_FIELDS: Array<keyof Slide & SearchableField> = [
   'header',
   'notes',
   'annotation',
+  'source',
 ]
 
 interface TextField {

@@ -1,5 +1,6 @@
 import { Theme, type ThemeColors } from '@starside-io/verso-schema'
 import { useRef, useState } from 'preact/hooks'
+import { THEME_FIELDS } from '../fields'
 import {
   activeThemeName,
   loaded,
@@ -9,6 +10,7 @@ import {
   status,
   themes,
 } from '../state'
+import { Fields } from './Fields'
 
 type ColorRoleKey = keyof ThemeColors
 
@@ -297,6 +299,12 @@ export const ThemePanel = () => {
                         </label>
                       )
                     })}
+                    <Fields
+                      defs={THEME_FIELDS}
+                      target={theme}
+                      onChange={(next) => void persistTheme(Theme.parse(next))}
+                      lazy
+                    />
                   </div>
                 )}
               </li>

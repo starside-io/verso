@@ -1,6 +1,6 @@
 import { Manifest } from '@starside-io/verso-schema'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { DECK_FIELDS } from '../fields'
+import { DECK_FIELDS, FOOTER_FIELDS, cleanFooter } from '../fields'
 import { convertDeck, convertibleSlides, manifest, updateManifest } from '../state'
 import { Fields } from './Fields'
 
@@ -83,14 +83,19 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
     }
     try {
       await updateManifest((cur) =>
-        Manifest.parse({
-          ...cur,
-          ...Object.fromEntries(
-            DECK_FIELDS.map(({ path: [key] }) => [key, draft[key as keyof Manifest]]),
-          ),
-          title: trimmedTitle,
-          ...(Object.keys(variables).length > 0 ? { variables } : { variables: undefined }),
-        }),
+        cleanFooter(
+          Manifest.parse({
+            ...cur,
+            ...Object.fromEntries(
+              [...DECK_FIELDS, ...FOOTER_FIELDS].map(({ path: [key] }) => [
+                key,
+                draft[key as keyof Manifest],
+              ]),
+            ),
+            title: trimmedTitle,
+            ...(Object.keys(variables).length > 0 ? { variables } : { variables: undefined }),
+          }),
+        ),
       )
       onClose()
     } catch (err) {
@@ -121,6 +126,17 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
         <div class="deck-properties-body">
           <section class="deck-properties-section">
             <Fields defs={DECK_FIELDS} target={draft} onChange={setDraft} />
+          </section>
+
+          <section class="deck-properties-section">
+            <header class="deck-properties-subhead">
+              <span class="deck-properties-label">Footer</span>
+              <span class="deck-properties-hint">
+                A row at the bottom of every slide. Covers, section slides and full-bleed pictures
+                leave it out.
+              </span>
+            </header>
+            <Fields defs={FOOTER_FIELDS} target={draft} onChange={setDraft} />
           </section>
 
           <section class="deck-properties-section">

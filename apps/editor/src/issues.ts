@@ -91,5 +91,5 @@ export const shortMessage = (issue: DeckIssue): string => {
     /^Slide "[^"]*"(?: \(layout "[^"]*"\))? (?=has|fills|uses|lists|is)/,
     '',
   )
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return text === issue.message ? text : text.charAt(0).toUpperCase() + text.slice(1)
 }

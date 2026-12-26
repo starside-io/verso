@@ -241,6 +241,12 @@ describe('slot edits', () => {
 
 describe('find and replace', () => {
   const opts = { regex: false, caseSensitive: false }
+  it('covers the source line of a slide', () => {
+    const sourced = Slide.parse({ id: 's', source: 'Annual report 2024' })
+    const all = replaceAllInDeck(new Map([['s', sourced]]), ['s'], '2024', '2025', opts)
+    expect(all.get('s')?.source).toBe('Annual report 2025')
+  })
+
   const slide = Slide.parse({
     id: 's',
     slots: { body: [{ type: 'bullets', items: ['red fox', { text: 'red hen', icon: 'bird' }] }] },
