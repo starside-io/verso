@@ -26,19 +26,32 @@ export const TextBlock = BaseBlock.extend({
 })
 
 // A bullets item is either a plain string OR an object that pairs the text
-// with a leading Phosphor icon. The icon picks up `--color-primary` by
-// default; override per-item with `iconTone`. Backward compatible: existing
-// `items: ["a", "b"]` still parses fine.
-export const BulletItem = z.union([
-  z.string(),
-  z.object({
-    text: z.string(),
-    icon: z.string().optional(),
-    iconWeight: z.enum(ICON_WEIGHTS).optional(),
-    iconTone: Tone.optional(),
-  }),
-])
-export type BulletItem = z.infer<typeof BulletItem>
+// with a leading Phosphor icon and/or nested children. The icon picks up
+// `--color-primary` by default; override per-item with `iconTone`. The schema
+// is recursive, but the renderer draws two levels (an item and its children)
+// and ignores anything deeper. Backward compatible: `items: ["a", "b"]` still
+// parses fine.
+export type BulletItem =
+  | string
+  | {
+      text: string
+      icon?: string
+      iconWeight?: IconWeight
+      iconTone?: Tone
+      children?: BulletItem[]
+    }
+export const BulletItem: z.ZodType<BulletItem> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.object({
+      text: z.string(),
+      icon: z.string().optional(),
+      iconWeight: z.enum(ICON_WEIGHTS).optional(),
+      iconTone: Tone.optional(),
+      children: z.array(BulletItem).optional(),
+    }),
+  ]),
+)
 
 export const BulletsBlock = BaseBlock.extend({
   type: z.literal('bullets'),
@@ -118,6 +131,52 @@ export const IconBlock = BaseBlock.extend({
   label: z.string().optional(),
 })
 
+// Data table. `columns` entries are a plain label or an object carrying an
+// explicit alignment / CSS width. Columns that hold mostly numbers right-align
+// on their own, so `align` is only needed to override that. The highlight
+// indexes are zero-based; `highlight_rows` counts body rows, not the header.
+// `total_row` styles the last entry of `rows` as a total.
+export const TableColumn = z.union([
+  z.string(),
+  z.object({
+    label: z.string(),
+    align: z.enum(['left', 'center', 'right']).optional(),
+    width: z.string().optional(),
+  }),
+])
+
+export const TableBlock = BaseBlock.extend({
+  type: z.literal('table'),
+  columns: z.array(TableColumn),
+  rows: z.array(z.array(z.string())),
+  caption: z.string().optional(),
+  density: z.enum(['compact', 'normal']).optional(),
+  highlight_rows: z.array(z.number().int().nonnegative()).optional(),
+  highlight_columns: z.array(z.number().int().nonnegative()).optional(),
+  total_row: z.boolean().optional(),
+  zebra: z.boolean().optional(),
+})
+
+// Escape hatch: hand-written SVG. `source` must contain a complete <svg>
+// element and is sanitized at render time. Use the theme CSS variables
+// (`var(--color-primary)` etc.) for colors so the drawing follows the theme.
+// `alt` is the accessible description. `width` / `height` are CSS lengths.
+export const SvgBlock = BaseBlock.extend({
+  type: z.literal('svg'),
+  source: z.string(),
+  alt: z.string().optional(),
+  width: z.string().optional(),
+  height: z.string().optional(),
+})
+
+// Escape hatch: hand-written HTML. `source` is sanitized at render time and
+// `css` is scoped to this one block. Prefer a built-in block when one fits.
+export const HtmlBlock = BaseBlock.extend({
+  type: z.literal('html'),
+  source: z.string(),
+  css: z.string().optional(),
+})
+
 export const CustomBlock = BaseBlock.extend({
   type: z.string(),
 }).passthrough()
@@ -134,6 +193,10 @@ export type BadgeBlock = z.infer<typeof BadgeBlock>
 export type DividerBlock = z.infer<typeof DividerBlock>
 export type EmbedBlock = z.infer<typeof EmbedBlock>
 export type IconBlock = z.infer<typeof IconBlock>
+export type TableColumn = z.infer<typeof TableColumn>
+export type TableBlock = z.infer<typeof TableBlock>
+export type SvgBlock = z.infer<typeof SvgBlock>
+export type HtmlBlock = z.infer<typeof HtmlBlock>
 export type CustomBlock = z.infer<typeof CustomBlock>
 
 type BaseBlockShape = z.infer<typeof BaseBlock>
@@ -177,6 +240,9 @@ export type ContentBlock =
   | IconBlock
   | CardBlock
   | PanelBlock
+  | TableBlock
+  | SvgBlock
+  | HtmlBlock
   | CustomBlock
 
 export const ContentBlock: z.ZodType<ContentBlock> = z.lazy(() =>
@@ -195,6 +261,9 @@ export const ContentBlock: z.ZodType<ContentBlock> = z.lazy(() =>
     IconBlock,
     CardBlock,
     PanelBlock,
+    TableBlock,
+    SvgBlock,
+    HtmlBlock,
     CustomBlock,
   ]),
 )

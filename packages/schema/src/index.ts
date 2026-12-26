@@ -27,6 +27,10 @@ export {
   ICON_WEIGHTS,
   CardBlock,
   PanelBlock,
+  TableColumn,
+  TableBlock,
+  SvgBlock,
+  HtmlBlock,
   CustomBlock,
 } from './block.js'
 export type { IconWeight } from './block.js'

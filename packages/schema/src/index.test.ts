@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { Manifest, Slide, Theme, layoutRequirements } from './index.js'
+import {
+  BulletItem,
+  HtmlBlock,
+  Manifest,
+  Slide,
+  SvgBlock,
+  TableBlock,
+  Theme,
+  layoutRequirements,
+} from './index.js'
 
 describe('Slide schema', () => {
   it('parses a minimal slide and applies defaults', () => {
@@ -251,5 +260,39 @@ describe('Theme schema', () => {
     expect(() =>
       Theme.parse({ name: 'broken', colors: { primary: '#000', secondary: '#fff' } }),
     ).toThrow()
+  })
+})
+
+describe('rich content blocks', () => {
+  it('parses a table with plain and detailed columns', () => {
+    const table = {
+      type: 'table',
+      columns: ['Region', { label: 'FY25', align: 'right', width: '20%' }],
+      rows: [['EMEA', '12']],
+      density: 'compact',
+      highlight_rows: [0],
+      total_row: true,
+    }
+    expect(TableBlock.parse(table)).toEqual(table)
+    // The slide-level union must pick TableBlock and keep every field.
+    expect(Slide.parse({ id: 's', content: [table] }).content[0]).toEqual(table)
+  })
+
+  it('rejects a table with a bad alignment or without rows', () => {
+    expect(() =>
+      TableBlock.parse({ type: 'table', columns: [{ label: 'a', align: 'top' }], rows: [] }),
+    ).toThrow()
+    expect(() => TableBlock.parse({ type: 'table', columns: [] })).toThrow()
+  })
+
+  it('requires a source on svg and html blocks', () => {
+    expect(() => SvgBlock.parse({ type: 'svg' })).toThrow()
+    expect(() => HtmlBlock.parse({ type: 'html', css: '' })).toThrow()
+  })
+
+  it('accepts nested bullets next to plain strings', () => {
+    const item = { text: 'a', children: ['b', { text: 'c', icon: 'check' }] }
+    expect(BulletItem.parse(item)).toEqual(item)
+    expect(BulletItem.parse('plain')).toBe('plain')
   })
 })
