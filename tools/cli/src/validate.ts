@@ -27,6 +27,12 @@ const MAX_BULLET_CHARS = 140
 const LAYOUT_SHARE_MIN_SLIDES = 6
 const FOOTER_MIN_SLIDES = 6
 const LAYOUT_RUN_LENGTH = 3
+const KICKER_MIN_SLIDES = 8
+const KICKER_MAX_UNIQUE_SHARE = 0.7
+const MIN_TITLE_WORDS = 3
+const MIN_NUMERIC_BULLETS = 3
+/** A longer item is a sentence that argues with a number, not a row of data. */
+const MAX_NUMERIC_BULLET_CHARS = 80
 
 /** Layouts that work with no blocks: their title, or the outline, is the content. */
 const LAYOUTS_WITHOUT_BLOCKS = new Set([
@@ -37,6 +43,20 @@ const LAYOUTS_WITHOUT_BLOCKS = new Set([
   'title-only',
   'title-band',
   'agenda',
+])
+
+/** Dividers: they name a part of the deck, or open and close it. */
+const DIVIDER_LAYOUTS = new Set(['cover', 'section', 'chapter', 'closing', 'agenda'])
+
+/** Layouts where a word or a name can be the whole message. */
+const SHORT_TITLE_LAYOUTS = new Set([
+  ...DIVIDER_LAYOUTS,
+  'author',
+  'hero',
+  'title-only',
+  'quote',
+  'full-image',
+  'picture-fill',
 ])
 
 type AnyBlock = ContentBlock & Record<string, unknown>
@@ -183,6 +203,43 @@ const checkAssets = (project: LoadedProject): DeckIssue[] => {
   return issues
 }
 
+/** Chinese, Japanese, Thai and others put no spaces between words, so words cannot be counted. */
+const UNSPACED_SCRIPT =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+
+/** "Risks" or "Next steps": a topic, unless it ends like a sentence ("We won."). */
+const isTopicTitle = (title: string): boolean => {
+  const plain = title.trim()
+  if (!plain || plain.includes('{{') || UNSPACED_SCRIPT.test(plain) || /[.!?]$/.test(plain)) {
+    return false
+  }
+  return plain.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length < MIN_TITLE_WORDS
+}
+
+/** Numbers that place something in time or order. They are not data. */
+const NOT_A_FIGURE =
+  /\b(?:19|20)\d{2}\b(?![.,]?\d|\s*%)|\b\d{1,2}:\d{2}\b|\b[QH]\d\b|\b(?:week|day|month|year|quarter|phase|wave|step|part|stage|version|level|tier|option)s?\s+\d+(?:\s*(?:to|-)\s*\d+)?/gi
+const FIGURE = /\d[\d.,]*/g
+const LABEL_THEN_FIGURE =
+  /^[^:]{2,60}:\s*(?:(?:about|around|up to|over|under)\s+)?[~<>+-]?\s*\p{Sc}?\d/iu
+const BOLD_FIGURE_FIRST = /^\*\*[~<>+-]?\s*\p{Sc}?\d[^*]*\*\*/u
+
+/** One row of a table, or one tile of `stats`, written as a bullet. */
+const isNumericBullet = (item: string): boolean => {
+  if (item.length > MAX_NUMERIC_BULLET_CHARS) return false
+  const text = item.trim().replace(NOT_A_FIGURE, '')
+  return (
+    LABEL_THEN_FIGURE.test(text.replace(/\*\*/g, '')) ||
+    BOLD_FIGURE_FIRST.test(text) ||
+    (text.match(FIGURE)?.length ?? 0) >= 2
+  )
+}
+
+const itemText = (item: unknown): string | undefined => {
+  const text = typeof item === 'string' ? item : (item as { text?: unknown } | null)?.text
+  return typeof text === 'string' ? text : undefined
+}
+
 const checkText = (project: LoadedProject): DeckIssue[] => {
   const issues: DeckIssue[] = []
   for (const slide of project.slides.values()) {
@@ -210,6 +267,14 @@ const checkText = (project: LoadedProject): DeckIssue[] => {
         hint: 'State the takeaway in one short sentence and move detail to the body.',
       })
     }
+    if (slide.title && !SHORT_TITLE_LAYOUTS.has(slide.layout) && isTopicTitle(slide.title)) {
+      warn({
+        code: 'title-not-sentence',
+        path: 'title',
+        message: `Title "${slide.title}" names a topic. It does not say what the slide shows.`,
+        hint: 'Write the takeaway as a sentence, for example "Three risks could delay the launch".',
+      })
+    }
     walkBlocks(slide, (block, path) => {
       if (block.type !== 'bullets' || !Array.isArray(block.items)) return
       const items = block.items as unknown[]
@@ -221,9 +286,18 @@ const checkText = (project: LoadedProject): DeckIssue[] => {
           hint: 'Split the slide or group the points into columns or cards.',
         })
       }
+      const numeric = items.filter((item) => isNumericBullet(itemText(item) ?? '')).length
+      if (items.length >= MIN_NUMERIC_BULLETS && numeric > items.length / 2) {
+        warn({
+          code: 'numbers-as-bullets',
+          path: `${path}.items`,
+          message: `${numeric} of ${items.length} bullets are figures with a label.`,
+          hint: 'Show them as a "chart" or "table" block, or in the "stats" or "kpi-band" layout. Next to a chart, say what the numbers mean instead of repeating them.',
+        })
+      }
       items.forEach((item, i) => {
-        const text = typeof item === 'string' ? item : (item as { text?: unknown } | null)?.text
-        if (typeof text !== 'string' || text.length <= MAX_BULLET_CHARS) return
+        const text = itemText(item)
+        if (text === undefined || text.length <= MAX_BULLET_CHARS) return
         warn({
           code: 'bullet-too-long',
           path: `${path}.items[${i}]`,
@@ -337,6 +411,29 @@ const checkFooter = (manifest: Manifest): DeckIssue[] =>
         },
       ]
 
+/** `header` tracks the part of the deck, so it has to repeat within a part. */
+const checkKickers = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
+  const kickers = [...new Set(slideIdsOf(manifest.slide_order))].flatMap((id) => {
+    const slide = project.slides.get(id)
+    // In a gallery, where slides are named after their layout, there are no parts.
+    if (!slide || DIVIDER_LAYOUTS.has(slide.layout) || slide.id === slide.layout) return []
+    return slide.header?.trim().toLowerCase() || []
+  })
+  const unique = new Set(kickers).size
+  if (kickers.length < KICKER_MIN_SLIDES || unique / kickers.length <= KICKER_MAX_UNIQUE_SHARE) {
+    return []
+  }
+  return [
+    {
+      severity: 'warning',
+      code: 'kicker-inconsistent',
+      path: 'slide_order',
+      message: `${kickers.length} slides carry ${unique} different "header" texts, so the kicker does not show which part of the deck a slide belongs to.`,
+      hint: 'Name three to five parts and repeat the same words on every slide of a part.',
+    },
+  ]
+}
+
 const checkLayoutVariety = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
   const issues: DeckIssue[] = []
   const deck = [...new Set(slideIdsOf(manifest.slide_order))].flatMap(
@@ -434,6 +531,7 @@ export const validateProject = (project: LoadedProject): DeckIssue[] => {
           // A config that failed to load may have been the one defining the theme.
           ...(project.configLoaded ? checkTheme(manifest, registry) : []),
           ...checkFooter(manifest),
+          ...checkKickers(project, manifest),
           ...checkLayoutVariety(project, manifest),
         ]
       : []),

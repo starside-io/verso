@@ -102,6 +102,9 @@ export const runInit = async (rawName: string | undefined, opts: InitOptions): P
     return
   }
   log.ok(`Created ${target} from template "${template}".`)
+  if (template === 'blank') {
+    log.info('It has no slides yet. slides/ and assets/ are empty and wait for your files.')
+  }
   log.info('Next steps:')
   console.log(`  cd ${targetName}`)
   if (!globalCli) {

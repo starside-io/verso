@@ -212,7 +212,8 @@ export const ISSUE_CODES: readonly IssueCode[] = [
   {
     code: 'source-missing',
     severity: 'warning',
-    meaning: 'The slide has a chart or table and no `source`.',
+    meaning:
+      'The slide has a chart or table, and neither the slide nor one of its charts has a `source`.',
     fix: 'Set `source` on the slide. Write "Illustrative data" when the numbers are invented.',
   },
   {
@@ -237,7 +238,28 @@ export const ISSUE_CODES: readonly IssueCode[] = [
     code: 'bullet-too-long',
     severity: 'warning',
     meaning: 'A bullet is over 140 characters.',
-    fix: 'Cut it to a fragment. Move the explanation to `notes`.',
+    fix: 'Cut it to a fragment. Move the explanation to `notes`, unless the decision depends on it.',
+  },
+  {
+    code: 'title-not-sentence',
+    severity: 'warning',
+    meaning:
+      'The title is one or two words, such as "Risks". Covers, dividers, agendas and statement layouts are exempt.',
+    fix: 'Write what the slide proves: "Three risks could delay the launch".',
+  },
+  {
+    code: 'numbers-as-bullets',
+    severity: 'warning',
+    meaning:
+      'More than half of a list of three or more bullets are figures with a label ("Rent: $1.42 against $0.78").',
+    fix: 'Use a `chart`, a `table`, or the `stats` or `kpi-band` layout. Beside a chart, say what the numbers mean.',
+  },
+  {
+    code: 'kicker-inconsistent',
+    severity: 'warning',
+    meaning:
+      'More than 70% of the `header` texts are different, on 8 or more content slides, so the kicker does not track the parts of the deck.',
+    fix: 'Name three to five parts. Use the same words on every slide of a part.',
   },
   {
     code: 'layout-overused',

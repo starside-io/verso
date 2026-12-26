@@ -1,7 +1,7 @@
 {
   "id": "details",
   "header": "How it works",
-  "title": "deck.json fields",
+  "title": "The whole theme fits in deck.json",
   "layout": "content",
   "content": [
     {

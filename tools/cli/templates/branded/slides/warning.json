@@ -1,7 +1,7 @@
 {
   "id": "warning",
   "header": "Heads up",
-  "title": "Risk Slide",
+  "title": "One slide can carry its own colors",
   "layout": "content",
   "style_overrides": { "primary": "#C0392B" },
   "content": [

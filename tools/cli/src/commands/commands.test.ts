@@ -80,6 +80,9 @@ describe('init', () => {
       needsInstall: expect.any(Boolean),
     })
     expect(existsSync(join(base, 'fresh', 'verso.config.ts'))).toBe(true)
+    // An empty deck still has the folders its author is told to use.
+    expect(existsSync(join(base, 'fresh', 'slides'))).toBe(true)
+    expect(existsSync(join(base, 'fresh', 'assets'))).toBe(true)
   })
 
   it('refuses unknown templates and non-empty directories', async () => {
