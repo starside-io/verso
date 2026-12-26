@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ChartBlock, reportChartIssues } from './chart.js'
 import { Align, StyleOverrides, Tone, Variant } from './style.js'
 
 const BaseBlock = z.object({
@@ -177,26 +178,30 @@ export type ContentBlock =
   | IconBlock
   | CardBlock
   | PanelBlock
+  | ChartBlock
   | CustomBlock
 
 export const ContentBlock: z.ZodType<ContentBlock> = z.lazy(() =>
-  z.union([
-    HeadingBlock,
-    TextBlock,
-    BulletsBlock,
-    ImageBlock,
-    QuoteBlock,
-    CodeBlock,
-    CalloutBlock,
-    AccentBarBlock,
-    BadgeBlock,
-    DividerBlock,
-    EmbedBlock,
-    IconBlock,
-    CardBlock,
-    PanelBlock,
-    CustomBlock,
-  ]),
+  z
+    .union([
+      HeadingBlock,
+      TextBlock,
+      BulletsBlock,
+      ImageBlock,
+      QuoteBlock,
+      CodeBlock,
+      CalloutBlock,
+      AccentBarBlock,
+      BadgeBlock,
+      DividerBlock,
+      EmbedBlock,
+      IconBlock,
+      CardBlock,
+      PanelBlock,
+      ChartBlock,
+      CustomBlock,
+    ])
+    .superRefine(reportChartIssues),
 )
 
 export const CardBlock: z.ZodType<CardBlock> = z.lazy(() =>

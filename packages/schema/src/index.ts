@@ -42,5 +42,7 @@ export {
   isSectionMarker,
   slideIdsOf,
 } from './manifest.js'
+export { ChartBlock, ChartSeries, ChartPoint, ChartAxis, ChartUnit, CHART_KINDS } from './chart.js'
+export type { ChartKind, ChartValue, ChartAspect } from './chart.js'
 
 export { z } from 'zod'
