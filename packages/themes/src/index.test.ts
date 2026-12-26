@@ -17,6 +17,22 @@ describe.each(builtInThemes)('$name', (theme) => {
     expect(Theme.parse(theme)).toEqual(theme)
   })
 
+  it('keeps muted text legible (WCAG AA) and tiles apart from the page', () => {
+    const { background, surface, foreground } = theme.colors
+    // --color-subtle: 76% ink. Used by sources, footers and captions.
+    const mix = (i: number) =>
+      Math.round(
+        Number.parseInt(foreground!.slice(i, i + 2), 16) * 0.76 +
+          Number.parseInt(background!.slice(i, i + 2), 16) * 0.24,
+      )
+        .toString(16)
+        .padStart(2, '0')
+    const subtle = `#${mix(1)}${mix(3)}${mix(5)}`
+    expect(contrast(subtle, background!)).toBeGreaterThan(4.5)
+    expect(contrast(subtle, surface!)).toBeGreaterThan(4.5)
+    expect(contrast(surface!, background!)).toBeGreaterThan(1.1)
+  })
+
   it('keeps text legible (WCAG AA) on the page and on cards', () => {
     const { background, surface, foreground, primary } = theme.colors
     for (const paper of [background!, surface!]) {
