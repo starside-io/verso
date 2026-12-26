@@ -50,7 +50,7 @@ const meta: LayoutMeta = {
       weaknesses: [
         {
           type: 'bullets',
-          items: ['58% average hub utilisation', 'Unit cost 24% above the sector median'],
+          items: ['58% average hub utilisation', 'Unit cost 20% above the sector median'],
         },
       ],
       opportunities: [

@@ -50,7 +50,7 @@ const meta: LayoutMeta = {
             {
               type: 'bullets',
               items: [
-                'Turin volume shifted',
+                'Turin South volume shifted',
                 'Dijon volume shifted',
                 'Parallel run for eight weeks',
               ],

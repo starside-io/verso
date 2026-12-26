@@ -39,7 +39,7 @@ const meta: LayoutMeta = {
           type: 'bullets',
           items: [
             'Seven regional hubs run at 58% average utilisation; the three largest have room for the full volume.',
-            'Closing four sites removes $31M of fixed cost against a one-off spend of $19M.',
+            'The programme saves $31M a year against a one-off spend of $19M.',
             'Next-day coverage stays at 94% because the retained hubs sit within 600 km of every major customer.',
           ],
         },
