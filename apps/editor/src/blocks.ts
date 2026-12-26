@@ -173,3 +173,6 @@ export const BLOCK_CATEGORIES: BlockMenuEntry['category'][] = [
   'Containers',
   'Decoration',
 ]
+
+export const blockStub = (type: string): ContentBlock | undefined =>
+  BLOCK_MENU.find((entry) => entry.type === type)?.stub()

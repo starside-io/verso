@@ -13,10 +13,13 @@ const childrenOf = (b: ContentBlock): ContentBlock[] | null => {
 const rootBlocks = (slide: Slide, slot: string | undefined): ContentBlock[] =>
   slot === undefined ? slide.content : (slide.slots?.[slot] ?? [])
 
-const withRootBlocks = (slide: Slide, slot: string | undefined, blocks: ContentBlock[]): Slide =>
-  slot === undefined
-    ? { ...slide, content: blocks }
-    : { ...slide, slots: { ...slide.slots, [slot]: blocks } }
+const withRootBlocks = (slide: Slide, slot: string | undefined, blocks: ContentBlock[]): Slide => {
+  if (slot === undefined) return { ...slide, content: blocks }
+  if (blocks.length > 0) return { ...slide, slots: { ...slide.slots, [slot]: blocks } }
+  // An empty slot is the same as an absent one, and a misspelled one goes away.
+  const { [slot]: _emptied, ...slots } = slide.slots ?? {}
+  return { ...slide, slots }
+}
 
 /** Rewrite the sibling list that holds the addressed block, copying its ancestors. */
 const updateSiblings = (
@@ -66,11 +69,16 @@ export const moveBlockAt = (slide: Slide, path: BlockPath, delta: -1 | 1): Slide
     return next
   })
 
+export interface FlatBlock {
+  block: ContentBlock
+  path: BlockPath
+  /** 0 for blocks directly in a slot, 1 for their children, and so on. */
+  depth: number
+}
+
 /** Every block of the slide with its address: slots first, then `content`. */
-export const flattenBlocks = (
-  slide: Slide,
-): { block: ContentBlock; path: BlockPath; depth: number }[] => {
-  const out: { block: ContentBlock; path: BlockPath; depth: number }[] = []
+export const flattenBlocks = (slide: Slide): FlatBlock[] => {
+  const out: FlatBlock[] = []
   const walk = (blocks: ContentBlock[], parent: BlockPath, depth: number) => {
     blocks.forEach((block, i) => {
       const path: BlockPath = [...parent, i]

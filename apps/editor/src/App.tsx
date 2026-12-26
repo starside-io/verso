@@ -1,10 +1,10 @@
-import { effect } from '@preact/signals'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect } from 'preact/hooks'
+import { BottomPanel } from './components/BottomPanel'
 import { DeckPropertiesDialog } from './components/DeckPropertiesDialog'
 import { ExportHtmlDialog } from './components/ExportHtmlDialog'
 import { FindReplace } from './components/FindReplace'
 import { IconPicker } from './components/IconPicker'
-import { JsonPanel } from './components/JsonPanel'
+import { LayoutPicker } from './components/LayoutPicker'
 import { PathsView } from './components/PathsView'
 import { Preview } from './components/Preview'
 import { RightPane } from './components/RightPane'
@@ -21,6 +21,7 @@ import {
   iconPickerCallback,
   iconPickerOpen,
   iconPickerSeed,
+  layoutPicker,
   loadError,
   loaded,
   redo,
@@ -31,64 +32,6 @@ import {
 } from './state'
 
 export const App = () => {
-  const [mode, setMode] = useState(viewMode.value)
-  const [searchOpen, setSearchOpen] = useState(slideSearchOpen.value)
-  const [htmlOpen, setHtmlOpen] = useState(htmlExportOpen.value)
-  const [frOpen, setFrOpen] = useState(findReplaceOpen.value)
-  const [deckPropOpen, setDeckPropOpen] = useState(deckPropertiesOpen.value)
-  const [wmOpen, setWmOpen] = useState(watermarkOpen.value)
-  const [iconOpen, setIconOpen] = useState(iconPickerOpen.value)
-
-  useEffect(
-    () =>
-      effect(() => {
-        setMode(viewMode.value)
-      }),
-    [],
-  )
-  useEffect(
-    () =>
-      effect(() => {
-        setSearchOpen(slideSearchOpen.value)
-      }),
-    [],
-  )
-  useEffect(
-    () =>
-      effect(() => {
-        setHtmlOpen(htmlExportOpen.value)
-      }),
-    [],
-  )
-  useEffect(
-    () =>
-      effect(() => {
-        setFrOpen(findReplaceOpen.value)
-      }),
-    [],
-  )
-  useEffect(
-    () =>
-      effect(() => {
-        setDeckPropOpen(deckPropertiesOpen.value)
-      }),
-    [],
-  )
-  useEffect(
-    () =>
-      effect(() => {
-        setIconOpen(iconPickerOpen.value)
-      }),
-    [],
-  )
-  useEffect(
-    () =>
-      effect(() => {
-        setWmOpen(watermarkOpen.value)
-      }),
-    [],
-  )
-
   useEffect(() => {
     if (!loaded.value) void bootstrap()
   }, [])
@@ -130,7 +73,7 @@ export const App = () => {
           Failed to load deck: {loadError.value}
           <p>Is a viewer running for this project?</p>
         </div>
-      ) : mode === 'paths' ? (
+      ) : viewMode.value === 'paths' ? (
         <PathsView />
       ) : (
         <main class="editor-main">
@@ -140,7 +83,7 @@ export const App = () => {
           <section class="editor-pane editor-pane-center">
             <Preview />
             <div class="editor-json">
-              <JsonPanel />
+              <BottomPanel />
             </div>
           </section>
           <aside class="editor-pane editor-pane-right">
@@ -148,39 +91,40 @@ export const App = () => {
           </aside>
         </main>
       )}
+      {layoutPicker.value && <LayoutPicker mode={layoutPicker.value} />}
       <SlideSearch
-        open={searchOpen}
+        open={slideSearchOpen.value}
         onClose={() => {
           slideSearchOpen.value = false
         }}
       />
       <FindReplace
-        open={frOpen}
+        open={findReplaceOpen.value}
         onClose={() => {
           findReplaceOpen.value = false
         }}
       />
       <DeckPropertiesDialog
-        open={deckPropOpen}
+        open={deckPropertiesOpen.value}
         onClose={() => {
           deckPropertiesOpen.value = false
         }}
       />
       <WatermarkDialog
-        open={wmOpen}
+        open={watermarkOpen.value}
         onClose={() => {
           watermarkOpen.value = false
         }}
       />
       <ExportHtmlDialog
-        open={htmlOpen}
+        open={htmlExportOpen.value}
         onClose={() => {
           htmlExportOpen.value = false
         }}
         onChoose={(inline) => htmlExportRunner.value?.(inline)}
       />
       <IconPicker
-        open={iconOpen}
+        open={iconPickerOpen.value}
         initialName={iconPickerSeed.value?.name}
         initialWeight={
           iconPickerSeed.value?.weight as

@@ -2,34 +2,27 @@ import type { Slide } from '@starside-io/verso-schema'
 import { Fragment } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import {
-  activeBlockPath,
   activeSlideId,
   addSection,
-  addSlide,
   duplicateSlide,
   filterPathId,
+  issues,
+  layoutPicker,
   loaded,
   manifest,
   removeSection,
   removeSlide,
   renameSection,
+  selectSlide,
   setSlideOrder,
   slideGroups,
   slideOverflows,
   slideSearchOpen,
+  unsavedSlides,
 } from '../state'
+import { Icon } from './Icon'
 
 const DEFAULT_PATH_COLORS = ['#5eead4', '#a78bfa', '#fb923c', '#4ade80', '#f472b6', '#38bdf8']
-
-const promptForId = (label: string): string | null => {
-  const raw = window.prompt(`${label} (alphanumeric and hyphens):`)?.trim()
-  if (!raw) return null
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(raw)) {
-    alert(`Invalid value "${raw}". Use letters, numbers, hyphens.`)
-    return null
-  }
-  return raw
-}
 
 interface ContextMenuState {
   slideId: string
@@ -93,8 +86,7 @@ export const SlideList = () => {
   }
 
   const onAddSlide = () => {
-    const id = promptForId('New slide id')
-    if (id) void addSlide(id)
+    layoutPicker.value = 'new'
   }
 
   const onAddSection = () => {
@@ -131,6 +123,8 @@ export const SlideList = () => {
     const isDropTarget = slide.id === dropOverId && dragId && dragId !== slide.id
     const isDimmed = filter !== null && !slideInPath(slide, filter)
     const isHighlighted = filter !== null && slideInPath(slide, filter)
+    const found = issues.value.filter((i) => i.slideId === slide.id)
+    const hasError = found.some((i) => i.severity === 'error')
     const overshoot = overflows.get(slide.id) ?? 0
     const slidePaths =
       allPathIds.length > 0 && m
@@ -175,8 +169,7 @@ export const SlideList = () => {
           setDropOverId(null)
         }}
         onClick={() => {
-          activeSlideId.value = slide.id
-          activeBlockPath.value = null
+          selectSlide(slide.id)
         }}
         onContextMenu={(e) => {
           e.preventDefault()
@@ -190,10 +183,23 @@ export const SlideList = () => {
           <div class="slide-list-title">{slide.title ?? slide.id}</div>
           <div class="slide-list-sub">{slide.layout}</div>
         </div>
+        {found.length > 0 && (
+          <span
+            class={`slide-list-issues is-${hasError ? 'error' : 'warning'}`}
+            title={[
+              ...(unsavedSlides.value.has(slide.id) ? ['Not saved yet.'] : []),
+              ...found.map((i) => i.message),
+            ].join('\n')}
+            aria-label={`${found.length} issue${found.length === 1 ? '' : 's'}`}
+          >
+            <Icon name="alert" size={12} />
+            {found.length}
+          </span>
+        )}
         {overshoot > 0 && (
           <span
             class="slide-list-overflow"
-            title={`Overflows by ${overshoot}px, content is cut in PDF / HTML export`}
+            title={`Overflows by ${overshoot}px, content may be cut in exports`}
             aria-label={`Slide overflows by ${overshoot} pixels`}
           >
             !

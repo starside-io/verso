@@ -1,6 +1,8 @@
 import { Manifest } from '@starside-io/verso-schema'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { manifest, updateManifest } from '../state'
+import { DECK_FIELDS } from '../fields'
+import { convertDeck, convertibleSlides, manifest, updateManifest } from '../state'
+import { Fields } from './Fields'
 
 interface Props {
   open: boolean
@@ -19,16 +21,16 @@ const isValidKey = (k: string) => /^[a-zA-Z_][\w-]*$/.test(k)
 
 export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
   const m = manifest.value
-  const [title, setTitle] = useState(m?.title ?? '')
+  const [draft, setDraft] = useState<Manifest | null>(m)
   const [rows, setRows] = useState<Row[]>([])
   const [error, setError] = useState<string | null>(null)
-  const titleRef = useRef<HTMLInputElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
   const mkId = () => ++nextId.current
 
   useEffect(() => {
     if (!open || !m) return
-    setTitle(m.title)
+    setDraft(m)
     setRows(
       Object.entries(m.variables ?? {}).map(([key, value]) => ({
         id: ++nextId.current,
@@ -37,10 +39,11 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
       })),
     )
     setError(null)
-    requestAnimationFrame(() => titleRef.current?.focus())
+    requestAnimationFrame(() => dialogRef.current?.querySelector('input')?.focus())
   }, [open, m])
 
-  if (!open || !m) return null
+  if (!open || !m || !draft) return null
+  const convertible = convertibleSlides.value.length
 
   const setRow = (i: number, patch: Partial<Row>) => {
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)))
@@ -50,7 +53,7 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
 
   const save = async () => {
     setError(null)
-    const trimmedTitle = title.trim()
+    const trimmedTitle = (draft.title ?? '').trim()
     if (!trimmedTitle) {
       setError('Title cannot be empty.')
       return
@@ -82,6 +85,9 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
       await updateManifest((cur) =>
         Manifest.parse({
           ...cur,
+          ...Object.fromEntries(
+            DECK_FIELDS.map(({ path: [key] }) => [key, draft[key as keyof Manifest]]),
+          ),
           title: trimmedTitle,
           ...(Object.keys(variables).length > 0 ? { variables } : { variables: undefined }),
         }),
@@ -100,6 +106,7 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
       <div
+        ref={dialogRef}
         class="deck-properties"
         role="dialog"
         aria-modal="true"
@@ -111,67 +118,82 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
           <h2 id="deck-properties-title">Deck properties</h2>
         </header>
 
-        <section class="deck-properties-section">
-          <label class="deck-properties-label" htmlFor="deck-title">
-            Title
-          </label>
-          <input
-            id="deck-title"
-            ref={titleRef}
-            class="deck-properties-input"
-            value={title}
-            onInput={(e) => setTitle((e.currentTarget as HTMLInputElement).value)}
-          />
-        </section>
+        <div class="deck-properties-body">
+          <section class="deck-properties-section">
+            <Fields defs={DECK_FIELDS} target={draft} onChange={setDraft} />
+          </section>
 
-        <section class="deck-properties-section">
-          <header class="deck-properties-subhead">
-            <span class="deck-properties-label">Variables</span>
-            <span class="deck-properties-hint">
-              Reference as <code>&#123;&#123;key&#125;&#125;</code> in any slide text. Built-in:{' '}
-              {BUILT_IN_KEYS.map((k) => (
-                <code key={k}>{k}</code>
-              ))}
-              .
-            </span>
-          </header>
-          {rows.length === 0 ? (
-            <div class="deck-properties-empty">No custom variables yet.</div>
-          ) : (
-            <ul class="deck-properties-rows">
-              {rows.map((row, i) => (
-                <li class="deck-properties-row" key={row.id}>
-                  <input
-                    class="deck-properties-input deck-properties-key"
-                    placeholder="key"
-                    value={row.key}
-                    onInput={(e) => setRow(i, { key: (e.currentTarget as HTMLInputElement).value })}
-                  />
-                  <input
-                    class="deck-properties-input deck-properties-value"
-                    placeholder="value"
-                    value={row.value}
-                    onInput={(e) =>
-                      setRow(i, { value: (e.currentTarget as HTMLInputElement).value })
-                    }
-                  />
-                  <button
-                    type="button"
-                    class="deck-properties-remove"
-                    onClick={() => deleteRow(i)}
-                    title="Remove variable"
-                    aria-label={`Remove variable ${row.key || i + 1}`}
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <section class="deck-properties-section">
+            <header class="deck-properties-subhead">
+              <span class="deck-properties-label">Variables</span>
+              <span class="deck-properties-hint">
+                Reference as <code>&#123;&#123;key&#125;&#125;</code> in any slide text. Built-in:{' '}
+                {BUILT_IN_KEYS.map((k) => (
+                  <code key={k}>{k}</code>
+                ))}
+                .
+              </span>
+            </header>
+            {rows.length === 0 ? (
+              <div class="deck-properties-empty">No custom variables yet.</div>
+            ) : (
+              <ul class="deck-properties-rows">
+                {rows.map((row, i) => (
+                  <li class="deck-properties-row" key={row.id}>
+                    <input
+                      class="deck-properties-input deck-properties-key"
+                      placeholder="key"
+                      value={row.key}
+                      onInput={(e) =>
+                        setRow(i, { key: (e.currentTarget as HTMLInputElement).value })
+                      }
+                    />
+                    <input
+                      class="deck-properties-input deck-properties-value"
+                      placeholder="value"
+                      value={row.value}
+                      onInput={(e) =>
+                        setRow(i, { value: (e.currentTarget as HTMLInputElement).value })
+                      }
+                    />
+                    <button
+                      type="button"
+                      class="deck-properties-remove"
+                      onClick={() => deleteRow(i)}
+                      title="Remove variable"
+                      aria-label={`Remove variable ${row.key || i + 1}`}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button type="button" class="toolbar-btn deck-properties-add" onClick={addRow}>
+              + Variable
+            </button>
+          </section>
+
+          {convertible > 0 && (
+            <section class="deck-properties-section">
+              <span class="deck-properties-label">Slots</span>
+              <span class="deck-properties-hint">
+                {convertible} slide{convertible === 1 ? ' places its' : 's place their'} blocks by
+                position. Named slots make it explicit where each block goes. Slides look the same.
+              </span>
+              <button
+                type="button"
+                class="toolbar-btn deck-properties-add"
+                onClick={() => {
+                  onClose()
+                  void convertDeck()
+                }}
+              >
+                Convert all to slots
+              </button>
+            </section>
           )}
-          <button type="button" class="toolbar-btn deck-properties-add" onClick={addRow}>
-            + Variable
-          </button>
-        </section>
+        </div>
 
         {error && <div class="deck-properties-error">{error}</div>}
 
