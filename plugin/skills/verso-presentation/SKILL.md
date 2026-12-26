@@ -7,7 +7,7 @@ description: "Create, edit, review and export presentations with Verso, a JSON-d
 
 Verso turns JSON into slides. A deck is a folder: `deck.json` (title, theme, audience paths, slide order) and one file per slide in `slides/<id>.json`. You choose a layout and fill its named slots with blocks. Verso does the typography, spacing, colors and exports. People can keep editing the same files in a visual editor.
 
-The user trusts you with how they look in front of an audience. The goal is a deck a senior consultant would present: a clear argument, one message per slide, evidence on the slide, and a layout that fits each message. A deck that merely validates is not finished.
+The user trusts you with how they look in front of an audience. The goal is a deck a senior consultant or a good keynote speaker would present: a clear argument, one message per slide, numbers that hold up, and a layout that fits each message. A deck that merely validates is not finished.
 
 ## Before you start
 
@@ -23,6 +23,11 @@ Never write a layout, slot, block or field name from memory. Look it up in the C
 
 You need four things: the audience, the decision or message they should leave with, the length, and the theme. Take what the request already says and ask for the rest in one batch. If you cannot ask, choose, and state your assumptions at the end.
 
+Then pick the register from the brief, because it decides most of what follows. Say which one you chose.
+
+- **Board deck**: read, sent around or discussed at a table. It argues with evidence. This is the default, and the steps below describe it.
+- **Keynote**: an all-hands, a launch, a talk on a stage. It works in beats of statement, number, proof and pause: few words, pictures, one thing per slide, no agenda, larger type, often a dark theme.
+
 A requested slide count includes the cover, the dividers and the closing slide. Plan for them.
 
 Also ask for the data. Do not invent figures, quotes, customers or sources on your own. When the user asks for invented or sample numbers, build a small model first: one table of base numbers (customers, price, cost, growth) from which every figure in the deck is computed. Then totals agree from slide to slide. Label every source "Illustrative data".
@@ -34,10 +39,10 @@ Write the deck as a list of action titles before you touch any JSON. An action t
 | Topic title (no) | Action title (yes) |
 | --- | --- |
 | Churn analysis | Onboarding drives more churn than price and support combined |
-| Our options | Guided setup beats hiring and discounts on cost and speed |
+| Our options | Guided setup costs least and cuts churn the most |
 | Timeline | Savings start in the third quarter because the pilot uses existing staff |
 
-- Answer first. The second slide holds the recommendation, then come the reasons, then the evidence for each reason, then what happens next.
+- Answer first. The slide after the cover is the executive summary: the recommendation, what it returns, what has to be true. Then come the reasons, the evidence for each, and what happens next. A keynote opens with its message instead and earns it beat by beat.
 - One message per slide. A title with "and" in the middle is often two slides.
 - Read only the titles, in order. They must tell the whole story to someone who sees nothing else. Rewrite until they do.
 - End with the decision or the next steps, not with "Thank you".
@@ -53,23 +58,36 @@ Run `verso layouts --json`. For each title, name the shape of its content and pi
 - Sequences become `process`, `timeline` or `roadmap`.
 - A list of points is the last resort, not the default.
 
-A content slide in a board deck has three parts: the claim (the title), the evidence (a chart, a table, figures) and the "so what" (a takeaway column or a `callout`). These combinations carry most business decks:
+A content slide in a board deck has three parts: the claim (the title), the evidence (a chart, a table, figures) and the "so what" (a takeaway column or a `callout`, next to every chart). These combinations carry most **board decks**. [references/patterns.md](references/patterns.md) has the ones that go wrong most often as complete slides:
 
 | Slide | Build it as |
 | --- | --- |
-| Recommendation | `kpi-band`: ask, return and payback as cards, the reasons as bullets below |
+| Executive summary, right after the cover | `kpi-band`: ask, return and payback as cards, the reasons as bullets below |
 | Market or problem | `one-third-right`: chart left, "What it means" right |
 | Options | `content`: `table` with the criteria as columns and the chosen row in `highlight_rows`, `callout` below |
 | Unit economics, bridge | `one-third-left`: how to read it left, `waterfall` right |
 | Sensitivity | `one-third-right`: `bar` chart, largest swing first, the break-even point beside it |
-| Plan | `timeline`: one step per phase, each with its gate and a short list |
-| Risks | `content`: `table` with risk, trigger, response and owner. Not four boxes with a word in each |
-| Decision | `callout-banner`: what is asked, the amount, the date, what happens next |
+| Target met or missed | `one-third-right`: chart with `reference_lines` for the target or break-even |
+| Plan by phase | `roadmap`: a column per phase with its gate and a short list. `timeline` only for dated milestones with one line each |
+| Money in tranches | `content`: `table` with plan and gate side by side, and what happens if the gate is missed |
+| Risks | `content`: `table` with risk, value at stake, trigger, response and owner. Never `quad` |
+| Decision | `content`: `table` with what is approved, amount, date, condition and owner. `callout-banner` for a single yes or no |
+
+A **keynote** is built from beats. Pictures, theme scale and rhythm are in [references/patterns.md](references/patterns.md#keynote):
+
+| Beat | Build it as |
+| --- | --- |
+| Statement | `picture-fill`, `hero` or `title-only`: one sentence of three to ten words |
+| Number | `big-number`: the figure and what it counts |
+| Proof | `one-third-right` or `content`: one chart, one highlight, a line of text |
+| Contrast or pause | `compare` with three short items a side, a `quote`, or a picture with one line |
+| Way forward | `roadmap` or `process`: two or three short items per step |
+| Call to act | `title-only` or `picture-fill`: what everyone does next, in the words of the opening |
 
 Then check the sequence:
 
 - Never the same layout three slides running, and none on more than about a third of the deck.
-- Open with a `cover`. Add an `agenda` from about twelve slides on.
+- Open with a `cover`. A board deck gets an `agenda` from about twelve slides on, a keynote never.
 - Use `section` or `chapter` dividers only above about 20 slides, or when the parts are clearly separate. Below that, `header` names the part on every slide.
 - Dense slides and light slides alternate. A `quote` or `big-number` after two heavy slides lets the room breathe.
 
@@ -123,26 +141,24 @@ Write one file per slide and list the ids in `slide_order`. Start each slide fro
 }
 ```
 
-- `source` goes on every slide that shows data. Use the field, not a text block and not `notes`. A chart's own `source` is only for two charts from different places on one slide.
-- `header` is the kicker and the section tracker: the same words on all slides of one part, on every content slide or on none.
+- `source` goes on every slide that shows data. Use the field, not a text block and not `notes`. A chart's own `source` is for two charts from different places on one slide. An invented quote says "(illustrative)" in its `attribution`.
+- `header` is the kicker and the section tracker: three to five parts per deck, the same words on all slides of one part, on every content slide or on none.
 
 Read the description of every slot before you fill it. In grid and flow layouts (`quad`, `icon-grid`, `bento`, `kpi-band`, `process`, `roadmap`) **one block is one cell**, so a cell with a heading and a sentence is one `card`. In `stats` and `timeline` every heading starts a new cell, and the blocks after it belong to it. Give every cell of a row the same structure and the same number of lines.
 
 A slide is a fixed 1920x1080 canvas with 30px body text. It holds far less than a page:
 
-- Titles take at most two lines of about 65 characters. Aim for one line, stop at 90 characters.
+- Titles take at most two lines of about 65 characters. Aim for one line, stop at 90 characters. `\n` breaks a title where you want it.
 - At most 5 bullets per list. Bullets are parallel fragments, not sentences with a full stop.
 - Bold the key phrase only.
 - Text beside a chart says what the numbers mean. It does not repeat them.
-- Numbers agree everywhere: a total on one slide equals the sum on another.
-- Explanations, caveats and method go to `notes`.
-- Too much text? Split the slide. Type sizes are not yours to set, and Verso shrinking them for you is a failure (see `fitScale` below).
+- Method and delivery cues go to `notes`. A caveat, condition or definition that would change the decision goes on the slide.
+- Say on the slide what is cash and what is not: hours saved, avoided cost and revenue are not cash.
+- Too much text? Split the slide. Verso shrinking the type for you is a failure (see `fitScale` below).
 
 ### 5. Validate
 
-`verso validate --json`. Fix every error and every warning. `slideId` names the file and `path` the field. All codes and fixes are in [references/validation.md](references/validation.md).
-
-A clean result proves structure only: names, counts, files. Whether a title is true, the argument holds and the slide looks good comes from reading the slides.
+`verso validate --json`. Fix every error and every warning. `slideId` names the file and `path` the field. All codes and fixes are in [references/validation.md](references/validation.md). A clean result proves structure only: names, counts, files.
 
 ### 6. Look
 
@@ -152,7 +168,7 @@ Check, in this order:
 
 1. `overflowPx` above 0: content is cut off. `overflowBlock` names the block.
 2. `fitScale` below 1: Verso shrank the whole slide, title included. Treat it as an error. Cut words or split the slide until it is 1.
-3. Near-empty slides (`fillRatio` below 0.35). Change the layout or merge the slide. Do not pad.
+3. Near-empty slides (`fillRatio` below 0.35, statement layouts exempt), and one-line bullets with wide gaps between them. Change the layout or merge the slide. Do not pad.
 4. Monotony: neighbours that look alike.
 5. Columns that are misaligned or unbalanced, cells with different line counts.
 6. Charts: does the kind match the message, and is the highlighted mark the one in the title?
@@ -160,9 +176,18 @@ Check, in this order:
 
 Fix, validate, and render the changed slides again with `--slides a,b` (this writes `sheet-partial-1.png`). Finish with one full snapshot. Repeat until nothing is left to fix. **Never report a deck as done without having looked at it.**
 
-### 7. Deliver
+### 7. Review yourself
 
-`verso build` writes one PDF per audience path to `dist/`. Use `--format html` for self-contained files, also one per path, and `--format png` for images. Tell the user where the files are, list your assumptions and any illustrative data, and offer `verso edit` for changes by hand.
+Go through [references/review.md](references/review.md), or hand the deck to the `verso-deck-reviewer` agent if you can start one. Fix every "must fix" and "should fix", then repeat steps 5 and 6. The costly mistakes are in the logic, not in the pixels:
+
+- Recompute every headline number from the deck's own data.
+- Hold each gate, target and recommendation against the sensitivity, options and risk slides. A gate below break-even is wrong.
+- Every title is the conclusion its own slide proves. If the table argues otherwise, change the title or the analysis.
+- Read all `notes`, and move what decides something onto the slide.
+
+### 8. Deliver
+
+`verso build` writes one PDF per audience path to `dist/`. Use `--format html` for self-contained files, also one per path, and `--format png` for images. Tell the user where the files are, list your assumptions and any illustrative data, and offer `verso edit` for changes by hand. List every date, guarantee or commitment you made up on their behalf ("no jobs are cut") under **Confirm before presenting**.
 
 ## Starting from a Markdown outline
 
@@ -170,7 +195,7 @@ Fix, validate, and render the changed slides again with `--slides a,b` (this wri
 
 ## Several audiences
 
-Only when there really are several, declare `paths` in `deck.json` and tag slides with `path_include`. Every path must work as a deck of its own, so check the storyline and the snapshot per path. See [references/path-branching.md](references/path-branching.md).
+Only when there really are several, declare `paths` in `deck.json` and tag slides with `path_include`. Every path must work as a deck of its own, so check the storyline and the snapshot per path, then compare the paths: a material risk, failed test or condition shown to one audience must not be missing for another. See [references/path-branching.md](references/path-branching.md).
 
 ## Custom drawings
 
@@ -184,20 +209,17 @@ The `svg` and `html` blocks are for a diagram that no chart, table or layout can
 | A slide looks empty | `big-number`, `quote`, `hero` or `callout-banner`, or merge it into its neighbour. |
 | `content-*` errors in an older deck | Run `verso migrate`, then adjust the slots. |
 | Columns of unequal height | Give both sides the same structure, or use a one-third layout. |
-| A table is too dense | Keep the rows and columns the title needs. The rest goes to `notes` or an appendix. |
+| A table is too dense | Keep the rows and columns the title needs. The rest goes to an appendix. |
 | A chart says nothing | Add `highlight`, sort it, or rewrite the title until the chart proves it. |
-| The deck feels repetitive | List the layouts in order and change the middle of every run. |
 
 ## Do not
 
-- Invent layout, slot, block or icon names.
 - Write walls of bullets, or bullets that repeat the title.
-- Put a card around everything. Cards are for discrete units in a grid.
-- Put an icon on every bullet.
-- Add badges, bars and dividers as decoration.
-- Use more than two sizes of emphasis on one slide.
+- Decorate: cards are for discrete units in a grid, and icons on every bullet, badges, bars and dividers add nothing.
+- Pile up emphasis of your own (bold, highlight, extra heading levels). The sizes a layout brings, as in `bento` or `roadmap`, are fine.
 - Use em-dashes in slide text. Use a comma, a colon or two sentences.
 - Change the theme or colors from slide to slide.
+- Invent an image URL. Draw an SVG into `assets/` ([how](references/patterns.md#pictures-you-draw-yourself)) or choose a layout without a picture.
 - Leave sample text or placeholder images in a finished deck.
 
 ## References
@@ -205,9 +227,11 @@ The `svg` and `html` blocks are for a diagram that no chart, table or layout can
 | File | Read it when |
 | --- | --- |
 | [references/layouts.md](references/layouts.md) | Choosing a layout, filling its slots |
+| [references/patterns.md](references/patterns.md) | Building a summary, plan, risk or decision slide, or a keynote |
 | [references/blocks.md](references/blocks.md) | Writing any block |
 | [references/charts.md](references/charts.md) | Showing numbers |
 | [references/validation.md](references/validation.md) | Fixing issues, reviewing images |
+| [references/review.md](references/review.md) | Checking a draft before it is done |
 | [references/commands.md](references/commands.md) | Looking up flags and JSON results |
 | [references/themes.md](references/themes.md) | Choosing a theme, brand colors and fonts |
 | [references/path-branching.md](references/path-branching.md) | Several audiences |

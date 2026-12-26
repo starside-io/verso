@@ -13,13 +13,15 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 | Two to four numbers | `stats`, or `kpi-band` when they need a comment |
 | Two options | `compare` |
 | Several options on several criteria | `content` or `split-vertical` with a `table` block |
-| Four parallel items | `quad` |
+| Risks | `content` with a `table`: risk, value at stake, trigger, response, owner |
+| What is to be approved | `content` with a `table`: item, amount, date, condition, owner |
+| Four parallel items, but not risks | `quad` |
 | Three parallel items with some depth | `three-col` |
 | Many short items | `icon-grid` |
 | One main item and a few supporting ones | `bento` |
 | Steps in order | `process` |
-| Dated events | `timeline` |
-| Work per quarter | `roadmap` |
+| Dated milestones with one line each | `timeline` |
+| Phases or quarters with a list, a gate or a budget each | `roadmap` |
 | Evidence in someone's words | `quote` |
 | The decision, the deadline, the warning | `callout-banner` |
 
@@ -33,30 +35,7 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 - `title` and `header` are fields of the slide, not blocks. `title` holds the takeaway, `header` is a short label above it.
 - Older slides use a flat `content` list that fills the slots by position. It still works. Do not use it for new slides, and convert old decks with `verso migrate`.
 
-A timeline step can hold more than a sentence. Text plus a short list works well when the steps are phases with gates:
-
-```json
-{
-  "id": "phases",
-  "header": "Delivery",
-  "title": "Each phase releases money only after its gate is passed",
-  "layout": "timeline",
-  "slots": {
-    "steps": [
-      { "type": "heading", "level": 3, "text": "Q2: Pilot" },
-      { "type": "text", "text": "**Gate:** go-live in 30 days" },
-      { "type": "bullets", "items": ["60 new accounts", "Current team", "$0.4M"] },
-      { "type": "heading", "level": 3, "text": "Q3: Scale" },
-      { "type": "text", "text": "**Gate:** churn below 12%" },
-      { "type": "bullets", "items": ["All new accounts", "5 specialists", "$0.9M"] },
-      { "type": "heading", "level": 3, "text": "Q4: Extend" },
-      { "type": "text", "text": "**Gate:** budget review" },
-      { "type": "bullets", "items": ["Stalled accounts", "Same team", "$0.6M"] }
-    ]
-  },
-  "source": "Illustrative data"
-}
-```
+A phase with a gate, a budget or a list belongs in `roadmap`, not in `timeline`. For that slide and for tables of risks, gates and decisions, see [patterns.md](patterns.md).
 
 ## Index
 

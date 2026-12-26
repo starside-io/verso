@@ -15,13 +15,15 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 | Two to four numbers | `stats`, or `kpi-band` when they need a comment |
 | Two options | `compare` |
 | Several options on several criteria | `content` or `split-vertical` with a `table` block |
-| Four parallel items | `quad` |
+| Risks | `content` with a `table`: risk, value at stake, trigger, response, owner |
+| What is to be approved | `content` with a `table`: item, amount, date, condition, owner |
+| Four parallel items, but not risks | `quad` |
 | Three parallel items with some depth | `three-col` |
 | Many short items | `icon-grid` |
 | One main item and a few supporting ones | `bento` |
 | Steps in order | `process` |
-| Dated events | `timeline` |
-| Work per quarter | `roadmap` |
+| Dated milestones with one line each | `timeline` |
+| Phases or quarters with a list, a gate or a budget each | `roadmap` |
 | Evidence in someone's words | `quote` |
 | The decision, the deadline, the warning | `callout-banner` |
 
@@ -35,30 +37,7 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 - `title` and `header` are fields of the slide, not blocks. `title` holds the takeaway, `header` is a short label above it.
 - Older slides use a flat `content` list that fills the slots by position. It still works. Do not use it for new slides, and convert old decks with `verso migrate`.
 
-A timeline step can hold more than a sentence. Text plus a short list works well when the steps are phases with gates:
-
-```json
-{
-  "id": "phases",
-  "header": "Delivery",
-  "title": "Each phase releases money only after its gate is passed",
-  "layout": "timeline",
-  "slots": {
-    "steps": [
-      { "type": "heading", "level": 3, "text": "Q2: Pilot" },
-      { "type": "text", "text": "**Gate:** go-live in 30 days" },
-      { "type": "bullets", "items": ["60 new accounts", "Current team", "$0.4M"] },
-      { "type": "heading", "level": 3, "text": "Q3: Scale" },
-      { "type": "text", "text": "**Gate:** churn below 12%" },
-      { "type": "bullets", "items": ["All new accounts", "5 specialists", "$0.9M"] },
-      { "type": "heading", "level": 3, "text": "Q4: Extend" },
-      { "type": "text", "text": "**Gate:** budget review" },
-      { "type": "bullets", "items": ["Stalled accounts", "Same team", "$0.6M"] }
-    ]
-  },
-  "source": "Illustrative data"
-}
-```
+A phase with a gate, a budget or a list belongs in `roadmap`, not in `timeline`. For that slide and for tables of risks, gates and decisions, see [patterns.md](patterns.md).
 
 ## Index
 
@@ -82,13 +61,13 @@ A timeline step can hold more than a sentence. Text plus a short list works well
 | [`stats`](#stats) | Structured | Two to four headline numbers are the whole message of the slide. |
 | [`big-number`](#big-number) | Structured | A single number carries the point and deserves the whole slide. |
 | [`quote`](#quote) | Structured | A customer, employee or expert says it better than your own claim would. |
-| [`timeline`](#timeline) | Structured | Dated events or milestones in order, past or future, with a line of text each. |
+| [`timeline`](#timeline) | Structured | Dated milestones in order, past or future, with one line of text each. |
 | [`roadmap`](#roadmap) | Structured | A plan by quarter or phase where every period contains several deliverables. |
 | [`q-and-a`](#q-and-a) | Structured | Tackling one objection or frequent question head-on. |
 | [`one-third-left`](#one-third-left) | Asymmetric splits | A short framing point, definition or key figure on the left sets up the detailed content on the right. |
 | [`one-third-right`](#one-third-right) | Asymmetric splits | The main content comes first and the side column adds a takeaway, a caveat or a source note. |
 | [`split-vertical`](#split-vertical) | Asymmetric splits | Two parallel ideas whose content is wide, such as long bullets, or a cause above its effect. |
-| [`quad`](#quad) | Grids | Exactly four items of equal importance, such as principles, risks or segments. |
+| [`quad`](#quad) | Grids | Exactly four items of equal importance, such as principles, segments or themes. |
 | [`swot`](#swot) | Grids | A SWOT analysis of a company, product or option. |
 | [`icon-grid`](#icon-grid) | Grids | Three to eight short, parallel items such as capabilities, features or team members. |
 | [`kpi-band`](#kpi-band) | Grids | A performance review where the figures need a short reading of what moved them. |
@@ -702,8 +681,8 @@ A pull quote in large type, left aligned at mid height, with its attribution bel
 
 Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.
 
-**Use it for:** Dated events or milestones in order, past or future, with a line of text each.  
-**Avoid when:** Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).
+**Use it for:** Dated milestones in order, past or future, with one line of text each.  
+**Avoid when:** A phase holds a list, a gate or a budget (use roadmap), or the steps have no dates (use process).
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
@@ -976,8 +955,8 @@ Two full-width rows of equal height, one above the other, each labelled by its h
 
 Four equal cells in a two by two grid parted by a cross of hairlines, each with its icon or number beside the text.
 
-**Use it for:** Exactly four items of equal importance, such as principles, risks or segments.  
-**Avoid when:** One item matters more than the others. Use bento, which enlarges the first tile.
+**Use it for:** Exactly four items of equal importance, such as principles, segments or themes.  
+**Avoid when:** One item matters more than the others (use bento, which enlarges the first tile), or the items are risks (use a table in content, with value at stake, trigger, response and owner).
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |

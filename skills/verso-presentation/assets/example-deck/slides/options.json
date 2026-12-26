@@ -1,7 +1,7 @@
 {
   "id": "options",
-  "header": "What we could do",
-  "title": "Guided setup beats hiring and discounts on cost and speed",
+  "header": "How we fix it",
+  "title": "Guided setup costs least and cuts churn the most",
   "layout": "content",
   "slots": {
     "body": [
@@ -52,5 +52,5 @@
     ]
   },
   "source": "Internal cost model, February 2026 (illustrative)",
-  "notes": "Hiring reaches the same goal later, because recruiting takes a quarter."
+  "notes": "Hiring starts late because recruiting takes a quarter, and it leaves churn at 13%."
 }

@@ -1,6 +1,6 @@
 # Validation
 
-Two checks, in this order. `verso validate` reads the files, `verso snapshot` renders the slides. The first proves structure only: names, counts and files. Whether the titles are true, the argument holds and the slides look good comes from reading them. A deck is finished when both are clean and you have read every slide.
+Two checks, in this order. `verso validate` reads the files, `verso snapshot` renders the slides. The first proves structure only: names, counts and files. Whether the titles are true, the numbers agree and the slides look good comes from reading them, with the checklist in [review.md](review.md). A deck is finished when both are clean and the checklist is done.
 
 ## `verso validate --json`
 
@@ -18,6 +18,8 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 
 <!-- insert: warnings -->
 
+The slide `source` is the default. A chart's own `source` is accepted in its place, and is meant for two charts from different places on one slide. A table of plans, risks or decisions names the document it comes from ("Programme plan, January 2027").
+
 ## `verso snapshot --json`
 
 Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file`), and measures every slide. Entries with a non-empty `warnings` list come first in your attention.
@@ -29,6 +31,8 @@ Three more warnings come without a measure of their own:
 - "Text runs 40px past the slide's side edge": a long unbroken word or URL, a table with too many columns, or a fixed width in custom markup.
 - "Block svg at body:0 renders with no visible size": custom markup without a size. Give the SVG a `viewBox`.
 - "Text was shrunk to 88% to fit": the same as `fitScale` 0.88.
+
+Statement layouts are sparse on purpose and never get the `fillRatio` warning: <!-- insert-inline: fill-exempt -->. On the others, a low value on a keynote slide can be what you want. Look at it and decide.
 
 A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled. The full result is also in `report.json` next to the images.
 

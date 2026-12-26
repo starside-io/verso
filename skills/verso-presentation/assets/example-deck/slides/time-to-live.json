@@ -34,7 +34,15 @@
             "category": "Up to 30 days",
             "text": "Only 1 account in 4 today"
           }
-        ]
+        ],
+        "y_axis": {
+          "label": "Churn within 12 months"
+        }
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "text": "Setup time is ours to change, so the target is 30 days for every new account."
       }
     ]
   },
