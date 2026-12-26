@@ -6,5 +6,6 @@
     "pm": { "label": "Project Managers", "color": "#7B68EE" },
     "full": { "label": "Full Deck", "color": "#333333" }
   },
+  "footer": {},
   "slide_order": ["intro", "shared-context", "ba-deep-dive", "pm-overview", "closing"]
 }

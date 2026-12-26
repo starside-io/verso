@@ -54,6 +54,14 @@ const findPhosphorRoot = (): string | null => {
   return phosphorRoot
 }
 
+/** Every icon name that exports can draw. Undefined when the icon package is missing. */
+export const knownIconNames = (): Set<string> | undefined => {
+  const root = findPhosphorRoot()
+  const dir = root && join(root, 'assets', 'regular')
+  if (!dir || !existsSync(dir)) return undefined
+  return new Set(readdirSync(dir).map((f) => f.replace(/\.svg$/, '')))
+}
+
 let iconResolverInstalled = false
 const ensureIconResolver = (): void => {
   if (iconResolverInstalled) return

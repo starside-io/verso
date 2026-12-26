@@ -1,9 +1,11 @@
 import { existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import { knownIconNames } from '@starside-io/verso-build'
 import { layoutCatalog } from '@starside-io/verso-layouts'
 import {
   type ResolvedRegistry,
+  closestNames,
   parseBlockPath,
   splitBlockPath,
   validateDeck,
@@ -23,6 +25,7 @@ const MAX_TITLE_CHARS = 90
 const MAX_BULLETS = 6
 const MAX_BULLET_CHARS = 140
 const LAYOUT_SHARE_MIN_SLIDES = 6
+const FOOTER_MIN_SLIDES = 6
 const LAYOUT_RUN_LENGTH = 3
 
 /** Layouts that work with no blocks: their title, or the outline, is the content. */
@@ -254,6 +257,86 @@ const checkSampleContent = (project: LoadedProject): DeckIssue[] =>
     ]
   })
 
+/** Icon names in a block's own fields, with their path. Children are visited on their own. */
+const iconsOf = (block: AnyBlock, path: string): Array<{ name: string; path: string }> => {
+  const found: Array<{ name: string; path: string }> = []
+  const add = (name: unknown, at: string) => {
+    if (typeof name === 'string' && name) found.push({ name, path: at })
+  }
+  const addItems = (items: unknown, at: string): void => {
+    if (!Array.isArray(items)) return
+    items.forEach((item, i) => {
+      if (typeof item !== 'object' || item === null) return
+      add(item.icon, `${at}[${i}].icon`)
+      addItems(item.children, `${at}[${i}].children`)
+    })
+  }
+  if (block.type === 'icon') add(block.name, `${path}.name`)
+  if (block.type === 'card') add(block.icon, `${path}.icon`)
+  if (block.type === 'bullets') addItems(block.items, `${path}.items`)
+  return found
+}
+
+const checkIcons = (project: LoadedProject): DeckIssue[] => {
+  const known = knownIconNames()
+  if (!known) return []
+  const overridden = new Set((project.userConfig.components ?? []).map((c) => c.name))
+  const issues: DeckIssue[] = []
+  for (const slide of project.slides.values()) {
+    walkBlocks(slide, (block, at) => {
+      if (overridden.has(block.type)) return
+      for (const { name, path } of iconsOf(block, at)) {
+        if (known.has(name)) continue
+        issues.push({
+          severity: 'warning',
+          code: 'unknown-icon',
+          slideId: slide.id,
+          path,
+          message: `Icon "${name}" does not exist, so a blank square is drawn.`,
+          hint: `Closest names: ${closestNames(name, known).join(', ')}.`,
+        })
+      }
+    })
+  }
+  return issues
+}
+
+/** Slides that show data without saying where it comes from. */
+const checkSources = (project: LoadedProject): DeckIssue[] =>
+  [...project.slides.values()].flatMap((slide): DeckIssue[] => {
+    let shows: string | undefined
+    let hasSource = !!slide.source?.trim()
+    walkBlocks(slide, (block) => {
+      if (block.type !== 'chart' && block.type !== 'table') return
+      shows ??= block.type
+      if (typeof block.source === 'string' && block.source.trim()) hasSource = true
+    })
+    if (!shows || hasSource) return []
+    return [
+      {
+        severity: 'warning',
+        code: 'source-missing',
+        slideId: slide.id,
+        path: 'source',
+        message: `Slide "${slide.id}" has a ${shows} but does not say where the data comes from.`,
+        hint: 'Add "source" to the slide, for example "Annual report 2025" or "Illustrative data".',
+      },
+    ]
+  })
+
+const checkFooter = (manifest: Manifest): DeckIssue[] =>
+  manifest.footer || new Set(slideIdsOf(manifest.slide_order)).size < FOOTER_MIN_SLIDES
+    ? []
+    : [
+        {
+          severity: 'warning',
+          code: 'footer-missing',
+          path: 'footer',
+          message: 'The deck has no footer, so its slides have no page numbers.',
+          hint: 'Add "footer": {} to deck.json. It also takes "text", "logo" and "section".',
+        },
+      ]
+
 const checkLayoutVariety = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
   const issues: DeckIssue[] = []
   const deck = [...new Set(slideIdsOf(manifest.slide_order))].flatMap(
@@ -342,12 +425,15 @@ export const validateProject = (project: LoadedProject): DeckIssue[] => {
     ...checkBlockSchemas(project),
     ...checkAssets(project),
     ...checkSampleContent(project),
+    ...checkIcons(project),
+    ...checkSources(project),
     ...checkText(project).filter((i) => i.code !== 'slide-empty' || !tooFew.has(i.slideId)),
     ...(manifest
       ? [
           ...checkOrderDuplicates(manifest),
           // A config that failed to load may have been the one defining the theme.
           ...(project.configLoaded ? checkTheme(manifest, registry) : []),
+          ...checkFooter(manifest),
           ...checkLayoutVariety(project, manifest),
         ]
       : []),

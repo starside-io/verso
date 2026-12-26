@@ -406,7 +406,7 @@ describe('snapshot --json', () => {
       await runSnapshot({ dir, out, slides: 'intro,closing', json: true })
 
       const result = JSON.parse(stdout)
-      expect(result.sheets).toEqual([join(out, 'sheet-1.png')])
+      expect(result.sheets).toEqual([join(out, 'sheet-partial-1.png')])
       expect(result.slides).toHaveLength(2)
       const [intro, closing] = result.slides
       expect(Object.keys(intro).sort()).toEqual(
@@ -418,6 +418,7 @@ describe('snapshot --json', () => {
           'index',
           'layout',
           'minFontPx',
+          'overflowBlock',
           'overflowPx',
           'warnings',
           'wordCount',
@@ -425,13 +426,14 @@ describe('snapshot --json', () => {
       )
       expect(intro).toMatchObject({ id: 'intro', index: 1, layout: 'content', wordCount: 82 })
       expect(intro.overflowPx).toBeGreaterThan(0)
+      expect(intro.overflowBlock).toEqual({ type: 'bullets', path: '0' })
       expect(closing).toMatchObject({ id: 'closing', index: 5, overflowPx: 0, wordCount: 2 })
       expect(closing.fillRatio).toBeLessThan(0.35)
       expect(closing.warnings).toHaveLength(1)
       for (const file of [...result.sheets, intro.file, closing.file]) {
         expect(readFileSync(file).subarray(1, 4).toString()).toBe('PNG')
       }
-      expect(JSON.parse(readFileSync(join(out, 'report.json'), 'utf-8'))).toEqual(result)
+      expect(JSON.parse(readFileSync(join(out, 'report-partial.json'), 'utf-8'))).toEqual(result)
     },
   )
 })

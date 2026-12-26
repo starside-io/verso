@@ -295,4 +295,72 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
     expect(issues.map((i) => i.code)).toEqual(['config-load-failed'])
     expect(issues[0]!.message).toContain('boom')
   })
+
+  it('names unknown icons, wherever they are used, with alternatives', async () => {
+    const issues = await validateRoot(
+      deck([
+        {
+          id: 'a',
+          title: 'A',
+          content: [
+            { type: 'icon', name: 'truck' },
+            {
+              type: 'card',
+              icon: 'shield-chek',
+              content: [
+                {
+                  type: 'bullets',
+                  items: ['x', { text: 'y', children: [{ text: 'z', icon: 'rokcet' }] }],
+                },
+              ],
+            },
+          ],
+        },
+      ]),
+    )
+    expect(issues.map((i) => [i.code, i.path])).toEqual([
+      ['unknown-icon', 'content[1].icon'],
+      ['unknown-icon', 'content[1].content[0].items[1].children[0].icon'],
+    ])
+    expect(issues[0]!.hint).toContain('shield-check')
+    expect(issues[1]!.hint).toContain('rocket')
+  })
+
+  it('asks for a source on slides with data, from the slide or the chart', async () => {
+    const table = { type: 'table', columns: ['A'], rows: [['1']] }
+    const chart = {
+      type: 'chart',
+      kind: 'bar',
+      categories: ['a'],
+      series: [{ name: 's', values: [1] }],
+    }
+    const issues = await validateRoot(
+      deck([
+        { id: 'bare', content: [table] },
+        { id: 'nested', content: [{ type: 'panel', content: [chart] }] },
+        { id: 'slide', source: 'Ledger', content: [table, chart] },
+        { id: 'chart', content: [{ ...chart, source: 'Ledger' }] },
+      ]),
+    )
+    expect(
+      issues.filter((i) => i.code !== 'layout-repeated').map((i) => [i.code, i.slideId]),
+    ).toEqual([
+      ['source-missing', 'bare'],
+      ['source-missing', 'nested'],
+    ])
+  })
+
+  it('asks for a footer on decks of six slides or more', async () => {
+    const layouts = ['content', 'title-only', 'content', 'title-only', 'content', 'title-only']
+    const slides = layouts.map((layout, i) => ({
+      id: `s${i}`,
+      title: 'T',
+      layout,
+      content: layout === 'content' ? [text] : [],
+    }))
+    const codes = async (root: string) => (await validateRoot(root)).map((i) => i.code)
+    expect(await codes(deck(slides))).toEqual(['footer-missing'])
+    expect(await codes(deck(slides, { footer: {} }))).toEqual([])
+    expect(await codes(deck(slides.slice(1)))).toEqual([])
+  })
 })

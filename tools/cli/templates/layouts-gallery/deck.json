@@ -2,6 +2,7 @@
   "title": "Layouts Gallery",
   "theme": "verso-slate",
   "paths": { "full": { "label": "All Layouts" } },
+  "footer": {},
   "slide_order": [
     "00-content",
     "01-two-col",

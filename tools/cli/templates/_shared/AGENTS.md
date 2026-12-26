@@ -8,16 +8,17 @@ This folder is a [Verso](https://github.com/starside-io/verso) presentation. `de
 2. **Layouts.** Run `verso layouts --json` and match each slide's content to a layout's `whenToUse`. Vary them: never the same layout three times running.
 3. **Write.** Start from the example of the layout, `verso layouts <name> --json`, and fill its `slots`. Look up block fields with `verso blocks <type> --json`. Never guess a layout, slot, block or field name.
 4. **Validate.** `verso validate --json`. Fix every error and warning.
-5. **Look.** `verso snapshot --json`, then open the contact sheet images, and the full image of every slide with `warnings`. Fix overflow, near-empty slides, tiny text and repetition. Repeat from step 4 until it is clean.
+5. **Look.** `verso snapshot --json`, then open the contact sheet images, and the full image of every slide with `warnings`. Fix overflow, `fitScale` below 1 (the slide was shrunk, so cut words or split it), near-empty slides and repetition. Repeat from step 4 until it is clean.
 6. **Export.** `verso build` (PDF), or `--format html` / `--format png`. Files land in `dist/`.
 
-Do not call the deck done before you have looked at the images.
+A clean `validate` only proves that the files are well formed. Do not call the deck done before you have looked at the images.
 
 ## Rules for slides
 
 - Titles: at most two lines. Lists: at most five short, parallel items.
 - Numbers become a chart or a stat layout, comparisons a table or `compare`, sequences `process` or `timeline`.
-- Every chart has its takeaway in the slide title and a `source`.
+- Every slide with a chart or table has its takeaway in the title and a `source` field that says where the data comes from.
+- `footer` in `deck.json` draws page numbers. `{}` is enough; it also takes `text`, `logo` and `section`.
 - Use cards for discrete units in a grid, not as decoration. The same goes for icons.
 - Colors come from the theme. Do not write hex values into slides.
 - Keep `slides/<id>.json`, its `id` and the entry in `slide_order` in sync.

@@ -1,5 +1,5 @@
 {
-  "title": "Inline Theme — Everything in deck.json",
+  "title": "Inline Theme: Everything in deck.json",
   "theme": {
     "name": "midnight",
     "colors": {
@@ -13,5 +13,6 @@
     "foreground": "#E2E8F0"
   },
   "paths": { "full": { "label": "Full Deck" } },
+  "footer": {},
   "slide_order": ["intro", "details"]
 }

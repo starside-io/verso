@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -26,7 +26,7 @@ beforeAll(() => {
       typography: { heading: 'Brand' },
       fonts: [{ family: 'Brand', src: 'assets/brand.woff2' }],
     },
-    slide_order: ['fits', 'tight', 'hopeless'],
+    slide_order: ['fits', 'tight', 'hopeless', 'blank'],
   })
   const items = (n: number) => [
     { type: 'bullets', items: Array.from({ length: n }, (_, i) => `Point number ${i + 1}`) },
@@ -34,6 +34,12 @@ beforeAll(() => {
   write('slides/fits.json', { id: 'fits', title: 'Fits', content: [...items(3), { type: 'image', src: 'assets/dot.png' }] })
   write('slides/tight.json', { id: 'tight', title: 'Tight', content: items(14) })
   write('slides/hopeless.json', { id: 'hopeless', title: 'Hopeless', content: items(60) })
+  write('slides/blank.json', {
+    id: 'blank',
+    title: 'Blank',
+    source: 'Not counted',
+    content: [{ type: 'svg', width: '0px', source: '<svg viewBox="0 0 9 9"><path d="M0 0h9"/></svg>' }],
+  })
 })
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
@@ -59,7 +65,7 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
       await page.goto(pathToFileURL(files[0]!.file).href, { waitUntil: 'networkidle0' })
       const fits = () =>
         page.$$eval('.verso-slide', (els) => els.map((el) => (el as HTMLElement).dataset.fit))
-      expect((await fits()).slice(1)).toEqual([null, null])
+      expect((await fits()).slice(1)).toEqual([null, null, null])
       await page.pdf()
       const [, tight, hopeless] = await fits()
       expect(Number(tight)).toBeLessThan(1)
@@ -83,5 +89,26 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
     expect(tight!.warnings.join()).toMatch(/shrunk/)
     expect(hopeless!.fitScale).toBeLessThan(0.8)
     expect(hopeless!.overflowPx).toBeGreaterThan(0)
+    expect(hopeless!.overflowBlock).toEqual({ type: 'bullets', path: '0' })
+    expect(hopeless!.warnings[0]).toMatch(/\(bullets at 0\)/)
+    expect(fits!.overflowBlock).toBeNull()
+    // "Fits" plus three times "Point number n".
+    expect(fits!.wordCount).toBe(10)
+  })
+  it('names blocks without a size, and keeps full sheets when rendering a few slides', async () => {
+    const outDir = join(root, 'partial')
+    const full = await snapshotDeck({ projectRoot: root, outDir })
+    const sheet = readFileSync(full.sheets[0]!)
+    const { sheets, slides } = await snapshotDeck({
+      projectRoot: root,
+      outDir,
+      slideIds: ['blank'],
+    })
+    expect(sheets).toEqual([join(outDir, 'sheet-partial-1.png')])
+    expect(readFileSync(full.sheets[0]!).equals(sheet)).toBe(true)
+    expect(existsSync(join(outDir, 'report.json'))).toBe(true)
+    expect(slides[0]!.warnings).toContain('Block svg at 0 renders with no visible size.')
+    await snapshotDeck({ projectRoot: root, outDir })
+    expect(existsSync(sheets[0]!)).toBe(false)
   })
 })

@@ -204,6 +204,24 @@ export const ISSUE_CODES: readonly IssueCode[] = [
     fix: 'Replace every block with your own content.',
   },
   {
+    code: 'unknown-icon',
+    severity: 'warning',
+    meaning: 'An icon name is not in the Phosphor set. A blank square is drawn.',
+    fix: 'Use one of the names in the hint, or remove the icon.',
+  },
+  {
+    code: 'source-missing',
+    severity: 'warning',
+    meaning: 'The slide has a chart or table and no `source`.',
+    fix: 'Set `source` on the slide. Write "Illustrative data" when the numbers are invented.',
+  },
+  {
+    code: 'footer-missing',
+    severity: 'warning',
+    meaning: 'A deck of 6 or more slides has no `footer`, so there are no page numbers.',
+    fix: 'Add `"footer": {}` to `deck.json`.',
+  },
+  {
     code: 'title-too-long',
     severity: 'warning',
     meaning: 'The title is over 90 characters.',

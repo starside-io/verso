@@ -500,13 +500,13 @@ const specs = (): BlockSpec[] => [
     avoidWhen: 'Anything else works. Custom markup does not follow later layout changes.',
     fields: {
       source: 'The markup. Scripts, forms, iframes and event handlers are removed.',
-      css: 'Styles for this block only. Use the theme variables for every color.',
+      css: 'Styles for this block only. Use the theme variables for colors, var(--fs-body) and px for sizes, never rem or vw.',
     },
     examples: [
       {
         type: 'html',
         source: '<div class="path"><b>7 hubs</b><span>becomes</span><b class="to">3 hubs</b></div>',
-        css: '.path { display: flex; gap: 2rem; align-items: baseline; } .path b { font-size: 4rem; } .path .to { color: var(--color-primary); }',
+        css: '.path { display: flex; gap: var(--space-4); align-items: baseline; font-size: var(--fs-body); } .path b { font-size: var(--fs-headline); } .path .to { color: var(--color-primary-text); }',
       },
     ],
   },

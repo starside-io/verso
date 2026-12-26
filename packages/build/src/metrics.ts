@@ -1,14 +1,25 @@
 import type { Page } from 'puppeteer'
 
+/** A block by its address on the slide, such as `left:1` or `2.0`. */
+export interface BlockRef {
+  type: string
+  path: string
+}
+
 export interface SlideMetrics {
   /** Pixels of content past the slide's top or bottom edge. 0 when it fits. */
   overflowPx: number
+  /** The block that sticks out furthest, or null when nothing does (or it is the title). */
+  overflowBlock: BlockRef | null
+  /** Blocks that take up no visible space. */
+  invisibleBlocks: BlockRef[]
   /** Pixels of text past the slide's left or right edge. 0 when it fits. */
   overflowXPx: number
   /** Share (0 to 1) of the content area's height that content occupies. */
   fillRatio: number
   /** Smallest rendered font size of visible text, or null without any text. */
   minFontPx: number | null
+  /** Words in the title and the blocks. Kicker, source line and footer are left out. */
   wordCount: number
   /** `--fit-scale` the slide was shrunk to so its content fits. 1 when untouched. */
   fitScale: number
@@ -80,7 +91,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         // SVG text scales with its viewBox, so the computed size alone is wrong.
         const scale = parent instanceof SVGGraphicsElement ? (parent.getScreenCTM()?.d ?? 1) : 1
         minFont = Math.min(minFont, Number.parseFloat(cs.fontSize) * Math.abs(scale))
-        words += text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
+        if (!parent.closest('.verso-kicker, .verso-source')) words += text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
       }
 
       const visit = (el: Element) => {
@@ -119,10 +130,25 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
       }
       if (current) filled += current[1] - current[0]
 
+      const refOf = (el: Element | null | undefined) =>
+        el instanceof HTMLElement
+          ? { type: el.dataset.block ?? '', path: el.dataset.blockPath ?? '' }
+          : null
+      const at = slide.dataset.overflowBlock
+      const blocks = Array.from(slide.querySelectorAll<HTMLElement>('[data-block-path]'))
+      // The box a block is given may be fine while the drawing in it is not.
+      const isInvisible = (el: HTMLElement): boolean => {
+        const drawing = el.querySelector(':scope > .verso-svg > svg, :scope img')
+        const r = (drawing ?? el).getBoundingClientRect()
+        return r.width < 1 || r.height < 1
+      }
+
       const round = (n: number, digits: number) => Number(n.toFixed(digits))
       return {
         // Glyph boxes may poke a pixel past the edge without anything being cut.
         overflowPx: overflowY > 1 ? Math.ceil(overflowY) : 0,
+        overflowBlock: refOf(at ? blocks.find((el) => el.dataset.blockPath === at) : null),
+        invisibleBlocks: blocks.filter(isInvisible).map((el) => refOf(el)!),
         overflowXPx: overflowX > 1 ? Math.ceil(overflowX) : 0,
         fillRatio: round(filled / Math.max(1, areaBottom - areaTop), 2),
         minFontPx: Number.isFinite(minFont) ? round(minFont, 1) : null,

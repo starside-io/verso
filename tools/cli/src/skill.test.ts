@@ -47,7 +47,11 @@ describe('skill', () => {
       manifest: Manifest.parse({ title: 'x', slide_order: [slide.id] }),
     })
     // The fragment is judged on its own, without its deck's paths and files.
-    const ignored = new Set(['unknown-path', 'asset-missing'])
+    const ignored = new Set([
+      'unknown-path',
+      'asset-missing',
+      ...(value.type ? ['source-missing'] : []),
+    ])
     expect(issues.filter((i) => !ignored.has(i.code))).toEqual([])
   })
 

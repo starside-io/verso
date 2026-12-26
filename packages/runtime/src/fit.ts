@@ -19,10 +19,16 @@ const MEDIA = 'img, svg, video, iframe, table, pre'
 const hasOwnText = (el: Element): boolean =>
   Array.from(el.childNodes).some((n) => n.nodeType === 3 && !!n.textContent?.trim())
 
-/** Pixels by which content leaves the content area, at canvas size. */
-export const contentOverflow = (slide: HTMLElement): number => {
+interface Overflow {
+  /** Pixels by which content leaves the content area, at canvas size. */
+  px: number
+  /** The element that sticks out furthest. */
+  culprit?: Element
+}
+
+const contentOverflow = (slide: HTMLElement): Overflow => {
   const box = slide.getBoundingClientRect()
-  if (box.width === 0) return 0
+  if (box.width === 0) return { px: 0 }
   // Undo the stage scale so results are in canvas pixels.
   const unit = box.width / slide.offsetWidth
   const cs = getComputedStyle(slide)
@@ -39,6 +45,7 @@ export const contentOverflow = (slide: HTMLElement): number => {
   }
 
   let worst = 0
+  let culprit: Element | undefined
   for (const el of slide.querySelectorAll('*')) {
     if (el.closest('.verso-footer, .verso-source, [data-verso-decor]')) continue
     // Text inside a drawing scales with it; only the drawing itself counts.
@@ -50,17 +57,20 @@ export const contentOverflow = (slide: HTMLElement): number => {
     if (el.matches('img') && getComputedStyle(el).position === 'absolute') continue
     // A box that clips its own content hides overflow from the page.
     const inner = el.matches('pre') ? (el.scrollHeight - el.clientHeight) * unit : 0
-    worst = Math.max(
-      worst,
+    const out = Math.max(
       r.bottom - area.bottom,
       area.top - r.top,
       r.right - area.right,
       area.left - r.left,
       inner,
     )
+    if (out > worst) {
+      worst = out
+      culprit = el
+    }
   }
   const px = worst / unit
-  return px > TOLERANCE ? Math.ceil(px) : 0
+  return px > TOLERANCE ? { px: Math.ceil(px), culprit } : { px: 0 }
 }
 
 // An entrance animation distorts every measurement, so jump to its end state.
@@ -84,23 +94,28 @@ const skipAnimations = (wrapper: HTMLElement | null): (() => void) => {
 /**
  * Pick the largest `--fit-scale` at which the slide fits and stamp the outcome:
  * `data-fit` holds the scale, `data-overflow` what still sticks out at the
- * smallest one.
+ * smallest one and `data-overflow-block` the address of the block it belongs to.
  */
 export const fitSlide = (slide: HTMLElement): FitResult => {
   const resume = skipAnimations(slide.closest<HTMLElement>('.verso-slide-wrapper'))
   let scale = 1
-  let overflow = 0
+  let overflow: Overflow = { px: 0 }
   for (const step of FIT_STEPS) {
     scale = step
     slide.style.setProperty('--fit-scale', String(step))
     overflow = contentOverflow(slide)
-    if (overflow === 0) break
+    if (overflow.px === 0) break
   }
   resume()
   slide.setAttribute('data-fit', String(scale))
-  if (overflow > 0) slide.setAttribute('data-overflow', String(overflow))
-  else slide.removeAttribute('data-overflow')
-  return { slideId: slide.dataset.slideId ?? '', scale, overflow }
+  slide.removeAttribute('data-overflow')
+  slide.removeAttribute('data-overflow-block')
+  if (overflow.px > 0) {
+    slide.setAttribute('data-overflow', String(overflow.px))
+    const block = overflow.culprit?.closest('[data-block-path]')
+    if (block) slide.setAttribute('data-overflow-block', block.getAttribute('data-block-path')!)
+  }
+  return { slideId: slide.dataset.slideId ?? '', scale, overflow: overflow.px }
 }
 
 /** Fit every visible slide under `root`. */

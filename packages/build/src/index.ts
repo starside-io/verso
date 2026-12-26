@@ -25,10 +25,13 @@ import {
 import { safeFileName, withSlidePage } from './slide-page.js'
 
 export type { PageSize, SlideOverflow } from './shared.js'
-export { createProjectRegistry } from './shared.js'
+export { createProjectRegistry, knownIconNames } from './shared.js'
 export { findUserConfig, loadUserConfig } from './config.js'
 export {
   snapshotDeck,
+  MIN_FILL_RATIO,
+  MIN_FONT_PX,
+  FILL_EXEMPT_LAYOUTS,
   type SnapshotOptions,
   type SnapshotResult,
   type SnapshotSlide,

@@ -3,5 +3,6 @@
   "schema_version": 2,
   "theme": "verso-slate",
   "paths": { "full": { "label": "Full deck" } },
+  "footer": {},
   "slide_order": []
 }

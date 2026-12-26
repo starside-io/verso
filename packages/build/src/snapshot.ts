@@ -1,17 +1,17 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Browser } from 'puppeteer'
-import { measureSlides } from './metrics.js'
+import { type BlockRef, measureSlides } from './metrics.js'
 import { assertPathExists, loadProject, resolveSize } from './shared.js'
 import { safeFileName, withSlidePage } from './slide-page.js'
 
 const THUMB_WIDTH = 640
 const SLIDES_PER_SHEET = 12
-const MIN_FILL_RATIO = 0.35
-const MIN_FONT_PX = 18
+export const MIN_FILL_RATIO = 0.35
+export const MIN_FONT_PX = 18
 
 /** Layouts that are sparse by design, so a low fill ratio is not a defect. */
-const FILL_EXEMPT_LAYOUTS = new Set([
+export const FILL_EXEMPT_LAYOUTS = new Set([
   'cover',
   'section',
   'hero',
@@ -41,8 +41,11 @@ export interface SnapshotSlide {
   layout: string
   file: string
   overflowPx: number
+  /** The block that sticks out furthest. Null when the slide fits, or the title is too long. */
+  overflowBlock: BlockRef | null
   fillRatio: number
   minFontPx: number | null
+  /** Words in the title and the blocks. */
   wordCount: number
   /** Scale the slide was shrunk to so its content fits. 1 when untouched. */
   fitScale: number
@@ -53,6 +56,8 @@ export interface SnapshotResult {
   sheets: string[]
   slides: SnapshotSlide[]
 }
+
+const describe = ({ type, path }: BlockRef): string => `${type} at ${path}`
 
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -107,6 +112,8 @@ figcaption { padding-top: 14px; overflow-wrap: anywhere; }
 /**
  * Render a path to PNGs plus labelled contact sheets, and measure each slide.
  * Writes `<nn>-<slideId>.png`, `sheet-<n>.png` and `report.json` to `outDir`.
+ * With `slideIds` the sheets and the report are named `sheet-partial-<n>.png`
+ * and `report-partial.json`, so those of the last full run stay in place.
  */
 export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotResult> => {
   const project = await loadProject(options.projectRoot)
@@ -118,6 +125,7 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
     : join(project.root, 'dist', 'snapshot', safeFileName(pathId))
   mkdirSync(outDir, { recursive: true })
 
+  const suffix = options.slideIds ? '-partial' : ''
   const result: SnapshotResult = { sheets: [], slides: [] }
   await withSlidePage(
     { project, pathId, size: resolveSize('16:9'), slideIds: options.slideIds },
@@ -127,9 +135,15 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         const file = join(outDir, `${String(index).padStart(2, '0')}-${safeFileName(slide.id)}.png`)
         writeFileSync(file, png)
 
-        const { overflowXPx, ...m } = metrics[result.slides.length]!
+        const { overflowXPx, invisibleBlocks, ...m } = metrics[result.slides.length]!
         const warnings: string[] = []
-        if (m.overflowPx > 0) warnings.push(`Content overflows the slide by ${m.overflowPx}px.`)
+        if (m.overflowPx > 0) {
+          const what = m.overflowBlock ? ` (${describe(m.overflowBlock)})` : ''
+          warnings.push(`Content overflows the slide by ${m.overflowPx}px${what}.`)
+        }
+        for (const block of invisibleBlocks) {
+          warnings.push(`Block ${describe(block)} renders with no visible size.`)
+        }
         if (m.overflowPx === 0 && m.fitScale < 1) {
           warnings.push(
             `Text was shrunk to ${percent(m.fitScale)} to fit. Cut content or split the slide.`,
@@ -145,21 +159,25 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         result.slides.push({ id: slide.id, index, layout: slide.layout, file, ...m, warnings })
       })
 
-      // A shorter deck must not leave last run's extra sheets lying around. Only
-      // touch a directory that a previous snapshot marked with its report.
-      if (existsSync(join(outDir, 'report.json'))) {
+      // Last run's sheets must not outlive the slides they show. A full run
+      // also makes partial ones obsolete. Only touch a directory that a previous
+      // snapshot marked with its report.
+      const stale = options.slideIds
+        ? /^sheet-partial-\d+\.png$/
+        : /^(sheet-(partial-)?\d+\.png|report-partial\.json)$/
+      if (existsSync(join(outDir, 'report.json')) || existsSync(join(outDir, 'report-partial.json'))) {
         for (const f of readdirSync(outDir)) {
-          if (/^sheet-\d+\.png$/.test(f)) rmSync(join(outDir, f))
+          if (stale.test(f)) rmSync(join(outDir, f))
         }
       }
       for (let i = 0; i < result.slides.length; i += SLIDES_PER_SHEET) {
         const batch = result.slides.slice(i, i + SLIDES_PER_SHEET)
-        const file = join(outDir, `sheet-${result.sheets.length + 1}.png`)
+        const file = join(outDir, `sheet${suffix}-${result.sheets.length + 1}.png`)
         writeFileSync(file, await renderSheet(browser, batch, options.cols ?? 4))
         result.sheets.push(file)
       }
     },
   )
-  writeFileSync(join(outDir, 'report.json'), `${JSON.stringify(result, null, 2)}\n`)
+  writeFileSync(join(outDir, `report${suffix}.json`), `${JSON.stringify(result, null, 2)}\n`)
   return result
 }

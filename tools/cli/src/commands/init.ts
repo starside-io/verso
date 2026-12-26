@@ -107,5 +107,9 @@ export const runInit = async (rawName: string | undefined, opts: InitOptions): P
   if (!globalCli) {
     console.log('  npm install   (or pnpm/bun install)')
   }
-  console.log('  verso dev')
+  console.log('  verso dev                    watch the deck while you write it')
+  console.log('  verso layouts                see the layouts, their slots and examples')
+  console.log('  verso new slide <id> -l <layout>')
+  console.log('  verso validate               check the files')
+  console.log('  verso snapshot               render the slides and look at them')
 }
