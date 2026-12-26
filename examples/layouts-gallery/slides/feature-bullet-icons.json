@@ -1,19 +1,19 @@
 {
-  "id": "00-content",
-  "header": "Layout 1 of 6",
-  "title": "content",
+  "id": "feature-bullet-icons",
+  "header": "Bullets",
+  "title": "Bullets with icons",
   "layout": "image-right",
   "content": [
     {
       "type": "text",
-      "text": "Bullets with per-item Phosphor icons."
+      "text": "Each item can carry its own Phosphor icon and tone."
     },
     {
       "type": "bullets",
       "items": [
-        { "text": "Free-form content", "icon": "stack", "iconTone": "primary" },
-        { "text": "Mix bullets, text, code, callouts", "icon": "squares-four", "iconTone": "secondary" },
-        { "text": "No image required", "icon": "image", "iconTone": "accent" }
+        { "text": "Set icon per item, or leave it out", "icon": "stack", "iconTone": "primary" },
+        { "text": "iconTone picks a theme color role", "icon": "squares-four", "iconTone": "secondary" },
+        { "text": "iconWeight switches between six weights", "icon": "image", "iconTone": "accent" }
       ]
     },
     {
@@ -22,7 +22,5 @@
       "alt": "Image"
     }
   ],
-  "notes": "Test speaker notes",
-  "annotation": "Annotation persists now",
   "transition": "blur"
 }

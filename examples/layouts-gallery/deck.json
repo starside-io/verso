@@ -12,27 +12,92 @@
     }
   },
   "slide_order": [
-    "00-content",
-    "01-two-col",
-    "03-image-right",
-    "02-image-left",
-    "04-hero",
-    "05-full-image",
-    "06-aligned-content",
-    "07-image-right-top",
-    "08-cover",
-    "09-section",
-    "10-agenda",
-    "10b-agenda-auto",
-    "11-three-col",
-    "12-compare",
-    "13-stats",
-    "14-big-number",
-    "15-quote",
-    "16-timeline",
-    "17-closing",
-    "18-author",
-    "19-primitives"
+    {
+      "type": "section",
+      "id": "core",
+      "title": "Core"
+    },
+    "content",
+    "two-col",
+    "three-col",
+    "image-left",
+    "image-right",
+    "hero",
+    "full-image",
+    {
+      "type": "section",
+      "id": "openers-closers",
+      "title": "Openers / closers"
+    },
+    "cover",
+    "section",
+    "chapter",
+    "closing",
+    "author",
+    "title-only",
+    {
+      "type": "section",
+      "id": "structured",
+      "title": "Structured"
+    },
+    "agenda",
+    "compare",
+    "stats",
+    "big-number",
+    "quote",
+    "timeline",
+    "roadmap",
+    "q-and-a",
+    {
+      "type": "section",
+      "id": "asymmetric-splits",
+      "title": "Asymmetric splits"
+    },
+    "one-third-left",
+    "one-third-right",
+    "two-thirds-left",
+    "two-thirds-right",
+    "split-vertical",
+    {
+      "type": "section",
+      "id": "grids",
+      "title": "Grids"
+    },
+    "quad",
+    "swot",
+    "icon-grid",
+    "kpi-band",
+    "bento",
+    {
+      "type": "section",
+      "id": "image-driven",
+      "title": "Image-driven"
+    },
+    "picture-fill",
+    "picture-with-caption",
+    {
+      "type": "section",
+      "id": "flow",
+      "title": "Flow"
+    },
+    "process",
+    {
+      "type": "section",
+      "id": "special",
+      "title": "Special"
+    },
+    "title-band",
+    "callout-banner",
+    {
+      "type": "section",
+      "id": "features",
+      "title": "Features"
+    },
+    "feature-aligned-content",
+    "feature-image-alignment",
+    "feature-agenda-auto",
+    "feature-bullet-icons",
+    "feature-primitives"
   ],
   "variables": {
     "author": "Mederic"

@@ -1,0 +1,15 @@
+{
+  "id": "cover",
+  "header": "Board discussion document",
+  "title": "Redesigning the delivery network",
+  "layout": "cover",
+  "omit_from_agenda": true,
+  "slots": {
+    "body": [
+      {
+        "type": "text",
+        "text": "Meridian Parcel, Operating Committee, 14 May 2026"
+      }
+    ]
+  }
+}

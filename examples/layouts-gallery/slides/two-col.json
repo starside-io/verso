@@ -1,0 +1,38 @@
+{
+  "id": "two-col",
+  "header": "Diagnostic",
+  "title": "Utilisation is low because volume moved and the network did not",
+  "layout": "two-col",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What we found"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Online orders grew from 22% to 61% of volume since 2021",
+          "Four hubs still sit next to stores that have closed",
+          "37% of parcels cross two hubs before delivery"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What it means"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Fixed cost per parcel is 1.8 times the sector median",
+          "Adding automation to under-used sites will not pay back",
+          "Footprint has to change before process does"
+        ]
+      }
+    ]
+  }
+}

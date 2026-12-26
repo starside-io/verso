@@ -1,12 +1,12 @@
 {
-  "id": "06-aligned-content",
-  "header": "Bonus",
+  "id": "feature-aligned-content",
+  "header": "Alignment",
   "title": "Aligned content",
   "layout": "content",
   "content": [
     {
       "type": "text",
-      "text": "Same content layout as slide 1, but center + middle. Set align on any slide."
+      "text": "The content layout, moved from its default top left to center + middle. Set align on any slide."
     },
     {
       "type": "bullets",

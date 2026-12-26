@@ -1,0 +1,30 @@
+{
+  "id": "two-thirds-left",
+  "header": "People impact",
+  "title": "Most affected staff move to a retained hub",
+  "layout": "two-thirds-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Of 410 affected roles"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "260 redeployed to the three retained hubs or to last-mile teams",
+          "85 retire or leave voluntarily by the end of 2027",
+          "65 receive a redundancy package above the legal minimum"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "callout",
+        "tone": "warn",
+        "text": "Consultation takes at least 12 weeks and has to start before any lease notice."
+      }
+    ]
+  }
+}

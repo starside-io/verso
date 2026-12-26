@@ -1,0 +1,34 @@
+{
+  "id": "two-thirds-right",
+  "header": "Governance",
+  "title": "One steering group takes every go or no-go decision",
+  "layout": "two-thirds-right",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Fortnightly"
+      },
+      {
+        "type": "text",
+        "text": "COO in the chair, with finance, operations, HR and the works council."
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What pauses a closure"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Next-day coverage below 92% for two weeks running",
+          "Retained hub utilisation above 90% before peak",
+          "More than 10% of redeployed staff leaving within 60 days"
+        ]
+      }
+    ]
+  }
+}

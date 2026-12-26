@@ -1,0 +1,30 @@
+{
+  "id": "image-right",
+  "header": "Target state",
+  "title": "One automated line replaces three manual sorting stages",
+  "layout": "image-right",
+  "slots": {
+    "image": [
+      {
+        "type": "image",
+        "src": "https://placehold.co/1200x800/2b5a86/f4f6f8?text=Automated+sortation+line",
+        "alt": "Automated sortation line with parcels on a conveyor"
+      }
+    ],
+    "body": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What changes on the floor"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "One scan at intake instead of four along the route",
+          "Capacity of 11,000 parcels an hour, up from 4,500",
+          "Teams move from lifting to exception handling"
+        ]
+      }
+    ]
+  }
+}

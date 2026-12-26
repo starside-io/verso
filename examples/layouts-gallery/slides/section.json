@@ -1,0 +1,19 @@
+{
+  "id": "section",
+  "header": "Part 2",
+  "title": "Where the savings come from",
+  "layout": "section",
+  "slots": {
+    "body": [
+      {
+        "type": "accent-bar",
+        "tone": "accent",
+        "size": "thick"
+      },
+      {
+        "type": "text",
+        "text": "Three levers, sized and ranked by how soon they pay back."
+      }
+    ]
+  }
+}

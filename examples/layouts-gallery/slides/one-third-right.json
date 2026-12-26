@@ -1,0 +1,37 @@
+{
+  "id": "one-third-right",
+  "header": "Cost baseline",
+  "title": "Fixed site cost, not transport, drives the gap to peers",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Cost per parcel against the sector median"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Sites and leases: $1.42 against $0.78",
+          "Sorting labour: $0.96 against $0.71",
+          "Line-haul: $0.88 against $0.90",
+          "Last mile: $2.31 against $2.26"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "72% of the gap closes by fixing the footprint. Carrier rates are already competitive."
+          }
+        ]
+      }
+    ]
+  }
+}

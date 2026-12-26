@@ -1,0 +1,29 @@
+{
+  "id": "q-and-a",
+  "header": "Anticipated question",
+  "title": "What happens if a retained hub goes down?",
+  "layout": "q-and-a",
+  "slots": {
+    "question": [
+      {
+        "type": "text",
+        "text": "With three hubs instead of seven, does one outage stop the network?"
+      }
+    ],
+    "answer": [
+      {
+        "type": "text",
+        "text": "No. Any two hubs can carry 91% of peak volume for ten days, and the rest moves to contracted carrier capacity."
+      }
+    ],
+    "support": [
+      {
+        "type": "bullets",
+        "items": [
+          "Tested in a simulation of the 2025 holiday peak",
+          "Failover contract costs $0.6M a year and is in the business case"
+        ]
+      }
+    ]
+  }
+}

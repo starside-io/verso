@@ -1,0 +1,44 @@
+{
+  "id": "swot",
+  "header": "Strategic position",
+  "title": "Strong reach and loyal clients, held back by an ageing network",
+  "layout": "swot",
+  "slots": {
+    "strengths": [
+      {
+        "type": "bullets",
+        "items": [
+          "94% next-day coverage",
+          "Top five clients retained for eight years or more"
+        ]
+      }
+    ],
+    "weaknesses": [
+      {
+        "type": "bullets",
+        "items": [
+          "58% average hub utilisation",
+          "Unit cost 24% above the sector median"
+        ]
+      }
+    ],
+    "opportunities": [
+      {
+        "type": "bullets",
+        "items": [
+          "Retailers want a 22:00 cut-off",
+          "Two rivals are leaving southern Europe"
+        ]
+      }
+    ],
+    "threats": [
+      {
+        "type": "bullets",
+        "items": [
+          "Largest client is piloting its own fleet",
+          "Warehouse wages up 7% a year"
+        ]
+      }
+    ]
+  }
+}

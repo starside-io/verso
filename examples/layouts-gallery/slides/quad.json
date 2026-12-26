@@ -1,0 +1,54 @@
+{
+  "id": "quad",
+  "header": "Design principles",
+  "title": "Four rules decide every trade-off in the programme",
+  "layout": "quad",
+  "slots": {
+    "cells": [
+      {
+        "type": "card",
+        "header": "Customers first",
+        "icon": "users-three",
+        "content": [
+          {
+            "type": "text",
+            "text": "No closure starts while next-day coverage in its region is below 92%."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Prove, then move",
+        "icon": "flask",
+        "content": [
+          {
+            "type": "text",
+            "text": "Every new line runs in parallel for eight weeks before volume shifts."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Protect the peak",
+        "icon": "calendar-check",
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing changes in the network between October and January."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "One owner each",
+        "icon": "user-focus",
+        "content": [
+          {
+            "type": "text",
+            "text": "Each site has a single named lead from notice to handover."
+          }
+        ]
+      }
+    ]
+  }
+}

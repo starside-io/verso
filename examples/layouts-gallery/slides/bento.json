@@ -1,0 +1,59 @@
+{
+  "id": "bento",
+  "header": "Value at stake",
+  "title": "Footprint is the largest lever, and it unlocks the other three",
+  "layout": "bento",
+  "slots": {
+    "hero": [
+      {
+        "type": "card",
+        "tone": "primary",
+        "header": "Consolidate the footprint",
+        "icon": "buildings",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "$22M a year"
+          },
+          {
+            "type": "text",
+            "text": "Four lease exits and shared overheads. Confirmed with finance, with 80% locked in by the second closure."
+          }
+        ]
+      }
+    ],
+    "cells": [
+      {
+        "type": "card",
+        "header": "Automation: $6M",
+        "content": [
+          {
+            "type": "text",
+            "text": "Fewer touches per parcel in the retained hubs."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Carriers: $3M",
+        "content": [
+          {
+            "type": "text",
+            "text": "Shorter lanes and fuller trucks."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Growth: not counted",
+        "content": [
+          {
+            "type": "text",
+            "text": "A later cut-off could add 3 points of conversion."
+          }
+        ]
+      }
+    ]
+  }
+}

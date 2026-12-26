@@ -1,0 +1,15 @@
+{
+  "id": "closing",
+  "header": "Thank you",
+  "title": "Decision requested: start with Lyon and Turin",
+  "layout": "closing",
+  "omit_from_agenda": true,
+  "slots": {
+    "body": [
+      {
+        "type": "text",
+        "text": "Questions before the vote: network-programme@example.com"
+      }
+    ]
+  }
+}

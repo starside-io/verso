@@ -1,0 +1,35 @@
+{
+  "id": "one-third-left",
+  "header": "Selection criteria",
+  "title": "Lyon, Turin and Mainz lead on every criterion that matters",
+  "layout": "one-third-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "How we ranked"
+      },
+      {
+        "type": "text",
+        "text": "Seven hubs scored on reach, expansion room, lease terms and labour market. Reach counts double."
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Why these three"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Lyon reaches 41% of customers overnight and has 9,000 square metres free",
+          "Turin holds the only lease with an expansion option at a fixed price",
+          "Mainz connects directly to the three largest retail clients",
+          "Together they cover 94% of volume within 600 km"
+        ]
+      }
+    ]
+  }
+}

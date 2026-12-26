@@ -1,0 +1,31 @@
+{
+  "id": "image-left",
+  "header": "Site visit",
+  "title": "Manual sorting is the bottleneck in every hub we visited",
+  "layout": "image-left",
+  "slots": {
+    "image": [
+      {
+        "type": "image",
+        "src": "https://placehold.co/1200x800/1f3a5f/f4f6f8?text=Hub+floor,+06:30+shift",
+        "alt": "Workers sorting parcels by hand on the hub floor",
+        "caption": "Lyon hub, morning peak, March 2026"
+      }
+    ],
+    "body": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Observed over six shifts"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Each parcel is handled 4.2 times on average",
+          "Queues form at the second scan from 06:30 to 08:15",
+          "Overtime covers the gap on three days out of five"
+        ]
+      }
+    ]
+  }
+}
