@@ -5,6 +5,7 @@ import type {
   StyleOverrides,
   Theme,
 } from '@starside-io/verso-schema'
+import { inkOn, inkOnFill, legible, luminance, parseColor } from './color.js'
 
 export interface ResolvedColors {
   primary: string
@@ -62,16 +63,44 @@ export const resolveBlockColors = (
     block.style_overrides as StyleOverrides | undefined,
   )
 
+/** Page color and body ink with every fallback applied. */
+export const resolveInks = (c: ResolvedColors): { background: string; foreground: string } => {
+  const background = c.background ?? c.classic
+  return { background, foreground: c.foreground ?? inkOn(background) }
+}
+
+/**
+ * Every color variable layouts and blocks may read. All of them are always
+ * present, whatever subset of roles the theme declares.
+ */
 export const colorsToCssVars = (c: ResolvedColors): Record<string, string> => {
-  const vars: Record<string, string> = {
+  const { background, foreground } = resolveInks(c)
+  const accent = c.accent ?? c.secondary
+  const bg = parseColor(background)
+  const isDark = bg !== undefined && luminance(bg) < 0.18
+  // The filled treatment for covers and bands. A saturated brand color flooding
+  // a whole dark slide is harsh, so dark themes use a lifted page color.
+  const emphasis = isDark
+    ? (c.surface ?? `color-mix(in srgb, ${c.primary} 16%, ${background})`)
+    : c.primary
+  return {
     '--color-primary': c.primary,
     '--color-secondary': c.secondary,
     '--color-classic': c.classic,
-    '--color-accent': c.accent ?? c.secondary,
-    '--color-surface': c.surface ?? `color-mix(in srgb, ${c.primary} 6%, transparent)`,
-    '--color-muted': c.muted ?? `color-mix(in srgb, ${c.secondary} 50%, transparent)`,
+    '--color-accent': accent,
+    '--color-surface': c.surface ?? `color-mix(in srgb, ${c.primary} 6%, ${background})`,
+    '--color-muted': c.muted ?? `color-mix(in srgb, ${c.secondary} 50%, ${background})`,
+    '--color-background': background,
+    '--color-foreground': foreground,
+    '--color-subtle': `color-mix(in srgb, ${foreground} 70%, ${background})`,
+    '--color-rule': `color-mix(in srgb, ${foreground} 16%, ${background})`,
+    '--color-primary-text': legible(c.primary, background, foreground),
+    '--color-secondary-text': legible(c.secondary, background, foreground),
+    '--color-accent-text': legible(accent, background, foreground),
+    '--color-on-primary': inkOnFill(c.primary),
+    '--color-on-secondary': inkOnFill(c.secondary),
+    '--color-on-accent': inkOnFill(accent),
+    '--color-emphasis': emphasis,
+    '--color-on-emphasis': isDark ? foreground : inkOnFill(c.primary),
   }
-  if (c.background) vars['--color-background'] = c.background
-  if (c.foreground) vars['--color-foreground'] = c.foreground
-  return vars
 }

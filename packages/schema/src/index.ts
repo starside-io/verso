@@ -35,7 +35,7 @@ export {
 } from './block.js'
 export type { IconWeight } from './block.js'
 export { Slide } from './slide.js'
-export { Theme, ThemeColors } from './theme.js'
+export { Theme, ThemeColors, ThemeFont, ThemeTypography } from './theme.js'
 export {
   Manifest,
   PathDef,
@@ -43,6 +43,7 @@ export {
   SectionMarker,
   SlideOrderEntry,
   Watermark,
+  Footer,
   isSectionMarker,
   slideIdsOf,
 } from './manifest.js'

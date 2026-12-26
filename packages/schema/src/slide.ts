@@ -24,6 +24,12 @@ export const Slide = z.object({
   tags: z.array(z.string()).optional(),
   notes: z.string().optional(),
   annotation: z.string().optional(),
+  // Where the facts on this slide come from. Printed as one small line at the
+  // bottom of the content area, prefixed with "Source: " unless it already
+  // starts with "Source" or "Note". Takes inline formatting.
+  source: z.string().optional(),
+  // Leave the deck footer (page number, text, logo) off this slide.
+  hide_footer: z.boolean().optional(),
   path_include: z.array(z.string()).optional(),
   path_exclude: z.array(z.string()).optional(),
   // When true, this slide is hidden from the auto-built `agenda` layout. Use

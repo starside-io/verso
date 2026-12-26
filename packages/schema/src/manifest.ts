@@ -40,6 +40,23 @@ export const Watermark = z.object({
 })
 export type Watermark = z.infer<typeof Watermark>
 
+// Deck-wide footer, drawn in the bottom margin of every slide. Presence of the
+// object turns it on: `{}` shows just the page number. Cover, section, chapter
+// and closing slides leave it out, and a slide opts out with `hide_footer`.
+export const Footer = z.object({
+  // Default true.
+  page_number: z.boolean().optional(),
+  // "n" (default) or "n / total".
+  page_format: z.enum(['n', 'n / total']).optional(),
+  // Free text. {{variables}} are substituted.
+  text: z.string().optional(),
+  // Logo image, a URL or a path relative to the project.
+  logo: z.string().optional(),
+  // Show the title of the section marker the slide falls under.
+  section: z.boolean().optional(),
+})
+export type Footer = z.infer<typeof Footer>
+
 export const Manifest = z.object({
   // Editor hint only: points at the JSON Schema so editors can autocomplete.
   $schema: z.string().optional(),
@@ -57,5 +74,6 @@ export const Manifest = z.object({
   // templates: declare `{{author}}` once, reuse across every slide.
   variables: z.record(z.string(), z.string()).optional(),
   watermark: Watermark.optional(),
+  footer: Footer.optional(),
 })
 export type Manifest = z.infer<typeof Manifest>
