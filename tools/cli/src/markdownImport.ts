@@ -51,11 +51,54 @@ const splitSections = (lines: string[]): { preamble: string[]; sections: RawSect
   return { preamble, sections }
 }
 
+const splitTableRow = (line: string): string[] =>
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/(?<!\\)\|$/, '')
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim().replace(/\\\|/g, '|'))
+
+const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
+
+// A table starts at a row with pipes followed by a delimiter row that has the
+// same number of cells (the GFM rule).
+const isTableStart = (lines: string[], i: number): boolean => {
+  const head = lines[i]
+  const rule = lines[i + 1]
+  return (
+    head !== undefined &&
+    rule !== undefined &&
+    head.includes('|') &&
+    rule.includes('|') &&
+    TABLE_DELIMITER.test(rule) &&
+    splitTableRow(head).length === splitTableRow(rule).length
+  )
+}
+
+const parseTable = (lines: string[], start: number): { block: ContentBlock; end: number } => {
+  const labels = splitTableRow(lines[start]!)
+  const columns = splitTableRow(lines[start + 1]!).map((rule, c) => {
+    const label = labels[c]!
+    const left = rule.startsWith(':')
+    const right = rule.endsWith(':')
+    const align = left && right ? 'center' : right ? 'right' : left ? 'left' : undefined
+    return align ? { label, align } : label
+  })
+  const rows: string[][] = []
+  let i = start + 2
+  while (i < lines.length && lines[i]!.includes('|')) {
+    const cells = splitTableRow(lines[i]!)
+    rows.push(labels.map((_, c) => cells[c] ?? ''))
+    i++
+  }
+  return { block: { type: 'table', columns, rows } as ContentBlock, end: i }
+}
+
 // Parse a section body into ContentBlocks. Handles paragraphs, bullet/numbered
-// lists (flattened), fenced code, blockquotes, h2/h3 subheadings, and `---`
-// as a divider. Inline markdown (bold/italic/links) is left as-is in text;
-// the renderer treats text blocks as plain strings, so this keeps fidelity
-// without reimplementing inline parsing.
+// lists (flattened), fenced code, blockquotes, h2/h3 subheadings, GFM pipe
+// tables, and `---` as a divider. Inline markdown (bold/italic/links) is left
+// as-is in text: the renderer formats it.
 const parseBody = (rawBody: string[]): ContentBlock[] => {
   const blocks: ContentBlock[] = []
   let i = 0
@@ -91,6 +134,13 @@ const parseBody = (rawBody: string[]): ContentBlock[] => {
         source: buf.join('\n'),
         ...(language ? { language } : {}),
       } as ContentBlock)
+      continue
+    }
+
+    if (isTableStart(lines, i)) {
+      const table = parseTable(lines, i)
+      blocks.push(table.block)
+      i = table.end
       continue
     }
 
@@ -141,7 +191,8 @@ const parseBody = (rawBody: string[]): ContentBlock[] => {
       !/^(```|~~~)/.test(lines[i]!.trim()) &&
       !/^>\s?/.test(lines[i]!) &&
       !/^\s*([-*+]|\d+\.)\s+/.test(lines[i]!) &&
-      lines[i]!.trim() !== '---'
+      lines[i]!.trim() !== '---' &&
+      !isTableStart(lines, i)
     ) {
       para.push(lines[i]!.trim())
       i++
