@@ -7,7 +7,7 @@
   object-position: left center;
 }
 .verso-caption-side {
-  justify-content: center;
+  justify-content: var(--v-align, flex-start);
 }
 .verso-caption-side .verso-heading {
   font-size: calc(44px * var(--_type));

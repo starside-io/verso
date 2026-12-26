@@ -66,6 +66,5 @@ export const imageLeft = defineLayout({
       'image-left',
       slide,
       html`<div class="verso-cols">${column(slot(ctx, 'image'), ctx, 'verso-image-side')}${column(slot(ctx, 'body'), ctx, 'verso-text-side')}</div>`,
-      { vertical: 'middle' },
     ),
 })

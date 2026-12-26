@@ -1,11 +1,11 @@
 import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { allInto, flow, skyline, slot, statement, titleBlock } from '../../shared.js'
+import { allInto, flow, ornament, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Closing',
   category: 'Openers / closers',
   description:
-    'Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, rising columns in tints of the brand color on the right.',
+    'Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, a quiet band down the right edge. The fill is the primary color on light themes and the surface color on dark ones.',
   whenToUse: 'Last slide: thanks, an invitation to discuss, or a single call to action.',
   avoidWhen: 'You need to list several next steps. Use content or process, then close.',
   usesTitle: true,
@@ -33,7 +33,7 @@ export const closing = defineLayout({
       'closing',
       slide,
       html`
-        ${skyline()}
+        ${ornament()}
         ${slide.header ? html`<div class="verso-closing-kicker">${inline(slide.header)}</div>` : ''}
         ${titleBlock(slide, 'verso-closing-title')}
         ${flow(slot(ctx, 'body'), ctx, 'verso-closing-body')}

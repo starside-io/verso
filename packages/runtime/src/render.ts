@@ -25,6 +25,7 @@ import type {
   RenderResult,
   ResolvedRegistry,
 } from './types.js'
+import { typographicChart } from './typography.js'
 import { buildVariableMap, interpolate } from './variables.js'
 
 const slidesAsMap = (slides: MountOptions['slides']): Map<string, Slide> =>
@@ -59,6 +60,33 @@ const rowCount = (block: ContentBlock): Record<string, string> => {
   return {}
 }
 
+interface SourcedChart {
+  type: 'chart'
+  source: string
+}
+
+const chartsIn = (blocks: readonly unknown[]): ContentBlock[] =>
+  blocks.flatMap((b) => {
+    if (typeof b !== 'object' || b === null) return []
+    const block = b as ContentBlock & { content?: unknown }
+    if (block.type === 'chart') return [block]
+    return Array.isArray(block.content) ? chartsIn(block.content) : []
+  })
+
+/**
+ * The one chart whose source can stand for the slide. Its line then moves to
+ * where the `source` of a slide goes, so sources do not change place from slide
+ * to slide. Several sourced charts keep theirs, each under its own drawing.
+ */
+const chartWithSlideSource = (slide: Slide, shown: readonly ContentBlock[]) => {
+  if (slide.source?.trim()) return undefined
+  const sourced = chartsIn(shown).filter((c) => {
+    const { source } = c as Partial<SourcedChart>
+    return typeof source === 'string' && source.trim() !== ''
+  })
+  return sourced.length === 1 ? (sourced[0] as ContentBlock & SourcedChart) : undefined
+}
+
 const renderBlockWithColors = (
   block: ContentBlock,
   registry: ResolvedRegistry,
@@ -71,7 +99,7 @@ const renderBlockWithColors = (
     return html`<div class="verso-unknown-block" data-type="${block.type}"></div>`
   }
   const ctx: RenderContext = { ...baseCtx, colors: blockColors, currentPath: path }
-  const inner = component.render(block, ctx)
+  const inner = component.render(block.type === 'chart' ? typographicChart(block) : block, ctx)
   // Colors inherit from the slide, so only a block with its own overrides
   // restates them. That also lets a layout recolor a region in plain CSS.
   // `--items` is the number of rows a list or table needs, which lets it claim
@@ -129,11 +157,18 @@ export const renderDeck = ({
     const slideColors = resolveSlideColors(theme, manifest, slide)
     const { blocks, slots } = resolveSlideBlocks(slide, layout, pathId)
 
+    // Only what the layout draws counts towards density. Layouts without slots
+    // are taken to draw every block.
+    const shown = layout.meta?.slots.length
+      ? Object.values(slots).flatMap((entries) => entries.map((e) => e.block))
+      : blocks
+    const sourced = chartWithSlideSource(slide, shown)
+
     const baseRenderCtx: Omit<RenderContext, 'colors' | 'currentPath'> = {
       pathId,
       block: (b: ContentBlock, path?: BlockPath) =>
         renderBlockWithColors(
-          b,
+          b === sourced ? ({ ...b, source: undefined } as ContentBlock) : b,
           registry,
           baseRenderCtx,
           resolveBlockColors(theme, manifest, slide, b),
@@ -152,11 +187,6 @@ export const renderDeck = ({
     }
 
     const inner = layout.render(slide, layoutCtx)
-    // Only what the layout draws counts towards density. Layouts without slots
-    // are taken to draw every block.
-    const shown = layout.meta?.slots.length
-      ? Object.values(slots).flatMap((entries) => entries.map((e) => e.block))
-      : blocks
     const footer = hasFooter(manifest, slide, layout)
     const position = { page: i + 1, total: ordered.length, section: sectionOf.get(slide.id) }
     // An explicit slide background is a decision; do not flood over it.
@@ -173,7 +203,7 @@ export const renderDeck = ({
       data-layout="${slide.layout}"
       ${raw(attrs.filter(Boolean).join(' '))}
       style="${themeVarString(theme, slideColors)}"
-    >${inner}${sourceLine(slide)}${bottomRow(manifest, footer, position)}</section>`
+    >${inner}${sourceLine(slide.source?.trim() || sourced?.source)}${bottomRow(manifest, footer, position)}</section>`
 
     return { slide, html: interpolate(renderToString(sectionHtml), variables) }
   })

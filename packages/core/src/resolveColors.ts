@@ -83,6 +83,7 @@ export const colorsToCssVars = (c: ResolvedColors): Record<string, string> => {
   const emphasis = isDark
     ? (c.surface ?? `color-mix(in srgb, ${c.primary} 16%, ${background})`)
     : c.primary
+  const primaryText = legible(c.primary, background, foreground)
   return {
     '--color-primary': c.primary,
     '--color-secondary': c.secondary,
@@ -94,12 +95,18 @@ export const colorsToCssVars = (c: ResolvedColors): Record<string, string> => {
     '--color-foreground': foreground,
     '--color-subtle': `color-mix(in srgb, ${foreground} 76%, ${background})`,
     '--color-rule': `color-mix(in srgb, ${foreground} 20%, ${background})`,
-    '--color-primary-text': legible(c.primary, background, foreground),
+    '--color-primary-text': primaryText,
+    // Titles and headings. On a dark page a bright brand color on every title
+    // leaves nothing to emphasize with, so there they take the body ink and
+    // primary is kept for figures, highlights and rules.
+    '--color-title': isDark ? foreground : primaryText,
     '--color-secondary-text': legible(c.secondary, background, foreground),
     '--color-accent-text': legible(accent, background, foreground),
     '--color-on-primary': inkOnFill(c.primary),
     '--color-on-secondary': inkOnFill(c.secondary),
     '--color-on-accent': inkOnFill(accent),
+    // How much of a tone a tinted card takes. Dark pages swallow a light wash.
+    '--tint': isDark ? '18%' : '9%',
     '--color-emphasis': emphasis,
     '--color-on-emphasis': isDark ? foreground : inkOnFill(c.primary),
   }

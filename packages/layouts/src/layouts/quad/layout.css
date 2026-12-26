@@ -8,7 +8,7 @@
 .verso-quad > .verso-tile,
 .verso-quad > .verso-tile:has(> .verso-block > :is(.verso-card, .verso-panel)) {
   counter-increment: quad;
-  padding: calc(52px * var(--_gap)) calc(var(--grid-gap) * 0.9) var(--space-4);
+  padding: calc(var(--quad-pad, 56px) * var(--_gap)) calc(var(--grid-gap) * 0.9);
   border-radius: 0;
   background: none;
 }
@@ -21,12 +21,12 @@
   padding-right: 0;
 }
 .verso-quad > .verso-tile:nth-child(-n + 2) {
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
   border-bottom: var(--rule) solid var(--color-rule);
 }
 .verso-quad :is(.verso-card, .verso-panel) {
   gap: var(--space-2);
-  --fs-body: calc(32px * var(--_text));
+  --fs-body: calc(34px * var(--_text));
 }
 .verso-quad :is(.verso-card, .verso-panel)[data-variant="soft"] {
   padding: 0;
@@ -63,9 +63,20 @@
   height: 72px;
 }
 .verso-quad .verso-card-header-text {
-  font-size: calc(40px * var(--_text));
+  font-size: calc(48px * var(--_text));
+  line-height: 1.12;
+}
+/* Cells that carry more than a sentence. */
+.verso-quad:has(.verso-card > .verso-block:nth-child(3)) {
+  --quad-pad: 40px;
+}
+.verso-quad:has(.verso-card > .verso-block:nth-child(4)) .verso-card {
+  --fs-body: calc(30px * var(--_text));
+}
+.verso-quad:has(.verso-card > .verso-block:nth-child(4)) .verso-card-header-text {
+  font-size: calc(42px * var(--_text));
 }
 /* Plain text cells. */
 .verso-quad > .verso-tile > .verso-block[data-block="text"] {
-  --fs-body: calc(36px * var(--_text));
+  --fs-body: calc(40px * var(--_text));
 }

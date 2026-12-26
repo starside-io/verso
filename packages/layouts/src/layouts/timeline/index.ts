@@ -5,7 +5,7 @@ const meta: LayoutMeta = {
   label: 'Timeline',
   category: 'Structured',
   description:
-    'Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.',
+    'Horizontal line over the full width with a dot per milestone, and under each dot its date and detail in equal columns. From six milestones on they hang above and below the line in turn.',
   whenToUse: 'Dated events or milestones in order, past or future, with a line of text each.',
   avoidWhen:
     'Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).',
@@ -51,7 +51,7 @@ export const timeline = defineLayout({
       'timeline',
       slide,
       html`
-        <ol class="verso-timeline" data-count="${groups.length}"${isProse(blocks) ? raw(' data-prose') : ''} style="--steps:${groups.length}">
+        <ol class="verso-timeline" data-count="${groups.length}"${groups.length > 5 ? raw(' data-alternate') : raw(' data-balance')}${isProse(blocks) ? raw(' data-prose') : ''} style="--steps:${groups.length}">
           ${groups.map(
             (g, i) => html`
               <li class="verso-timeline-step" style="--at:${i + 1}">

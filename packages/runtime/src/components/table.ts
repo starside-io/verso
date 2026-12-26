@@ -1,7 +1,7 @@
 import type { TableBlock, TableColumn } from '@starside-io/verso-schema'
 import { cssLength } from '../css-value.js'
 import { defineComponent } from '../define.js'
-import { html } from '../html.js'
+import { html, raw } from '../html.js'
 import { inline } from '../inline.js'
 
 type Align = 'left' | 'center' | 'right'
@@ -16,13 +16,18 @@ const plain = (cell: string): string => cell.replace(/\*\*|~~|==|[*_`]/g, '').tr
 
 export const isNumericCell = (cell: string): boolean => NUMERIC.test(plain(cell))
 
-// Figures line up digit under digit. Only the digits themselves get tabular
-// spacing: applied to a whole cell it also pulls hyphens and signs apart.
-const cellHtml = (cell: string) => {
-  const parts = isNumericCell(cell) ? /^([^\d*_~=`]*)(\d[\d.,']*)([^\d*_~=`]*)$/.exec(cell) : null
-  return parts
-    ? html`${parts[1] ?? ''}<span class="verso-digits">${parts[2] ?? ''}</span>${parts[3] ?? ''}`
-    : inline(cell)
+// In a right-aligned column figures line up digit under digit, so every number
+// in it gets tabular spacing, bold and "6.5 days" included. Only the digits
+// themselves: applied to a whole cell it also pulls hyphens and signs apart. In
+// a left-aligned column nothing lines up, and a tabular 1 would sit indented.
+const cellHtml = (cell: string, align: Align) => {
+  const value = inline(cell)
+  if (align !== 'right') return value
+  return raw(
+    value.value.replace(/<[^>]*>|&[^;\s]+;|\d[\d.,\u2019]*/g, (run) =>
+      /^\d/.test(run) ? `<span class="verso-digits">${run}</span>` : run,
+    ),
+  )
 }
 
 const columnParts = (c: TableColumn | undefined) => {
@@ -85,7 +90,7 @@ export const Table = defineComponent<TableBlock>({
         .filter(Boolean)
         .join(' ')
       const cells = columns.map((c, i) => {
-        const value = cellHtml(row[i] ?? '')
+        const value = cellHtml(row[i] ?? '', c.align)
         return i === 0
           ? html`<th scope="row" data-align="${c.align}" class="${colClass(i)}">${value}</th>`
           : html`<td data-align="${c.align}" class="${colClass(i)}">${value}</td>`

@@ -1,9 +1,11 @@
 import { type RawHtml, escapeHtml, raw } from './html.js'
+import { typographicChar } from './typography.js'
 import { isAbsoluteUrl, safeUrl } from './url.js'
 
 // Inline rich text for human-written fields. Supports **bold**, *italic*,
 // _italic_, `code`, [label](url), ~~strike~~, ==highlight==, backslash escapes
-// and newlines. Every other character is HTML-escaped, and every tag in the
+// and newlines, and sets quotes, minus signs and number spacing (typography.ts;
+// a backslash keeps a straight quote). Every other character is HTML-escaped, and every tag in the
 // output is written by this file, so the result is always safe to embed.
 
 const VARIABLE = /\{\{\s*[a-zA-Z_][\w-]*\s*\}\}/y
@@ -168,7 +170,7 @@ const format = (s: string, depth: number, inLink: boolean): string => {
       }
       continue
     }
-    out += escapeHtml(c)
+    out += escapeHtml(typographicChar(s, i))
     i++
   }
   return out

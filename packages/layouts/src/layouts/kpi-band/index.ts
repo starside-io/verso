@@ -1,5 +1,5 @@
 import { type LayoutMeta, defineLayout, html, raw } from '@starside-io/verso-runtime'
-import { flow, frame, partCount, renderAll, slot } from '../../shared.js'
+import { flow, frame, leadFigureChars, partCount, renderAll, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'KPI band',
@@ -95,13 +95,14 @@ export const kpiBand = defineLayout({
     const kpis = slot(ctx, 'kpis')
     const body = slot(ctx, 'body')
     const parts = Math.max(1, ...kpis.map(({ block }) => partCount(block)))
+    const chars = Math.max(1, ...kpis.map(({ block }) => leadFigureChars(block)))
     // With only a sentence or two below, the figures carry the slide.
     const hero = body.every(({ block }) => ['text', 'heading', 'callout'].includes(block.type))
     return frame(
       'kpi-band',
       slide,
       html`
-        <div class="verso-kpi-row verso-level" style="--cells:${kpis.length};--parts:${parts}"${hero ? raw(' data-hero') : ''}>${renderAll(kpis, ctx)}</div>
+        <div class="verso-kpi-row verso-level" style="--cells:${kpis.length};--parts:${parts};--row-chars:${chars}"${hero ? raw(' data-hero') : ''}>${renderAll(kpis, ctx)}</div>
         ${flow(body, ctx, 'verso-kpi-body verso-fill')}
       `,
     )

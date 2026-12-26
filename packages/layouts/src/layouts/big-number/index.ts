@@ -1,4 +1,10 @@
-import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import {
+  type LayoutMeta,
+  defineLayout,
+  figure,
+  figureChars,
+  html,
+} from '@starside-io/verso-runtime'
 import type { HeadingBlock } from '@starside-io/verso-schema'
 import { firstOfType, flow, frame, slot } from '../../shared.js'
 
@@ -54,7 +60,7 @@ export const bigNumber = defineLayout({
       'big-number',
       slide,
       html`<div class="verso-big-number-row">
-        ${heading ? html`<div class="verso-big-number">${inline(heading.text)}</div>` : ''}
+        ${heading ? html`<div class="verso-big-number" style="--chars:${figureChars(heading.text)}">${figure(heading.text)}</div>` : ''}
         ${flow(slot(ctx, 'body'), ctx, 'verso-big-number-body')}
       </div>`,
       { vertical: 'middle', groupable: true },

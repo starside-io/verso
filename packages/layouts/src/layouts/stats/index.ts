@@ -2,8 +2,9 @@ import {
   type LayoutMeta,
   type SlotBlock,
   defineLayout,
+  figure,
+  figureChars,
   html,
-  inline,
   raw,
 } from '@starside-io/verso-runtime'
 import {
@@ -12,6 +13,7 @@ import {
   flow,
   frame,
   groupByHeading,
+  leadFigureChars,
   partCount,
   renderBlock,
   slot,
@@ -66,24 +68,29 @@ export const stats = defineLayout({
     // Five or six cells take two rows.
     const wide = cells.length > 4
     const parts = hasContainers ? Math.max(1, ...entries.map(({ block }) => partCount(block))) : 2
+    const chars = Math.max(
+      1,
+      ...(hasContainers
+        ? entries.map(({ block }) => leadFigureChars(block))
+        : cells.map((g) => figureChars(g.heading?.text))),
+    )
     return frame(
       'stats',
       slide,
       html`
-        <div class="verso-stats verso-level"${wide ? raw(' data-wide') : ''} style="--cells:${wide ? 3 : cells.length};--parts:${parts}">
+        <div class="verso-stats verso-level"${wide ? raw(' data-wide') : ''} style="--cells:${wide ? 3 : cells.length};--parts:${parts};--row-chars:${chars}">
           ${cells.map((g, i) =>
             hasContainers
               ? renderBlock(entries[i] as SlotBlock, ctx)
               : html`
                 <div class="verso-stat">
-                  ${g.heading ? html`<div class="verso-stat-number">${inline(g.heading.text)}</div>` : ''}
+                  ${g.heading ? html`<div class="verso-stat-number">${figure(g.heading.text)}</div>` : ''}
                   ${flow(g.body, ctx, 'verso-stat-label')}
                 </div>
               `,
           )}
         </div>
       `,
-      { vertical: 'middle' },
     )
   },
 })

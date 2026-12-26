@@ -128,7 +128,7 @@
   border-radius: var(--radius);
   color: var(--color-foreground);
   --fs-body: var(--fs-small);
-  --row-max: calc(92px * var(--fit-scale));
+  --row-gap: calc(18px * var(--_gap));
 }
 .verso-card {
   padding: var(--tile-pad);
@@ -164,7 +164,7 @@
   padding: calc(var(--tile-pad) * 1.1);
 }
 :is(.verso-card, .verso-panel)[data-variant="soft"] {
-  --chart-paper: color-mix(in srgb, var(--tone) 9%, var(--color-background));
+  --chart-paper: color-mix(in srgb, var(--tone) var(--tint, 9%), var(--color-background));
   background: var(--chart-paper);
 }
 /* A dark primary greys a light page, so its tint borrows the second brand color. */
@@ -185,6 +185,7 @@
 :is(.verso-card, .verso-panel)[data-variant="solid"] > * {
   --color-foreground: currentColor;
   --color-primary-text: currentColor;
+  --color-title: currentColor;
   --color-secondary-text: currentColor;
   --color-accent-text: currentColor;
   --color-subtle: color-mix(in srgb, currentColor 84%, transparent);
@@ -315,7 +316,7 @@
   --callout: var(--color-primary);
   padding: var(--space-3) var(--space-4);
   border-left: 6px solid var(--callout);
-  background: color-mix(in srgb, var(--callout) 8%, transparent);
+  background: color-mix(in srgb, var(--callout) var(--tint, 9%), transparent);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
 }
@@ -419,7 +420,8 @@
 /* ----- Table: thin rules, one strong rule under the header, no vertical grid ----- */
 .verso-table {
   --table-pad-y: 0.55em;
-  --table-pad-x: 1.05em;
+  /* Not in em: header and cells differ in size and have to line up. */
+  --table-pad-x: calc(30px * var(--_gap));
   width: 100%;
   border-collapse: collapse;
   color: inherit;
@@ -462,7 +464,7 @@
 .verso-table thead th {
   height: 1px;
   border-bottom: var(--rule-strong) solid var(--color-primary);
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-size: 0.88em;
   font-weight: 650;
   vertical-align: bottom;

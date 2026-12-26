@@ -77,7 +77,8 @@ export const makeFormat = (unit: ChartUnit | undefined, values: readonly number[
     const abs = Math.abs(value)
     const isZero = abs === 0
     const body = isZero ? '0' : useCompact ? compact(abs) : fixed(abs, digits)
-    const sign = isZero || !/[1-9]/.test(body) ? '' : value < 0 ? '-' : opts?.signed ? '+' : ''
-    return `${sign}${prefix}${body}${suffix}`
+    const sign = isZero || !/[1-9]/.test(body) ? '' : value < 0 ? '\u2212' : opts?.signed ? '+' : ''
+    // Nothing is measured in millions when there is none of it: "$0", not "$0M".
+    return `${sign}${prefix}${body}${isZero && scaled ? '' : suffix}`
   }
 }

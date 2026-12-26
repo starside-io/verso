@@ -379,7 +379,7 @@
     "name": "cover",
     "label": "Cover",
     "category": "Openers / closers",
-    "description": "Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule. Rising columns in tints of the brand color fill the right side, or a picture if you give one.",
+    "description": "Filled opening slide: large title on the left, a kicker above, a byline under a short accent rule. A quiet band down the right edge, or a picture if you give one. The fill is the primary color on light themes and the surface color on dark ones. Cover art with a background of its own should use the same.",
     "whenToUse": "First slide of the deck: what this is, for whom, and when.",
     "avoidWhen": "You are opening a part inside the deck. Use section or chapter.",
     "usesTitle": true,
@@ -426,7 +426,7 @@
     "slots": [
       {
         "name": "body",
-        "description": "One sentence saying what this part answers, optionally after an accent-bar."
+        "description": "One sentence saying what this part answers. An accent rule is drawn above it."
       }
     ],
     "example": {
@@ -453,7 +453,7 @@
     "name": "chapter",
     "label": "Chapter divider",
     "category": "Openers / closers",
-    "description": "Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it.",
+    "description": "Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it. The fill is the primary color on light themes and the surface color on dark ones.",
     "whenToUse": "Separating two to four major parts of a long deck, where each part opens with its own summary.",
     "avoidWhen": "Dividers come every few slides. Use section, which is lighter.",
     "usesTitle": true,
@@ -483,7 +483,7 @@
     "name": "closing",
     "label": "Closing",
     "category": "Openers / closers",
-    "description": "Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, rising columns in tints of the brand color on the right.",
+    "description": "Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, a quiet band down the right edge. The fill is the primary color on light themes and the surface color on dark ones.",
     "whenToUse": "Last slide: thanks, an invitation to discuss, or a single call to action.",
     "avoidWhen": "You need to list several next steps. Use content or process, then close.",
     "usesTitle": true,
@@ -584,8 +584,8 @@
     "name": "agenda",
     "label": "Agenda",
     "category": "Structured",
-    "description": "Numbered list of topics that reflows into two or three columns as it grows.",
-    "whenToUse": "Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles.",
+    "description": "Numbered list of topics that reflows into two or three columns as it grows. Set the slide field `agenda_current` (a position from 1, or the id of a section) to emphasize one topic and dim the rest.",
+    "whenToUse": "Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles. Repeat it between chapters with `agenda_current` as a tracker.",
     "avoidWhen": "The list is an argument, not a running order. Use content.",
     "usesTitle": true,
     "usesHeader": true,
@@ -624,7 +624,7 @@
     "name": "compare",
     "label": "Compare",
     "category": "Structured",
-    "description": "Two equal panels side by side, each with a header strip naming the option; the right strip is the stronger one.",
+    "description": "Two equal panels side by side, each with a header strip naming the option; the left strip is neutral, the right one carries the brand color.",
     "whenToUse": "Judging two alternatives on the same points: before and after, option A and B, us and them.",
     "avoidWhen": "The two sides are not alternatives. Use two-col.",
     "usesTitle": true,
@@ -632,12 +632,12 @@
     "slots": [
       {
         "name": "left",
-        "description": "First option, usually the baseline. Start with a heading (it becomes the header strip), then the points.",
+        "description": "First option, usually the baseline. Start with a heading (it becomes the header strip), then the points. A level 1 heading holding a number (\"11 days\") is set as a poster-size figure.",
         "min": 1
       },
       {
         "name": "right",
-        "description": "Second option, usually the recommended one. Same structure and same order of points.",
+        "description": "Second option, usually the recommended one. Same structure and same order of points, and a figure when the other side has one.",
         "min": 1
       }
     ],
@@ -787,7 +787,7 @@
     "name": "quote",
     "label": "Quote",
     "category": "Structured",
-    "description": "A pull quote in large type, left aligned at mid height, with its attribution below. With a title, the title takes its usual place and the quote the space under it.",
+    "description": "A pull quote filling the slide, larger the shorter it is, left aligned at mid height with its attribution below. With a title, the title takes its usual place and the quote the space under it.",
     "whenToUse": "A customer, employee or expert says it better than your own claim would.",
     "avoidWhen": "The quote is one of several pieces of evidence. Put a quote block inside another layout.",
     "usesTitle": true,
@@ -826,7 +826,7 @@
     "name": "timeline",
     "label": "Timeline",
     "category": "Structured",
-    "description": "Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.",
+    "description": "Horizontal line over the full width with a dot per milestone, and under each dot its date and detail in equal columns. From six milestones on they hang above and below the line in turn.",
     "whenToUse": "Dated events or milestones in order, past or future, with a line of text each.",
     "avoidWhen": "Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).",
     "usesTitle": true,
@@ -988,7 +988,7 @@
     "name": "q-and-a",
     "label": "Q & A",
     "category": "Structured",
-    "description": "The question in a filled band, its answer in a tinted one below, each led by a large Q or A.",
+    "description": "The question in large type in a filled band, its answer below it on the page, each led by a large Q or A.",
     "whenToUse": "Tackling one objection or frequent question head-on.",
     "avoidWhen": "You have a list of questions. Use two-col, or one slide per question.",
     "usesTitle": true,
@@ -1052,7 +1052,7 @@
     "slots": [
       {
         "name": "left",
-        "description": "Narrow column (one third): a heading and a sentence, or one figure.",
+        "description": "Narrow column (one third): a heading and a sentence, or a figure: a level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       },
       {
@@ -1114,7 +1114,7 @@
       },
       {
         "name": "right",
-        "description": "Narrow column (one third): a takeaway, risk or note.",
+        "description": "Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       }
     ],
@@ -1173,7 +1173,7 @@
       },
       {
         "name": "right",
-        "description": "Narrow column (one third): a takeaway, risk or note.",
+        "description": "Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       }
     ],
@@ -1221,7 +1221,7 @@
     "slots": [
       {
         "name": "left",
-        "description": "Narrow column (one third): a heading and a sentence, or one figure.",
+        "description": "Narrow column (one third): a heading and a sentence, or a figure: a level 1 heading holding a number (\"$15M\") is set at poster size.",
         "min": 1
       },
       {
@@ -1683,7 +1683,7 @@
     "slots": [
       {
         "name": "hero",
-        "description": "The lead tile, about twice the size of the others. One card with the main message.",
+        "description": "The lead tile, about twice the size of the others. One card with the main message; a heading holding a number is set as a large figure.",
         "min": 1,
         "max": 1
       },
@@ -1855,7 +1855,7 @@
     "name": "process",
     "label": "Process (steps)",
     "category": "Flow",
-    "description": "Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.",
+    "description": "Tiles from left to right, each opened by a step number with an arrow to the next, then the action and its detail.",
     "whenToUse": "A sequence where each step leads to the next and the order matters more than the dates.",
     "avoidWhen": "Steps are tied to dates (use timeline), or the items have no order (use icon-grid).",
     "usesTitle": true,
@@ -1961,7 +1961,7 @@
     "name": "callout-banner",
     "label": "Callout banner",
     "category": "Special",
-    "description": "One filled panel across the slide holding a large title and a sentence, at mid height.",
+    "description": "One filled panel across the slide near the top, holding a large title and a sentence.",
     "whenToUse": "A warning, a decision or a deadline the audience must not miss.",
     "avoidWhen": "The message is a claim to remember, not something to act on. Use hero.",
     "usesTitle": true,

@@ -14,7 +14,7 @@ const meta: LayoutMeta = {
     {
       name: 'hero',
       description:
-        'The lead tile, about twice the size of the others. One card with the main message.',
+        'The lead tile, about twice the size of the others. One card with the main message; a heading holding a number is set as a large figure.',
       min: 1,
       max: 1,
     },
@@ -76,7 +76,7 @@ export const bento = defineLayout({
     return frame(
       'bento',
       slide,
-      html`<div class="verso-tiles verso-bento" data-count="${entries.length}">${entries.map(
+      html`<div class="verso-tiles verso-bento" data-balance data-count="${entries.length}">${entries.map(
         (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
       )}</div>`,
     )

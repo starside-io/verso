@@ -1,7 +1,7 @@
 /* Two rows of equal height. A leading heading labels its row from a narrow left
    column, so the eye finds both labels in one place. */
 .layout-split-vertical {
-  --grid-gap: calc(40px * var(--fit-scale));
+  --grid-gap: calc(64px * var(--fit-scale));
 }
 .verso-rows {
   flex: 1 1 0;
@@ -9,11 +9,26 @@
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: var(--grid-gap);
 }
+/* Rows of words are as tall as the fuller one needs. */
+.verso-rows:not(
+    :has(
+        .verso-block:is(
+            [data-block="chart"],
+            [data-block="embed"],
+            [data-block="image"],
+            [data-block="svg"]
+          )
+      )
+  ) {
+  flex: 0 1 auto;
+  grid-template-rows: repeat(2, minmax(min-content, 1fr));
+}
 .verso-row {
   display: flex;
   gap: calc(64px * var(--fit-scale));
   min-height: 0;
-  padding-top: var(--space-2);
+  padding-top: var(--space-3);
+  --fs-body: min(calc(35px * var(--_text)), calc(44px * var(--fit-scale)));
   border-top: var(--rule-strong) solid var(--color-primary);
 }
 /* A chart needs more of the height than words do. */
@@ -38,13 +53,11 @@
   flex: none;
   width: 420px;
   margin: 0;
-  padding-top: var(--space-2);
+  /* Its first line sits on the baseline of the first line beside it. */
+  line-height: calc(var(--lh-body) * var(--fs-body) + 0.72 * (var(--fs-body) - var(--fs-h2)));
 }
 .verso-row > .verso-flow {
   flex: 1;
-}
-.verso-row > .verso-flow > .verso-block:first-child:not([data-block="card"], [data-block="panel"]) {
-  padding-top: var(--space-2);
 }
 .verso-row > .verso-flow > .verso-block:only-child > .verso-callout {
   flex: 1;

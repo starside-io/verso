@@ -7,7 +7,7 @@
 .verso-hero-title {
   max-width: 1500px;
   margin: 0;
-  color: var(--color-primary-text);
+  color: var(--color-title);
   font-family: var(--font-heading);
   font-size: calc(124px * var(--_type));
   font-weight: var(--fw-heading);

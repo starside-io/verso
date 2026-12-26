@@ -1,21 +1,26 @@
 /* Periods as an arrow running left to right, a lane of deliverables beneath. */
 .verso-roadmap {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-height: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
+  /* Labels share a height, then lanes do. */
+  grid-template-rows: auto minmax(calc(420px * var(--fit-scale)), auto);
   gap: calc(var(--tile-gap) * 0.5);
   text-align: left;
 }
 .verso-roadmap-col {
-  display: flex;
-  flex-direction: column;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
   min-width: 0;
   min-height: 0;
 }
 .verso-roadmap-label {
-  flex: none;
+  display: flex;
+  align-items: center;
   margin: 0;
   padding: calc(22px * var(--_gap)) 52px;
   background: var(--color-primary);
@@ -31,22 +36,19 @@
   clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%);
 }
 .verso-roadmap-body {
-  margin-top: calc(var(--tile-gap) * 0.5);
   padding: calc(var(--tile-pad) * 0.8);
   background: var(--color-surface);
   --fs-h3: calc(35px * var(--_type));
   /* A lane holds few words however many the slide counts. */
-  --fs-body: calc(29px * var(--_type));
+  --fs-body: calc(31px * var(--_type));
   min-height: 0;
-  --row-max: calc(150px * var(--fit-scale));
-  --row-bonus: calc(16px * var(--fit-scale));
+  --row-gap: calc(24px * var(--_gap));
 }
 .verso-roadmap-body .verso-card,
 .verso-roadmap-body .verso-panel {
   gap: var(--space-3);
-  --fs-body: calc(29px * var(--_type));
-  --row-max: calc(150px * var(--fit-scale));
-  --row-bonus: calc(16px * var(--fit-scale));
+  --fs-body: calc(31px * var(--_type));
+  --row-gap: calc(24px * var(--_gap));
 }
 /* The lane already is the box. */
 .verso-roadmap-body :is(.verso-card, .verso-panel)[data-variant="soft"] {

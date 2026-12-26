@@ -5,7 +5,7 @@ const meta: LayoutMeta = {
   label: 'Callout banner',
   category: 'Special',
   description:
-    'One filled panel across the slide holding a large title and a sentence, at mid height.',
+    'One filled panel across the slide near the top, holding a large title and a sentence.',
   whenToUse: 'A warning, a decision or a deadline the audience must not miss.',
   avoidWhen: 'The message is a claim to remember, not something to act on. Use hero.',
   usesTitle: true,
@@ -57,5 +57,7 @@ export const calloutBanner = defineLayout({
         </div>
         ${flow(slot(ctx, 'body'), ctx, 'verso-callout-banner-after')}
       `,
+      // From the top, so that the title keeps its place whatever follows it.
+      { vertical: 'top' },
     ),
 })

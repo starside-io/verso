@@ -29,6 +29,8 @@ export {
 } from '@starside-io/verso-core'
 export { html, raw, escapeHtml, isRaw, renderToString, type RawHtml } from './html.js'
 export { inline, inlineToPlainText } from './inline.js'
+export { figure, figureChars, isFigure } from './figure.js'
+export { typographic } from './typography.js'
 export { sanitizeHtml, sanitizeSvg, scopeCss } from './sanitize.js'
 export {
   setIconResolver,

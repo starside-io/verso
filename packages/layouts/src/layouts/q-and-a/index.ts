@@ -5,7 +5,7 @@ const meta: LayoutMeta = {
   label: 'Q & A',
   category: 'Structured',
   description:
-    'The question in a filled band, its answer in a tinted one below, each led by a large Q or A.',
+    'The question in large type in a filled band, its answer below it on the page, each led by a large Q or A.',
   whenToUse: 'Tackling one objection or frequent question head-on.',
   avoidWhen: 'You have a list of questions. Use two-col, or one slide per question.',
   usesTitle: true,

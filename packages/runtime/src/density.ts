@@ -8,7 +8,7 @@ export type Density = 'sparse' | 'normal' | 'dense'
 const DRAWN = new Set(['table', 'chart', 'svg', 'html', 'embed', 'code'])
 const TEXT_FIELDS = ['text', 'header', 'caption', 'attribution', 'source', 'title'] as const
 
-const SPARSE_MAX = { words: 40, items: 6 }
+const SPARSE_MAX = { words: 65, items: 10 }
 const DENSE_MIN = { words: 130, items: 22 }
 
 interface Tally {

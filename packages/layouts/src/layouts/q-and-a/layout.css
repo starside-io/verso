@@ -2,38 +2,38 @@
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  min-height: 0;
+  /* Marker and text of all three parts share two left edges. */
+  --qa-indent: calc(128px + var(--tile-pad));
 }
 .verso-qa-row {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 40px;
-  align-items: center;
+  align-items: first baseline;
   padding: var(--tile-pad);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
+/* The question is a filled band in display type. The answer is plain text on the
+   page under it, so the two never weigh the same. */
 .verso-qa-question {
+  padding-block: calc(52px * var(--_gap));
+  border-radius: var(--radius);
   background: var(--color-emphasis);
   color: var(--color-on-emphasis);
-  --fs-body: calc(40px * var(--_type));
+  --fs-body: calc(54px * var(--_type));
 }
 .verso-qa-answer {
-  --fs-body: var(--fs-lead);
-}
-/* No supporting points: question and answer take the slide. */
-.verso-qa:not(:has(> .verso-qa-support)) {
-  max-height: calc(600px * var(--fit-scale));
-  --fs-lead: calc(40px * var(--_text));
-}
-.verso-qa:not(:has(> .verso-qa-support)) > .verso-qa-row {
-  flex: 1 1 auto;
+  padding-block: calc(48px * var(--_gap)) calc(40px * var(--_gap));
+  --fs-body: calc(40px * var(--_text));
 }
 .verso-qa-marker {
   font-family: var(--font-heading);
   font-size: calc(76px * var(--_type));
   font-weight: 650;
   line-height: 1;
+}
+.verso-qa-question > .verso-qa-marker {
+  opacity: 0.7;
 }
 .verso-qa-answer > .verso-qa-marker {
   color: var(--color-accent-text);
@@ -42,10 +42,15 @@
   max-width: 1400px;
 }
 .verso-qa-question .verso-text {
-  font-weight: 550;
-  line-height: 1.25;
+  font-family: var(--font-heading);
+  font-weight: var(--fw-heading);
+  line-height: 1.16;
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
 }
 .verso-qa-support {
-  padding-left: calc(128px + var(--tile-pad));
-  --row-max: calc(124px * var(--fit-scale));
+  margin-left: var(--qa-indent);
+  padding-top: calc(32px * var(--_gap));
+  border-top: var(--rule) solid var(--color-rule);
+  --row-gap: calc(20px * var(--_gap));
 }

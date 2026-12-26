@@ -1,10 +1,12 @@
 .layout-three-col {
-  --row-max: calc(132px * var(--fit-scale));
-  --row-bonus: calc(20px * var(--fit-scale));
   --grid-gap: calc(56px * var(--fit-scale));
 }
 .layout-three-col .verso-cols {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* Narrow columns wrap early, so their words stay a step smaller. */
+.layout-three-col .verso-cols > .verso-col {
+  --fs-body: max(20px, calc(31px * var(--_text)));
 }
 .layout-three-col .verso-cols:has(.verso-card, .verso-panel) {
   gap: var(--tile-gap);

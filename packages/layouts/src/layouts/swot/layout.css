@@ -4,7 +4,9 @@
 .verso-swot-cell {
   border-top: 8px solid var(--swot);
   border-radius: 0;
+  min-height: calc(290px * var(--fit-scale));
   padding: var(--space-4) var(--tile-pad);
+  --fs-body: calc(33px * var(--_text));
 }
 .verso-swot-cell:is([data-quadrant="strengths"], [data-quadrant="opportunities"]) {
   --swot: var(--color-primary);
@@ -17,7 +19,7 @@
 .verso-swot-label {
   color: var(--swot-ink);
   font-family: var(--font-heading);
-  font-size: calc(33px * var(--_text));
+  font-size: calc(38px * var(--_text));
   font-weight: var(--fw-heading);
   line-height: 1.2;
 }

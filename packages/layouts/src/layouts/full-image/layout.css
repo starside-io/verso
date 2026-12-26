@@ -18,16 +18,17 @@
 }
 .verso-full-image-text {
   width: fit-content;
-  max-width: 1100px;
-  padding: 56px 64px;
+  max-width: 900px;
+  padding: 36px 44px;
   background: var(--color-emphasis);
   color: var(--color-on-emphasis);
 }
 .verso-full-image-text .verso-title {
   margin: 0;
   color: inherit;
-  font-size: calc(56px * var(--_type));
+  font-size: calc(48px * var(--_type));
 }
 .verso-full-image-text .verso-flow {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
+  --fs-body: calc(28px * var(--_type));
 }

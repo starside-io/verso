@@ -14,7 +14,7 @@ const meta: LayoutMeta = {
   slots: [
     {
       name: 'body',
-      description: 'One sentence saying what this part answers, optionally after an accent-bar.',
+      description: 'One sentence saying what this part answers. An accent rule is drawn above it.',
     },
   ],
   example: {
