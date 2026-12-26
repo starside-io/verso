@@ -1,6 +1,7 @@
 import {
+  type BlockPath,
   colorsToCssVars,
-  flattenContent,
+  formatBlockPath,
   resolveBlockColors,
   resolveDeckColors,
   resolvePath,
@@ -10,6 +11,7 @@ import {
 import type { ContentBlock, Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import { isSectionMarker } from '@starside-io/verso-schema'
 import { type RawHtml, html, raw, renderToString } from './html.js'
+import { resolveSlideBlocks } from './slots.js'
 import type {
   ComponentDef,
   DeckOutlineEntry,
@@ -49,7 +51,7 @@ const renderBlockWithColors = (
   registry: ResolvedRegistry,
   baseCtx: Omit<RenderContext, 'colors' | 'currentPath'>,
   blockColors: ReturnType<typeof resolveBlockColors>,
-  path: number[] = [],
+  path: BlockPath = [],
 ): RenderResult => {
   const component = registry.components.get(block.type) as ComponentDef<unknown> | undefined
   if (!component) {
@@ -58,7 +60,7 @@ const renderBlockWithColors = (
   const ctx: RenderContext = { ...baseCtx, colors: blockColors, currentPath: path }
   const inner = component.render(block, ctx)
   const styleAttr = cssVarString(colorsToCssVars(blockColors))
-  const pathAttr = path.length ? path.join('.') : ''
+  const pathAttr = formatBlockPath(path)
   return html`<div class="verso-block" data-block="${block.type}" data-block-path="${pathAttr}" style="${styleAttr}">${inner}</div>`
 }
 
@@ -125,11 +127,11 @@ export const renderDeck = ({
     }
 
     const slideColors = resolveSlideColors(theme, manifest, slide)
-    const blocks = flattenContent(slide, pathId)
+    const { blocks, slots } = resolveSlideBlocks(slide, layout, pathId)
 
     const baseRenderCtx: Omit<RenderContext, 'colors' | 'currentPath'> = {
       pathId,
-      block: (b: ContentBlock, path?: number[]) =>
+      block: (b: ContentBlock, path?: BlockPath) =>
         renderBlockWithColors(
           b,
           registry,
@@ -145,6 +147,7 @@ export const renderDeck = ({
       ...baseRenderCtx,
       colors: slideColors,
       blocks,
+      slots,
       deckOutline,
     }
 

@@ -1,6 +1,15 @@
 import { Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import { describe, expect, it } from 'vitest'
-import { flattenContent, resolveBlockColors, resolvePath, resolveSlideColors } from './index.js'
+import {
+  type BlockPath,
+  flattenContent,
+  flattenSlots,
+  formatBlockPath,
+  parseBlockPath,
+  resolveBlockColors,
+  resolvePath,
+  resolveSlideColors,
+} from './index.js'
 
 const theme: Theme = Theme.parse({
   name: 'verso-slate',
@@ -105,5 +114,36 @@ describe('flattenContent', () => {
     expect(ba.length).toBe(3)
     const pm = flattenContent(slide, 'pm')
     expect(pm.length).toBe(1)
+  })
+})
+
+describe('flattenSlots', () => {
+  it('filters per path and keeps source indices', () => {
+    const slide = Slide.parse({
+      id: 's',
+      slots: {
+        left: [
+          { type: 'text', text: 'ba only', path_include: ['ba'] },
+          { type: 'text', text: 'always' },
+        ],
+      },
+    })
+    expect(flattenSlots(slide, 'ba').left?.map((e) => e.index)).toEqual([0, 1])
+    expect(flattenSlots(slide, 'pm').left?.map((e) => e.index)).toEqual([1])
+    expect(flattenSlots(Slide.parse({ id: 's' }), 'pm')).toEqual({})
+  })
+})
+
+describe('block paths', () => {
+  it.each<[BlockPath, string]>([
+    [[], ''],
+    [[2], '2'],
+    [[0, 1], '0.1'],
+    [['left', 0], 'left:0'],
+    [['left', 0, 1], 'left:0.1'],
+    [['a:b.c', 3], 'a:b.c:3'],
+  ])('round-trips %j as "%s"', (path, raw) => {
+    expect(formatBlockPath(path)).toBe(raw)
+    expect(parseBlockPath(raw)).toEqual(path)
   })
 })

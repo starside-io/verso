@@ -41,6 +41,9 @@ export const Watermark = z.object({
 export type Watermark = z.infer<typeof Watermark>
 
 export const Manifest = z.object({
+  // Version of the deck file format. Omitted on decks written before slots
+  // existed; migration tooling reads it to tell which upgrades already ran.
+  schema_version: z.number().int().positive().optional(),
   title: z.string(),
   theme: ThemeRef.default('verso-slate'),
   paths: z.record(z.string(), PathDef).default({}),

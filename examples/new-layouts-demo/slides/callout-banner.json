@@ -1,9 +1,0 @@
-{
-  "id": "callout-banner",
-  "header": "Heads up",
-  "title": "We're moving to the new pricing model on June 1.",
-  "layout": "callout-banner",
-  "content": [
-    { "type": "text", "text": "Current plans grandfather for 90 days. Anyone created after June 1 lands on the new structure directly. Reach out if you need a custom transition path." }
-  ]
-}

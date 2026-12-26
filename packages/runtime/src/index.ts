@@ -7,6 +7,21 @@ export {
   type RenderDeckOptions,
   type RenderedDeck,
 } from './render.js'
+export {
+  validateDeck,
+  validateSlide,
+  isBlockingIssue,
+  formatIssues,
+  type DeckIssue,
+  type ValidateDeckInput,
+} from './validate.js'
+export { mapContentToSlots } from './slots.js'
+export {
+  type BlockPath,
+  formatBlockPath,
+  parseBlockPath,
+  splitBlockPath,
+} from '@starside-io/verso-core'
 export { html, raw, escapeHtml, isRaw, renderToString, type RawHtml } from './html.js'
 export {
   setIconResolver,
@@ -22,7 +37,12 @@ export {
 export type {
   ComponentDef,
   LayoutDef,
+  LayoutMeta,
+  LayoutSlotDef,
+  LegacyContentDef,
+  SlotBlock,
   LayoutContext,
+  DeckOutlineEntry,
   RenderContext,
   RenderResult,
   ThemeDef,

@@ -1,4 +1,4 @@
-import type { ResolvedColors } from '@starside-io/verso-core'
+import type { BlockPath, ResolvedColors } from '@starside-io/verso-core'
 import type { ContentBlock, Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import type { RawHtml } from './html.js'
 
@@ -9,8 +9,67 @@ export interface ComponentDef<P = unknown> {
   render: (props: P, ctx: RenderContext) => RenderResult
 }
 
+export interface LayoutSlotDef {
+  name: string
+  /** What goes here and how it is displayed. Authors read this to fill the slot. */
+  description: string
+  /** Allowed block types. Omitted means any. */
+  accepts?: string[]
+  /** Minimum number of blocks. Default 0. */
+  min?: number
+  /** Maximum number of blocks. Omitted means unbounded. */
+  max?: number
+}
+
+/**
+ * Everything a tool or an author needs to know about a layout without reading
+ * its render function. Validation, the editor's layout menu, the docs tables,
+ * the gallery deck and catalog.json are all derived from this.
+ */
+export interface LayoutMeta {
+  label: string
+  category: string
+  /** One sentence: what the slide looks like. */
+  description: string
+  /** One sentence: the content situation it fits. */
+  whenToUse: string
+  avoidWhen?: string
+  usesTitle: boolean
+  usesHeader: boolean
+  slots: LayoutSlotDef[]
+  /** Set when this layout is visually identical to another one. */
+  aliasOf?: string
+  /** A complete, valid slide JSON object that uses `slots`. */
+  example: unknown
+}
+
+/**
+ * How a layout reads slides that use the flat `content` array instead of
+ * `slots`, and the rules such slides must satisfy to come out balanced.
+ */
+export interface LegacyContentDef {
+  /** Assign blocks to slots by position. Returns slot name to indices into `blocks`. */
+  toSlots: (blocks: readonly ContentBlock[]) => Record<string, number[]>
+  minBlocks?: number
+  /** Appended to the "needs at least N blocks" message, e.g. "one per column". */
+  minBlocksHint?: string
+  /** Block count must be a multiple of this (columns filled by equal split). */
+  multipleOf?: number
+  needsImage?: boolean
+  /** Minimum number of top-level headings (layouts that split on headings). */
+  minHeadings?: number
+}
+
+/** A slot block paired with its address, ready for `ctx.block(block, path)`. */
+export interface SlotBlock {
+  block: ContentBlock
+  path: BlockPath
+}
+
 export interface LayoutDef {
   name: string
+  meta?: LayoutMeta
+  legacyContent?: LegacyContentDef
   render: (slide: Slide, ctx: LayoutContext) => RenderResult
 }
 
@@ -19,9 +78,9 @@ export interface ThemeDef extends Theme {}
 export interface RenderContext {
   pathId: string
   colors: ResolvedColors
-  /** Path of the current block being rendered, indexed into slide.content (recursive into containers). */
-  currentPath?: number[]
-  block: (block: ContentBlock, path?: number[]) => RenderResult
+  /** Address of the block being rendered. Containers extend it: `[...currentPath, i]`. */
+  currentPath?: BlockPath
+  block: (block: ContentBlock, path?: BlockPath) => RenderResult
   component: <P>(component: ComponentDef<P>, props: P) => RenderResult
 }
 
@@ -38,7 +97,14 @@ export interface DeckOutlineEntry {
 }
 
 export interface LayoutContext extends RenderContext {
+  /** Path-filtered top-level blocks as one list, whichever form the slide uses. */
   blocks: ContentBlock[]
+  /**
+   * Path-filtered blocks by slot name. Every slot declared in the layout's
+   * `meta` is present, possibly empty. Filled from `slide.slots`, or from
+   * `slide.content` through the layout's `legacyContent` mapping.
+   */
+  slots: Record<string, SlotBlock[]>
   /** Path-filtered outline of every slide and section in the deck, in order. */
   deckOutline: DeckOutlineEntry[]
 }
