@@ -9,7 +9,8 @@
 //   pnpm skill:check         write nothing, exit non-zero when a file is stale
 //
 // SKILL.md, assets/ and the templates are written by hand. A template pulls in
-// generated parts with a line such as `<!-- insert: layouts -->`.
+// generated parts with a line such as `<!-- insert: layouts -->`, or inside a
+// sentence with `<!-- insert-inline: fill-exempt -->`.
 import {
   existsSync,
   mkdirSync,
@@ -158,14 +159,15 @@ const SLIDE_FIELD_NOTES: Record<string, string> = {
   $schema: 'Written by the CLI for editor autocompletion. Leave it.',
   id: 'Same as the filename. Lowercase words with hyphens.',
   header: 'Kicker: the short line above the title. Names the part of the deck, see below.',
-  title: 'The takeaway, as a sentence.',
+  title: 'The takeaway, as a sentence. `\\n` in the JSON string breaks the line at that point.',
   layout: 'Name of the layout. See [layouts.md](layouts.md).',
   slots: 'The blocks, by slot name. See [layouts.md](layouts.md).',
   content: 'Older flat form of `slots`. Do not use it for new slides.',
   source:
     'Where the facts on the slide come from. Printed small at the bottom with "Source: " in front. See below.',
   hide_footer: '`true` leaves the deck footer off this slide.',
-  notes: 'Speaker notes: explanations, caveats, method. Never the only place for a source.',
+  notes:
+    'Speaker notes: method and delivery cues. Never the only place for a source, or for a condition the decision depends on.',
   annotation: 'A note for whoever edits the deck. Never shown to an audience.',
   tags: 'Free labels for people who search or sort slides. No effect on the slide.',
   omit_from_agenda:
@@ -277,6 +279,7 @@ const inserts: Record<string, () => string> = {
   'slide-fields': slideFields,
   'footer-fields': footerFields,
   measures,
+  'fill-exempt': fillExempt,
   transitions: transitionList,
   errors: () => issueTable(errors),
   warnings: () => issueTable(warnings),
@@ -287,11 +290,15 @@ const NOTICE = (template: string): string =>
 
 const fillTemplate = (name: string): string => {
   const text = readFileSync(join(templatesDir, name), 'utf-8')
-  const filled = text.replace(/^<!-- insert: ([\w-]+) -->$/gm, (_, key: string) => {
-    const insert = inserts[key]
-    if (!insert) throw new Error(`${name}: unknown insert "${key}".`)
-    return insert()
-  })
+  const filled = text.replace(
+    /^<!-- insert: ([\w-]+) -->$|<!-- insert-inline: ([\w-]+) -->/gm,
+    (_, block, inline) => {
+      const key: string = block ?? inline
+      const insert = inserts[key]
+      if (!insert) throw new Error(`${name}: unknown insert "${key}".`)
+      return insert()
+    },
+  )
   return `${NOTICE(name)}\n\n${filled}`
 }
 

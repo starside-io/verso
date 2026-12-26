@@ -1,20 +1,55 @@
 {
   "id": "decision",
   "header": "Decision",
-  "title": "We ask the committee to release $1.9M today",
-  "layout": "callout-banner",
+  "title": "We ask you to approve $1.9M and release $0.4M today",
+  "layout": "content",
   "slots": {
-    "message": [
-      {
-        "type": "text",
-        "text": "Approve guided setup so the pilot can start on **1 April 2026**."
-      }
-    ],
     "body": [
       {
-        "type": "text",
-        "text": "The first checkpoint is 30 June. If the pilot accounts need more than 30 days to go live, we stop after spending $0.4M."
+        "type": "table",
+        "columns": [
+          {
+            "label": "We ask you to approve",
+            "width": "32%"
+          },
+          "Amount",
+          "Date",
+          "Condition",
+          "Owner"
+        ],
+        "rows": [
+          [
+            "**Pilot with 60 new accounts**",
+            "$0.4M",
+            "1 April",
+            "None, released today",
+            "Customer Success"
+          ],
+          [
+            "Guided setup for every new account",
+            "$0.9M",
+            "1 July",
+            "Pilot goes live within 30 days",
+            "Customer Success"
+          ],
+          [
+            "Templates and older accounts",
+            "$0.6M",
+            "1 October",
+            "Still 30 days at full volume",
+            "Product"
+          ]
+        ],
+        "highlight_rows": [
+          0
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "text": "The first checkpoint is 30 June. If the pilot misses 30 days we stop, and $1.5M stays unspent."
       }
     ]
-  }
+  },
+  "source": "Programme plan, February 2026 (illustrative)"
 }

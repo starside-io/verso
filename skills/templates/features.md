@@ -24,13 +24,14 @@ Every slide that shows data says where the data comes from, in `source`:
 ```
 
 - Use the slide field. Do not write the source as a text block, and do not hide it in `notes`.
-- A chart has a `source` of its own. Use that only when two charts on one slide come from different places.
+- A chart has a `source` of its own, for two charts from different places on one slide. `verso validate` accepts it alone as well, but the slide field is the default.
 - For invented numbers write "Illustrative data".
+- For an invented quote put "(illustrative)" at the end of its `attribution` and leave `source` out: "Site reliability engineer (illustrative)". Otherwise the slide prints "Source: Illustrative quote".
 - A text that starts with "Source", "Note" or a footnote number is printed as it is, without the prefix.
 
 ### Kicker
 
-`header` is the section tracker: all slides of one part carry the same words ("Why customers leave"), and the words change when the part changes. Use it on every content slide or on none.
+`header` is the section tracker: all slides of one part carry the same words ("Why customers leave"), and the words change when the part changes. Three to five parts are enough for most decks. Use it on every content slide or on none. `verso validate` warns when nearly every slide has its own words.
 
 ## Footer
 
@@ -97,8 +98,8 @@ Positions: `bottom-left`, `bottom-center`, `bottom-right`. It is stamped on ever
 
 ## Images
 
-Put files in `assets/` and refer to them as `assets/<file>`. Remote URLs work, but they need a connection when the deck is exported. Never invent an image URL. When there is no real picture, choose a layout without one.
+Put files in `assets/` and refer to them as `assets/<file>`. Remote URLs work, but they need a connection when the deck is exported. Never invent an image URL. When there is no real picture, draw one: an SVG file in `assets/` works as an `image` in every export. [patterns.md](patterns.md#pictures-you-draw-yourself) says how. Or choose a layout without a picture.
 
 ## Project styles and custom code
 
-`styles.css` in the project folder is added to every page and export. `verso.config.ts` registers custom layouts and blocks, and `verso new layout <name>` scaffolds one. Try the built-in layouts first: a custom one is code somebody has to maintain.
+`styles.css` in the project folder is added to every page and export. [themes.md](themes.md#project-css) lists what it can change. `verso.config.ts` registers custom layouts and blocks, and `verso new layout <name>` scaffolds one. Try the built-in layouts first: a custom one is code somebody has to maintain.

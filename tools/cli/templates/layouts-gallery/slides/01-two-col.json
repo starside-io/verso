@@ -1,7 +1,7 @@
 {
   "id": "01-two-col",
-  "header": "Layout 2 of 6",
-  "title": "two-col",
+  "header": "Built-in layouts",
+  "title": "two-col sets two topics side by side",
   "layout": "two-col",
   "content": [
     { "type": "text", "text": "First half lands in the left column." },

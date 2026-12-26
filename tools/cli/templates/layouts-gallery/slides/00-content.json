@@ -1,7 +1,7 @@
 {
   "id": "00-content",
-  "header": "Layout 1 of 6",
-  "title": "content",
+  "header": "Built-in layouts",
+  "title": "content puts every block in one column",
   "layout": "content",
   "content": [
     {

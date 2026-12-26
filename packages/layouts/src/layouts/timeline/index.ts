@@ -6,9 +6,9 @@ const meta: LayoutMeta = {
   category: 'Structured',
   description:
     'Horizontal line over the full width with a dot per milestone, and under each dot its date and detail in equal columns. From six milestones on they hang above and below the line in turn.',
-  whenToUse: 'Dated events or milestones in order, past or future, with a line of text each.',
+  whenToUse: 'Dated milestones in order, past or future, with one line of text each.',
   avoidWhen:
-    'Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).',
+    'A phase holds a list, a gate or a budget (use roadmap), or the steps have no dates (use process).',
   usesTitle: true,
   usesHeader: true,
   slots: [

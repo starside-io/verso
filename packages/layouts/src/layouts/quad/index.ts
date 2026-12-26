@@ -6,8 +6,9 @@ const meta: LayoutMeta = {
   category: 'Grids',
   description:
     'Four equal cells in a two by two grid parted by a cross of hairlines, each with its icon or number beside the text.',
-  whenToUse: 'Exactly four items of equal importance, such as principles, risks or segments.',
-  avoidWhen: 'One item matters more than the others. Use bento, which enlarges the first tile.',
+  whenToUse: 'Exactly four items of equal importance, such as principles, segments or themes.',
+  avoidWhen:
+    'One item matters more than the others (use bento, which enlarges the first tile), or the items are risks (use a table in content, with value at stake, trigger, response and owner).',
   usesTitle: true,
   usesHeader: true,
   slots: [

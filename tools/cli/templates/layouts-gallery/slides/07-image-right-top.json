@@ -1,6 +1,6 @@
 {
   "id": "07-image-right-top",
-  "header": "Bonus",
+  "header": "Alignment",
   "title": "image-right, vertical: top",
   "layout": "image-right",
   "align": { "vertical": "top" },
