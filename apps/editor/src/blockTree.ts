@@ -1,95 +1,84 @@
+import { type BlockPath, splitBlockPath } from '@starside-io/verso-runtime'
 import type { ContentBlock, Slide } from '@starside-io/verso-schema'
 
-const isContainer = (b: ContentBlock): boolean => b.type === 'card' || b.type === 'panel'
+// Read and update blocks by address. An address points into `slide.content`
+// ([2, 0]) or into a named slot (['left', 0, 1]); see BlockPath in verso-core.
 
-export const getBlockAt = (slide: Slide, path: number[]): ContentBlock | null => {
-  let blocks: ContentBlock[] = slide.content
+const childrenOf = (b: ContentBlock): ContentBlock[] | null => {
+  if (b.type !== 'card' && b.type !== 'panel') return null
+  const content = (b as { content?: unknown }).content
+  return Array.isArray(content) ? (content as ContentBlock[]) : null
+}
+
+const rootBlocks = (slide: Slide, slot: string | undefined): ContentBlock[] =>
+  slot === undefined ? slide.content : (slide.slots?.[slot] ?? [])
+
+const withRootBlocks = (slide: Slide, slot: string | undefined, blocks: ContentBlock[]): Slide =>
+  slot === undefined
+    ? { ...slide, content: blocks }
+    : { ...slide, slots: { ...slide.slots, [slot]: blocks } }
+
+/** Rewrite the sibling list that holds the addressed block, copying its ancestors. */
+const updateSiblings = (
+  slide: Slide,
+  path: BlockPath,
+  update: (siblings: ContentBlock[], index: number) => ContentBlock[],
+): Slide => {
+  const { slot, indices } = splitBlockPath(path)
+  if (indices.length === 0) return slide
+  const descend = (blocks: ContentBlock[], depth: number): ContentBlock[] => {
+    const index = indices[depth]!
+    if (depth === indices.length - 1) return update(blocks, index)
+    return blocks.map((b, i) => {
+      const children = i === index ? childrenOf(b) : null
+      return children ? ({ ...b, content: descend(children, depth + 1) } as ContentBlock) : b
+    })
+  }
+  return withRootBlocks(slide, slot, descend(rootBlocks(slide, slot), 0))
+}
+
+export const getBlockAt = (slide: Slide, path: BlockPath): ContentBlock | null => {
+  const { slot, indices } = splitBlockPath(path)
+  let siblings: ContentBlock[] = rootBlocks(slide, slot)
   let block: ContentBlock | undefined
-  for (const idx of path) {
-    block = blocks[idx]
+  for (const index of indices) {
+    block = siblings[index]
     if (!block) return null
-    if (isContainer(block) && Array.isArray((block as { content?: unknown }).content)) {
-      blocks = (block as { content: ContentBlock[] }).content
-    } else {
-      blocks = []
-    }
+    siblings = childrenOf(block) ?? []
   }
   return block ?? null
 }
 
-export const replaceBlockAt = (slide: Slide, path: number[], next: ContentBlock): Slide => {
-  if (path.length === 0) return slide
+export const replaceBlockAt = (slide: Slide, path: BlockPath, next: ContentBlock): Slide =>
+  updateSiblings(slide, path, (siblings, index) => siblings.map((b, i) => (i === index ? next : b)))
 
-  const replaceIn = (blocks: ContentBlock[], depth: number): ContentBlock[] => {
-    const idx = path[depth]!
-    return blocks.map((b, i) => {
-      if (i !== idx) return b
-      if (depth === path.length - 1) return next
-      if (isContainer(b)) {
-        const inner = (b as { content: ContentBlock[] }).content
-        return { ...b, content: replaceIn(inner, depth + 1) } as ContentBlock
-      }
-      return b
-    })
-  }
+export const removeBlockAt = (slide: Slide, path: BlockPath): Slide =>
+  updateSiblings(slide, path, (siblings, index) => siblings.filter((_b, i) => i !== index))
 
-  return { ...slide, content: replaceIn(slide.content, 0) }
-}
+/** Move a block among its siblings. Blocks never leave their slot or container. */
+export const moveBlockAt = (slide: Slide, path: BlockPath, delta: -1 | 1): Slide =>
+  updateSiblings(slide, path, (siblings, index) => {
+    const target = index + delta
+    if (target < 0 || target >= siblings.length) return siblings
+    const next = siblings.slice()
+    const [item] = next.splice(index, 1)
+    next.splice(target, 0, item!)
+    return next
+  })
 
-export const removeBlockAt = (slide: Slide, path: number[]): Slide => {
-  if (path.length === 0) return slide
-  const removeIn = (blocks: ContentBlock[], depth: number): ContentBlock[] => {
-    const idx = path[depth]!
-    if (depth === path.length - 1) return blocks.filter((_b, i) => i !== idx)
-    return blocks.map((b, i) => {
-      if (i !== idx) return b
-      if (isContainer(b)) {
-        const inner = (b as { content: ContentBlock[] }).content
-        return { ...b, content: removeIn(inner, depth + 1) } as ContentBlock
-      }
-      return b
-    })
-  }
-  return { ...slide, content: removeIn(slide.content, 0) }
-}
-
-export const moveBlockAt = (slide: Slide, path: number[], delta: -1 | 1): Slide => {
-  if (path.length === 0) return slide
-  const move = (blocks: ContentBlock[], depth: number): ContentBlock[] => {
-    const idx = path[depth]!
-    if (depth === path.length - 1) {
-      const target = idx + delta
-      if (target < 0 || target >= blocks.length) return blocks
-      const next = blocks.slice()
-      const [item] = next.splice(idx, 1)
-      next.splice(target, 0, item!)
-      return next
-    }
-    return blocks.map((b, i) => {
-      if (i !== idx) return b
-      if (isContainer(b)) {
-        const inner = (b as { content: ContentBlock[] }).content
-        return { ...b, content: move(inner, depth + 1) } as ContentBlock
-      }
-      return b
-    })
-  }
-  return { ...slide, content: move(slide.content, 0) }
-}
-
+/** Every block of the slide with its address: slots first, then `content`. */
 export const flattenBlocks = (
   slide: Slide,
-): { block: ContentBlock; path: number[]; depth: number }[] => {
-  const out: { block: ContentBlock; path: number[]; depth: number }[] = []
-  const walk = (blocks: ContentBlock[], parent: number[]) => {
-    blocks.forEach((b, i) => {
-      const path = [...parent, i]
-      out.push({ block: b, path, depth: parent.length })
-      if (isContainer(b) && Array.isArray((b as { content?: unknown }).content)) {
-        walk((b as { content: ContentBlock[] }).content, path)
-      }
+): { block: ContentBlock; path: BlockPath; depth: number }[] => {
+  const out: { block: ContentBlock; path: BlockPath; depth: number }[] = []
+  const walk = (blocks: ContentBlock[], parent: BlockPath, depth: number) => {
+    blocks.forEach((block, i) => {
+      const path: BlockPath = [...parent, i]
+      out.push({ block, path, depth })
+      walk(childrenOf(block) ?? [], path, depth + 1)
     })
   }
-  walk(slide.content, [])
+  for (const [slot, blocks] of Object.entries(slide.slots ?? {})) walk(blocks, [slot], 0)
+  walk(slide.content, [], 0)
   return out
 }

@@ -1,11 +1,22 @@
-import type { ContentBlock, Slide } from '@starside-io/verso-schema'
+import type { BlockPath } from '@starside-io/verso-runtime'
+import type {
+  BulletItem,
+  BulletsBlock,
+  CodeBlock,
+  ContentBlock,
+  ImageBlock,
+  QuoteBlock,
+  Slide,
+  TextBlock,
+} from '@starside-io/verso-schema'
+import { flattenBlocks, getBlockAt, replaceBlockAt } from './blockTree'
 
 // Where in the deck a match was found. The Inspector consumes blockPath to
 // navigate to the right element; the field/itemIndex tell us which string to
 // rewrite when the user accepts a replacement.
 export interface MatchLocation {
   slideId: string
-  blockPath: number[] | null // null = slide-level field (title/header/notes/annotation)
+  blockPath: BlockPath | null // null = slide-level field (title/header/notes/annotation)
   field: SearchableField
   itemIndex?: number // only set when field === 'bullets'
 }
@@ -39,6 +50,10 @@ const SLIDE_TEXT_FIELDS: Array<keyof Slide & SearchableField> = [
   'annotation',
 ]
 
+const bulletText = (item: BulletItem): string => (typeof item === 'string' ? item : item.text)
+
+// ContentBlock includes a catch-all custom block, so `type` alone does not
+// narrow the union; the casts state what the switch already established.
 const blockTextFields = (
   b: ContentBlock,
 ): Array<{ field: SearchableField; value: string; itemIndex?: number }> => {
@@ -47,41 +62,32 @@ const blockTextFields = (
     case 'text':
     case 'callout':
     case 'badge':
-      return [{ field: 'text', value: b.text }]
-    case 'quote':
+      return [{ field: 'text', value: (b as TextBlock).text }]
+    case 'quote': {
+      const { text, attribution } = b as QuoteBlock
       return [
-        { field: 'text', value: b.text },
-        ...(b.attribution ? [{ field: 'attribution' as const, value: b.attribution }] : []),
+        { field: 'text', value: text },
+        ...(attribution ? [{ field: 'attribution' as const, value: attribution }] : []),
       ]
-    case 'image':
+    }
+    case 'image': {
+      const { alt, caption } = b as ImageBlock
       return [
-        ...(b.alt ? [{ field: 'alt' as const, value: b.alt }] : []),
-        ...(b.caption ? [{ field: 'caption' as const, value: b.caption }] : []),
+        ...(alt ? [{ field: 'alt' as const, value: alt }] : []),
+        ...(caption ? [{ field: 'caption' as const, value: caption }] : []),
       ]
+    }
     case 'code':
-      return [{ field: 'source', value: b.source }]
+      return [{ field: 'source', value: (b as CodeBlock).source }]
     case 'bullets':
-      return b.items.map((item, i) => ({ field: 'bullets' as const, value: item, itemIndex: i }))
+      return (b as BulletsBlock).items.map((item, i) => ({
+        field: 'bullets' as const,
+        value: bulletText(item),
+        itemIndex: i,
+      }))
     default:
       return []
   }
-}
-
-const walk = (
-  blocks: ContentBlock[],
-  parentPath: number[],
-  visit: (b: ContentBlock, path: number[]) => void,
-) => {
-  blocks.forEach((b, i) => {
-    const path = [...parentPath, i]
-    visit(b, path)
-    if (
-      (b.type === 'card' || b.type === 'panel') &&
-      Array.isArray((b as { content?: ContentBlock[] }).content)
-    ) {
-      walk((b as { content: ContentBlock[] }).content, path, visit)
-    }
-  })
 }
 
 const buildRegex = (
@@ -129,8 +135,7 @@ export const findInDeck = (
         out.push(...collectMatchesIn(re, v, { slideId: id, blockPath: null, field }))
       }
     }
-    // Recursive walk through content blocks.
-    walk(slide.content, [], (block, path) => {
+    for (const { block, path } of flattenBlocks(slide)) {
       for (const f of blockTextFields(block)) {
         out.push(
           ...collectMatchesIn(re, f.value, {
@@ -141,7 +146,7 @@ export const findInDeck = (
           }),
         )
       }
-    })
+    }
   }
   return out
 }
@@ -150,29 +155,16 @@ const replaceField = (loc: MatchLocation, newValue: string, slide: Slide): Slide
   if (loc.blockPath === null) {
     return { ...slide, [loc.field]: newValue }
   }
-  const newSlide: Slide = { ...slide, content: [...slide.content] }
-  let parentArr = newSlide.content
-  for (let i = 0; i < loc.blockPath.length - 1; i++) {
-    const idx = loc.blockPath[i]!
-    const next = parentArr[idx] as ContentBlock & { content?: ContentBlock[] }
-    if (!next || !Array.isArray(next.content)) return slide
-    const cloned = { ...next, content: [...(next.content ?? [])] }
-    parentArr[idx] = cloned as ContentBlock
-    parentArr = cloned.content!
+  const block = getBlockAt(slide, loc.blockPath)
+  if (!block) return slide
+  if (loc.field === 'bullets' && block.type === 'bullets') {
+    const items = (block as BulletsBlock).items.map((item, i) => {
+      if (i !== loc.itemIndex) return item
+      return typeof item === 'string' ? newValue : { ...item, text: newValue }
+    })
+    return replaceBlockAt(slide, loc.blockPath, { ...block, items } as ContentBlock)
   }
-  const leafIdx = loc.blockPath[loc.blockPath.length - 1]!
-  const leaf = parentArr[leafIdx] as ContentBlock | undefined
-  if (!leaf) return slide
-  let updated: ContentBlock = leaf
-  if (loc.field === 'bullets' && leaf.type === 'bullets' && typeof loc.itemIndex === 'number') {
-    const items = [...leaf.items]
-    items[loc.itemIndex] = newValue
-    updated = { ...leaf, items }
-  } else {
-    updated = { ...(leaf as Record<string, unknown>), [loc.field]: newValue } as ContentBlock
-  }
-  parentArr[leafIdx] = updated
-  return newSlide
+  return replaceBlockAt(slide, loc.blockPath, { ...block, [loc.field]: newValue } as ContentBlock)
 }
 
 const fieldValue = (slide: Slide, loc: MatchLocation): string | null => {
@@ -180,23 +172,12 @@ const fieldValue = (slide: Slide, loc: MatchLocation): string | null => {
     const v = slide[loc.field as keyof Slide]
     return typeof v === 'string' ? v : null
   }
-  let cur: ContentBlock | undefined
-  let arr: ContentBlock[] = slide.content
-  for (let i = 0; i < loc.blockPath.length; i++) {
-    cur = arr[loc.blockPath[i]!]
-    if (!cur) return null
-    if (i < loc.blockPath.length - 1) {
-      const inner = (cur as { content?: ContentBlock[] }).content
-      if (!Array.isArray(inner)) return null
-      arr = inner
-    }
-  }
-  if (!cur) return null
-  if (loc.field === 'bullets' && cur.type === 'bullets' && typeof loc.itemIndex === 'number') {
-    return cur.items[loc.itemIndex] ?? null
-  }
-  const v = (cur as Record<string, unknown>)[loc.field]
-  return typeof v === 'string' ? v : null
+  const block = getBlockAt(slide, loc.blockPath)
+  if (!block) return null
+  const field = blockTextFields(block).find(
+    (f) => f.field === loc.field && f.itemIndex === loc.itemIndex,
+  )
+  return field?.value ?? null
 }
 
 /** Apply a single replacement at `match` and return the updated slide. */
@@ -259,7 +240,7 @@ export const replaceAllInDeck = (
     // Walk + replace blocks. We mutate a cloned copy in place by using
     // replaceField for each match collected fresh from `next`.
     const blockMatches: MatchLocation[] = []
-    walk(next.content, [], (block, path) => {
+    for (const { block, path } of flattenBlocks(next)) {
       for (const f of blockTextFields(block)) {
         re.lastIndex = 0
         if (re.test(f.value)) {
@@ -271,7 +252,7 @@ export const replaceAllInDeck = (
           })
         }
       }
-    })
+    }
     for (const loc of blockMatches) {
       const cur = fieldValue(next, loc)
       if (typeof cur !== 'string') continue

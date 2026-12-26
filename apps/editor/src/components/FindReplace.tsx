@@ -1,3 +1,4 @@
+import { formatBlockPath } from '@starside-io/verso-runtime'
 import { Slide, slideIdsOf } from '@starside-io/verso-schema'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { type Match, applyReplacement, findInDeck, replaceAllInDeck } from '../findReplace'
@@ -29,7 +30,7 @@ const snippet = (m: Match): { before: string; match: string; after: string } => 
 
 const fieldLabel = (m: Match): string => {
   if (m.loc.blockPath === null) return m.loc.field
-  const path = m.loc.blockPath.join('.')
+  const path = formatBlockPath(m.loc.blockPath)
   if (m.loc.field === 'bullets' && typeof m.loc.itemIndex === 'number') {
     return `block ${path} • item ${m.loc.itemIndex + 1}`
   }

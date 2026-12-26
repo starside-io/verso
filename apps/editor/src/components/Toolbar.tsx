@@ -7,6 +7,7 @@ import {
 import { buildHtml, buildPdf, buildPng, presentUrl } from '../api'
 import { BLOCK_CATEGORIES, BLOCK_MENU } from '../blocks'
 import { BUILT_IN_LAYOUTS } from '../layouts'
+import { appendBlock, switchLayout } from '../slots'
 import {
   activeBlockPath,
   activePathId,
@@ -185,7 +186,7 @@ export const Toolbar = () => {
 
   const onPickLayout = (name: string, close: () => void) => {
     close()
-    void updateActiveSlide((s) => Slide.parse({ ...s, layout: name }))
+    void updateActiveSlide((s) => Slide.parse(switchLayout(s, name)))
   }
 
   // Per-zone alignment writes go into align.title.* or align.content.*.
@@ -211,9 +212,10 @@ export const Toolbar = () => {
     const entry = BLOCK_MENU.find((b) => b.type === typeKey)
     if (!entry) return
     close()
-    const newIndex = slide?.content.length ?? 0
-    void updateActiveSlide((s) => Slide.parse({ ...s, content: [...s.content, entry.stub()] }))
-    activeBlockPath.value = [newIndex]
+    if (!slide) return
+    const added = appendBlock(slide, entry.stub(), activeBlockPath.value)
+    void updateActiveSlide(() => Slide.parse(added.slide))
+    activeBlockPath.value = added.path
     rightTab.value = 'inspector'
   }
 

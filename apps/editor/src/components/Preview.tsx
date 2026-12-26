@@ -1,3 +1,4 @@
+import type { BlockPath } from '@starside-io/verso-runtime'
 import { useEffect, useRef } from 'preact/hooks'
 import { viewerUrl } from '../api'
 import { activeBlockPath, activePathId, activeSlideId, hoveredBlockPath, rightTab } from '../state'
@@ -18,7 +19,7 @@ export const Preview = () => {
   // Receive selection events from the iframe (clicks on blocks).
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      const data = e.data as { type?: string; path?: number[] | null } | null
+      const data = e.data as { type?: string; path?: BlockPath | null } | null
       if (!data) return
       if (data.type === 'verso-edit/select') {
         activeBlockPath.value = data.path?.length ? data.path : null

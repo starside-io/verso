@@ -1,4 +1,5 @@
 import { Manifest, Slide, type SlideOrderEntry, Theme } from '@starside-io/verso-schema'
+import { slideProblem } from './slots'
 
 declare const __VERSO_VIEWER_URL__: string
 
@@ -19,6 +20,9 @@ export const fetchSlides = async (): Promise<Map<string, Slide>> => {
   for (const [id, value] of Object.entries(raw)) {
     try {
       const slide = Slide.parse(value)
+      // Kept, so it can be fixed here; saving checks it again.
+      const problem = slideProblem(slide)
+      if (problem) console.warn(`Slide "${id}" failed validation:`, problem)
       out.set(slide.id, slide)
     } catch (err) {
       console.warn(`Slide "${id}" failed validation:`, err)
