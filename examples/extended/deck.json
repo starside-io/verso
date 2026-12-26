@@ -1,10 +1,22 @@
 {
-  "title": "Extended — Custom Layout via verso.config.ts",
+  "title": "Extended: custom layout and rich content blocks",
   "theme": "acme-dark",
   "style_overrides": {
     "background": "#1B1F24",
     "foreground": "#F4F4F4"
   },
-  "paths": { "full": { "label": "Full Deck" } },
-  "slide_order": ["intro", "split"]
+  "paths": {
+    "full": {
+      "label": "Full Deck"
+    }
+  },
+  "slide_order": [
+    "intro",
+    "split",
+    "rich-table",
+    "rich-table-compact",
+    "rich-inline",
+    "rich-svg",
+    "rich-html"
+  ]
 }

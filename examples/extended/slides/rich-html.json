@@ -1,0 +1,13 @@
+{
+  "id": "rich-html",
+  "header": "HTML block",
+  "title": "Two fixes close most of the margin gap",
+  "layout": "content",
+  "content": [
+    {
+      "type": "html",
+      "source": "<div class=\"grid\"><section><h3>Price realisation</h3><p class=\"num\">+2.1 pts</p><div class=\"bar\"><i style=\"width:64%\"></i></div><p>Close discount leakage in the mid-market segment.</p></section><section><h3>Procurement</h3><p class=\"num\">+0.8 pts</p><div class=\"bar\"><i style=\"width:24%\"></i></div><p>Bundle the five largest indirect categories.</p></section><section class=\"rest\"><h3>Everything else</h3><p class=\"num\">+0.4 pts</p><div class=\"bar\"><i style=\"width:12%\"></i></div><p>Eleven smaller measures, reviewed each quarter.</p></section></div><p class=\"foot\">Share of the 3.3 point gap to peers (illustrative data)</p>",
+      "css": ".grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 3rem; }\nsection { border-top: 3px solid var(--color-primary); padding-top: 1.25rem; }\n.rest { border-top-color: color-mix(in srgb, currentColor 30%, transparent); }\nh3 { margin: 0; font-size: 1.5rem; }\n.num { font-size: 4.5rem; font-weight: 700; line-height: 1.1; margin: 1rem 0; color: var(--color-primary); font-variant-numeric: tabular-nums; }\n.rest .num { color: inherit; }\n.bar { height: 10px; background: color-mix(in srgb, currentColor 12%, transparent); margin-bottom: 1.25rem; }\n.bar i { display: block; height: 100%; background: var(--color-primary); }\n.foot { margin-top: 2.5rem; font-size: 1rem; opacity: 0.75; }"
+    }
+  ]
+}

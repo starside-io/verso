@@ -1,0 +1,80 @@
+{
+  "id": "rich-table-compact",
+  "header": "Table block, compact",
+  "title": "Option B wins on time to value at a comparable cost",
+  "layout": "content",
+  "content": [
+    {
+      "type": "table",
+      "density": "compact",
+      "zebra": true,
+      "highlight_columns": [
+        2
+      ],
+      "caption": "Assessment of delivery options (illustrative data)",
+      "columns": [
+        {
+          "label": "Criterion",
+          "width": "28%"
+        },
+        {
+          "label": "A: Build in house"
+        },
+        {
+          "label": "**B: Partner-led**"
+        },
+        {
+          "label": "C: Buy off the shelf"
+        },
+        {
+          "label": "Weight",
+          "align": "right"
+        }
+      ],
+      "rows": [
+        [
+          "Time to first release",
+          "9 to 12 months",
+          "**4 months**",
+          "6 months",
+          "30%"
+        ],
+        [
+          "Three-year cost",
+          "$4.2M",
+          "$4.4M",
+          "$5.9M",
+          "25%"
+        ],
+        [
+          "Fit with core processes",
+          "High",
+          "High",
+          "Medium, needs ~~minor~~ *major* changes",
+          "20%"
+        ],
+        [
+          "Skills available today",
+          "Low",
+          "Medium",
+          "High",
+          "10%"
+        ],
+        [
+          "Vendor dependency",
+          "None",
+          "Moderate, capped by exit clause",
+          "High",
+          "10%"
+        ],
+        [
+          "Regulatory readiness",
+          "To be proven",
+          "Certified",
+          "Certified",
+          "5%"
+        ]
+      ]
+    }
+  ]
+}

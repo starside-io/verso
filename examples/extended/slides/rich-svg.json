@@ -1,0 +1,14 @@
+{
+  "id": "rich-svg",
+  "header": "SVG block",
+  "title": "Drawings follow the theme when they use its variables",
+  "layout": "content",
+  "content": [
+    {
+      "type": "svg",
+      "alt": "Three steps, author, review and publish, with a feedback loop back to the author",
+      "width": "78%",
+      "source": "<svg viewBox=\"0 0 1200 420\" font-family=\"inherit\"><defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" fill=\"var(--color-secondary)\"/></marker><linearGradient id=\"fade\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"var(--color-primary)\" stop-opacity=\"0.28\"/><stop offset=\"1\" stop-color=\"var(--color-primary)\" stop-opacity=\"0.08\"/></linearGradient></defs><g fill=\"url(#fade)\" stroke=\"var(--color-primary)\" stroke-width=\"2\"><rect x=\"10\" y=\"120\" width=\"260\" height=\"180\" rx=\"6\"/><rect x=\"470\" y=\"120\" width=\"260\" height=\"180\" rx=\"6\"/><rect x=\"930\" y=\"120\" width=\"260\" height=\"180\" rx=\"6\"/></g><g stroke=\"var(--color-secondary)\" stroke-width=\"3\" fill=\"none\" marker-end=\"url(#arrow)\"><path d=\"M270 210H462\"/><path d=\"M730 210H922\"/><path d=\"M1060 300V380H140V310\"/></g><g fill=\"currentColor\" text-anchor=\"middle\"><g font-size=\"30\" font-weight=\"700\"><text x=\"140\" y=\"200\">Author</text><text x=\"600\" y=\"200\">Review</text><text x=\"1060\" y=\"200\">Publish</text></g><g font-size=\"21\" opacity=\"0.8\"><text x=\"140\" y=\"240\">JSON slides</text><text x=\"600\" y=\"240\">PNG export</text><text x=\"1060\" y=\"240\">PDF or HTML</text><text x=\"366\" y=\"190\">draft</text><text x=\"826\" y=\"190\">approved</text><text x=\"600\" y=\"368\">feedback from the room</text></g></g></svg>"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "rich-table",
+  "header": "Table block",
+  "title": "APAC now drives more than half of revenue growth",
+  "layout": "content",
+  "content": [
+    {
+      "type": "table",
+      "caption": "Revenue by region, USD m (illustrative data)",
+      "columns": [
+        {
+          "label": "Region",
+          "width": "30%"
+        },
+        "FY23",
+        "FY24",
+        "FY25",
+        "Growth",
+        "Share of growth"
+      ],
+      "rows": [
+        [
+          "Europe",
+          "412",
+          "431",
+          "448",
+          "+3.9%",
+          "17%"
+        ],
+        [
+          "North America",
+          "655",
+          "690",
+          "717",
+          "+3.9%",
+          "27%"
+        ],
+        [
+          "**Asia Pacific**",
+          "298",
+          "351",
+          "407",
+          "+16.0%",
+          "==56%=="
+        ],
+        [
+          "Latin America",
+          "88",
+          "91",
+          "91",
+          "0.0%",
+          "n/a"
+        ],
+        [
+          "Total",
+          "1,453",
+          "1,563",
+          "1,663",
+          "+6.4%",
+          "100%"
+        ]
+      ],
+      "highlight_rows": [
+        2
+      ],
+      "total_row": true
+    },
+    {
+      "type": "text",
+      "text": "**Note:** Growth is FY25 over FY24. Cells accept the same inline formatting as text blocks."
+    }
+  ]
+}

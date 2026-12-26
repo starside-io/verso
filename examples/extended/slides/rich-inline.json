@@ -1,0 +1,53 @@
+{
+  "id": "rich-inline",
+  "header": "Inline formatting",
+  "title": "Every text field takes light Markdown",
+  "layout": "two-col",
+  "content": [
+    {
+      "type": "bullets",
+      "items": [
+        "**Bold** carries the message, *italic* adds nuance",
+        {
+          "text": "==Highlight== the one figure that matters",
+          "children": [
+            "Uses the accent color of the theme",
+            "Works inside ==**bold text**== too"
+          ]
+        },
+        {
+          "text": "Links and code render in place",
+          "children": [
+            "See the [blocks guide](https://github.com/starside-io/verso/blob/main/docs/blocks.md)",
+            "Run `verso build -f png` to check a slide"
+          ]
+        },
+        "Strike what changed: ~~12 weeks~~ **8 weeks**"
+      ]
+    },
+    {
+      "type": "card",
+      "header": "Cards and callouts, **too**",
+      "content": [
+        {
+          "type": "text",
+          "text": "Line breaks in the JSON\nstay line breaks on the slide."
+        },
+        {
+          "type": "text",
+          "text": "Escape a marker with a backslash: \\*not italic\\*"
+        },
+        {
+          "type": "callout",
+          "tone": "info",
+          "text": "Deck variables still resolve: **{{deckTitle}}**"
+        },
+        {
+          "type": "quote",
+          "text": "Say it **once**, say it clearly.",
+          "attribution": "Style guide, *second edition*"
+        }
+      ]
+    }
+  ]
+}
