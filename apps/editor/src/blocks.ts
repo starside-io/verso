@@ -55,6 +55,20 @@ export const BLOCK_MENU: BlockMenuEntry[] = [
     }),
   },
 
+  {
+    type: 'chart',
+    label: 'Chart',
+    category: 'Media',
+    stub: () => ({
+      type: 'chart',
+      kind: 'column',
+      categories: ['2023', '2024', '2025'],
+      series: [{ name: 'Revenue', values: [12, 18, 31] }],
+      unit: '$M',
+      highlight: { category: '2025' },
+    }),
+  },
+
   // Containers
   {
     type: 'card',

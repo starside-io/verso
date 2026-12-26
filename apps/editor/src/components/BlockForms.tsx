@@ -1,6 +1,7 @@
-import type { ContentBlock } from '@starside-io/verso-schema'
+import type { ChartBlock, ContentBlock } from '@starside-io/verso-schema'
 import { useRef, useState } from 'preact/hooks'
 import { uploadAsset } from '../api'
+import { applyGrid, chartToGrid, switchKind } from '../chartGrid'
 import { flashOk, iconPickerCallback, iconPickerOpen, iconPickerSeed, status } from '../state'
 
 type Patch<T> = (next: T) => void
@@ -278,6 +279,151 @@ const ImageSrcRow = ({
   )
 }
 
+const CHART_KIND_OPTIONS = [
+  'column',
+  'bar',
+  'stacked-column',
+  'stacked-bar',
+  'line',
+  'area',
+  'donut',
+  'waterfall',
+  'scatter',
+] as const
+const CHART_ASPECT_OPTIONS = ['16:9', '4:3', '1:1', '21:9'] as const
+
+const CheckRow = ({
+  label,
+  checked,
+  onInput,
+}: {
+  label: string
+  checked: boolean
+  onInput: (v: boolean) => void
+}) => (
+  <label class="form-row">
+    <span class="form-label">{label}</span>
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={(e) => onInput((e.currentTarget as HTMLInputElement).checked)}
+    />
+  </label>
+)
+
+const ChartForm = ({ block, onChange }: { block: ChartBlock; onChange: Patch<ContentBlock> }) => {
+  // The grid keeps its own draft: half-typed rows are not valid data yet, and
+  // re-serializing them on every keystroke would fight the cursor.
+  const [draft, setDraft] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const patch = (next: Record<string, unknown>) => {
+    const merged: Record<string, unknown> = { ...block, ...next }
+    for (const key of Object.keys(next)) if (merged[key] === undefined) delete merged[key]
+    onChange(merged as ContentBlock)
+  }
+  const scatter = block.kind === 'scatter'
+  const highlighted = block.highlight?.category
+  return (
+    <>
+      <SelectRow
+        label="Kind"
+        value={block.kind}
+        options={CHART_KIND_OPTIONS}
+        onInput={(v) => {
+          setDraft(null)
+          setProblem(null)
+          onChange(switchKind(block, v || 'column') as ContentBlock)
+        }}
+      />
+      <label class="form-row">
+        <span class="form-label">Data</span>
+        <textarea
+          class="form-input form-textarea"
+          rows={6}
+          spellcheck={false}
+          value={draft ?? chartToGrid(block)}
+          onInput={(e) => {
+            const text = (e.currentTarget as HTMLTextAreaElement).value
+            setDraft(text)
+            const next = applyGrid(block, text)
+            setProblem('error' in next ? next.error : null)
+            if ('block' in next) onChange(next.block as ContentBlock)
+          }}
+          onBlur={() => {
+            if (!problem) setDraft(null)
+          }}
+        />
+      </label>
+      <p class="form-hint">
+        {problem ??
+          (scatter
+            ? 'One point per line: label, x, y, size (size is optional).'
+            : 'First line: categories. Then one line per series: name, value, value. Leave a value empty when it is missing.')}
+      </p>
+      <TextRow
+        label="Unit"
+        value={typeof block.unit === 'string' ? block.unit : ''}
+        onInput={(v) => patch({ unit: v || undefined })}
+      />
+      {!scatter && (
+        <TextRow
+          label="Highlight category"
+          value={Array.isArray(highlighted) ? highlighted.join(', ') : (highlighted ?? '')}
+          onInput={(v) => {
+            const names = v.split(',').map((s) => s.trim())
+            const known = names.filter((name) => block.categories?.includes(name))
+            const series = block.highlight?.series
+            const highlight = {
+              ...(series ? { series } : {}),
+              ...(known.length ? { category: known.length === 1 ? known[0] : known } : {}),
+            }
+            patch({ highlight: Object.keys(highlight).length ? highlight : undefined })
+          }}
+        />
+      )}
+      <CheckRow
+        label="Value labels"
+        checked={block.value_labels !== false}
+        onInput={(v) => patch({ value_labels: v ? undefined : false })}
+      />
+      <CheckRow
+        label="Value axis"
+        checked={scatter ? block.y_axis?.show !== false : block.y_axis?.show === true}
+        onInput={(v) => patch({ y_axis: { ...block.y_axis, show: v } })}
+      />
+      <SelectRow
+        label="Legend"
+        value={block.legend}
+        options={['auto', 'none', 'top', 'right'] as const}
+        onInput={(v) => patch({ legend: v || undefined })}
+      />
+      <SelectRow
+        label="Sort"
+        value={block.sort}
+        options={['none', 'asc', 'desc'] as const}
+        onInput={(v) => patch({ sort: v || undefined })}
+      />
+      <SelectRow
+        label="Aspect"
+        value={block.aspect}
+        options={CHART_ASPECT_OPTIONS}
+        onInput={(v) => patch({ aspect: v || undefined })}
+      />
+      <TextRow
+        label="Title (optional)"
+        value={block.title ?? ''}
+        onInput={(v) => patch({ title: v || undefined })}
+      />
+      <TextRow
+        label="Source"
+        value={block.source ?? ''}
+        onInput={(v) => patch({ source: v || undefined })}
+      />
+      <p class="form-hint">Annotations, tones and axis limits are edited via the JSON panel.</p>
+    </>
+  )
+}
+
 export const BlockForm = ({ block, onChange }: FormProps) => {
   switch (block.type) {
     case 'heading':
@@ -503,6 +649,9 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
           />
         </>
       )
+
+    case 'chart':
+      return <ChartForm block={block as ChartBlock} onChange={onChange} />
 
     case 'callout':
       return (

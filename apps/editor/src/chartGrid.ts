@@ -1,0 +1,175 @@
+import type { ChartBlock } from '@starside-io/verso-schema'
+
+type Kind = ChartBlock['kind']
+type ChartData = Pick<ChartBlock, 'categories' | 'series' | 'points'>
+
+// Text form of chart data for the inspector. Cells with a comma or a quote are
+// quoted the way spreadsheets do it.
+const cell = (v: string): string => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+
+const splitRow = (row: string): string[] => {
+  const cells: string[] = []
+  let current = ''
+  let quoted = false
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i]
+    if (quoted) {
+      if (ch === '"' && row[i + 1] === '"') {
+        current += '"'
+        i++
+      } else if (ch === '"') quoted = false
+      else current += ch
+    } else if (ch === '"' && !current.trim()) {
+      current = ''
+      quoted = true
+    } else if (ch === ',') {
+      cells.push(current.trim())
+      current = ''
+    } else current += ch
+  }
+  cells.push(current.trim())
+  return cells
+}
+
+export const chartToGrid = (block: ChartBlock): string => {
+  if (block.kind === 'scatter') {
+    return (block.points ?? [])
+      .map((p) => [cell(p.label ?? ''), p.x, p.y, ...(p.size ? [p.size] : [])].join(', '))
+      .join('\n')
+  }
+  const rows = [(block.categories ?? []).map(cell).join(', ')]
+  for (const s of block.series ?? []) {
+    rows.push([cell(s.name ?? ''), ...s.values.map((v) => v ?? '')].join(', '))
+  }
+  return rows.join('\n')
+}
+
+/**
+ * Parse the grid. The result spells out every data key, with undefined for the
+ * ones that do not belong to `kind`, so switching kinds leaves nothing behind.
+ */
+export const gridToChart = (text: string, kind: Kind): { data: ChartData } | { error: string } => {
+  const rows = text.split('\n').filter((r) => r.trim())
+  if (kind === 'scatter') {
+    const points: NonNullable<ChartBlock['points']> = []
+    for (const row of rows) {
+      const [label = '', ...rest] = splitRow(row)
+      const [x, y, size] = rest.map(Number)
+      if (rest.length < 2 || [x, y].some((v) => v === undefined || Number.isNaN(v))) {
+        return { error: `"${row.trim()}" needs a label, an x and a y.` }
+      }
+      points.push({
+        x: x as number,
+        y: y as number,
+        ...(label ? { label } : {}),
+        ...(size && size > 0 ? { size } : {}),
+      })
+    }
+    if (!points.length) return { error: 'Add at least one point.' }
+    return { data: { points, categories: undefined, series: undefined } }
+  }
+  const [head, ...body] = rows
+  if (!head || !body.length) return { error: 'Add a line of categories and at least one series.' }
+  const categories = splitRow(head)
+  const series: NonNullable<ChartBlock['series']> = []
+  for (const row of body) {
+    const [name = '', ...cells] = splitRow(row)
+    if (cells.length !== categories.length) {
+      return {
+        error: `"${name}" has ${cells.length} values but there are ${categories.length} categories.`,
+      }
+    }
+    const values: (number | null | 'total')[] = []
+    for (const c of cells) {
+      if (c === '') values.push(null)
+      else if (c === 'total' && kind === 'waterfall') values.push('total')
+      else if (Number.isNaN(Number(c))) return { error: `"${c}" is not a number.` }
+      else values.push(Number(c))
+    }
+    series.push({ name, values })
+  }
+  return { data: { categories, series, points: undefined } }
+}
+
+/**
+ * Drop or repair whatever new data or a new kind made invalid, so an edit in
+ * the inspector never leaves a chart that cannot be drawn.
+ */
+const reconcile = (next: ChartBlock, previous: ChartBlock): ChartBlock => {
+  const out = { ...next }
+  const names = new Set(
+    out.kind === 'scatter'
+      ? (out.points ?? []).flatMap((p) => (p.label ? [p.label] : []))
+      : (out.categories ?? []),
+  )
+  const seriesNames = new Set((out.series ?? []).map((s) => s.name))
+  const keep = (v: string | string[] | undefined, known: Set<string>) => {
+    const list = (Array.isArray(v) ? v : v === undefined ? [] : [v]).filter((n) => known.has(n))
+    return list.length > 1 ? list : list[0]
+  }
+  const category = keep(out.highlight?.category, names)
+  const series = keep(out.highlight?.series, seriesNames)
+  out.highlight =
+    category || series
+      ? { ...(category ? { category } : {}), ...(series ? { series } : {}) }
+      : undefined
+  const notes = out.annotations?.filter((a) => names.has(a.category))
+  out.annotations = notes?.length && out.kind !== 'donut' ? notes : undefined
+  const tones = new Map((previous.series ?? []).map((s) => [s.name, s.tone]))
+  out.series = out.series?.map((s) => {
+    const tone = s.tone ?? tones.get(s.name)
+    return tone ? { ...s, tone } : s
+  })
+  if (out.kind !== 'waterfall') out.totals = undefined
+  else out.totals = out.totals?.filter((t) => t < (out.categories?.length ?? 0))
+  if (out.kind !== 'scatter') out.x_axis = undefined
+  if (['line', 'area', 'waterfall', 'scatter'].includes(out.kind)) out.sort = undefined
+  for (const key of Object.keys(out) as (keyof ChartBlock)[]) {
+    if (out[key] === undefined) delete out[key]
+  }
+  return out
+}
+
+export const applyGrid = (
+  block: ChartBlock,
+  text: string,
+): { block: ChartBlock } | { error: string } => {
+  const parsed = gridToChart(text, block.kind)
+  if ('error' in parsed) return parsed
+  return { block: reconcile({ ...block, ...parsed.data }, block) }
+}
+
+const SAMPLE = {
+  points: [
+    { x: 1, y: 2, label: 'A' },
+    { x: 3, y: 5, label: 'B' },
+  ],
+  categories: ['A', 'B', 'C'],
+  series: [{ name: 'Series', values: [12, 18, 31] }],
+}
+
+/** Change the chart kind, carrying the data over wherever it still fits. */
+export const switchKind = (block: ChartBlock, kind: Kind): ChartBlock => {
+  const next = { ...block, kind }
+  // Axis limits rarely survive a different kind; visibility does.
+  if (next.y_axis) next.y_axis = { ...next.y_axis, min: undefined, max: undefined }
+  if (kind === 'scatter') {
+    if (!next.points) next.points = SAMPLE.points
+    next.categories = undefined
+    next.series = undefined
+  } else {
+    next.points = undefined
+    if (!next.series?.length || !next.categories?.length) {
+      next.categories = SAMPLE.categories
+      next.series = SAMPLE.series
+    }
+    if (kind === 'donut' || kind === 'waterfall') next.series = next.series.slice(0, 1)
+    if (kind !== 'waterfall') {
+      next.series = next.series.map((s) => ({
+        ...s,
+        values: s.values.map((v) => (v === 'total' ? null : v)),
+      }))
+    }
+  }
+  return reconcile(next, block)
+}
