@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  BulletItem,
-  HtmlBlock,
-  Manifest,
-  Slide,
-  SvgBlock,
-  TableBlock,
-  Theme,
-  layoutRequirements,
-} from './index.js'
+import { BulletItem, HtmlBlock, Manifest, Slide, SvgBlock, TableBlock, Theme } from './index.js'
 
 describe('Slide schema', () => {
   it('parses a minimal slide and applies defaults', () => {
@@ -60,163 +51,25 @@ describe('Slide schema', () => {
   })
 })
 
-describe('Slide layout validation', () => {
-  it('exposes layoutRequirements for introspection', () => {
-    expect(layoutRequirements['two-col']).toEqual({ minBlocks: 2, mustBeMultipleOf: 2 })
-    expect(layoutRequirements['three-col']).toEqual({ minBlocks: 3, mustBeMultipleOf: 3 })
-    expect(layoutRequirements['image-left']?.needsImage).toBe(true)
-    expect(layoutRequirements.content).toBeUndefined()
-  })
-
-  it('rejects two-col with 1 block (below minimum)', () => {
-    expect(() =>
-      Slide.parse({
-        id: 'half',
-        layout: 'two-col',
-        content: [{ type: 'text', text: 'lonely' }],
-      }),
-    ).toThrow(/two-col.*at least 2 blocks/)
-  })
-
-  it('rejects two-col with 3 blocks (unbalanced split)', () => {
-    expect(() =>
-      Slide.parse({
-        id: 'role',
-        layout: 'two-col',
-        content: [
-          { type: 'text', text: 'a' },
-          { type: 'text', text: 'b' },
-          { type: 'text', text: 'c' },
-        ],
-      }),
-    ).toThrow(/multiple of 2/)
-  })
-
-  it('accepts two-col with 2 blocks', () => {
+describe('Slide slots', () => {
+  it('parses blocks keyed by slot name and applies block defaults', () => {
     const parsed = Slide.parse({
-      id: 'cot',
+      id: 'split',
       layout: 'two-col',
-      content: [
-        { type: 'text', text: 'a' },
-        { type: 'text', text: 'b' },
-      ],
+      slots: { left: [{ type: 'heading', text: 'Now' }], right: [{ type: 'text', text: 'Next' }] },
     })
-    expect(parsed.content.length).toBe(2)
-  })
-
-  it('accepts two-col with 4 blocks', () => {
-    const parsed = Slide.parse({
-      id: 'cot4',
-      layout: 'two-col',
-      content: [
-        { type: 'text', text: 'a' },
-        { type: 'text', text: 'b' },
-        { type: 'text', text: 'c' },
-        { type: 'text', text: 'd' },
-      ],
-    })
-    expect(parsed.content.length).toBe(4)
-  })
-
-  it('rejects three-col with 2 blocks (empty column)', () => {
-    expect(() =>
-      Slide.parse({
-        id: 'tc',
-        layout: 'three-col',
-        content: [
-          { type: 'text', text: 'a' },
-          { type: 'text', text: 'b' },
-        ],
-      }),
-    ).toThrow(/three-col.*at least 3/)
-  })
-
-  it('rejects three-col with 4 blocks (must be multiple of 3)', () => {
-    expect(() =>
-      Slide.parse({
-        id: 'tc',
-        layout: 'three-col',
-        content: [
-          { type: 'text', text: 'a' },
-          { type: 'text', text: 'b' },
-          { type: 'text', text: 'c' },
-          { type: 'text', text: 'd' },
-        ],
-      }),
-    ).toThrow(/multiple of 3/)
-  })
-
-  it('rejects image-left without an image block', () => {
-    expect(() =>
-      Slide.parse({
-        id: 'noimg',
-        layout: 'image-left',
-        content: [{ type: 'text', text: 'just words' }],
-      }),
-    ).toThrow(/no image block/)
-  })
-
-  it('accepts image-left with an image block', () => {
-    const parsed = Slide.parse({
-      id: 'img',
-      layout: 'image-left',
-      content: [
-        { type: 'image', src: 'a.png' },
-        { type: 'text', text: 'caption' },
-      ],
-    })
-    expect(parsed.content.length).toBe(2)
-  })
-
-  it('rejects compare with only 1 heading block', () => {
-    expect(() =>
-      Slide.parse({
-        id: 'cmp',
-        layout: 'compare',
-        content: [
-          { type: 'heading', text: 'Pros' },
-          { type: 'text', text: 'good' },
-        ],
-      }),
-    ).toThrow(/heading blocks/)
-  })
-
-  it('accepts compare with 2 heading blocks', () => {
-    const parsed = Slide.parse({
-      id: 'cmp',
-      layout: 'compare',
-      content: [
-        { type: 'heading', text: 'Pros' },
-        { type: 'text', text: 'good' },
-        { type: 'heading', text: 'Cons' },
-        { type: 'text', text: 'bad' },
-      ],
-    })
-    expect(parsed.content.length).toBe(4)
-  })
-
-  it('leaves content layout unconstrained (0 minimum)', () => {
-    const parsed = Slide.parse({ id: 'empty', layout: 'content', content: [] })
+    expect(parsed.slots?.left?.[0]).toMatchObject({ type: 'heading', level: 2 })
     expect(parsed.content).toEqual([])
   })
 
-  it('leaves agenda layout unconstrained (falls back to deckOutline)', () => {
-    const parsed = Slide.parse({ id: 'toc', layout: 'agenda', content: [] })
-    expect(parsed.layout).toBe('agenda')
+  it('rejects a slot that is not an array of blocks', () => {
+    expect(() => Slide.parse({ id: 's', slots: { left: 'text' } })).toThrow()
+    expect(() => Slide.parse({ id: 's', slots: { left: [{ text: 'no type' }] } })).toThrow()
   })
 
-  it('reports the slide id in the error message', () => {
-    try {
-      Slide.parse({
-        id: 'my-slide',
-        layout: 'two-col',
-        content: [{ type: 'text', text: 'only one' }],
-      })
-      throw new Error('expected throw')
-    } catch (err) {
-      // ZodError.message is a JSON string with escaped quotes around the id.
-      expect((err as Error).message).toMatch(/my-slide/)
-    }
+  it('is structural only: layout rules are not enforced here', () => {
+    const slide = { id: 's', layout: 'two-col', content: [{ type: 'text', text: 'one' }] }
+    expect(Slide.parse(slide).content).toHaveLength(1)
   })
 })
 
@@ -239,6 +92,11 @@ describe('Manifest schema', () => {
     const parsed = Manifest.parse({ title: 'Tiny' })
     expect(parsed.theme).toBe('verso-slate')
     expect(parsed.slide_order).toEqual([])
+  })
+
+  it('accepts an optional schema_version', () => {
+    expect(Manifest.parse({ title: 'X' }).schema_version).toBeUndefined()
+    expect(Manifest.parse({ title: 'X', schema_version: 2 }).schema_version).toBe(2)
   })
 
   it('accepts an inline theme object on theme', () => {

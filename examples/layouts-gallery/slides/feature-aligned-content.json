@@ -1,0 +1,25 @@
+{
+  "id": "feature-aligned-content",
+  "header": "Alignment",
+  "title": "Aligned content",
+  "layout": "content",
+  "content": [
+    {
+      "type": "text",
+      "text": "The content layout, moved from its default top left to center + middle. Set align on any slide."
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "horizontal: left | center | right",
+        "vertical: top | middle | bottom",
+        "Each layout picks a sensible default; slides override"
+      ]
+    }
+  ],
+  "path_include": [],
+  "align": {
+    "horizontal": "center",
+    "vertical": "middle"
+  }
+}

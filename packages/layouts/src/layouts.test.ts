@@ -1,0 +1,191 @@
+import {
+  type DeckIssue,
+  buildRegistry,
+  isBlockingIssue,
+  renderDeck,
+  validateSlide,
+} from '@starside-io/verso-runtime'
+import { builtInComponents } from '@starside-io/verso-runtime/components'
+import { type ContentBlock, Slide } from '@starside-io/verso-schema'
+import { describe, expect, it } from 'vitest'
+import { findStaleOutputs } from '../scripts/generate.js'
+import { MATRIX_CONTENT, buildMatrixDeck } from '../scripts/matrix.js'
+import { builtInLayouts, layoutCatalog, migrateSlideToSlots } from './index.js'
+
+const registry = buildRegistry({
+  builtIn: { layouts: builtInLayouts, components: builtInComponents },
+})
+const layoutNames = builtInLayouts.map((l) => l.name)
+const { manifest } = buildMatrixDeck([], {})
+
+const render = (slide: Slide): string =>
+  renderDeck({
+    manifest: { ...manifest, slide_order: [slide.id] },
+    slides: new Map([[slide.id, slide]]),
+    registry,
+    pathId: 'a',
+  }).slides[0]!.html
+
+const text = (value: string): ContentBlock => ({ type: 'text', text: value })
+const legacy = (layout: string, content: unknown[]): Slide =>
+  Slide.parse({ id: 'my-slide', layout, content })
+const messages = (slide: Slide): string =>
+  validateSlide(slide, registry)
+    .map((i) => i.message)
+    .join('\n')
+
+describe('layout catalog', () => {
+  it('has unique names and an entry per layout', () => {
+    expect(new Set(layoutNames).size).toBe(36)
+    expect(layoutCatalog.map((l) => l.name)).toEqual(layoutNames)
+  })
+
+  it('has fresh generated outputs (run the generate script if this fails)', () => {
+    expect(findStaleOutputs()).toEqual([])
+  })
+
+  it.each(layoutCatalog)('$name: metadata is complete', (entry) => {
+    for (const field of ['label', 'category', 'description', 'whenToUse'] as const) {
+      expect(entry[field].length).toBeGreaterThan(3)
+    }
+    expect(entry.slots.every((s) => s.description.length > 10)).toBe(true)
+    if (entry.aliasOf) expect(layoutNames).toContain(entry.aliasOf)
+  })
+
+  it.each(layoutCatalog)('$name: example is valid, uses slots and renders', (entry) => {
+    const example = Slide.parse(entry.example)
+    expect(example.id).toBe(entry.name)
+    expect(example.layout).toBe(entry.name)
+    expect(example.content).toEqual([])
+    expect(validateSlide(example, registry)).toEqual([])
+
+    const html = render(example)
+    expect(html).not.toContain('verso-unknown-block')
+    for (const [name, blocks] of Object.entries(example.slots ?? {})) {
+      expect(entry.slots.map((s) => s.name)).toContain(name)
+      expect(blocks.length).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('slot rendering', () => {
+  it('addresses slot blocks and their children by slot name', () => {
+    const html = render(
+      Slide.parse({
+        id: 's',
+        layout: 'two-col',
+        slots: { left: [text('a')], right: [{ type: 'card', content: [text('b')] }] },
+      }),
+    )
+    for (const path of ['left:0', 'right:0', 'right:0.0']) {
+      expect(html).toContain(`data-block-path="${path}"`)
+    }
+  })
+
+  it('drops path-gated slot blocks but keeps source indices', () => {
+    const html = render(
+      Slide.parse({
+        id: 's',
+        layout: 'content',
+        slots: { body: [{ ...text('hidden'), path_exclude: ['a'] }, text('shown')] },
+      }),
+    )
+    expect(html).not.toContain('hidden')
+    expect(html).toContain('data-block-path="body:1"')
+  })
+
+  it('keeps swot labels in place when an earlier quadrant is empty', () => {
+    const html = render(
+      Slide.parse({ id: 's', layout: 'swot', slots: { opportunities: [text('open market')] } }),
+    )
+    expect(html.match(/data-quadrant="\w+"/g)).toEqual([
+      'data-quadrant="strengths"',
+      'data-quadrant="weaknesses"',
+      'data-quadrant="opportunities"',
+    ])
+  })
+})
+
+describe('legacy content rules', () => {
+  it('two-col needs an even number of blocks, at least 2', () => {
+    expect(messages(legacy('two-col', [text('lonely')]))).toMatch(
+      /my-slide.*two-col.*at least 2 blocks \(one per column\)/,
+    )
+    expect(messages(legacy('two-col', ['a', 'b', 'c'].map(text)))).toMatch(/multiple of 2/)
+    expect(messages(legacy('two-col', ['a', 'b'].map(text)))).toBe('')
+    expect(messages(legacy('two-col', ['a', 'b', 'c', 'd'].map(text)))).toBe('')
+  })
+
+  it('three-col needs a multiple of 3', () => {
+    expect(messages(legacy('three-col', ['a', 'b'].map(text)))).toMatch(/three-col.*at least 3/)
+    expect(messages(legacy('three-col', ['a', 'b', 'c', 'd'].map(text)))).toMatch(/multiple of 3/)
+  })
+
+  it('image-left needs an image block', () => {
+    expect(messages(legacy('image-left', [text('just words')]))).toMatch(/no image block/)
+    const ok = legacy('image-left', [{ type: 'image', src: 'a.png' }, text('caption')])
+    expect(messages(ok)).toBe('')
+  })
+
+  it('compare needs a heading per side', () => {
+    const side = (name: string) => [{ type: 'heading', text: name }, text('point')]
+    expect(messages(legacy('compare', side('Pros')))).toMatch(/only 1 heading block\./)
+    expect(messages(legacy('compare', [...side('Pros'), ...side('Cons')]))).toBe('')
+  })
+
+  it('content and agenda accept an empty slide', () => {
+    expect(messages(legacy('content', []))).toBe('')
+    expect(messages(legacy('agenda', []))).toBe('')
+  })
+
+  it('warns about blocks the layout does not show', () => {
+    const issues = validateSlide(legacy('quad', ['a', 'b', 'c', 'd', 'e'].map(text)), registry)
+    expect(issues.map((i) => [i.severity, i.code])).toEqual([['warning', 'content-not-rendered']])
+  })
+})
+
+describe('migrateSlideToSlots', () => {
+  const stripPaths = (html: string): string => html.replace(/ data-block-path="[^"]*"/g, '')
+  const layoutOf = (slide: Slide) => registry.layouts.get(slide.layout)!
+
+  it('moves blocks to the slots the positional rules picked', () => {
+    const image = { type: 'image', src: 'a.png' } as const
+    const before = legacy('image-right', [text('a'), image, text('b')])
+    const after = migrateSlideToSlots(before, layoutOf(before))
+    expect(after.slots).toEqual({ image: [image], body: [text('a'), text('b')] })
+    expect(after.content).toEqual([])
+    expect(before.slots).toBeUndefined()
+  })
+
+  it('keeps blocks that were never shown in content', () => {
+    const before = legacy('quad', ['a', 'b', 'c', 'd', 'extra'].map(text))
+    const after = migrateSlideToSlots(before, layoutOf(before))
+    expect(after.slots?.cells).toHaveLength(4)
+    expect(after.content).toEqual([text('extra')])
+  })
+
+  it('returns the slide untouched when there is nothing to convert', () => {
+    const onSlots = Slide.parse({ id: 's', slots: { body: [text('a')] } })
+    expect(migrateSlideToSlots(onSlots, layoutOf(onSlots))).toBe(onSlots)
+    const empty = legacy('agenda', [])
+    expect(migrateSlideToSlots(empty, layoutOf(empty))).toBe(empty)
+    const hidden = legacy('title-only', [text('never shown')])
+    expect(migrateSlideToSlots(hidden, layoutOf(hidden))).toBe(hidden)
+  })
+
+  it.each(layoutNames)('%s: renders the same before and after, and stays valid', (name) => {
+    const { slides } = buildMatrixDeck([name], MATRIX_CONTENT)
+    const blocking = (s: Slide): DeckIssue[] => validateSlide(s, registry).filter(isBlockingIssue)
+    for (const slide of slides.values()) {
+      const migrated = migrateSlideToSlots(slide, layoutOf(slide))
+      expect(stripPaths(render(migrated)), slide.id).toBe(stripPaths(render(slide)))
+      if (blocking(slide).length > 0) continue
+      // Slots are stricter in one case: the slot that gives the layout its
+      // point (the quote, the number, the KPI row) may no longer be missing.
+      const unexpected = blocking(migrated).filter(
+        (i) => !['slots.image', 'slots.quote', 'slots.number', 'slots.kpis'].includes(i.path!),
+      )
+      expect(unexpected, slide.id).toEqual([])
+    }
+  })
+})

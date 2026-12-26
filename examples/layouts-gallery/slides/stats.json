@@ -1,0 +1,37 @@
+{
+  "id": "stats",
+  "header": "Business case",
+  "title": "The programme pays for itself in eight months",
+  "layout": "stats",
+  "slots": {
+    "cells": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "$31M"
+      },
+      {
+        "type": "text",
+        "text": "annual run-rate saving from 2028"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "$19M"
+      },
+      {
+        "type": "text",
+        "text": "one-off investment, 60% in year one"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "8 months"
+      },
+      {
+        "type": "text",
+        "text": "payback after the second hub closes"
+      }
+    ]
+  }
+}

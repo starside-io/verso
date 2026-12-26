@@ -1,0 +1,62 @@
+{
+  "id": "three-col",
+  "header": "Programme structure",
+  "title": "Three workstreams run in parallel, each with one accountable owner",
+  "layout": "three-col",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Footprint"
+      },
+      {
+        "type": "text",
+        "text": "Exit four leases and move their volume to the retained hubs."
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Owner: VP Operations",
+          "Saving: $22M a year"
+        ]
+      }
+    ],
+    "center": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Automation"
+      },
+      {
+        "type": "text",
+        "text": "Install sortation lines in the three hubs that stay open."
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Owner: CTO",
+          "Saving: $6M a year"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Carrier contracts"
+      },
+      {
+        "type": "text",
+        "text": "Re-tender line-haul on the new, shorter set of lanes."
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Owner: CPO",
+          "Saving: $3M a year"
+        ]
+      }
+    ]
+  }
+}

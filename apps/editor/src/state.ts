@@ -1,4 +1,5 @@
 import { computed, signal } from '@preact/signals'
+import type { BlockPath } from '@starside-io/verso-runtime'
 import {
   Manifest,
   type SectionMarker,
@@ -20,6 +21,7 @@ import {
   saveManifest,
   saveSlide,
 } from './api'
+import { slideProblem } from './slots'
 
 export const manifest = signal<Manifest | null>(null)
 export const slides = signal<Map<string, Slide>>(new Map())
@@ -199,12 +201,11 @@ export interface OverflowMessage {
   overflows: Array<{ slideId: string; scrollHeight: number; overshoot: number }>
 }
 
-// Editing target. Path is an array of indices into `slide.content` (recursive
-// for cards/panels). Empty array = root slide; e.g. [2, 0] = first child of
-// the third top-level block.
-export const activeBlockPath = signal<number[] | null>(null)
+// Editing target. Address of a block in `slide.content` ([2, 0] = first child
+// of the third top-level block) or in a slot (['left', 0]).
+export const activeBlockPath = signal<BlockPath | null>(null)
 // Transient hover highlight, separate from the persistent selection.
-export const hoveredBlockPath = signal<number[] | null>(null)
+export const hoveredBlockPath = signal<BlockPath | null>(null)
 
 // Per-slide undo/redo. We keep snapshots of the previous Slide objects (parsed
 // schema instances are effectively immutable, so reference reuse is safe). We
@@ -370,6 +371,12 @@ const writeSlide = async (next: Slide): Promise<void> => {
 }
 
 export const persistActiveSlide = async (next: Slide): Promise<void> => {
+  // Check before touching state or undo history. The server would refuse it.
+  const problem = slideProblem(next)
+  if (problem) {
+    flashError(problem)
+    throw new Error(problem)
+  }
   const prev = slides.value.get(next.id)
   if (prev && prev !== next) {
     const h = getHistory(next.id)

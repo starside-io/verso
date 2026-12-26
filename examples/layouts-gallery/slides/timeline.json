@@ -1,0 +1,46 @@
+{
+  "id": "timeline",
+  "header": "Transition plan",
+  "title": "Closures follow the peak season, never overlap it",
+  "layout": "timeline",
+  "slots": {
+    "steps": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "June 2026"
+      },
+      {
+        "type": "text",
+        "text": "Board approval and start of works council consultation"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "September 2026"
+      },
+      {
+        "type": "text",
+        "text": "Automated line live in Lyon, parallel run begins"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "February 2027"
+      },
+      {
+        "type": "text",
+        "text": "First two hubs close after the holiday peak"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "August 2027"
+      },
+      {
+        "type": "text",
+        "text": "Last two hubs close, programme handed to operations"
+      }
+    ]
+  }
+}

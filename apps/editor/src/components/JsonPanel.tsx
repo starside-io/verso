@@ -1,6 +1,7 @@
 import { Slide } from '@starside-io/verso-schema'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { highlightJson } from '../json-highlight'
+import { slideProblem } from '../slots'
 import { activeSlide, persistActiveSlide } from '../state'
 
 export const JsonPanel = () => {
@@ -29,7 +30,9 @@ export const JsonPanel = () => {
       setParseError(`Cannot rename slide id here (was "${slide.id}", now "${parsed.id}").`)
       return
     }
-    setParseError(null)
+    const problem = slideProblem(parsed)
+    setParseError(problem)
+    if (problem) return
     try {
       await persistActiveSlide(parsed)
     } catch {

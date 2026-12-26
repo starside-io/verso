@@ -1,0 +1,20 @@
+{
+  "id": "agenda",
+  "header": "Today",
+  "title": "Four questions to settle in 60 minutes",
+  "layout": "agenda",
+  "omit_from_agenda": true,
+  "slots": {
+    "items": [
+      {
+        "type": "bullets",
+        "items": [
+          "Why does the current network cost too much?",
+          "Which hubs should we keep?",
+          "What does the transition look like for customers?",
+          "What do we need the board to approve?"
+        ]
+      }
+    ]
+  }
+}

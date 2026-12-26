@@ -1,0 +1,36 @@
+{
+  "id": "split-vertical",
+  "header": "Service impact",
+  "title": "Customers gain a later cut-off and lose nothing on coverage",
+  "layout": "split-vertical",
+  "slots": {
+    "top": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What improves"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Order cut-off moves from 18:00 to 22:00 in all regions",
+          "One scan at intake makes tracking accurate to the hour"
+        ]
+      }
+    ],
+    "bottom": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What stays the same"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Next-day coverage holds at 94% of addresses",
+          "Pick-up points and driver routes do not change"
+        ]
+      }
+    ]
+  }
+}

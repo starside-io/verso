@@ -1,11 +1,9 @@
+import { formatBlockPath } from '@starside-io/verso-runtime'
 import { type ContentBlock, Slide } from '@starside-io/verso-schema'
 import { useState } from 'preact/hooks'
 import { flattenBlocks, getBlockAt, moveBlockAt, removeBlockAt, replaceBlockAt } from '../blockTree'
 import { activeBlockPath, activeSlide, hoveredBlockPath, persistActiveSlide } from '../state'
 import { BlockForm } from './BlockForms'
-
-const arraysEqual = (a: number[], b: number[]) =>
-  a.length === b.length && a.every((v, i) => v === b[i])
 
 const blockSummary = (b: ContentBlock): string => {
   switch (b.type) {
@@ -116,11 +114,12 @@ export const Inspector = () => {
         ) : (
           <ul class="block-tree">
             {tree.map(({ block, path: bp, depth }) => {
-              const isActive = path && arraysEqual(bp, path)
+              const key = formatBlockPath(bp)
+              const isActive = path && formatBlockPath(path) === key
               return (
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: block tree items are keyboard-navigable
                 <li
-                  key={bp.join('.')}
+                  key={key}
                   class={`block-tree-item${isActive ? ' is-active' : ''}`}
                   style={{ paddingLeft: `${0.65 + depth * 0.85}rem` }}
                   onClick={() => {

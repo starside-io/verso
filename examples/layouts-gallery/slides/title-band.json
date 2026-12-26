@@ -1,0 +1,22 @@
+{
+  "id": "title-band",
+  "header": "Recommendation",
+  "title": "Approve the three-hub network and release $11M for phase one",
+  "layout": "title-band",
+  "slots": {
+    "body": [
+      {
+        "type": "text",
+        "text": "Phase one covers the Lyon line, consultation, and the first two closures. Phase two returns to the board in March 2027."
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Reversible until February 2027, when the first lease notice is served",
+          "Funded from the approved 2026 capital budget",
+          "Net cash positive by the end of 2027"
+        ]
+      }
+    ]
+  }
+}

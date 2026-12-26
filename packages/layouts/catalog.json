@@ -1,0 +1,2000 @@
+[
+  {
+    "name": "content",
+    "label": "Content",
+    "category": "Core",
+    "description": "Title at the top left, then one full-width column of blocks stacked in order.",
+    "whenToUse": "One line of argument that reads top to bottom: a few bullets, a paragraph with a callout, a code sample.",
+    "avoidWhen": "The material has parallel parts. Use two-col, compare, quad or icon-grid so the structure is visible.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "Blocks stacked top to bottom across the full width. Two to four blocks read best.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "content",
+      "header": "Executive summary",
+      "title": "Consolidating to three hubs cuts logistics cost by 14% within 18 months",
+      "layout": "content",
+      "slots": {
+        "body": [
+          {
+            "type": "bullets",
+            "items": [
+              "Seven regional hubs run at 58% average utilisation; the three largest have room for the full volume.",
+              "The programme saves $31M a year against a one-off spend of $19M.",
+              "Next-day coverage stays at 94% because the retained hubs sit within 600 km of every major customer."
+            ]
+          },
+          {
+            "type": "callout",
+            "tone": "info",
+            "text": "Decision needed today: approve lease exit talks for the four closing sites."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "two-col",
+    "label": "Two columns",
+    "category": "Core",
+    "description": "Title above two equal columns of free-form blocks, with no divider or column styling.",
+    "whenToUse": "Two related bodies of content with equal weight, such as findings and implications, or text beside a table.",
+    "avoidWhen": "The two sides are alternatives being judged against each other. Use compare, which labels and frames each side.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "Left column, read first. Open with a short heading.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Right column. Match the block pattern of the left.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "two-col",
+      "header": "Diagnostic",
+      "title": "Utilisation is low because volume moved and the network did not",
+      "layout": "two-col",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "What we found"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Online orders grew from 22% to 61% of volume since 2021",
+              "Four hubs still sit next to stores that have closed",
+              "37% of parcels cross two hubs before delivery"
+            ]
+          }
+        ],
+        "right": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "What it means"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Fixed cost per parcel is 1.8 times the sector median",
+              "Adding automation to under-used sites will not pay back",
+              "Footprint has to change before process does"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "three-col",
+    "label": "Three columns",
+    "category": "Core",
+    "description": "Title above three equal columns of free-form blocks, side by side.",
+    "whenToUse": "Exactly three parallel items that each need more than a line, such as workstreams, options or customer segments.",
+    "avoidWhen": "The items are sequential. Use process or timeline to show the order.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "First column: a short heading, then its text or bullets.",
+        "min": 1
+      },
+      {
+        "name": "center",
+        "description": "Second column, same block pattern as the first.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Third column, same block pattern as the first.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "three-col",
+      "header": "Programme structure",
+      "title": "Three workstreams run in parallel, each with one accountable owner",
+      "layout": "three-col",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Footprint"
+          },
+          {
+            "type": "text",
+            "text": "Exit four leases and move their volume to the retained hubs."
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Owner: VP Operations",
+              "Saving: $22M a year"
+            ]
+          }
+        ],
+        "center": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Automation"
+          },
+          {
+            "type": "text",
+            "text": "Install sortation lines in the three hubs that stay open."
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Owner: CTO",
+              "Saving: $6M a year"
+            ]
+          }
+        ],
+        "right": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Carrier contracts"
+          },
+          {
+            "type": "text",
+            "text": "Re-tender line-haul on the new, shorter set of lanes."
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Owner: CPO",
+              "Saving: $3M a year"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "image-left",
+    "label": "Image left",
+    "category": "Core",
+    "description": "Title above two equal halves: a picture on the left, blocks on the right.",
+    "whenToUse": "The picture is the evidence and the text explains it, so the eye should land on the image first.",
+    "avoidWhen": "The image is only decoration. Use content or icon-grid instead.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "image",
+        "description": "The picture filling the left half. Use a landscape or square crop.",
+        "accepts": [
+          "image"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "Supporting blocks in the right half, centred against the image. Up to four bullets."
+      }
+    ],
+    "example": {
+      "id": "image-left",
+      "header": "Site visit",
+      "title": "Manual sorting is the bottleneck in every hub we visited",
+      "layout": "image-left",
+      "slots": {
+        "image": [
+          {
+            "type": "image",
+            "src": "https://placehold.co/1200x800/1f3a5f/f4f6f8?text=Hub+floor,+06:30+shift",
+            "alt": "Workers sorting parcels by hand on the hub floor",
+            "caption": "Lyon hub, morning peak, March 2026"
+          }
+        ],
+        "body": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Observed over six shifts"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Each parcel is handled 4.2 times on average",
+              "Queues form at the second scan from 06:30 to 08:15",
+              "Overtime covers the gap on three days out of five"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "image-right",
+    "label": "Image right",
+    "category": "Core",
+    "description": "Title above two equal halves: blocks on the left, a picture on the right.",
+    "whenToUse": "The argument comes first and the picture backs it up, or to alternate sides with image-left across a run of slides.",
+    "avoidWhen": "The picture needs a long caption next to it. Use picture-with-caption.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "image",
+        "description": "The picture filling the right half. Use a landscape or square crop.",
+        "accepts": [
+          "image"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "Supporting blocks in the left half, centred against the image. Up to four bullets."
+      }
+    ],
+    "example": {
+      "id": "image-right",
+      "header": "Target state",
+      "title": "One automated line replaces three manual sorting stages",
+      "layout": "image-right",
+      "slots": {
+        "image": [
+          {
+            "type": "image",
+            "src": "https://placehold.co/1200x800/2b5a86/f4f6f8?text=Automated+sortation+line",
+            "alt": "Automated sortation line with parcels on a conveyor"
+          }
+        ],
+        "body": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "What changes on the floor"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "One scan at intake instead of four along the route",
+              "Capacity of 11,000 parcels an hour, up from 4,500",
+              "Teams move from lifting to exception handling"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "hero",
+    "label": "Hero",
+    "category": "Core",
+    "description": "Oversized title centred on the slide with a short supporting body under it, no image.",
+    "whenToUse": "The one claim the audience should remember, stated in the middle of the deck with a line of support.",
+    "avoidWhen": "It is the opening slide or a divider. Use cover, section or chapter.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "One or two short text blocks under the title."
+      }
+    ],
+    "example": {
+      "id": "hero",
+      "header": "The core idea",
+      "title": "Fewer hubs, faster parcels",
+      "layout": "hero",
+      "slots": {
+        "body": [
+          {
+            "type": "text",
+            "text": "A smaller, automated network delivers to more customers next day, at 14% lower cost."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "full-image",
+    "label": "Full image",
+    "category": "Core",
+    "description": "Picture covers the whole slide; a normal-size title and body sit over a dark gradient, bottom left by default.",
+    "whenToUse": "A photo or screenshot sets the scene and still needs a sentence or two of explanation on top.",
+    "avoidWhen": "The title should dominate the picture. Use picture-fill, which sets it at display size.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "image",
+        "description": "Background picture, cropped to fill 16:9. Its caption is not shown.",
+        "accepts": [
+          "image"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "One or two short blocks under the title."
+      }
+    ],
+    "example": {
+      "id": "full-image",
+      "header": "Customer promise",
+      "title": "Every order placed before 22:00 arrives the next day",
+      "layout": "full-image",
+      "slots": {
+        "image": [
+          {
+            "type": "image",
+            "src": "https://placehold.co/1920x1080/24425f/3d6186?text=Night+shift+loading+bay",
+            "alt": "Loading bay at night with vans being filled"
+          }
+        ],
+        "body": [
+          {
+            "type": "text",
+            "text": "The later cut-off is worth 3.1 points of conversion in the two pilot regions."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "cover",
+    "label": "Cover",
+    "category": "Openers / closers",
+    "description": "Deck title in the largest type, centred, with a kicker above and a byline below.",
+    "whenToUse": "First slide of the deck: what this is, for whom, and when.",
+    "avoidWhen": "You are opening a part inside the deck. Use section or chapter.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "Byline: audience, date or presenter, in one or two text blocks."
+      }
+    ],
+    "example": {
+      "id": "cover",
+      "header": "Board discussion document",
+      "title": "Redesigning the delivery network",
+      "layout": "cover",
+      "omit_from_agenda": true,
+      "slots": {
+        "body": [
+          {
+            "type": "text",
+            "text": "Meridian Parcel, Operating Committee, 14 May 2026"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "section",
+    "label": "Section divider",
+    "category": "Openers / closers",
+    "description": "Left-aligned divider with a small kicker, a large title and one framing line.",
+    "whenToUse": "Marking the start of each part in a deck with several short parts, so the pause stays light.",
+    "avoidWhen": "The deck has only two or three major parts that deserve a full stop. Use chapter.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "One sentence saying what this part answers, optionally after an accent-bar."
+      }
+    ],
+    "example": {
+      "id": "section",
+      "header": "Part 2",
+      "title": "Where the savings come from",
+      "layout": "section",
+      "slots": {
+        "body": [
+          {
+            "type": "accent-bar",
+            "tone": "accent",
+            "size": "thick"
+          },
+          {
+            "type": "text",
+            "text": "Three levers, sized and ranked by how soon they pay back."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "chapter",
+    "label": "Chapter divider",
+    "category": "Openers / closers",
+    "description": "Book-style chapter page: prominent numbered kicker, oversized title, and room for an intro paragraph.",
+    "whenToUse": "Separating two to four major parts of a long deck, where each part opens with its own summary.",
+    "avoidWhen": "Dividers come every few slides. Use section, which is lighter.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "Intro paragraph of two or three sentences that previews the chapter."
+      }
+    ],
+    "example": {
+      "id": "chapter",
+      "header": "Chapter 3",
+      "title": "Making the move without missing a delivery",
+      "layout": "chapter",
+      "slots": {
+        "body": [
+          {
+            "type": "text",
+            "text": "Closing a hub is a customer risk before it is a cost saving. This chapter covers the order of closures, the parallel-run period and the triggers that would pause the programme."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "closing",
+    "label": "Closing",
+    "category": "Openers / closers",
+    "description": "Centred end slide mirroring the cover: kicker, large closing line, contact details below.",
+    "whenToUse": "Last slide: thanks, an invitation to discuss, or a single call to action.",
+    "avoidWhen": "You need to list several next steps. Use content or process, then close.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "Contact details or one follow-up line."
+      }
+    ],
+    "example": {
+      "id": "closing",
+      "header": "Thank you",
+      "title": "Decision requested: start with Lyon and Turin",
+      "layout": "closing",
+      "omit_from_agenda": true,
+      "slots": {
+        "body": [
+          {
+            "type": "text",
+            "text": "Questions before the vote: network-programme@example.com"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "author",
+    "label": "Author / contact",
+    "category": "Openers / closers",
+    "description": "Portrait on the left; role, name and a short biography on the right.",
+    "whenToUse": "Introducing one speaker, expert or point of contact.",
+    "avoidWhen": "You are introducing a team. Use icon-grid or three-col with one card per person.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "portrait",
+        "description": "Portrait photo. A neutral placeholder is drawn when left out.",
+        "accepts": [
+          "image"
+        ],
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "Biography and contact lines under the name. The slide title is the name, the header the role."
+      }
+    ],
+    "example": {
+      "id": "author",
+      "header": "Programme lead",
+      "title": "Elena Marchetti",
+      "layout": "author",
+      "omit_from_agenda": true,
+      "slots": {
+        "portrait": [
+          {
+            "type": "image",
+            "src": "https://placehold.co/800x800/1f3a5f/f4f6f8?text=EM",
+            "alt": "Portrait of Elena Marchetti"
+          }
+        ],
+        "body": [
+          {
+            "type": "text",
+            "text": "Has led three network consolidations in European parcel delivery, the last one finishing four months early."
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "elena.marchetti@example.com",
+              "Milan, available Tuesday to Thursday"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "title-only",
+    "label": "Title only",
+    "category": "Openers / closers",
+    "description": "A single title, and optionally a kicker, centred on an otherwise empty slide.",
+    "whenToUse": "A deliberate pause: a question put to the room, or a one-line statement you talk over.",
+    "avoidWhen": "You have any supporting content. This layout shows no blocks; use hero.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [],
+    "example": {
+      "id": "title-only",
+      "header": "For discussion",
+      "title": "What would have to be true for us to close four hubs in 2027?",
+      "layout": "title-only"
+    }
+  },
+  {
+    "name": "agenda",
+    "label": "Agenda",
+    "category": "Structured",
+    "description": "Numbered list of topics that reflows into two or three columns as it grows.",
+    "whenToUse": "Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles.",
+    "avoidWhen": "The list is an argument, not a running order. Use content.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "items",
+        "description": "One bullets block with an item per topic, or one heading per topic. Leave empty to generate from the deck outline.",
+        "accepts": [
+          "bullets",
+          "heading"
+        ]
+      }
+    ],
+    "example": {
+      "id": "agenda",
+      "header": "Today",
+      "title": "Four questions to settle in 60 minutes",
+      "layout": "agenda",
+      "omit_from_agenda": true,
+      "slots": {
+        "items": [
+          {
+            "type": "bullets",
+            "items": [
+              "Why does the current network cost too much?",
+              "Which hubs should we keep?",
+              "What does the transition look like for customers?",
+              "What do we need the board to approve?"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "compare",
+    "label": "Compare",
+    "category": "Structured",
+    "description": "Two framed panels side by side, each with a header strip naming the option.",
+    "whenToUse": "Judging two alternatives on the same points: before and after, option A and B, us and them.",
+    "avoidWhen": "The two sides are not alternatives. Use two-col.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "First option, usually the baseline. Start with a heading (it becomes the header strip), then the points.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Second option, usually the recommended one. Same structure and same order of points.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "compare",
+      "header": "Options",
+      "title": "Three automated hubs beat seven upgraded ones on cost and speed",
+      "layout": "compare",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "Upgrade all seven hubs"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "$44M capital spend",
+              "4% lower unit cost by 2028",
+              "No site closures, no redundancy cost",
+              "Utilisation stays below 65%"
+            ]
+          }
+        ],
+        "right": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "Consolidate to three"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "$19M capital spend",
+              "14% lower unit cost by 2028",
+              "410 roles affected, 260 redeployed",
+              "Utilisation rises to 86%"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "stats",
+    "label": "Stats",
+    "category": "Structured",
+    "description": "A centred row of large figures, each with a short label underneath.",
+    "whenToUse": "Two to four headline numbers are the whole message of the slide.",
+    "avoidWhen": "The numbers need explanation below them. Use kpi-band. For a single number use big-number.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "cells",
+        "description": "For each figure, a heading with the number followed by a text label; every heading starts a new cell. Alternatively one card per figure.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "stats",
+      "header": "Business case",
+      "title": "The programme pays for itself in eight months",
+      "layout": "stats",
+      "slots": {
+        "cells": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "$31M"
+          },
+          {
+            "type": "text",
+            "text": "annual run-rate saving from 2028"
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "$19M"
+          },
+          {
+            "type": "text",
+            "text": "one-off investment, 60% in year one"
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "8 months"
+          },
+          {
+            "type": "text",
+            "text": "payback after the second hub closes"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "big-number",
+    "label": "Big number",
+    "category": "Structured",
+    "description": "One figure in very large type, centred, with a line or two of context under it.",
+    "whenToUse": "A single number carries the point and deserves the whole slide.",
+    "avoidWhen": "There are two or more figures. Use stats or kpi-band.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "number",
+        "description": "A heading whose text is the figure with its unit, for example \"$4.2M\" or \"37%\".",
+        "accepts": [
+          "heading"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "What the number measures, the comparison that makes it meaningful, and the source."
+      }
+    ],
+    "example": {
+      "id": "big-number",
+      "header": "Root cause",
+      "title": "More than a third of parcels take a detour",
+      "layout": "big-number",
+      "slots": {
+        "number": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "37%"
+          }
+        ],
+        "body": [
+          {
+            "type": "text",
+            "text": "of parcels cross two hubs before delivery, against 9% at the best-run competitor. Source: scan data, January to March 2026."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "quote",
+    "label": "Quote",
+    "category": "Structured",
+    "description": "A pull quote in large type, centred, with its attribution below.",
+    "whenToUse": "A customer, employee or expert says it better than your own claim would.",
+    "avoidWhen": "The quote is one of several pieces of evidence. Put a quote block inside another layout.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "quote",
+        "description": "The quote with its attribution (name and role). One or two sentences.",
+        "accepts": [
+          "quote"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "A line of context under the quote."
+      }
+    ],
+    "example": {
+      "id": "quote",
+      "header": "Voice of the customer",
+      "layout": "quote",
+      "slots": {
+        "quote": [
+          {
+            "type": "quote",
+            "text": "I can plan around a slow delivery. I cannot plan around one that might be slow.",
+            "attribution": "Head of e-commerce, fashion retailer, 40,000 parcels a month"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "timeline",
+    "label": "Timeline",
+    "category": "Structured",
+    "description": "Horizontal line with a dot per milestone, its date or name as the label and details below.",
+    "whenToUse": "Dated events or milestones in order, past or future, with a line of text each.",
+    "avoidWhen": "Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "steps",
+        "description": "For each milestone, a heading (the date or name) followed by a short text. Every heading starts a new milestone; three to six fit.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "timeline",
+      "header": "Transition plan",
+      "title": "Closures follow the peak season, never overlap it",
+      "layout": "timeline",
+      "slots": {
+        "steps": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "June 2026"
+          },
+          {
+            "type": "text",
+            "text": "Board approval and start of works council consultation"
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "September 2026"
+          },
+          {
+            "type": "text",
+            "text": "Automated line live in Lyon, parallel run begins"
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "February 2027"
+          },
+          {
+            "type": "text",
+            "text": "First two hubs close after the holiday peak"
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "August 2027"
+          },
+          {
+            "type": "text",
+            "text": "Last two hubs close, programme handed to operations"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "roadmap",
+    "label": "Roadmap (quarters)",
+    "category": "Structured",
+    "description": "One column per quarter, labelled Q1, Q2, Q3 and so on, each holding a card of deliverables.",
+    "whenToUse": "A plan by quarter where every period contains several deliverables.",
+    "avoidWhen": "Periods are not quarters, since the labels are automatic. Use timeline, which takes any date.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "columns",
+        "description": "One block per quarter in order, normally a card with a theme heading and a bullets list. Three or four fit.",
+        "min": 2
+      }
+    ],
+    "example": {
+      "id": "roadmap",
+      "header": "2027 delivery plan",
+      "title": "Automation goes live before the first hub closes",
+      "layout": "roadmap",
+      "slots": {
+        "columns": [
+          {
+            "type": "card",
+            "tone": "primary",
+            "content": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": "Prepare"
+              },
+              {
+                "type": "bullets",
+                "items": [
+                  "Lease exits signed",
+                  "Line-haul tender issued",
+                  "Lyon line tested at full load"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "tone": "primary",
+            "content": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": "Move"
+              },
+              {
+                "type": "bullets",
+                "items": [
+                  "Turin South volume shifted",
+                  "Dijon volume shifted",
+                  "Parallel run for eight weeks"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "tone": "primary",
+            "content": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": "Close"
+              },
+              {
+                "type": "bullets",
+                "items": [
+                  "Four sites handed back",
+                  "260 people redeployed",
+                  "New carrier lanes in service"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "tone": "primary",
+            "content": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": "Stabilise"
+              },
+              {
+                "type": "bullets",
+                "items": [
+                  "Holiday peak on three hubs",
+                  "Savings audited",
+                  "Handover to operations"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "q-and-a",
+    "label": "Q & A",
+    "category": "Structured",
+    "description": "A question and its answer, each on its own row behind a round Q or A marker.",
+    "whenToUse": "Tackling one objection or frequent question head-on.",
+    "avoidWhen": "You have a list of questions. Use two-col, or one slide per question.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "question",
+        "description": "The question in one sentence, as a text block.",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "answer",
+        "description": "The direct answer in one to three sentences.",
+        "min": 1
+      },
+      {
+        "name": "support",
+        "description": "Evidence below the answer, such as bullets or a callout."
+      }
+    ],
+    "example": {
+      "id": "q-and-a",
+      "header": "Anticipated question",
+      "title": "What happens if a retained hub goes down?",
+      "layout": "q-and-a",
+      "slots": {
+        "question": [
+          {
+            "type": "text",
+            "text": "With three hubs instead of seven, does one outage stop the network?"
+          }
+        ],
+        "answer": [
+          {
+            "type": "text",
+            "text": "No. Any two hubs can carry 91% of peak volume for ten days, and the rest moves to contracted carrier capacity."
+          }
+        ],
+        "support": [
+          {
+            "type": "bullets",
+            "items": [
+              "Tested in a simulation of the 2025 holiday peak",
+              "Failover contract costs $0.6M a year and is in the business case"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "one-third-left",
+    "label": "1/3 left + 2/3 right",
+    "category": "Asymmetric splits",
+    "description": "Title above a narrow left column and a right column twice as wide.",
+    "whenToUse": "A short framing point, definition or key figure on the left sets up the detailed content on the right.",
+    "avoidWhen": "Both sides carry the same amount of content. Use two-col.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "Narrow column (one third): a heading and a sentence, or one figure.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Wide column (two thirds): the main content.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "one-third-left",
+      "header": "Selection criteria",
+      "title": "Lyon, Turin and Mainz lead on every criterion that matters",
+      "layout": "one-third-left",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "How we ranked"
+          },
+          {
+            "type": "text",
+            "text": "Seven hubs scored on reach, expansion room, lease terms and labour market. Reach counts double."
+          }
+        ],
+        "right": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Why these three"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Lyon reaches 41% of customers overnight and has 9,000 square metres free",
+              "Turin holds the only lease with an expansion option at a fixed price",
+              "Mainz connects directly to the three largest retail clients",
+              "Together they cover 94% of volume within 600 km"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "one-third-right",
+    "label": "2/3 left + 1/3 right",
+    "category": "Asymmetric splits",
+    "description": "Title above a wide left column and a narrow right column half its width.",
+    "whenToUse": "The main content comes first and the side column adds a takeaway, a caveat or a source note.",
+    "avoidWhen": "The side note is essential to understand the main content. Use one-third-left so it is read first.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "Wide column (two thirds): the main content.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Narrow column (one third): a takeaway, risk or note.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "one-third-right",
+      "header": "Cost baseline",
+      "title": "Fixed site cost, not transport, drives the gap to peers",
+      "layout": "one-third-right",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Cost per parcel against the sector median"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Sites and leases: $1.42 against $0.78",
+              "Sorting labour: $0.96 against $0.71",
+              "Line-haul: $0.88 against $0.90",
+              "Last mile: $2.31 against $2.26"
+            ]
+          }
+        ],
+        "right": [
+          {
+            "type": "card",
+            "tone": "accent",
+            "header": "So what",
+            "content": [
+              {
+                "type": "text",
+                "text": "70% of the gap closes by fixing the footprint. Carrier rates are already competitive."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "two-thirds-left",
+    "label": "2/3 left + 1/3 right (alt)",
+    "category": "Asymmetric splits",
+    "description": "Wide left column and narrow right column; looks the same as one-third-right.",
+    "whenToUse": "Only to keep older decks that name it. New slides should use one-third-right.",
+    "avoidWhen": "You are choosing a layout for a new slide. Pick one-third-right.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "Wide column (two thirds): the main content.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Narrow column (one third): a takeaway, risk or note.",
+        "min": 1
+      }
+    ],
+    "aliasOf": "one-third-right",
+    "example": {
+      "id": "two-thirds-left",
+      "header": "People impact",
+      "title": "Most affected staff move to a retained hub",
+      "layout": "two-thirds-left",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Of 410 affected roles"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "260 redeployed to the three retained hubs or to last-mile teams",
+              "85 retire or leave voluntarily by the end of 2027",
+              "65 receive a redundancy package above the legal minimum"
+            ]
+          }
+        ],
+        "right": [
+          {
+            "type": "callout",
+            "tone": "warn",
+            "text": "Consultation takes at least 12 weeks and has to start before any lease notice."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "two-thirds-right",
+    "label": "1/3 left + 2/3 right (alt)",
+    "category": "Asymmetric splits",
+    "description": "Narrow left column and wide right column; looks the same as one-third-left.",
+    "whenToUse": "Only to keep older decks that name it. New slides should use one-third-left.",
+    "avoidWhen": "You are choosing a layout for a new slide. Pick one-third-left.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "left",
+        "description": "Narrow column (one third): a heading and a sentence, or one figure.",
+        "min": 1
+      },
+      {
+        "name": "right",
+        "description": "Wide column (two thirds): the main content.",
+        "min": 1
+      }
+    ],
+    "aliasOf": "one-third-left",
+    "example": {
+      "id": "two-thirds-right",
+      "header": "Governance",
+      "title": "One steering group takes every go or no-go decision",
+      "layout": "two-thirds-right",
+      "slots": {
+        "left": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Fortnightly"
+          },
+          {
+            "type": "text",
+            "text": "COO in the chair, with finance, operations, HR and the works council."
+          }
+        ],
+        "right": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "What pauses a closure"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Next-day coverage below 92% for two weeks running",
+              "Retained hub utilisation above 90% before peak",
+              "More than 10% of redeployed staff leaving within 60 days"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "split-vertical",
+    "label": "Split top + bottom",
+    "category": "Asymmetric splits",
+    "description": "Two full-width panels of equal height stacked one above the other.",
+    "whenToUse": "Two parallel ideas whose content is wide, such as long bullets, or a cause above its effect.",
+    "avoidWhen": "The content is narrow enough to sit side by side. Use two-col or compare.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "top",
+        "description": "Upper panel: a heading and one or two blocks.",
+        "min": 1
+      },
+      {
+        "name": "bottom",
+        "description": "Lower panel, same structure as the upper one.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "split-vertical",
+      "header": "Service impact",
+      "title": "Customers gain a later cut-off and lose nothing on coverage",
+      "layout": "split-vertical",
+      "slots": {
+        "top": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "What improves"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Order cut-off moves from 18:00 to 22:00 in all regions",
+              "One scan at intake makes tracking accurate to the hour"
+            ]
+          }
+        ],
+        "bottom": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "What stays the same"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Next-day coverage holds at 94% of addresses",
+              "Pick-up points and driver routes do not change"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "quad",
+    "label": "Quad (2x2)",
+    "category": "Grids",
+    "description": "Four equal bordered tiles in a two by two grid.",
+    "whenToUse": "Exactly four items of equal importance, such as principles, risks or segments.",
+    "avoidWhen": "One item matters more than the others. Use bento, which enlarges the first tile.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "cells",
+        "description": "Exactly four blocks, filled left to right then top to bottom. Use a card with a header and icon for each.",
+        "min": 4,
+        "max": 4
+      }
+    ],
+    "example": {
+      "id": "quad",
+      "header": "Design principles",
+      "title": "Four rules decide every trade-off in the programme",
+      "layout": "quad",
+      "slots": {
+        "cells": [
+          {
+            "type": "card",
+            "header": "Customers first",
+            "icon": "users-three",
+            "content": [
+              {
+                "type": "text",
+                "text": "No closure starts while next-day coverage in its region is below 92%."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Prove, then move",
+            "icon": "flask",
+            "content": [
+              {
+                "type": "text",
+                "text": "Every new line runs in parallel for eight weeks before volume shifts."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Protect the peak",
+            "icon": "calendar-check",
+            "content": [
+              {
+                "type": "text",
+                "text": "Nothing changes in the network between October and January."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "One owner each",
+            "icon": "user-focus",
+            "content": [
+              {
+                "type": "text",
+                "text": "Each site has a single named lead from notice to handover."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "swot",
+    "label": "SWOT",
+    "category": "Grids",
+    "description": "Two by two grid with fixed labels: strengths and weaknesses on top, opportunities and threats below.",
+    "whenToUse": "A SWOT analysis of a company, product or option.",
+    "avoidWhen": "The four boxes mean something else. Use quad, which has no built-in labels.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "strengths",
+        "description": "Internal advantages. One bullets block, two to four items.",
+        "min": 1
+      },
+      {
+        "name": "weaknesses",
+        "description": "Internal gaps. One bullets block, two to four items.",
+        "min": 1
+      },
+      {
+        "name": "opportunities",
+        "description": "External openings. One bullets block, two to four items.",
+        "min": 1
+      },
+      {
+        "name": "threats",
+        "description": "External risks. One bullets block, two to four items.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "swot",
+      "header": "Strategic position",
+      "title": "Strong reach and loyal clients, held back by an ageing network",
+      "layout": "swot",
+      "slots": {
+        "strengths": [
+          {
+            "type": "bullets",
+            "items": [
+              "94% next-day coverage",
+              "Top five clients retained for eight years or more"
+            ]
+          }
+        ],
+        "weaknesses": [
+          {
+            "type": "bullets",
+            "items": [
+              "58% average hub utilisation",
+              "Unit cost 20% above the sector median"
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "type": "bullets",
+            "items": [
+              "Retailers want a 22:00 cut-off",
+              "Two rivals are leaving southern Europe"
+            ]
+          }
+        ],
+        "threats": [
+          {
+            "type": "bullets",
+            "items": [
+              "Largest client is piloting its own fleet",
+              "Warehouse wages up 7% a year"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "icon-grid",
+    "label": "Icon grid",
+    "category": "Grids",
+    "description": "Even grid of small tiles, each led by an icon; columns adapt to the number of tiles.",
+    "whenToUse": "Three to eight short, parallel items such as capabilities, features or team members.",
+    "avoidWhen": "Each item needs a paragraph. Use quad for four or three-col for three.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "cells",
+        "description": "One card per item with an icon, a short header and a single sentence. Six fill the slide well.",
+        "min": 3
+      }
+    ],
+    "example": {
+      "id": "icon-grid",
+      "header": "Capabilities",
+      "title": "Six capabilities the retained hubs gain with the new line",
+      "layout": "icon-grid",
+      "slots": {
+        "cells": [
+          {
+            "type": "card",
+            "header": "Single scan",
+            "icon": "barcode",
+            "content": [
+              {
+                "type": "text",
+                "text": "Parcels are identified once, at intake."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Live tracking",
+            "icon": "map-pin",
+            "content": [
+              {
+                "type": "text",
+                "text": "Position accurate to the hour, end to end."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Late cut-off",
+            "icon": "clock",
+            "content": [
+              {
+                "type": "text",
+                "text": "Orders accepted until 22:00 every day."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Safer lifting",
+            "icon": "shield-check",
+            "content": [
+              {
+                "type": "text",
+                "text": "No manual handling above 15 kg."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Lower energy",
+            "icon": "leaf",
+            "content": [
+              {
+                "type": "text",
+                "text": "31% less power per parcel sorted."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Peak headroom",
+            "icon": "trend-up",
+            "content": [
+              {
+                "type": "text",
+                "text": "Room for 25% more volume at peak."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "kpi-band",
+    "label": "KPI band",
+    "category": "Grids",
+    "description": "Row of metric cards across the top with explanatory content filling the space below.",
+    "whenToUse": "A performance review where the figures need a short reading of what moved them.",
+    "avoidWhen": "The numbers speak for themselves. Use stats.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "kpis",
+        "description": "Three to five cards, each with the metric name as header, a level 1 heading for the value and a text for the change.",
+        "min": 1
+      },
+      {
+        "name": "body",
+        "description": "What drove the numbers: a heading and a bullets block."
+      }
+    ],
+    "example": {
+      "id": "kpi-band",
+      "header": "Pilot results",
+      "title": "The Lyon pilot beat all four targets after ten weeks",
+      "layout": "kpi-band",
+      "slots": {
+        "kpis": [
+          {
+            "type": "card",
+            "header": "Cost per parcel",
+            "content": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "$4.71"
+              },
+              {
+                "type": "text",
+                "text": "down from $5.57"
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Throughput",
+            "content": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "10.8K/h"
+              },
+              {
+                "type": "text",
+                "text": "target 9.5K/h"
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Mis-sorts",
+            "content": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "0.3%"
+              },
+              {
+                "type": "text",
+                "text": "down from 1.9%"
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "On-time",
+            "content": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "96.2%"
+              },
+              {
+                "type": "text",
+                "text": "up 2.4 points"
+              }
+            ]
+          }
+        ],
+        "body": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "What drove the result"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Single-scan intake removed two handling steps from week three",
+              "Overtime fell to zero once the morning queue cleared",
+              "Mis-sorts are now mostly damaged labels, which the next release handles"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "bento",
+    "label": "Bento",
+    "category": "Grids",
+    "description": "Magazine-style grid: one large lead tile with smaller tiles arranged around it.",
+    "whenToUse": "One headline item plus two to four supporting ones, where the hierarchy should be obvious.",
+    "avoidWhen": "All items weigh the same. Use quad or icon-grid.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "hero",
+        "description": "The lead tile, about twice the size of the others. One card with the main message.",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "cells",
+        "description": "Smaller supporting tiles, one card each with a header and a sentence. Two to four.",
+        "min": 2
+      }
+    ],
+    "example": {
+      "id": "bento",
+      "header": "Value at stake",
+      "title": "Footprint is the largest lever, and it unlocks the other three",
+      "layout": "bento",
+      "slots": {
+        "hero": [
+          {
+            "type": "card",
+            "tone": "primary",
+            "header": "Consolidate the footprint",
+            "icon": "buildings",
+            "content": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "$22M a year"
+              },
+              {
+                "type": "text",
+                "text": "Four lease exits and shared overheads. Confirmed with finance, with 80% locked in by the second closure."
+              }
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "type": "card",
+            "header": "Automation: $6M",
+            "content": [
+              {
+                "type": "text",
+                "text": "Fewer touches per parcel in the retained hubs."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Carriers: $3M",
+            "content": [
+              {
+                "type": "text",
+                "text": "Shorter lanes and fuller trucks."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Growth: not counted",
+            "content": [
+              {
+                "type": "text",
+                "text": "A later cut-off could add 3 points of conversion."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "picture-fill",
+    "label": "Picture fill",
+    "category": "Image-driven",
+    "description": "Picture covers the whole slide with a display-size title over a gradient at the bottom.",
+    "whenToUse": "An emotional opener or a big statement, where a photograph and a few words do the work.",
+    "avoidWhen": "There are several sentences to read. Use full-image, whose title leaves room for them.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "image",
+        "description": "Background picture, cropped to fill 16:9. Its caption is not shown.",
+        "accepts": [
+          "image"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "One short sentence under the title."
+      }
+    ],
+    "example": {
+      "id": "picture-fill",
+      "header": "Vision 2028",
+      "title": "The quietest hub in Europe is also the fastest",
+      "layout": "picture-fill",
+      "slots": {
+        "image": [
+          {
+            "type": "image",
+            "src": "https://placehold.co/1920x1080/16324f/2f5578?text=Automated+hub+at+dawn",
+            "alt": "Automated hub at dawn with trucks leaving"
+          }
+        ],
+        "body": [
+          {
+            "type": "text",
+            "text": "Three sites, 11,000 parcels an hour each, no night-time lifting."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "picture-with-caption",
+    "label": "Picture with caption",
+    "category": "Image-driven",
+    "description": "Large picture on the left (about 60%) with a caption column in prominent type on the right.",
+    "whenToUse": "A product shot, map or screenshot that the audience studies while reading a paragraph about it.",
+    "avoidWhen": "The text is a bullet list of equal weight to the picture. Use image-left.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "image",
+        "description": "The picture to study. Landscape, around 4:3.",
+        "accepts": [
+          "image"
+        ],
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "caption",
+        "description": "A heading and one paragraph telling the reader what to notice.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "picture-with-caption",
+      "header": "Network map",
+      "title": "Three hubs reach every major customer overnight",
+      "layout": "picture-with-caption",
+      "slots": {
+        "image": [
+          {
+            "type": "image",
+            "src": "https://placehold.co/1200x900/2b5a86/f4f6f8?text=Map:+three+hubs,+600+km+reach",
+            "alt": "Map of Europe with 600 km circles around Lyon, Turin and Mainz"
+          }
+        ],
+        "caption": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "Overlap is the point"
+          },
+          {
+            "type": "text",
+            "text": "The circles overlap across northern Italy and southern Germany, where 46% of volume lands. Either hub can serve that area if the other one stops."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "process",
+    "label": "Process (chevrons)",
+    "category": "Flow",
+    "description": "Numbered steps running left to right in connected panels.",
+    "whenToUse": "A sequence where each step leads to the next and the order matters more than the dates.",
+    "avoidWhen": "Steps are tied to dates (use timeline), or the items have no order (use icon-grid).",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "steps",
+        "description": "One block per step in order, normally a card with the action as header and a sentence below. Numbers are added. Three to five fit.",
+        "min": 2
+      }
+    ],
+    "example": {
+      "id": "process",
+      "header": "Closure playbook",
+      "title": "Every hub closes the same way, in four steps",
+      "layout": "process",
+      "slots": {
+        "steps": [
+          {
+            "type": "card",
+            "header": "Consult",
+            "content": [
+              {
+                "type": "text",
+                "text": "Agree terms with the works council before giving notice."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Mirror",
+            "content": [
+              {
+                "type": "text",
+                "text": "Run the retained hub in parallel for eight weeks."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Shift",
+            "content": [
+              {
+                "type": "text",
+                "text": "Move volume in thirds, with a week between each."
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "header": "Exit",
+            "content": [
+              {
+                "type": "text",
+                "text": "Hand back the site once service holds for 30 days."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "title-band",
+    "label": "Title band",
+    "category": "Special",
+    "description": "Full-width coloured band holding the title, with a single column of blocks beneath it.",
+    "whenToUse": "A content slide that should stand out in the run, such as a key recommendation or a summary.",
+    "avoidWhen": "Every slide would get one. Use content as the default and keep the band for emphasis.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "body",
+        "description": "Blocks stacked under the band. Two to four blocks read best.",
+        "min": 1
+      }
+    ],
+    "example": {
+      "id": "title-band",
+      "header": "Recommendation",
+      "title": "Approve the three-hub network and release $11M for phase one",
+      "layout": "title-band",
+      "slots": {
+        "body": [
+          {
+            "type": "text",
+            "text": "Phase one covers the Lyon line, consultation, and the first two closures. Phase two returns to the board in March 2027."
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Reversible until February 2027, when the first lease notice is served",
+              "Funded from the approved 2026 capital budget",
+              "Net cash positive by the end of 2027"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "callout-banner",
+    "label": "Callout banner",
+    "category": "Special",
+    "description": "One tinted panel with an accent edge holding the title and a sentence, in the middle of the slide.",
+    "whenToUse": "A warning, a decision or a deadline the audience must not miss.",
+    "avoidWhen": "The message is a claim to remember, not something to act on. Use hero.",
+    "usesTitle": true,
+    "usesHeader": true,
+    "slots": [
+      {
+        "name": "message",
+        "description": "The sentence under the title inside the panel, as a text block.",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "name": "body",
+        "description": "Supporting blocks below the panel."
+      }
+    ],
+    "example": {
+      "id": "callout-banner",
+      "header": "Deadline",
+      "title": "Lease notice for Turin South is due by 30 June",
+      "layout": "callout-banner",
+      "slots": {
+        "message": [
+          {
+            "type": "text",
+            "text": "Missing the date renews the lease for five years and removes $5.4M of the annual saving."
+          }
+        ],
+        "body": [
+          {
+            "type": "bullets",
+            "items": [
+              "Legal has the notice drafted",
+              "Board approval is the only open item"
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

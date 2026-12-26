@@ -394,12 +394,12 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
       // and write the chosen icon name + weight. Clearing returns to string
       // form when no other metadata is set.
       const openItemIconPicker = (i: number) => {
-        const cur = items[i]
+        const cur = items[i] ?? ''
         const curText = textOf(cur)
         iconPickerSeed.value = { name: iconOf(cur), weight: weightOf(cur) }
         iconPickerCallback.value = ({ name, weight }) => {
           const next = items.slice()
-          const obj = typeof cur === 'string' || cur === undefined ? { text: curText } : { ...cur }
+          const obj = typeof cur === 'string' ? { text: curText } : { ...cur }
           obj.text = curText
           obj.icon = name
           obj.iconWeight = weight

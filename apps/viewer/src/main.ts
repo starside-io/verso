@@ -1,5 +1,15 @@
 import { builtInLayouts } from '@starside-io/verso-layouts'
-import { type VersoConfig, buildRegistry, mount } from '@starside-io/verso-runtime'
+import {
+  type BlockPath,
+  type VersoConfig,
+  buildRegistry,
+  formatBlockPath,
+  formatIssues,
+  isBlockingIssue,
+  mount,
+  parseBlockPath,
+  validateDeck,
+} from '@starside-io/verso-runtime'
 import { builtInComponents } from '@starside-io/verso-runtime/components'
 import { Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import { builtInThemes } from '@starside-io/verso-themes'
@@ -77,6 +87,11 @@ const bootstrap = async () => {
       themes: [...(userCfg.themes ?? []), ...projectThemes],
     },
   })
+
+  const issues = validateDeck({ manifest, slides, registry })
+  const blocking = issues.filter(isBlockingIssue)
+  if (blocking.length > 0) throw new Error(formatIssues(blocking))
+  if (issues.length > 0) console.warn(formatIssues(issues))
 
   const pathIds = Object.keys(manifest.paths)
   if (pathParam == null && pathIds.length > 1) {
@@ -186,9 +201,6 @@ const enableEditBridge = () => {
   const editorTarget = (): Window | null =>
     window.parent && window.parent !== window ? window.parent : null
 
-  const parsePath = (raw: string): number[] =>
-    raw === '' ? [] : raw.split('.').map((n) => Number.parseInt(n, 10))
-
   // Click → tell the parent which block was selected.
   document.addEventListener(
     'click',
@@ -200,7 +212,7 @@ const enableEditBridge = () => {
       // Slide text can hold links. While editing, a click selects the block.
       if (target.closest('a')) e.preventDefault()
       const raw = block.getAttribute('data-block-path') ?? ''
-      editorTarget()?.postMessage({ type: 'verso-edit/select', path: parsePath(raw) }, '*')
+      editorTarget()?.postMessage({ type: 'verso-edit/select', path: parseBlockPath(raw) }, '*')
       e.stopPropagation()
     },
     true,
@@ -214,7 +226,7 @@ const enableEditBridge = () => {
     if (raw === lastHoverRaw) return
     lastHoverRaw = raw
     editorTarget()?.postMessage(
-      { type: 'verso-edit/hover', path: raw === null ? null : parsePath(raw) },
+      { type: 'verso-edit/hover', path: raw === null ? null : parseBlockPath(raw) },
       '*',
     )
   }
@@ -233,15 +245,15 @@ const enableEditBridge = () => {
       el.classList.remove('is-edit-highlight')
     }
     if (!highlightPath) return
-    const sel = `[data-block-path="${highlightPath}"]`
+    const sel = `[data-block-path="${CSS.escape(highlightPath)}"]`
     for (const el of document.querySelectorAll(sel)) {
       el.classList.add('is-edit-highlight')
     }
   }
   window.addEventListener('message', (e) => {
-    const data = e.data as { type?: string; path?: number[] | null } | null
+    const data = e.data as { type?: string; path?: BlockPath | null } | null
     if (!data || data.type !== 'verso-edit/highlight') return
-    highlightPath = Array.isArray(data.path) && data.path.length ? data.path.join('.') : null
+    highlightPath = Array.isArray(data.path) && data.path.length ? formatBlockPath(data.path) : null
     applyHighlight()
   })
   // Re-apply highlight after every render (slide change, HMR reload).

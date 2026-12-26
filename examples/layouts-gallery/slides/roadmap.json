@@ -1,0 +1,86 @@
+{
+  "id": "roadmap",
+  "header": "2027 delivery plan",
+  "title": "Automation goes live before the first hub closes",
+  "layout": "roadmap",
+  "slots": {
+    "columns": [
+      {
+        "type": "card",
+        "tone": "primary",
+        "content": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Prepare"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Lease exits signed",
+              "Line-haul tender issued",
+              "Lyon line tested at full load"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "primary",
+        "content": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Move"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Turin South volume shifted",
+              "Dijon volume shifted",
+              "Parallel run for eight weeks"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "primary",
+        "content": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Close"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Four sites handed back",
+              "260 people redeployed",
+              "New carrier lanes in service"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "tone": "primary",
+        "content": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Stabilise"
+          },
+          {
+            "type": "bullets",
+            "items": [
+              "Holiday peak on three hubs",
+              "Savings audited",
+              "Handover to operations"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

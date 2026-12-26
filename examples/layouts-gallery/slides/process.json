@@ -1,0 +1,50 @@
+{
+  "id": "process",
+  "header": "Closure playbook",
+  "title": "Every hub closes the same way, in four steps",
+  "layout": "process",
+  "slots": {
+    "steps": [
+      {
+        "type": "card",
+        "header": "Consult",
+        "content": [
+          {
+            "type": "text",
+            "text": "Agree terms with the works council before giving notice."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Mirror",
+        "content": [
+          {
+            "type": "text",
+            "text": "Run the retained hub in parallel for eight weeks."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Shift",
+        "content": [
+          {
+            "type": "text",
+            "text": "Move volume in thirds, with a week between each."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Exit",
+        "content": [
+          {
+            "type": "text",
+            "text": "Hand back the site once service holds for 30 days."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "feature-bullet-icons",
+  "header": "Bullets",
+  "title": "Bullets with icons",
+  "layout": "image-right",
+  "content": [
+    {
+      "type": "text",
+      "text": "Each item can carry its own Phosphor icon and tone."
+    },
+    {
+      "type": "bullets",
+      "items": [
+        { "text": "Set icon per item, or leave it out", "icon": "stack", "iconTone": "primary" },
+        { "text": "iconTone picks a theme color role", "icon": "squares-four", "iconTone": "secondary" },
+        { "text": "iconWeight switches between six weights", "icon": "image", "iconTone": "accent" }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://placehold.co/1200x800",
+      "alt": "Image"
+    }
+  ],
+  "transition": "blur"
+}

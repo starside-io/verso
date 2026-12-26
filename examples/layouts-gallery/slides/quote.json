@@ -1,0 +1,14 @@
+{
+  "id": "quote",
+  "header": "Voice of the customer",
+  "layout": "quote",
+  "slots": {
+    "quote": [
+      {
+        "type": "quote",
+        "text": "I can plan around a slow delivery. I cannot plan around one that might be slow.",
+        "attribution": "Head of e-commerce, fashion retailer, 40,000 parcels a month"
+      }
+    ]
+  }
+}

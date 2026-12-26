@@ -1,11 +1,13 @@
+import type { BlockPath } from '@starside-io/verso-runtime'
 import type { BulletItem, ContentBlock, Slide } from '@starside-io/verso-schema'
+import { flattenBlocks, getBlockAt, replaceBlockAt } from './blockTree'
 
 // Where in the deck a match was found. The Inspector consumes blockPath to
 // navigate to the right element; the field/itemPath tell us which string to
 // rewrite when the user accepts a replacement.
 export interface MatchLocation {
   slideId: string
-  blockPath: number[] | null // null = slide-level field (title/header/notes/annotation)
+  blockPath: BlockPath | null // null = slide-level field (title/header/notes/annotation)
   field: SearchableField
   // Position inside a list-like field. bullets: [item] or [item, child, ...].
   // columns: [column]. cells: [row, column].
@@ -138,23 +140,6 @@ const setBlockField = (block: ContentBlock, loc: MatchLocation, text: string): C
   return { ...b, [loc.field]: text } as ContentBlock
 }
 
-const walk = (
-  blocks: ContentBlock[],
-  parentPath: number[],
-  visit: (b: ContentBlock, path: number[]) => void,
-) => {
-  blocks.forEach((b, i) => {
-    const path = [...parentPath, i]
-    visit(b, path)
-    if (
-      (b.type === 'card' || b.type === 'panel') &&
-      Array.isArray((b as { content?: ContentBlock[] }).content)
-    ) {
-      walk((b as { content: ContentBlock[] }).content, path, visit)
-    }
-  })
-}
-
 const buildRegex = (
   query: string,
   opts: { regex: boolean; caseSensitive: boolean },
@@ -200,8 +185,7 @@ export const findInDeck = (
         out.push(...collectMatchesIn(re, v, { slideId: id, blockPath: null, field }))
       }
     }
-    // Recursive walk through content blocks.
-    walk(slide.content, [], (block, path) => {
+    for (const { block, path } of flattenBlocks(slide)) {
       for (const f of blockTextFields(block)) {
         out.push(
           ...collectMatchesIn(re, f.value, {
@@ -212,7 +196,7 @@ export const findInDeck = (
           }),
         )
       }
-    })
+    }
   }
   return out
 }
@@ -221,21 +205,8 @@ const replaceField = (loc: MatchLocation, newValue: string, slide: Slide): Slide
   if (loc.blockPath === null) {
     return { ...slide, [loc.field]: newValue }
   }
-  const newSlide: Slide = { ...slide, content: [...slide.content] }
-  let parentArr = newSlide.content
-  for (let i = 0; i < loc.blockPath.length - 1; i++) {
-    const idx = loc.blockPath[i]!
-    const next = parentArr[idx] as ContentBlock & { content?: ContentBlock[] }
-    if (!next || !Array.isArray(next.content)) return slide
-    const cloned = { ...next, content: [...(next.content ?? [])] }
-    parentArr[idx] = cloned as ContentBlock
-    parentArr = cloned.content!
-  }
-  const leafIdx = loc.blockPath[loc.blockPath.length - 1]!
-  const leaf = parentArr[leafIdx] as ContentBlock | undefined
-  if (!leaf) return slide
-  parentArr[leafIdx] = setBlockField(leaf, loc, newValue)
-  return newSlide
+  const block = getBlockAt(slide, loc.blockPath)
+  return block ? replaceBlockAt(slide, loc.blockPath, setBlockField(block, loc, newValue)) : slide
 }
 
 const fieldValue = (slide: Slide, loc: MatchLocation): string | null => {
@@ -243,22 +214,12 @@ const fieldValue = (slide: Slide, loc: MatchLocation): string | null => {
     const v = slide[loc.field as keyof Slide]
     return typeof v === 'string' ? v : null
   }
-  let cur: ContentBlock | undefined
-  let arr: ContentBlock[] = slide.content
-  for (let i = 0; i < loc.blockPath.length; i++) {
-    cur = arr[loc.blockPath[i]!]
-    if (!cur) return null
-    if (i < loc.blockPath.length - 1) {
-      const inner = (cur as { content?: ContentBlock[] }).content
-      if (!Array.isArray(inner)) return null
-      arr = inner
-    }
-  }
-  if (!cur) return null
-  return (
-    blockTextFields(cur).find((f) => f.field === loc.field && samePath(f.itemPath, loc.itemPath))
-      ?.value ?? null
+  const block = getBlockAt(slide, loc.blockPath)
+  if (!block) return null
+  const field = blockTextFields(block).find(
+    (f) => f.field === loc.field && samePath(f.itemPath, loc.itemPath),
   )
+  return field?.value ?? null
 }
 
 /** Apply a single replacement at `match` and return the updated slide. */
@@ -321,7 +282,7 @@ export const replaceAllInDeck = (
     // Walk + replace blocks. We mutate a cloned copy in place by using
     // replaceField for each match collected fresh from `next`.
     const blockMatches: MatchLocation[] = []
-    walk(next.content, [], (block, path) => {
+    for (const { block, path } of flattenBlocks(next)) {
       for (const f of blockTextFields(block)) {
         re.lastIndex = 0
         if (re.test(f.value)) {
@@ -333,7 +294,7 @@ export const replaceAllInDeck = (
           })
         }
       }
-    })
+    }
     for (const loc of blockMatches) {
       const cur = fieldValue(next, loc)
       if (typeof cur !== 'string') continue

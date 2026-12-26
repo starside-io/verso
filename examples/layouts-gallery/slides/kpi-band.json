@@ -1,0 +1,85 @@
+{
+  "id": "kpi-band",
+  "header": "Pilot results",
+  "title": "The Lyon pilot beat all four targets after ten weeks",
+  "layout": "kpi-band",
+  "slots": {
+    "kpis": [
+      {
+        "type": "card",
+        "header": "Cost per parcel",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "$4.71"
+          },
+          {
+            "type": "text",
+            "text": "down from $5.57"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Throughput",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "10.8K/h"
+          },
+          {
+            "type": "text",
+            "text": "target 9.5K/h"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Mis-sorts",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "0.3%"
+          },
+          {
+            "type": "text",
+            "text": "down from 1.9%"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "On-time",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "96.2%"
+          },
+          {
+            "type": "text",
+            "text": "up 2.4 points"
+          }
+        ]
+      }
+    ],
+    "body": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What drove the result"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Single-scan intake removed two handling steps from week three",
+          "Overtime fell to zero once the morning queue cleared",
+          "Mis-sorts are now mostly damaged labels, which the next release handles"
+        ]
+      }
+    ]
+  }
+}
