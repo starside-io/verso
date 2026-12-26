@@ -6,9 +6,12 @@ import { colorsToCssVars, resolveDeckColors, resolveThemeRef } from '@starside-i
 import { Manifest, Slide, Theme } from '@starside-io/verso-schema'
 import {
   buildRegistry,
+  formatIssues,
+  isBlockingIssue,
   renderDeck,
   setIconResolver,
   type VersoConfig,
+  validateDeck,
 } from '@starside-io/verso-runtime'
 import { builtInComponents } from '@starside-io/verso-runtime/components'
 import { builtInLayouts } from '@starside-io/verso-layouts'
@@ -131,9 +134,7 @@ const loadProject = async (projectRoot: string) => {
     try {
       parsed = Slide.parse(raw)
     } catch (err) {
-      // Re-raise with the slide filename so the user knows which file to
-      // fix. The Zod refinement messages already include the slide id, but
-      // the filename is the entry point a user will edit.
+      // Re-raise with the slide filename so the user knows which file to fix.
       throw new Error(`Could not load slide "${id}.json": ${(err as Error).message}`)
     }
     slides.set(parsed.id, parsed)
@@ -167,6 +168,9 @@ const loadProject = async (projectRoot: string) => {
       themes: [...(userConfig.themes ?? []), ...projectThemes],
     },
   })
+
+  const blocking = validateDeck({ manifest, slides, registry }).filter(isBlockingIssue)
+  if (blocking.length > 0) throw new Error(`Could not build the deck.\n${formatIssues(blocking)}`)
 
   return { root, manifest, slides, registry }
 }

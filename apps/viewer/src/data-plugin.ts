@@ -11,6 +11,14 @@ import {
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { basename, extname, join, resolve } from 'node:path'
 import { buildHtml, buildPdf, buildPng } from '@starside-io/verso-build'
+import { builtInLayouts } from '@starside-io/verso-layouts'
+import {
+  buildRegistry,
+  formatIssues,
+  isBlockingIssue,
+  validateSlide,
+} from '@starside-io/verso-runtime'
+import { builtInComponents } from '@starside-io/verso-runtime/components'
 import { Manifest, Slide, Theme, slideIdsOf } from '@starside-io/verso-schema'
 import type { Plugin } from 'vite'
 
@@ -51,6 +59,21 @@ const writeJsonAtomic = (path: string, value: unknown): void => {
   const tmp = `${path}.${process.pid}.${Date.now()}.tmp`
   writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`)
   renameSync(tmp, path)
+}
+
+// Built-ins only: verso.config.ts is loaded by the viewer in the browser, not
+// here. Layouts and blocks this registry does not know are never blocking.
+const registry = buildRegistry({
+  builtIn: { layouts: builtInLayouts, components: builtInComponents },
+})
+
+// Parse a slide and refuse one that its layout cannot lay out, so the editor
+// gets the reason back instead of saving a broken slide.
+const parseSlide = (raw: unknown): Slide => {
+  const slide = Slide.parse(raw)
+  const blocking = validateSlide(slide, registry).filter(isBlockingIssue)
+  if (blocking.length > 0) throw new Error(formatIssues(blocking))
+  return slide
 }
 
 const readBody = (req: IncomingMessage): Promise<string> =>
@@ -238,7 +261,7 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
               if (existsSync(slidePath)) {
                 return sendError(res, 409, `Slide "${body.id}" already exists`)
               }
-              const slide = Slide.parse({
+              const slide = parseSlide({
                 id: body.id,
                 title: body.id.replace(/-/g, ' '),
                 layout: body.layout ?? 'content',
@@ -265,7 +288,7 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
           ;(async () => {
             try {
               const body = await parseBody(req)
-              const slide = Slide.parse(body)
+              const slide = parseSlide(body)
               if (slide.id !== id) {
                 return sendError(
                   res,

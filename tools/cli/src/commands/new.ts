@@ -1,5 +1,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { builtInLayouts } from '@starside-io/verso-layouts'
+import {
+  buildRegistry,
+  formatIssues,
+  isBlockingIssue,
+  validateSlide,
+} from '@starside-io/verso-runtime'
+import { builtInComponents } from '@starside-io/verso-runtime/components'
 import { Manifest, Slide } from '@starside-io/verso-schema'
 import { isMarkdownSource, parseMarkdownDeck } from '../markdownImport.js'
 import { log, readJson, requireProjectRoot, writeFileSafe, writeJson } from '../utils.js'
@@ -16,6 +24,18 @@ export interface NewSlideOptions {
 const SLIDE_ID_RE = /^[a-z0-9][a-z0-9-]*$/i
 
 const isUrl = (s: string): boolean => /^https?:\/\//i.test(s)
+
+// Parse a slide and check it against its layout. Project layouts are not loaded
+// here; a layout name the built-in registry does not know is let through.
+const parseSlide = (raw: unknown): Slide => {
+  const slide = Slide.parse(raw)
+  const registry = buildRegistry({
+    builtIn: { layouts: builtInLayouts, components: builtInComponents },
+  })
+  const blocking = validateSlide(slide, registry).filter(isBlockingIssue)
+  if (blocking.length > 0) throw new Error(formatIssues(blocking))
+  return slide
+}
 
 const loadSlideSource = async (
   source: string,
@@ -118,7 +138,7 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
 
       let createdCount = 0
       for (const draft of slides) {
-        const slide = Slide.parse(draft)
+        const slide = parseSlide(draft)
         const slidePath = join(projectRoot, 'slides', `${slide.id}.json`)
         const wrote = writeJson(slidePath, slide)
         if (!wrote) {
@@ -148,7 +168,7 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
 
     let parsed: Slide
     try {
-      parsed = Slide.parse(loaded.data)
+      parsed = parseSlide(loaded.data)
     } catch (err) {
       log.err(`Source is not a valid Verso slide: ${(err as Error).message}`)
       process.exit(1)
@@ -163,7 +183,7 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
       log.info(`Renaming slide id "${parsed.id}" → "${newId}"`)
     }
 
-    slide = Slide.parse({
+    slide = parseSlide({
       ...parsed,
       id: newId,
       ...(opts.layout ? { layout: opts.layout } : {}),
@@ -175,7 +195,7 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
       log.err(`Slide id must be alphanumeric with hyphens, got "${id}".`)
       process.exit(1)
     }
-    slide = Slide.parse({
+    slide = parseSlide({
       id: id!,
       title: id!.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()),
       layout: opts.layout ?? 'title-only',
