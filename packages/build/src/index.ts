@@ -175,7 +175,14 @@ const inlineImageSrcs = async (html: string, root: string): Promise<string> => {
 const viewerCss = (size: PageSize): string => `${printCss(size)}
 html, body { height: 100%; overflow: hidden; background: var(--color-background); }
 .verso-deck { position: fixed; inset: 0; background: var(--color-background); }
-@media print { html, body { height: auto; overflow: visible; } }
+/* Printing the page from a browser puts every slide on its own sheet. */
+@media print {
+  html, body { height: auto; overflow: visible; }
+  .verso-deck, .verso-viewport, .verso-stage {
+    position: static; width: auto; height: auto; overflow: visible; transform: none;
+  }
+  .verso-deck .verso-stage > .verso-slide { display: flex; }
+}
 `
 
 // The bundled italic is only worth its size when a slide uses it.

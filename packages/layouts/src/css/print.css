@@ -10,20 +10,6 @@
   .verso-embed-fallback-text {
     display: flex;
   }
-  /* An exported deck printed from the browser: every slide on its own page. */
-  .verso-deck,
-  .verso-deck .verso-viewport,
-  .verso-deck .verso-stage {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    transform: none;
-  }
-  .verso-deck .verso-slide {
-    display: flex;
-    position: relative;
-  }
   .verso-progress {
     display: none;
   }
