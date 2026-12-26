@@ -8,11 +8,11 @@ Append `?mode=speaker` to the viewer URL, or pick **Speaker view** from the edit
 
 Layout:
 
-- **Main panel**: the current slide, full-size.
-- **Side panel** (top-right): two sections.
+- **Main panel**: the current slide, exactly as the audience sees it.
+- **Side panel**:
+  - **Next**: a live thumbnail of the next slide in the active path.
   - **Notes**: `slide.notes`. Edit them in the Inspector's Speaker notes field.
-  - **Next**: title of the next slide in the active path.
-- **Stopwatch** (bottom-left): starts when speaker view first mounts. Click to reset. Format: `MM:SS` (or `H:MM:SS` past an hour).
+  - **Stopwatch** and slide count. The clock starts when speaker view first mounts. Click to reset. Format: `MM:SS` (or `H:MM:SS` past an hour).
 
 Keyboard nav matches present mode (arrows, space, Home, End).
 

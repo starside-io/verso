@@ -39,13 +39,15 @@ verso dev           # serves the deck at http://localhost:5173
 
 - **[Blocks](./blocks.md)**: every content block type, its props, and examples.
 - **[Layouts](./layouts.md)**: every built-in layout, what it expects in `slide.content`, and how to write your own.
-- **[Themes](./themes.md)**: the color cascade, built-in themes, and authoring custom ones.
+- **[Themes](./themes.md)**: the color cascade, typography and fonts, built-in themes, and authoring custom ones.
+- **[Design system](./design-system.md)**: the slide canvas, type and spacing tokens, density, shrink-to-fit and CSS layers.
 - **[Path branching](./path-branching.md)**: `path_include` / `path_exclude` per slide and per block, the runtime path picker, and the editor's Paths view.
 
 ## Feature deep-dives
 
 - **[Transitions](./features/transitions.md)**: 16 built-ins plus how to register your own.
 - **[Variables](./features/variables.md)**: `{{date}}`, `{{author}}`, and friends.
+- **[Footer and source line](./features/footer.md)**: page numbers, logo, section name, and citing sources.
 - **[Watermark](./features/watermark.md)**: deck-wide watermark stamped on every render.
 - **[Embed block](./features/embed.md)**: iframes with a PDF-safe static fallback.
 - **[Speaker mode and laser pointer](./features/speaker.md)**: presenter notes, timer, and the draw-to-highlight overlay.
@@ -56,14 +58,14 @@ A Verso project is just a folder with this shape:
 
 ```
 my-deck/
-  deck.json             # manifest: title, theme, paths, slide_order, variables, watermark
+  deck.json             # manifest: title, theme, paths, slide_order, variables, footer, watermark
   slides/
     00-cover.json
     01-intro.json
     ...
   themes/               # optional: project-local themes (override built-ins by name)
     my-brand.json
-  assets/               # optional: images uploaded via the editor land here
+  assets/               # optional: images and fonts; editor uploads land here
   verso.config.ts       # optional: register custom layouts / components / themes
 ```
 

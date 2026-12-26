@@ -138,6 +138,7 @@ Every layout has access to:
 - `slide.align` for per-slide horizontal/vertical alignment (flat or per-zone form)
 - `slide.transition` (the runtime stamps the class; layouts don't need to do anything)
 - `slide.notes`, `slide.annotation` (consumed by speaker mode, not the layout)
+- `slide.source` and `slide.hide_footer` (drawn by the renderer around the layout, see [Footer and source line](./features/footer.md))
 - `slide.omit_from_agenda` (read by the agenda layout's fallback builder, not the slide's own layout)
 
 ### Per-zone alignment
@@ -151,7 +152,9 @@ Multi-zone layouts (`content`, `two-col`, `three-col`, `image-left`, `image-righ
 }
 ```
 
-The flat form (`{"horizontal": ..., "vertical": ...}`) still works as a back-compat shortcut applied to both zones. Single-zone layouts (`cover`, `section`, `closing`, `quote`, `full-image`, `title-only`) ignore the nested form.
+The flat form (`{"horizontal": ..., "vertical": ...}`) still works as a shortcut for both zones. Single-zone layouts (`cover`, `section`, `chapter`, `closing`, `author`, `quote`, `hero`, `callout-banner`, `full-image`, `picture-fill`, `title-only`) only have a content zone.
+
+The title sits at the same spot on every titled slide unless you align it yourself. By default content stretches to use the height; `vertical: "middle"` or `"bottom"` places it as a block instead. In `content`, `agenda` and `big-number` the flat form moves title and content together.
 
 ## Agenda auto-build
 
@@ -163,7 +166,7 @@ The `agenda` layout falls back through three tiers:
 
 Slide titles in the auto fallback skip any slide with `omit_from_agenda: true` (use this for cover, the agenda slide itself, closing slides).
 
-Item count drives density: up to 8 items render in one column, 9 to 20 in two, more than 20 in three with smaller type.
+Item count drives density: up to 8 items render in one column, 9 to 20 in two, more than 20 in three with smaller type. Columns read downwards.
 
 ## Validation
 
@@ -288,10 +291,10 @@ interface LayoutContext {
 
 ## CSS conventions
 
-Built-in layouts target classes like `.layout-content`, `.layout-bento`, etc. Your CSS should:
+Slides are laid out on a fixed 1920x1080 canvas and scaled as a whole. [Design system](./design-system.md) lists the tokens, the shared classes and the `frame` options. In short:
 
-- Reference CSS variables (`var(--color-primary)`, `var(--color-classic)`) rather than hex literals, so themes propagate.
-- Avoid `position: absolute` for primary content; the slide section is a flex column, layouts flow within it.
-- Set `flex: 1` on internal columns so they stretch to fill the slide height.
+- Write sizes in `px` or with tokens (`var(--fs-body)`, `var(--space-3)`). Never `vw`, `vh` or `rem`.
+- Use color variables (`var(--color-primary)`) rather than hex literals, so themes propagate. For text in a brand color use the `-text` version (`var(--color-primary-text)`), which stays legible on every theme.
+- Avoid `position: absolute` for primary content. The root element of your layout already fills the content area.
 
-See `packages/layouts/src/styles.css` for the full set of built-in styles.
+Built-in styles live next to each layout in `packages/layouts/src/layouts/<name>/layout.css`, on top of the shared files in `packages/layouts/src/css/`.

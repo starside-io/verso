@@ -19,7 +19,7 @@ export const ThemeTypography = z.object({
   heading: z.string().optional(),
   body: z.string().optional(),
   mono: z.string().optional(),
-  // CSS font weight of titles and headings. Default 600.
+  // CSS font weight of titles and headings. Default 620.
   heading_weight: z.number().int().min(100).max(900).optional(),
   // Multiplies every type size. Use it to compensate for a typeface that runs
   // small or large, not to squeeze in more text. Default 1.

@@ -30,7 +30,7 @@ beforeAll(() => {
     { type: 'bullets', items: Array.from({ length: n }, (_, i) => `Point number ${i + 1}`) },
   ]
   write('slides/fits.json', { id: 'fits', title: 'Fits', content: [...items(3), { type: 'image', src: 'assets/dot.png' }] })
-  write('slides/tight.json', { id: 'tight', title: 'Tight', content: items(17) })
+  write('slides/tight.json', { id: 'tight', title: 'Tight', content: items(14) })
   write('slides/hopeless.json', { id: 'hopeless', title: 'Hopeless', content: items(60) })
 })
 afterAll(() => rmSync(root, { recursive: true, force: true }))

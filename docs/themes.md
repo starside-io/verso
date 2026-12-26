@@ -1,6 +1,6 @@
 # Themes
 
-A theme is a small JSON file (or an inline object in `deck.json`) declaring color roles. The runtime resolves every color reference through a four-level cascade and emits CSS variables that every layout reads.
+A theme is a small JSON file (or an inline object in `deck.json`) declaring color roles and, optionally, typography. The runtime resolves every color reference through a four-level cascade and emits CSS variables that every layout reads.
 
 ## The cascade
 
@@ -18,23 +18,60 @@ Each level can override any subset of color roles. Later levels win.
 | `secondary` | Supporting brand color. Subheadings, dim text, secondary buttons. |
 | `classic` | Canvas / page background. The cream / paper color. |
 | `accent` | Highlights, hover states. Defaults to `secondary` if not set. |
-| `surface` | Card / panel backgrounds. Defaults to a mix of `primary` + neutral. |
-| `muted` | Borders, soft dividers. Defaults to a mix of `secondary` + neutral. |
+| `surface` | Card / panel backgrounds. Defaults to 6% `primary` on the background. |
+| `muted` | Borders, soft dividers. Defaults to `secondary` at half strength. |
 | `background` | Whole-deck background. Defaults to `classic`. Set explicitly for self-contained dark modes. |
-| `foreground` | Body text. Defaults to a contrasting color computed from `background`. |
+| `foreground` | Body text. Defaults to near-black or near-white, whichever contrasts with `background`. |
+
+## Typography, radius and fonts
+
+All optional:
+
+```json
+{
+  "name": "my-brand",
+  "colors": { "primary": "#0B2545", "secondary": "#5B7C99", "classic": "#FFFFFF" },
+  "typography": {
+    "heading": "Brand Serif",
+    "body": "Inter",
+    "mono": "JetBrains Mono",
+    "heading_weight": 600,
+    "scale": 1
+  },
+  "radius": 0,
+  "fonts": [
+    { "family": "Brand Serif", "src": "assets/brand-serif.woff2", "weight": "400 700" },
+    { "family": "Brand Serif", "src": "assets/brand-serif-italic.woff2", "weight": "400 700", "style": "italic" }
+  ]
+}
+```
+
+| Field | Default | |
+|-------|---------|---|
+| `typography.heading`, `body` | Inter | A family name or a CSS font list. `heading` falls back to `body`. |
+| `typography.mono` | system mono | Code blocks and inline code. |
+| `typography.heading_weight` | 620 | 100 to 900. |
+| `typography.scale` | 1 | Multiplies every type size, 0.8 to 1.25. For a typeface that runs small or large. |
+| `radius` | 8 | Corner radius of cards, tiles and pictures in canvas pixels. 0 is square. |
+| `fonts` | | Font files the theme ships: `family`, `src` (a URL, or a file under `assets/`), `weight` (a number, or a range for variable fonts), `style`. |
+
+Inter ships with Verso (SIL Open Font License) and is embedded in every export, so a deck looks the same on every machine. Exports also embed font files from the project. Fonts loaded from a URL stay remote and need a connection.
 
 ## Built-in themes
 
-Listed by `verso theme list`. All six ship with `@starside-io/verso-themes`:
+Listed by `verso theme list`. All seven ship with `@starside-io/verso-themes`:
 
 | Name | Vibe |
 |------|------|
-| `verso-slate` | Slate gray + steel blue. The default. |
-| `verso-warm` | Warm beige + terracotta. |
-| `verso-mono` | Monochrome charcoal on cream. |
-| `verso-neon` | Cyberpunk dark: black background, neon accents. |
-| `verso-mars` | Dark with deep red accents. |
+| `verso-slate` | White, slate navy and steel blue. The default. |
+| `verso-executive` | White, deep navy, one teal accent, square corners. The strategy consulting look. |
+| `verso-warm` | Warm paper + terracotta. |
+| `verso-mono` | Black on white with a red accent, square corners. |
 | `verso-forest` | Cream + forest green + sage. |
+| `verso-neon` | Cyberpunk dark: near-black background, neon accents. |
+| `verso-mars` | Dark with rust red and dust pink. |
+
+Body text meets WCAG AA contrast on all of them.
 
 ## Authoring a theme
 
@@ -89,9 +126,7 @@ You can override any role at any level without copying the whole theme.
 // deck.json: override accent for the whole deck
 {
   "theme": "verso-slate",
-  "style_overrides": {
-    "colors": { "accent": "#ff0066" }
-  }
+  "style_overrides": { "accent": "#ff0066" }
 }
 ```
 
@@ -100,9 +135,7 @@ You can override any role at any level without copying the whole theme.
 {
   "id": "cover",
   "layout": "cover",
-  "style_overrides": {
-    "colors": { "background": "#0a0a0a", "foreground": "#ffffff" }
-  }
+  "style_overrides": { "background": "#0a0a0a", "foreground": "#ffffff" }
 }
 ```
 
@@ -111,9 +144,7 @@ You can override any role at any level without copying the whole theme.
 {
   "type": "card",
   "tone": "primary",
-  "style_overrides": {
-    "colors": { "primary": "#ff8800" }
-  },
+  "style_overrides": { "primary": "#ff8800" },
   "content": [...]
 }
 ```
@@ -132,6 +163,8 @@ For each level, the runtime emits CSS variables on the wrapping element:
 | `muted` | `--color-muted` |
 | `background` | `--color-background` |
 | `foreground` | `--color-foreground` |
+
+A few more are derived from the roles, such as legible text versions of the brand colors. See [Design system](./design-system.md#color). A block restates the variables only when it has `style_overrides`; everything else inherits from the slide.
 
 Layouts and components reference these via `var(--color-primary)` etc. Never hard-code a hex in a layout; you'd break theming.
 

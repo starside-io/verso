@@ -452,7 +452,7 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
         })()
       })
 
-      // GET /assets/<rel> — serve user assets so slide image refs resolve in
+      // GET /assets/<rel>: serve user assets so slide image refs resolve in
       // both the live viewer and the editor's preview iframe.
       server.middlewares.use('/assets/', (req, res, next) => {
         if (req.method !== 'GET') return next()
