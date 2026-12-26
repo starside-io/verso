@@ -30,8 +30,14 @@ const snippet = (m: Match): { before: string; match: string; after: string } => 
 const fieldLabel = (m: Match): string => {
   if (m.loc.blockPath === null) return m.loc.field
   const path = m.loc.blockPath.join('.')
-  if (m.loc.field === 'bullets' && typeof m.loc.itemIndex === 'number') {
-    return `block ${path} • item ${m.loc.itemIndex + 1}`
+  if (m.loc.field === 'bullets' && m.loc.itemPath) {
+    return `block ${path} • item ${m.loc.itemPath.map((n) => n + 1).join('.')}`
+  }
+  if (m.loc.field === 'cells') {
+    return `block ${path} • row ${(m.loc.itemPath?.[0] ?? 0) + 1}, column ${(m.loc.itemPath?.[1] ?? 0) + 1}`
+  }
+  if (m.loc.field === 'columns') {
+    return `block ${path} • column ${(m.loc.itemPath?.[0] ?? 0) + 1} label`
   }
   return `block ${path} • ${m.loc.field}`
 }

@@ -2,6 +2,7 @@ import type { ContentBlock } from '@starside-io/verso-schema'
 import { useRef, useState } from 'preact/hooks'
 import { uploadAsset } from '../api'
 import { flashOk, iconPickerCallback, iconPickerOpen, iconPickerSeed, status } from '../state'
+import { type TableColumn, formatColumns, formatRows, parseColumns, parseRows } from '../tableText'
 
 type Patch<T> = (next: T) => void
 
@@ -140,11 +141,13 @@ const TextRow = ({
   value,
   onInput,
   multiline,
+  rows = 3,
 }: {
   label: string
   value: string
   onInput: (v: string) => void
   multiline?: boolean
+  rows?: number
 }) => (
   // biome-ignore lint/a11y/noLabelWithoutControl: label wraps a conditional input/textarea; Biome can't see through the ternary
   <label class="form-row">
@@ -154,7 +157,7 @@ const TextRow = ({
         class="form-input form-textarea"
         value={value}
         onInput={(e) => onInput((e.currentTarget as HTMLTextAreaElement).value)}
-        rows={3}
+        rows={rows}
       />
     ) : (
       <input
@@ -194,6 +197,70 @@ const SelectRow = <T extends string>({
     </select>
   </label>
 )
+
+// Textarea over a structured value. The draft is kept as typed, and is only
+// replaced when the block changes from outside (undo, JSON panel), so half
+// written input such as a trailing "|" survives a re-render.
+const DraftArea = <T,>({
+  label,
+  value,
+  format,
+  parse,
+  onChange,
+  rows,
+}: {
+  label: string
+  value: T
+  format: (v: T) => string
+  parse: (text: string) => T
+  onChange: (v: T) => void
+  rows: number
+}) => {
+  const [draft, setDraft] = useState(() => format(value))
+  const current = format(value)
+  const shown = format(parse(draft)) === current ? draft : current
+  return (
+    <TextRow
+      label={label}
+      value={shown}
+      multiline
+      rows={rows}
+      onInput={(text) => {
+        setDraft(text)
+        onChange(parse(text))
+      }}
+    />
+  )
+}
+
+const CheckRow = ({
+  label,
+  value,
+  onInput,
+}: {
+  label: string
+  value: boolean
+  onInput: (v: boolean) => void
+}) => (
+  <label class="form-row">
+    <span class="form-label">{label}</span>
+    <input
+      type="checkbox"
+      checked={value}
+      onChange={(e) => onInput((e.currentTarget as HTMLInputElement).checked)}
+    />
+  </label>
+)
+
+// "1, 3" to [0, 2]. The form counts from 1, the JSON from 0.
+const formatIndexes = (v: number[] | undefined): string => (v ?? []).map((n) => n + 1).join(', ')
+const parseIndexes = (text: string): number[] | undefined => {
+  const out = text
+    .split(/[\s,]+/)
+    .map((n) => Number.parseInt(n, 10) - 1)
+    .filter((n) => n >= 0)
+  return out.length ? out : undefined
+}
 
 // Image src input with drag-drop upload + a "Browse…" button. Drops a file
 // onto the dropzone (or picks one via the file dialog), uploads it through
@@ -316,10 +383,11 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
         | string
         | { text: string; icon?: string; iconWeight?: string; iconTone?: string }
       const items = ((block as any).items as BulletItem[]) ?? []
-      const textOf = (it: BulletItem): string => (typeof it === 'string' ? it : (it.text ?? ''))
-      const iconOf = (it: BulletItem): string => (typeof it === 'string' ? '' : (it.icon ?? ''))
-      const weightOf = (it: BulletItem): string =>
-        typeof it === 'string' ? 'regular' : (it.iconWeight ?? 'regular')
+      const textOf = (it?: BulletItem): string =>
+        typeof it === 'object' ? (it.text ?? '') : (it ?? '')
+      const iconOf = (it?: BulletItem): string => (typeof it === 'object' ? (it.icon ?? '') : '')
+      const weightOf = (it?: BulletItem): string =>
+        typeof it === 'object' ? (it.iconWeight ?? 'regular') : 'regular'
       const update = (next: BulletItem[]) => onChange({ ...block, items: next } as ContentBlock)
       // Open the icon picker for a specific bullet item. On select, convert
       // the item to object form (preserving text + any prior icon metadata)
@@ -742,6 +810,131 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
           )}
           <p class="form-hint">
             Inner blocks of a {block.type} are edited via the JSON panel for now.
+          </p>
+        </>
+      )
+    }
+
+    case 'table': {
+      const b = block as any
+      const set = (patch: Record<string, unknown>) => onChange({ ...b, ...patch } as ContentBlock)
+      const columns = (b.columns as TableColumn[]) ?? []
+      return (
+        <>
+          <TextRow
+            label="Caption"
+            value={b.caption ?? ''}
+            onInput={(v) => set({ caption: v || undefined })}
+          />
+          <DraftArea
+            label="Columns"
+            value={columns}
+            format={formatColumns}
+            parse={(text) => parseColumns(text, columns)}
+            onChange={(next) => set({ columns: next })}
+            rows={2}
+          />
+          <DraftArea
+            label="Rows"
+            value={(b.rows as string[][]) ?? []}
+            format={formatRows}
+            parse={parseRows}
+            onChange={(next) => set({ rows: next })}
+            rows={8}
+          />
+          <p class="form-hint">
+            One row per line, cells separated by <code>|</code>. Write <code>\|</code> for a literal
+            pipe. Column alignment and width are edited in the JSON panel.
+          </p>
+          <SelectRow
+            label="Density"
+            value={b.density}
+            options={['normal', 'compact'] as const}
+            onInput={(v) => set({ density: v || undefined })}
+          />
+          <DraftArea
+            label="Highlight rows"
+            value={b.highlight_rows as number[] | undefined}
+            format={formatIndexes}
+            parse={parseIndexes}
+            onChange={(v) => set({ highlight_rows: v })}
+            rows={1}
+          />
+          <DraftArea
+            label="Highlight columns"
+            value={b.highlight_columns as number[] | undefined}
+            format={formatIndexes}
+            parse={parseIndexes}
+            onChange={(v) => set({ highlight_columns: v })}
+            rows={1}
+          />
+          <CheckRow
+            label="Last row is a total"
+            value={b.total_row === true}
+            onInput={(v) => set({ total_row: v || undefined })}
+          />
+          <CheckRow
+            label="Zebra rows"
+            value={b.zebra === true}
+            onInput={(v) => set({ zebra: v || undefined })}
+          />
+        </>
+      )
+    }
+
+    case 'svg': {
+      const b = block as any
+      const set = (patch: Record<string, unknown>) => onChange({ ...b, ...patch } as ContentBlock)
+      return (
+        <>
+          <TextRow
+            label="Source"
+            value={b.source ?? ''}
+            multiline
+            rows={12}
+            onInput={(v) => set({ source: v })}
+          />
+          <TextRow label="alt" value={b.alt ?? ''} onInput={(v) => set({ alt: v || undefined })} />
+          <TextRow
+            label="Width"
+            value={b.width ?? ''}
+            onInput={(v) => set({ width: v || undefined })}
+          />
+          <TextRow
+            label="Height"
+            value={b.height ?? ''}
+            onInput={(v) => set({ height: v || undefined })}
+          />
+          <p class="form-hint">
+            Use theme colors such as <code>var(--color-primary)</code>. Scripts and event handlers
+            are removed when the slide renders.
+          </p>
+        </>
+      )
+    }
+
+    case 'html': {
+      const b = block as any
+      const set = (patch: Record<string, unknown>) => onChange({ ...b, ...patch } as ContentBlock)
+      return (
+        <>
+          <TextRow
+            label="Source"
+            value={b.source ?? ''}
+            multiline
+            rows={12}
+            onInput={(v) => set({ source: v })}
+          />
+          <TextRow
+            label="CSS (applies to this block only)"
+            value={b.css ?? ''}
+            multiline
+            rows={8}
+            onInput={(v) => set({ css: v || undefined })}
+          />
+          <p class="form-hint">
+            Use theme colors such as <code>var(--color-primary)</code>. Scripts, forms and event
+            handlers are removed when the slide renders.
           </p>
         </>
       )

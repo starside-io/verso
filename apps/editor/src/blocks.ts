@@ -113,6 +113,44 @@ export const BLOCK_MENU: BlockMenuEntry[] = [
     category: 'Decoration',
     stub: () => ({ type: 'divider', tone: 'muted' }),
   },
+
+  // Rich content
+  {
+    type: 'table',
+    label: 'Table',
+    category: 'Media',
+    stub: () => ({
+      type: 'table',
+      columns: ['Region', 'FY24', 'FY25'],
+      rows: [
+        ['EMEA', '120', '148'],
+        ['APAC', '86', '117'],
+        ['Total', '206', '265'],
+      ],
+      total_row: true,
+    }),
+  },
+  {
+    type: 'svg',
+    label: 'SVG',
+    category: 'Media',
+    stub: () => ({
+      type: 'svg',
+      alt: 'Two connected boxes',
+      source:
+        '<svg viewBox="0 0 320 100"><g fill="none" stroke="var(--color-primary)" stroke-width="3"><rect x="10" y="20" width="110" height="60"/><rect x="200" y="20" width="110" height="60"/><path d="M120 50H200"/></g></svg>',
+    }),
+  },
+  {
+    type: 'html',
+    label: 'HTML',
+    category: 'Media',
+    stub: () => ({
+      type: 'html',
+      source: '<p class="lead">Custom HTML</p>',
+      css: '.lead { color: var(--color-primary); font-size: 2rem; }',
+    }),
+  },
 ]
 
 export const BLOCK_CATEGORIES: BlockMenuEntry['category'][] = [

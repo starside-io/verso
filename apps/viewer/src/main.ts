@@ -197,6 +197,8 @@ const enableEditBridge = () => {
       if (!target) return
       const block = target.closest<HTMLElement>('[data-block-path]')
       if (!block) return
+      // Slide text can hold links. While editing, a click selects the block.
+      if (target.closest('a')) e.preventDefault()
       const raw = block.getAttribute('data-block-path') ?? ''
       editorTarget()?.postMessage({ type: 'verso-edit/select', path: parsePath(raw) }, '*')
       e.stopPropagation()
