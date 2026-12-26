@@ -2,6 +2,7 @@ import { fontFaceCss, resolveDeckColors, resolveThemeRef } from '@starside-io/ve
 import type { Slide, Theme } from '@starside-io/verso-schema'
 import { fitSlides } from './fit.js'
 import { escapeHtml, html, raw, renderToString } from './html.js'
+import { hydrateIcons } from './icons.js'
 import { mountLaser } from './laser.js'
 import { escapeText, renderDebugOverlay, renderPathPicker } from './overlays.js'
 import { renderDeck } from './render.js'
@@ -112,6 +113,7 @@ export const mount = (target: HTMLElement, options: MountOptions): MountResult =
         (debug ? renderDebugOverlay(cur.slide) : '')
     const cls = `verso-root${speaker ? ' verso-speaker' : ''}${debug ? ' verso-debug' : ''}`
     target.innerHTML = `<div class="${cls}" style="${escapeHtml(themeVars)}">${body}</div>`
+    hydrateIcons(target)
     fit()
     // Pictures without a reserved size only take up room once they load.
     for (const img of target.querySelectorAll('img')) {
@@ -138,6 +140,15 @@ export const mount = (target: HTMLElement, options: MountOptions): MountResult =
 
   renderFrame()
   void globalThis.document?.fonts?.ready.then(fit)
+  // Icons load on first use and replace smaller placeholders. Several arrive at
+  // once, so measure again on the next frame.
+  let refit = 0
+  const onIcon = () => {
+    hydrateIcons(target)
+    cancelAnimationFrame(refit)
+    refit = requestAnimationFrame(fit)
+  }
+  globalThis.addEventListener?.('verso:icon-loaded', onIcon)
   globalThis.addEventListener?.('keydown', onKey)
   const onResize = () => fitStages(target)
   globalThis.addEventListener?.('resize', onResize)
@@ -147,6 +158,7 @@ export const mount = (target: HTMLElement, options: MountOptions): MountResult =
     destroy: () => {
       globalThis.removeEventListener?.('keydown', onKey)
       globalThis.removeEventListener?.('resize', onResize)
+      globalThis.removeEventListener?.('verso:icon-loaded', onIcon)
       speaker?.destroy()
       removeLaser()
       clear()

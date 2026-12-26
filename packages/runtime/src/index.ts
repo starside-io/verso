@@ -33,6 +33,7 @@ export { figure, figureChars, isFigure } from './figure.js'
 export { typographic } from './typography.js'
 export { sanitizeHtml, sanitizeSvg, scopeCss } from './sanitize.js'
 export {
+  hydrateIcons,
   setIconResolver,
   setIconLoader,
   resolveIcon,

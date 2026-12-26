@@ -2,6 +2,7 @@
 '@starside-io/verso-runtime': minor
 '@starside-io/verso-layouts': minor
 '@starside-io/verso-build': minor
+'@starside-io/verso-viewer': patch
 '@starside-io/verso-cli': patch
 ---
 
@@ -13,3 +14,4 @@ Sparse slides are balanced instead of ending halfway down:
 - `typography.scale` above 1 applies in full to titles and figures and more softly to body type the more a slide holds, so that full slides are no longer shrunk.
 - Figures in `stats` and `kpi-band` stay inside the padding of their tile. A `bento` with a chart keeps a normal height. Charts span their column in flat spaces too.
 - `verso snapshot` warns about low fill below 0.15 instead of 0.2.
+- The viewer shows icons on every slide. Before, only those of the first slide replaced their placeholders. Slides are measured again when icons arrive.

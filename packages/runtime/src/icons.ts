@@ -143,3 +143,24 @@ export const applyIconAttrs = (svg: string, size: number, label?: string): strin
   }
   return out
 }
+
+/**
+ * Put every loaded icon in the place of its placeholder. A deck is rendered to
+ * strings up front, so slides shown later still hold placeholders for icons that
+ * have arrived since. Other classes on the span stay as they are.
+ */
+export const hydrateIcons = (root: ParentNode): void => {
+  for (const el of root.querySelectorAll<HTMLElement>('.verso-icon-pending')) {
+    const { icon, weight, size } = el.dataset
+    const svg = icon && resolveIcon(icon, weight as IconWeightName)
+    if (!svg) continue
+    el.classList.remove('verso-icon-pending')
+    // The drawing brings its own size.
+    el.removeAttribute('style')
+    el.innerHTML = applyIconAttrs(
+      svg,
+      Number.parseInt(size ?? '32', 10),
+      el.getAttribute('aria-label') ?? undefined,
+    )
+  }
+}
