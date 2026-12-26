@@ -32,7 +32,10 @@ verso build --format html         # single self-contained HTML file
 | `verso new slide [id]` | Add a slide. Use `-f/--from outline.md` to import from a Markdown outline. |
 | `verso new layout <name>` | Scaffold a custom layout and register it in `verso.config.ts`. |
 | `verso theme add <name>` | Add a built-in or local theme. |
-| `verso build` | Export paths as PDF or self-contained HTML. `-f pdf\|html`, `-p <pathId>`, `-s 16:9\|4:3\|letter\|a4`. |
+| `verso validate` | Check the deck for errors and design problems. `--strict`, `--json`. |
+| `verso schema [name]` | Print the JSON Schema for `manifest`, `slide` or `theme`. `-o <file>`. |
+| `verso snapshot` | Render contact sheets and per-slide measurements. `-p <pathId>`, `-s <ids>`, `-c <cols>`, `--json`. |
+| `verso build` | Validate, then export paths as PDF, self-contained HTML or PNG. `--no-validate`, `--json`, `-f pdf\|html\|png`, `-p <pathId>`, `-s 16:9\|4:3\|letter\|a4`. |
 
 ## Docs
 

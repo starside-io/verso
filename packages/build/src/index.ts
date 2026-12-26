@@ -1,78 +1,42 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { createServer as createHttpServer } from 'node:http'
-import { dirname, extname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
 import { colorsToCssVars, resolveDeckColors, resolveThemeRef } from '@starside-io/verso-core'
-import { Manifest, Slide, Theme } from '@starside-io/verso-schema'
-import {
-  buildRegistry,
-  renderDeck,
-  setIconResolver,
-  type VersoConfig,
-} from '@starside-io/verso-runtime'
-import { builtInComponents } from '@starside-io/verso-runtime/components'
-import { builtInLayouts } from '@starside-io/verso-layouts'
-import { builtInThemes } from '@starside-io/verso-themes'
+import { type ResolvedRegistry, renderDeck } from '@starside-io/verso-runtime'
+import type { Manifest, Slide } from '@starside-io/verso-schema'
 import puppeteer from 'puppeteer'
+import {
+  type PageSize,
+  type SIZE_PRESETS,
+  type SlideOverflow,
+  assertPathExists,
+  buildHtmlForPath,
+  loadLayoutsCss,
+  loadProject,
+  loadProjectCss,
+  measureOverflows,
+  printOverflowWarnings,
+  resolveSize,
+  startStaticServer,
+} from './shared.js'
+import { safeFileName, withSlidePage } from './slide-page.js'
 
-const here = dirname(fileURLToPath(import.meta.url))
+export type { PageSize, SlideOverflow } from './shared.js'
+export { createProjectRegistry } from './shared.js'
+export { findUserConfig, loadUserConfig } from './config.js'
+export {
+  snapshotDeck,
+  type SnapshotOptions,
+  type SnapshotResult,
+  type SnapshotSlide,
+} from './snapshot.js'
 
-/**
- * Install a synchronous resolver that reads Phosphor SVGs from disk. Used by
- * every build target (PDF, HTML, PNG) so the renderer can inline SVGs in the
- * snapshot puppeteer rasterizes. Resolved lazily: the first lookup walks up
- * from this file to find `@phosphor-icons/core`; subsequent lookups read
- * straight from the cached package root.
- *
- * Returning null on a missing icon is fine: the runtime falls back to an
- * empty placeholder span, which keeps the slide laid out without throwing.
- */
-let phosphorRoot: string | null | undefined
-const findPhosphorRoot = (): string | null => {
-  if (phosphorRoot !== undefined) return phosphorRoot
-  let dir = here
-  while (dir !== '/' && dir !== '') {
-    const candidate = join(dir, 'node_modules', '@phosphor-icons', 'core')
-    if (existsSync(candidate)) {
-      phosphorRoot = candidate
-      return phosphorRoot
-    }
-    const parent = dirname(dir)
-    if (parent === dir) break
-    dir = parent
+/** True when puppeteer has a Chromium to launch. Lets tests skip cleanly. */
+export const isBrowserAvailable = (): boolean => {
+  try {
+    return existsSync(puppeteer.executablePath())
+  } catch {
+    return false
   }
-  phosphorRoot = null
-  return phosphorRoot
-}
-
-let iconResolverInstalled = false
-const ensureIconResolver = (): void => {
-  if (iconResolverInstalled) return
-  iconResolverInstalled = true
-  setIconResolver((name, weight) => {
-    const root = findPhosphorRoot()
-    if (!root) return null
-    // Phosphor names regular weight as `<name>.svg` and every other weight
-    // as `<name>-<weight>.svg`.
-    const fname = weight === 'regular' ? `${name}.svg` : `${name}-${weight}.svg`
-    try {
-      return readFileSync(join(root, 'assets', weight, fname), 'utf-8')
-    } catch {
-      return null
-    }
-  })
-}
-
-export interface PageSize {
-  width: number
-  height: number
-}
-
-const SIZE_PRESETS: Record<string, PageSize> = {
-  '16:9': { width: 1920, height: 1080 },
-  '4:3': { width: 1440, height: 1080 },
-  letter: { width: 1632, height: 1056 },
-  a4: { width: 1684, height: 1191 },
 }
 
 export interface BuildPdfOptions {
@@ -80,303 +44,13 @@ export interface BuildPdfOptions {
   pathId?: string
   outDir?: string
   size?: keyof typeof SIZE_PRESETS | PageSize
-}
-
-/**
- * Per-slide overflow report emitted by every build target. `scrollHeight` is
- * the natural content height puppeteer measured; `overshoot` is the number of
- * pixels past the configured page height. Slides at or below the page height
- * are not included in the array. Optional on the result types so existing
- * callers don't need to change.
- */
-export interface SlideOverflow {
-  pathId: string
-  slideId: string
-  scrollHeight: number
-  overshoot: number
+  /** Skip the overflow lines normally printed to stdout. The data is still returned. */
+  quiet?: boolean
 }
 
 export interface BuildPdfResult {
   files: Array<{ pathId: string; file: string; bytes: number; slides: number }>
   overflows?: SlideOverflow[]
-}
-
-const readJson = <T = unknown>(path: string): T => JSON.parse(readFileSync(path, 'utf-8')) as T
-
-const collectJsonDir = (dir: string): Record<string, unknown> => {
-  const out: Record<string, unknown> = {}
-  if (!existsSync(dir) || !statSync(dir).isDirectory()) return out
-  for (const file of readdirSync(dir)) {
-    if (!file.endsWith('.json')) continue
-    out[file.replace(/\.json$/, '')] = readJson(join(dir, file))
-  }
-  return out
-}
-
-const loadProject = async (projectRoot: string) => {
-  // Install the Phosphor sync resolver before any renderDeck call. Idempotent.
-  ensureIconResolver()
-
-  const root = resolve(projectRoot)
-  const manifestPath = join(root, 'deck.json')
-  if (!existsSync(manifestPath)) {
-    throw new Error(`deck.json not found at ${manifestPath}`)
-  }
-  const manifest = Manifest.parse(readJson(manifestPath))
-
-  const slidesRaw = collectJsonDir(join(root, 'slides'))
-  const slides = new Map<string, Slide>()
-  for (const [id, raw] of Object.entries(slidesRaw)) {
-    let parsed: Slide
-    try {
-      parsed = Slide.parse(raw)
-    } catch (err) {
-      // Re-raise with the slide filename so the user knows which file to
-      // fix. The Zod refinement messages already include the slide id, but
-      // the filename is the entry point a user will edit.
-      throw new Error(`Could not load slide "${id}.json": ${(err as Error).message}`)
-    }
-    slides.set(parsed.id, parsed)
-    if (parsed.id !== id) {
-      console.warn(`Slide file id "${parsed.id}" does not match filename "${id}".`)
-    }
-  }
-
-  const projectThemes = Object.values(collectJsonDir(join(root, 'themes'))).map((t) =>
-    Theme.parse(t),
-  )
-
-  let userConfig: VersoConfig = {}
-  for (const ext of ['ts', 'mts', 'js', 'mjs']) {
-    const p = join(root, `verso.config.${ext}`)
-    if (existsSync(p)) {
-      const mod = (await import(pathToFileURL(p).href)) as { default?: VersoConfig }
-      userConfig = mod.default ?? {}
-      break
-    }
-  }
-
-  const registry = buildRegistry({
-    builtIn: {
-      themes: builtInThemes,
-      layouts: builtInLayouts,
-      components: builtInComponents,
-    },
-    user: {
-      ...userConfig,
-      themes: [...(userConfig.themes ?? []), ...projectThemes],
-    },
-  })
-
-  return { root, manifest, slides, registry }
-}
-
-const findPackageDir = (pkgName: string): string | undefined => {
-  // Walk up from this file to find node_modules with the package.
-  let dir = here
-  while (dir !== '/' && dir !== '') {
-    const candidate = join(dir, 'node_modules', pkgName)
-    if (existsSync(candidate)) return candidate
-    const parent = dirname(dir)
-    if (parent === dir) break
-    dir = parent
-  }
-  return undefined
-}
-
-const loadLayoutsCss = (): string => {
-  const layoutsPkg = findPackageDir('@starside-io/verso-layouts')
-  if (!layoutsPkg) return ''
-  const cssPath = join(layoutsPkg, 'src/styles.css')
-  return existsSync(cssPath) ? readFileSync(cssPath, 'utf-8') : ''
-}
-
-const loadProjectCss = (root: string): string => {
-  for (const name of ['styles.css', 'verso.css']) {
-    const p = join(root, name)
-    if (existsSync(p)) return readFileSync(p, 'utf-8')
-  }
-  return ''
-}
-
-const printCss = (size: PageSize): string => `
-@page { size: ${size.width}px ${size.height}px; margin: 0; }
-html, body {
-  margin: 0;
-  padding: 0;
-  background: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-.verso-slide {
-  width: ${size.width}px !important;
-  height: ${size.height}px !important;
-  min-height: ${size.height}px !important;
-  max-height: ${size.height}px !important;
-  padding: 2.5rem 3rem !important;
-  box-sizing: border-box !important;
-  background: var(--color-background, var(--color-classic, #fff)) !important;
-  color: var(--color-foreground, #1c1c1c) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  break-after: page !important;
-  page-break-after: always !important;
-  overflow: hidden !important;
-  position: relative !important;
-}
-.verso-slide:last-child {
-  break-after: auto !important;
-  page-break-after: auto !important;
-}
-`
-
-/**
- * After puppeteer paints a page that contains one or more rendered slides,
- * measure each `.verso-slide`'s natural `scrollHeight`. The build pipeline
- * forces `max-height` on the slide (so the PDF/HTML/PNG render at a fixed
- * size), which means content past the bound is silently clipped. The
- * measurement here is purely diagnostic; we don't fail the build, we just
- * collect the data so callers can warn the author.
- *
- * Returns one entry per overflowing slide. Slides at or below the page height
- * are not included.
- */
-const measureOverflows = async (
-  page: import('puppeteer').Page,
-  pathId: string,
-  pageHeight: number,
-): Promise<SlideOverflow[]> => {
-  const measurements = await page.evaluate(() => {
-    const slides = Array.from(document.querySelectorAll<HTMLElement>('.verso-slide'))
-    return slides.map((el) => ({
-      slideId: el.getAttribute('data-slide-id') ?? '',
-      scrollHeight: el.scrollHeight,
-    }))
-  })
-  const out: SlideOverflow[] = []
-  for (const m of measurements) {
-    if (m.scrollHeight > pageHeight) {
-      out.push({
-        pathId,
-        slideId: m.slideId,
-        scrollHeight: m.scrollHeight,
-        overshoot: m.scrollHeight - pageHeight,
-      })
-    }
-  }
-  return out
-}
-
-/**
- * Print one yellow warning line per overflowing slide to stdout. Stdout (not
- * stderr) so CI pipes don't pollute. ANSI yellow is hand-rolled to avoid a
- * dependency on chalk / picocolors in this package.
- */
-const printOverflowWarnings = (overflows: SlideOverflow[], pageHeight: number): void => {
-  if (overflows.length === 0) return
-  const tty = !!process.stdout.isTTY
-  const ESC = String.fromCharCode(27)
-  const yellow = (s: string): string => (tty ? `${ESC}[33m${s}${ESC}[0m` : s)
-  for (const o of overflows) {
-    process.stdout.write(
-      yellow(
-        `\u26a0 Slide "${o.slideId}" overflows by ${o.overshoot}px (${o.scrollHeight} of ${pageHeight}).\n`,
-      ),
-    )
-  }
-}
-
-const buildHtmlForPath = (
-  manifest: Manifest,
-  slides: Map<string, Slide>,
-  registry: ReturnType<typeof buildRegistry>,
-  pathId: string,
-  size: PageSize,
-  layoutsCss: string,
-  projectCss: string,
-): { html: string; slideCount: number } => {
-  const deck = renderDeck({ manifest, slides, registry, pathId })
-  const slidesHtml = deck.slides.map((s) => s.html).join('\n')
-
-  const html = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<title>${manifest.title} - ${pathId}</title>
-<style>${layoutsCss}</style>
-<style>${projectCss}</style>
-<style>${printCss(size)}</style>
-</head>
-<body>
-${slidesHtml}
-</body>
-</html>`
-
-  return { html, slideCount: deck.slides.length }
-}
-
-const startStaticServer = async (
-  root: string,
-  htmlByPath: Map<string, string>,
-): Promise<{ url: string; close: () => void }> => {
-  const mimeMap: Record<string, string> = {
-    '.html': 'text/html; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.js': 'application/javascript; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.gif': 'image/gif',
-    '.svg': 'image/svg+xml',
-    '.webp': 'image/webp',
-    '.avif': 'image/avif',
-    '.woff': 'font/woff',
-    '.woff2': 'font/woff2',
-    '.ttf': 'font/ttf',
-    '.otf': 'font/otf',
-  }
-
-  const server = createHttpServer((req, res) => {
-    const url = req.url ?? '/'
-    const pathOnly = url.split('?')[0]!
-    if (pathOnly.startsWith('/__verso/page/')) {
-      const id = decodeURIComponent(pathOnly.replace('/__verso/page/', ''))
-      const html = htmlByPath.get(id)
-      if (!html) {
-        res.statusCode = 404
-        res.end(`No path "${id}"`)
-        return
-      }
-      res.setHeader('Content-Type', mimeMap['.html']!)
-      res.end(html)
-      return
-    }
-
-    // Serve project files (images, fonts, etc.) relative to project root.
-    const safe = pathOnly.replace(/^\/+/, '')
-    const filePath = resolve(root, safe)
-    if (!filePath.startsWith(root)) {
-      res.statusCode = 403
-      res.end('Forbidden')
-      return
-    }
-    if (!existsSync(filePath) || statSync(filePath).isDirectory()) {
-      res.statusCode = 404
-      res.end('Not found')
-      return
-    }
-    const mime = mimeMap[extname(filePath).toLowerCase()] ?? 'application/octet-stream'
-    res.setHeader('Content-Type', mime)
-    res.end(readFileSync(filePath))
-  })
-
-  await new Promise<void>((res) => server.listen(0, '127.0.0.1', () => res()))
-  const addr = server.address()
-  if (!addr || typeof addr === 'string') throw new Error('Failed to start static server')
-  return {
-    url: `http://127.0.0.1:${addr.port}`,
-    close: () => server.close(),
-  }
 }
 
 export interface BuildPngOptions {
@@ -385,6 +59,8 @@ export interface BuildPngOptions {
   slideId: string
   outDir?: string
   size?: keyof typeof SIZE_PRESETS | PageSize
+  /** Skip the overflow lines normally printed to stdout. The data is still returned. */
+  quiet?: boolean
 }
 
 export interface BuildPngResult {
@@ -395,99 +71,48 @@ export interface BuildPngResult {
   overflows?: SlideOverflow[]
 }
 
-const buildSlideHtmlForPng = (
-  manifest: Manifest,
-  slides: Map<string, Slide>,
-  registry: ReturnType<typeof buildRegistry>,
-  pathId: string,
-  slideId: string,
-  size: PageSize,
-  layoutsCss: string,
-  projectCss: string,
-): string | null => {
-  const deck = renderDeck({ manifest, slides, registry, pathId })
-  const found = deck.slides.find((s) => s.slide.id === slideId)
-  if (!found) return null
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<title>${manifest.title} - ${slideId}</title>
-<style>${layoutsCss}</style>
-<style>${projectCss}</style>
-<style>${printCss(size)}</style>
-</head>
-<body>
-${found.html}
-</body>
-</html>`
+export interface BuildPngsOptions extends Omit<BuildPngOptions, 'slideId'> {
+  /** Render only these slides. Default: every slide of the path. */
+  slideIds?: string[]
 }
 
-export const buildPng = async (options: BuildPngOptions): Promise<BuildPngResult> => {
-  const { root, manifest, slides, registry } = await loadProject(options.projectRoot)
+export interface BuildPngsResult {
+  pathId: string
+  files: Array<{ pathId: string; slideId: string; file: string; bytes: number }>
+  overflows?: SlideOverflow[]
+}
+
+/** Export slides of one path as PNG files, launching the browser once. */
+export const buildPngs = async (options: BuildPngsOptions): Promise<BuildPngsResult> => {
+  const project = await loadProject(options.projectRoot)
+  const { root, manifest } = project
+  const size = resolveSize(options.size)
+  const pathId = options.pathId ?? Object.keys(manifest.paths)[0] ?? 'full'
+  assertPathExists(manifest, pathId)
   const outDir = resolve(options.outDir ? options.outDir : join(root, 'dist'))
-  if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true })
+  mkdirSync(outDir, { recursive: true })
 
-  const sizeInput = options.size ?? '16:9'
-  const size: PageSize =
-    typeof sizeInput === 'string'
-      ? (SIZE_PRESETS[sizeInput] ??
-        (() => {
-          throw new Error(`Unknown size preset "${sizeInput}". Try one of: ${Object.keys(SIZE_PRESETS).join(', ')}`)
-        })())
-      : sizeInput
-
-  const allPathIds = Object.keys(manifest.paths)
-  const pathId = options.pathId ?? allPathIds[0] ?? 'full'
-
-  const layoutsCss = loadLayoutsCss()
-  const projectCss = loadProjectCss(root)
-  const html = buildSlideHtmlForPng(
-    manifest,
-    slides,
-    registry,
-    pathId,
-    options.slideId,
-    size,
-    layoutsCss,
-    projectCss,
-  )
-  if (!html) {
-    throw new Error(`Slide "${options.slideId}" not found in path "${pathId}".`)
-  }
-
-  const htmlByPath = new Map<string, string>([[`${pathId}/${options.slideId}`, html]])
-  const server = await startStaticServer(root, htmlByPath)
-  const browser = await puppeteer.launch({ headless: true })
-  try {
-    const page = await browser.newPage()
-    await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 })
-    await page.goto(
-      `${server.url}/__verso/page/${encodeURIComponent(`${pathId}/${options.slideId}`)}`,
-      { waitUntil: 'networkidle0' },
-    )
-    // Single-slide overflow check before rasterizing.
-    const overflows = await measureOverflows(page, pathId, size.height)
-    const buf = await page.screenshot({
-      type: 'png',
-      clip: { x: 0, y: 0, width: size.width, height: size.height },
-      omitBackground: false,
+  const files: BuildPngsResult['files'] = []
+  const overflows: SlideOverflow[] = []
+  await withSlidePage({ project, pathId, size, slideIds: options.slideIds }, async (ctx) => {
+    overflows.push(...(await measureOverflows(ctx.page, pathId, size.height)))
+    await ctx.eachSlide(async ({ slide, png }) => {
+      const file = join(outDir, `${pathId}-${safeFileName(slide.id)}.png`)
+      writeFileSync(file, png)
+      files.push({ pathId, slideId: slide.id, file, bytes: png.byteLength })
     })
-    const safe = options.slideId.replace(/[^a-zA-Z0-9._-]/g, '_')
-    const file = join(outDir, `${pathId}-${safe}.png`)
-    writeFileSync(file, buf)
-    await page.close()
-    printOverflowWarnings(overflows, size.height)
-    return {
-      pathId,
-      slideId: options.slideId,
-      file,
-      bytes: buf.byteLength,
-      ...(overflows.length ? { overflows } : {}),
-    }
-  } finally {
-    await browser.close()
-    server.close()
+  })
+  if (!options.quiet) printOverflowWarnings(overflows, size.height)
+  return { pathId, files, ...(overflows.length ? { overflows } : {}) }
+}
+
+/** Export a single slide as a PNG file. */
+export const buildPng = async (options: BuildPngOptions): Promise<BuildPngResult> => {
+  const { slideId, ...rest } = options
+  const result = await buildPngs({ ...rest, slideIds: [slideId] })
+  return {
+    ...result.files[0]!,
+    ...(result.overflows ? { overflows: result.overflows } : {}),
   }
 }
 
@@ -496,6 +121,8 @@ export interface BuildHtmlOptions {
   pathId?: string
   outDir?: string
   size?: keyof typeof SIZE_PRESETS | PageSize
+  /** Skip the overflow lines normally printed to stdout. The data is still returned. */
+  quiet?: boolean
   inlineImages?: boolean
 }
 
@@ -655,7 +282,7 @@ const viewerScript = (total: number, width: number, height: number): string => `
 const buildSelfContainedHtml = (
   manifest: Manifest,
   slides: Map<string, Slide>,
-  registry: ReturnType<typeof buildRegistry>,
+  registry: ResolvedRegistry,
   pathId: string,
   size: PageSize,
   layoutsCss: string,
@@ -695,20 +322,11 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
   const outDir = resolve(options.outDir ? options.outDir : join(root, 'dist'))
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true })
 
-  const sizeInput = options.size ?? '16:9'
-  const size: PageSize =
-    typeof sizeInput === 'string'
-      ? (SIZE_PRESETS[sizeInput] ??
-        (() => {
-          throw new Error(`Unknown size preset "${sizeInput}". Try one of: ${Object.keys(SIZE_PRESETS).join(', ')}`)
-        })())
-      : sizeInput
+  const size = resolveSize(options.size)
 
   const allPathIds = Object.keys(manifest.paths)
   const pathIds = options.pathId ? [options.pathId] : allPathIds.length ? allPathIds : ['full']
-  if (options.pathId && !allPathIds.includes(options.pathId) && options.pathId !== 'full') {
-    throw new Error(`Path "${options.pathId}" not found in manifest. Available: ${allPathIds.join(', ')}`)
-  }
+  if (options.pathId) assertPathExists(manifest, options.pathId)
 
   const layoutsCss = loadLayoutsCss()
   const projectCss = loadProjectCss(root)
@@ -752,7 +370,7 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
     pathIds,
     size,
   )
-  printOverflowWarnings(overflows, size.height)
+  if (!options.quiet) printOverflowWarnings(overflows, size.height)
   return { files: results, overflows: overflows.length ? overflows : undefined }
 }
 
@@ -793,20 +411,11 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
   const outDir = resolve(options.outDir ? options.outDir : join(root, 'dist'))
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true })
 
-  const sizeInput = options.size ?? '16:9'
-  const size: PageSize =
-    typeof sizeInput === 'string'
-      ? (SIZE_PRESETS[sizeInput] ??
-        (() => {
-          throw new Error(`Unknown size preset "${sizeInput}". Try one of: ${Object.keys(SIZE_PRESETS).join(', ')}`)
-        })())
-      : sizeInput
+  const size = resolveSize(options.size)
 
   const allPathIds = Object.keys(manifest.paths)
   const pathIds = options.pathId ? [options.pathId] : allPathIds.length ? allPathIds : ['full']
-  if (options.pathId && !allPathIds.includes(options.pathId) && options.pathId !== 'full') {
-    throw new Error(`Path "${options.pathId}" not found in manifest. Available: ${allPathIds.join(', ')}`)
-  }
+  if (options.pathId) assertPathExists(manifest, options.pathId)
 
   const layoutsCss = loadLayoutsCss()
   const projectCss = loadProjectCss(root)
@@ -871,6 +480,6 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
     server.close()
   }
 
-  printOverflowWarnings(overflows, size.height)
+  if (!options.quiet) printOverflowWarnings(overflows, size.height)
   return { files: results, overflows: overflows.length ? overflows : undefined }
 }

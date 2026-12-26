@@ -1,0 +1,287 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type DeckIssue, mergeIssues, toReport } from './issues.js'
+import { loadProject } from './project.js'
+import { resolveValidateDeck, validateProject, validateRoot } from './validate.js'
+
+const created: string[] = []
+afterEach(() => {
+  for (const dir of created.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+
+/** Write a project from `{ relativePath: contents }` (objects become JSON). */
+const project = (files: Record<string, unknown>): string => {
+  const root = mkdtempSync(join(tmpdir(), 'verso-validate-'))
+  created.push(root)
+  for (const [name, contents] of Object.entries(files)) {
+    const file = join(root, name)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, typeof contents === 'string' ? contents : JSON.stringify(contents))
+  }
+  return root
+}
+
+const text = { type: 'text', text: 'Hello' }
+
+/** A project with a manifest listing exactly the given slides. */
+const deck = (
+  slides: Array<Record<string, unknown> & { id: string }>,
+  manifest: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {},
+): string =>
+  project({
+    'deck.json': { title: 'T', slide_order: slides.map((s) => s.id), ...manifest },
+    ...Object.fromEntries(slides.map((s) => [`slides/${s.id}.json`, { content: [text], ...s }])),
+    ...extra,
+  })
+
+const find = (issues: DeckIssue[], code: string): DeckIssue => {
+  const issue = issues.find((i) => i.code === code)
+  expect(issue, `expected ${code} in ${JSON.stringify(issues)}`).toBeDefined()
+  return issue!
+}
+
+describe('validateRoot', () => {
+  it('accepts a valid deck', async () => {
+    const root = deck([{ id: 'a', title: 'A' }], {}, { 'slides/.keep': '' })
+    expect(await validateRoot(root)).toEqual([])
+  })
+
+  it.each(['minimal', 'branded', 'inline-theme', 'multi-path', 'layouts-gallery', 'extended'])(
+    'accepts the bundled "%s" template',
+    async (name) => {
+      const here = dirname(fileURLToPath(import.meta.url))
+      const issues = await validateRoot(resolve(here, '../templates', name))
+      expect(issues.filter((i) => i.severity === 'error')).toEqual([])
+    },
+  )
+
+  it('reports a missing manifest', async () => {
+    expect(find(await validateRoot(project({})), 'manifest-missing').severity).toBe('error')
+  })
+
+  it('locates invalid JSON', async () => {
+    const root = project({ 'deck.json': '{\n  "title": "T",\n}' })
+    const issue = find(await validateRoot(root), 'json-invalid')
+    expect(issue.message).toContain('line 2, column 15')
+  })
+
+  it('explains manifest schema errors with their JSON path', async () => {
+    const root = project({ 'deck.json': { title: 'T', paths: { sales: { color: 'red' } } } })
+    const issue = find(await validateRoot(root), 'manifest-schema')
+    expect(issue.path).toBe('paths.sales.label')
+    expect(issue.message).toContain('is required')
+  })
+
+  it('names the accepted types when no union branch fits', async () => {
+    const root = project({ 'deck.json': { title: 'T', slide_order: [3] } })
+    const issue = find(await validateRoot(root), 'manifest-schema')
+    expect(issue.message).toBe('deck.json: slide_order[0] expected string or object, got number')
+  })
+
+  it('reports slide schema errors and still inspects the slide', async () => {
+    const issues = await validateRoot(
+      deck([{ id: 'a', layout: 'two-col', content: [{ type: 'image', src: 'nope.png' }] }]),
+    )
+    expect(find(issues, 'slide-schema').slideId).toBe('a')
+    expect(find(issues, 'asset-missing').path).toBe('content[0].src')
+    expect(issues.some((i) => i.code === 'slide-file-missing')).toBe(false)
+  })
+
+  it('reports known blocks that only parse as custom blocks', async () => {
+    const issues = await validateRoot(
+      deck([{ id: 'a', content: [{ type: 'card', content: [{ type: 'bullets' }] }] }]),
+    )
+    expect(issues.filter((i) => i.code === 'block-schema')).toHaveLength(1)
+    expect(find(issues, 'block-schema').path).toBe('content[0].content[0].items')
+  })
+
+  it('reports theme schema errors and unresolvable themes', async () => {
+    const issues = await validateRoot(
+      deck([{ id: 'a' }], { theme: 'brand' }, { 'themes/brand.json': { name: 'brand' } }),
+    )
+    expect(find(issues, 'theme-schema').path).toBe('colors')
+    expect(find(issues, 'theme-not-found').hint).toContain('verso-slate')
+  })
+
+  it('reports ids that do not match the filename, and duplicates', async () => {
+    const root = project({
+      'deck.json': { title: 'T', slide_order: ['a', 'other'] },
+      'slides/a.json': { id: 'a', content: [text] },
+      'slides/b.json': { id: 'a', content: [text] },
+      'slides/c.json': { id: 'other', content: [text] },
+    })
+    const issues = await validateRoot(root)
+    expect(find(issues, 'slide-id-duplicate').slideId).toBe('a')
+    expect(find(issues, 'slide-id-mismatch').slideId).toBe('other')
+  })
+
+  it('compares slide_order with the files on disk', async () => {
+    const issues = await validateRoot(
+      deck([{ id: 'a' }, { id: 'b' }], { slide_order: ['a', 'ghost', 'a'] }),
+    )
+    expect(find(issues, 'slide-file-missing')).toMatchObject({
+      severity: 'error',
+      slideId: 'ghost',
+    })
+    expect(find(issues, 'slide-not-in-order')).toMatchObject({ severity: 'warning', slideId: 'b' })
+    expect(find(issues, 'slide-order-duplicate').path).toBe('slide_order[2]')
+  })
+
+  it('checks local assets, including nested ones, and ignores remote ones', async () => {
+    const image = (src: string) => ({ type: 'image', src })
+    const issues = await validateRoot(
+      deck(
+        [
+          {
+            id: 'a',
+            content: [
+              image('assets/ok.png'),
+              image('/assets/my%20pic.png'),
+              image('https://example.com/x.png'),
+              image('data:image/png;base64,AA=='),
+              image('{{logo}}'),
+              image('../secret.png'),
+              { type: 'panel', content: [{ type: 'card', content: [image('gone.png')] }] },
+            ],
+          },
+        ],
+        {},
+        { 'assets/ok.png': 'x', 'assets/my pic.png': 'x' },
+      ),
+    )
+    expect(issues.map((i) => [i.code, i.path])).toEqual([
+      ['asset-outside-project', 'content[5].src'],
+      ['asset-missing', 'content[6].content[0].content[0].src'],
+    ])
+  })
+
+  it('warns about unknown path ids on slides and blocks', async () => {
+    const issues = await validateRoot(
+      deck(
+        [{ id: 'a', path_include: ['pm', 'typo'], content: [{ ...text, path_exclude: ['nah'] }] }],
+        { paths: { pm: { label: 'PM' } } },
+      ),
+    )
+    expect(issues.map((i) => i.path)).toEqual(['path_include[1]', 'content[0].path_exclude[0]'])
+    expect(toReport(issues).ok).toBe(true)
+    expect(toReport(issues, true).ok).toBe(false)
+  })
+
+  it('warns about empty slides unless the title is the content', async () => {
+    const issues = await validateRoot(
+      deck([
+        { id: 'a', title: 'A', content: [] },
+        { id: 'b', title: 'B', layout: 'section', content: [] },
+        { id: 'c', layout: 'cover', content: [] },
+      ]),
+    )
+    expect(issues.map((i) => [i.code, i.slideId])).toEqual([
+      ['slide-empty', 'a'],
+      ['slide-empty', 'c'],
+    ])
+  })
+
+  it('warns about overlong text', async () => {
+    const bullets = { type: 'bullets', items: ['x'.repeat(141), ...Array(6).fill('ok')] }
+    const issues = await validateRoot(
+      deck([
+        { id: 'a', title: 'x'.repeat(91), content: [bullets] },
+        {
+          id: 'b',
+          title: 'x'.repeat(90),
+          content: [{ type: 'bullets', items: Array(6).fill('x') }],
+        },
+      ]),
+    )
+    expect(issues.map((i) => i.code)).toEqual([
+      'title-too-long',
+      'bullets-too-many',
+      'bullet-too-long',
+    ])
+    expect(issues.every((i) => i.slideId === 'a' && i.severity === 'warning')).toBe(true)
+  })
+
+  it('warns when one layout dominates or repeats', async () => {
+    const layouts = ['content', 'content', 'content', 'hero', 'content', 'quote']
+    const issues = await validateRoot(deck(layouts.map((layout, i) => ({ id: `s${i}`, layout }))))
+    expect(find(issues, 'layout-overused').message).toContain('4 of 6')
+    expect(find(issues, 'layout-repeated')).toMatchObject({ slideId: 's0', path: 'layout' })
+  })
+
+  it('judges repeated layouts by what each path shows', async () => {
+    const root = deck(
+      [
+        { id: 'a', path_include: ['x'] },
+        { id: 'b', path_include: ['y'] },
+        { id: 'c', path_include: ['x'] },
+      ],
+      { paths: { x: { label: 'X' }, y: { label: 'Y' } } },
+    )
+    expect(await validateRoot(root)).toEqual([])
+  })
+
+  it('loads a TypeScript config with .js specifiers and knows its layouts', async () => {
+    const root = deck(
+      [{ id: 'a', layout: 'mine' }],
+      {},
+      {
+        'verso.config.ts': `import { defineConfig } from '@starside-io/verso-runtime'
+import { mine } from './layouts/mine.js'
+export default defineConfig({ layouts: [mine] })`,
+        'layouts/mine.ts': `import { defineLayout, html } from '@starside-io/verso-runtime'
+export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => html\`\${s.id}\` })`,
+      },
+    )
+    expect(await validateRoot(root)).toEqual([])
+  })
+
+  it('reports a broken config without blaming the custom types it defines', async () => {
+    const root = deck(
+      [{ id: 'a', layout: 'mine' }],
+      {},
+      { 'verso.config.ts': 'throw new Error("boom")' },
+    )
+    const issues = await validateRoot(root)
+    expect(issues.map((i) => i.code)).toEqual(['config-load-failed'])
+    expect(issues[0]!.message).toContain('boom')
+  })
+})
+
+describe('validateDeck feature detection', () => {
+  it('falls back to unknown layout and block checks', async () => {
+    const root = deck([{ id: 'a', layout: 'nope', content: [{ type: 'wat' }] }])
+    const issues = validateProject(await loadProject(root), resolveValidateDeck({}))
+    expect(issues.map((i) => [i.code, i.path])).toEqual([
+      ['unknown-layout', 'layout'],
+      ['unknown-block-type', 'content[0].type'],
+    ])
+  })
+
+  it('uses the runtime export when present', async () => {
+    const issue: DeckIssue = { severity: 'warning', code: 'slot', slideId: 'a', message: 'm' }
+    const validateDeck = vi.fn(() => [issue])
+    const loaded = await loadProject(deck([{ id: 'a' }]))
+    expect(validateProject(loaded, resolveValidateDeck({ validateDeck }))).toEqual([issue])
+    expect(validateDeck).toHaveBeenCalledWith({
+      manifest: loaded.manifest,
+      slides: loaded.slides,
+      registry: loaded.registry,
+    })
+  })
+
+  it('drops issues the CLI already reported, by code, slide and path', () => {
+    const base: DeckIssue = {
+      severity: 'error',
+      code: 'x',
+      slideId: 'a',
+      path: 'layout',
+      message: 'ours',
+    }
+    const other = { ...base, path: 'content' }
+    expect(mergeIssues([base], [{ ...base, message: 'theirs' }, other])).toEqual([base, other])
+  })
+})

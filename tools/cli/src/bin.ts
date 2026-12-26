@@ -5,7 +5,10 @@ import { runDev } from './commands/dev.js'
 import { runEdit } from './commands/edit.js'
 import { runInit } from './commands/init.js'
 import { runNewLayout, runNewSlide } from './commands/new.js'
+import { runSchema } from './commands/schema.js'
+import { runSnapshot } from './commands/snapshot.js'
 import { runThemeAdd, runThemeList } from './commands/theme.js'
+import { runValidate } from './commands/validate.js'
 
 const program = new Command()
 
@@ -80,17 +83,47 @@ themeCmd
   .action((opts) => runThemeList(opts))
 
 program
+  .command('validate')
+  .description('Check the deck for errors and common slide design problems')
+  .option('-d, --dir <path>', 'Project directory (defaults to current working directory)')
+  .option('--strict', 'Fail on warnings too', false)
+  .option('--json', 'Print the report as JSON', false)
+  .action((opts) => runValidate(opts))
+
+program
+  .command('schema [name]')
+  .description(
+    'Print the JSON Schema for deck files: manifest | slide | theme (default: all three)',
+  )
+  .option('-o, --out <file>', 'Write to a file instead of stdout')
+  .option('--json', 'Machine-readable status for --out and errors', false)
+  .action((name, opts) => runSchema(name, opts))
+
+program
+  .command('snapshot')
+  .description('Render a path to PNGs and labelled contact sheets, and measure every slide')
+  .option('-d, --dir <path>', 'Project directory (defaults to current working directory)')
+  .option('-p, --path <id>', 'Path to render (default: "full" if declared, else the first path)')
+  .option('-o, --out <dir>', 'Output directory (defaults to <project>/dist/snapshot/<path>)')
+  .option('-s, --slides <ids>', 'Comma-separated slide ids to render (default: all)')
+  .option('-c, --cols <n>', 'Contact sheet columns', '4')
+  .option('--json', 'Print the result as JSON', false)
+  .action((opts) => runSnapshot(opts))
+
+program
   .command('build')
-  .description('Export each path of the deck as a PDF or self-contained HTML file')
+  .description('Export the deck as PDF, self-contained HTML, or one PNG per slide')
   .option('-d, --dir <path>', 'Project directory (defaults to current working directory)')
   .option('-p, --path <id>', 'Build only one path')
   .option('-o, --out <path>', 'Output directory (defaults to <project>/dist)')
   .option('-s, --size <preset>', 'Page size preset: 16:9 | 4:3 | letter | a4', '16:9')
-  .option('-f, --format <fmt>', 'Output format: pdf | html', 'pdf')
+  .option('-f, --format <fmt>', 'Output format: pdf | html | png', 'pdf')
   .option(
     '--no-inline-images',
     'Keep image src URLs as-is instead of inlining as base64 (html only)',
   )
+  .option('--no-validate', 'Build even if the deck has validation errors')
+  .option('--json', 'Print the result as JSON', false)
   .action((opts) => runBuild(opts))
 
 program.parseAsync(process.argv).catch((err) => {

@@ -1,6 +1,8 @@
 # `verso build`
 
-Renders the deck to a shareable file. Two formats: **PDF** (default, print-ready) and **HTML** (single self-contained file). PNG export of one slide is available from the editor's Export menu.
+Renders the deck to a shareable file. Three formats: **PDF** (default, print-ready), **HTML** (single self-contained file) and **PNG** (one image per slide).
+
+The deck is [validated](./validate.md) first, and errors stop the build.
 
 ## Synopsis
 
@@ -13,15 +15,39 @@ verso build [options]
 | Flag | Description |
 |------|-------------|
 | `-d, --dir <path>` | Project directory. Default: current working directory. |
-| `-f, --format <fmt>` | `pdf` or `html`. Default: `pdf`. |
-| `-p, --path <id>` | Build only one path. Default: every path in the manifest. |
+| `-f, --format <fmt>` | `pdf`, `html` or `png`. Default: `pdf`. |
+| `-p, --path <id>` | Build only one path. Default: every path in the manifest (PNG: the first path). |
 | `-o, --out <path>` | Output directory. Default: `<project>/dist/`. |
-| `-s, --size <preset>` | Page size: `16:9` / `4:3` / `letter` / `a4`. Default: `16:9` (1920×1080). |
+| `-s, --size <preset>` | Page size: `16:9` / `4:3` / `letter` / `a4`. Default: `16:9` (1920x1080). |
 | `--no-inline-images` | HTML only. Keep image `src` URLs as-is instead of inlining as base64. |
+| `--no-validate` | Build even if the deck has validation errors. |
+| `--json` | Print the result as JSON on stdout. |
+
+Exit code: `0` when every file was written, `1` otherwise. Overflowing slides are reported but do not fail the build.
+
+## JSON output
+
+```json
+{
+  "ok": true,
+  "format": "pdf",
+  "files": [
+    { "pathId": "full", "file": "/abs/deck/dist/full.pdf", "bytes": 90521, "slides": 12 }
+  ],
+  "overflows": [
+    { "pathId": "full", "slideId": "roadmap", "scrollHeight": 1292, "overshoot": 212 }
+  ],
+  "validation": { "ok": true, "errors": 0, "warnings": 0, "issues": [] }
+}
+```
+
+- With `--format png`, each file has a `slideId` instead of a `slides` count.
+- `validation` is the [`verso validate`](./validate.md#json-output) report, or `null` with `--no-validate`.
+- On failure, `ok` is `false` and `error` says why.
 
 ## PDF
 
-Uses bundled headless Chromium (puppeteer). One file per path. Page size matches the `--size` preset at 96 DPI (so `16:9` becomes 1920×1080 px). Print CSS forces one slide per page, no page breaks within a slide.
+Uses bundled headless Chromium (puppeteer). One file per path. Page size matches the `--size` preset at 96 DPI (so `16:9` becomes 1920x1080 px). Print CSS forces one slide per page, no page breaks within a slide.
 
 ```bash
 verso build                         # every path, 16:9 PDF, dist/<path>.pdf
@@ -46,7 +72,7 @@ verso build -f html --no-inline-images   # smaller file, but images need interne
 
 ### What you get in each HTML file
 
-- Scale-to-fit stage: the deck renders at native (e.g. 1920×1080) and is scaled to fit the viewport.
+- Scale-to-fit stage: the deck renders at native (e.g. 1920x1080) and is scaled to fit the viewport.
 - Letterbox background uses the resolved deck colors so an aspect mismatch shows the slide's own color, not a black bar.
 - Keyboard nav (arrows, space, Home, End) and hash routing (`#1`, `#2`, ...).
 - All images base64-encoded into the file unless `--no-inline-images` is set. Remote URLs are fetched at build time and inlined too.
@@ -56,15 +82,18 @@ verso build -f html --no-inline-images   # smaller file, but images need interne
 - Drop a `.html` file in Slack, email, or a public S3 bucket. Recipients double-click; no Verso install needed.
 - Bundle a deck inside an Electron / Tauri app for offline kiosks.
 
-## PNG (editor only)
+## PNG
 
-The CLI doesn't export PNGs directly. From `verso edit`:
+Writes one image per slide of a single path, at the page size.
 
-1. Select the slide you want.
-2. Click **⤓ Export ▾** in the toolbar.
-3. Pick **PNG**.
+```bash
+verso build -f png              # first path
+verso build -f png -p sales     # the "sales" path
+```
 
-Output: `<project>/dist/<pathId>-<slideId>.png` at the path's native size.
+Output: `<out>/<pathId>-<slideId>.png`. The editor's Export menu writes the same file for the selected slide.
+
+To review a deck, use [`verso snapshot`](./snapshot.md) instead: it adds contact sheets and measurements.
 
 ## Tips
 

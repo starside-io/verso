@@ -37,11 +37,13 @@
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {
+    "@phosphor-icons/core": "^2.1.1",
     "@starside-io/verso-core": "workspace:*",
     "@starside-io/verso-layouts": "workspace:*",
     "@starside-io/verso-runtime": "workspace:*",
     "@starside-io/verso-schema": "workspace:*",
     "@starside-io/verso-themes": "workspace:*",
+    "jiti": "2.7.0",
     "puppeteer": "^24.42.0"
   },
   "devDependencies": {

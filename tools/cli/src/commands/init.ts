@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { linkProjectSchemas } from '../schema-files.js'
 import { type TemplateName, knownTemplates, templatesDir } from '../templates.js'
 import { log, writeJson } from '../utils.js'
 
@@ -59,6 +60,7 @@ export const runInit = async (rawName: string | undefined, opts: InitOptions): P
 
   const src = join(templatesDir, template)
   copyDir(src, target)
+  linkProjectSchemas(target)
 
   const globalCli = hasGlobalVerso()
 
