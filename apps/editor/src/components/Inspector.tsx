@@ -1,47 +1,144 @@
-import { formatBlockPath } from '@starside-io/verso-runtime'
-import { type ContentBlock, Slide } from '@starside-io/verso-schema'
+import { type BlockPath, formatBlockPath, splitBlockPath } from '@starside-io/verso-runtime'
+import type { ContentBlock, Slide } from '@starside-io/verso-schema'
+import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
-import { flattenBlocks, getBlockAt, moveBlockAt, removeBlockAt, replaceBlockAt } from '../blockTree'
-import { activeBlockPath, activeSlide, hoveredBlockPath, persistActiveSlide } from '../state'
+import { getBlockAt, moveBlockAt, removeBlockAt, replaceBlockAt } from '../blockTree'
+import { SLIDE_FIELDS, SLIDE_MORE_FIELDS } from '../fields'
+import { issueTarget } from '../issues'
+import { layoutLabel, moveBlockToSlot, slotsFor } from '../slots'
+import { activeBlockPath, activeSlide, applySlide, issues, layoutPicker } from '../state'
 import { BlockForm } from './BlockForms'
+import { BlockTree } from './BlockTree'
+import { Fields } from './Fields'
+import { IssueNote } from './IssueNote'
 
-const blockSummary = (b: ContentBlock): string => {
-  switch (b.type) {
-    case 'heading':
-    case 'text':
-    case 'badge':
-    case 'callout':
-      return ((b as { text?: string }).text ?? '').slice(0, 40)
-    case 'bullets':
-      return `${((b as { items?: string[] }).items ?? []).length} items`
-    case 'image':
-      return (b as { alt?: string }).alt ?? (b as { src?: string }).src ?? ''
-    case 'quote':
-      return ((b as { text?: string }).text ?? '').slice(0, 40)
-    case 'code':
-      return (b as { language?: string }).language ?? 'code'
-    case 'card':
-    case 'panel':
-      return `${(b as { tone?: string }).tone ?? 'surface'} / ${(b as { variant?: string }).variant ?? 'soft'}`
-    default:
-      return ''
+const Collapsible = ({
+  label,
+  startOpen,
+  children,
+}: {
+  label: string
+  startOpen: boolean
+  children: ComponentChildren
+}) => {
+  const [open, setOpen] = useState(startOpen)
+  return (
+    <div class="inspector-section inspector-section-collapsible">
+      <button
+        type="button"
+        class="inspector-section-toggle"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span class="inspector-section-label">{label}</span>
+        <span class="inspector-section-caret">{open ? '▾' : '▸'}</span>
+      </button>
+      {open && children}
+    </div>
+  )
+}
+
+/** Same address with the last index moved by `delta`. */
+const siblingPath = (path: BlockPath, delta: number): BlockPath =>
+  [...path.slice(0, -1), (path[path.length - 1] as number) + delta] as BlockPath
+
+const SelectedBlock = ({
+  slide,
+  path,
+  block,
+}: {
+  slide: Slide
+  path: BlockPath
+  block: ContentBlock
+}) => {
+  const [refused, setRefused] = useState<string | null>(null)
+  const address = formatBlockPath(path)
+  const own = issues.value.filter((i) => i.slideId === slide.id && i.path === address)
+  const slot = splitBlockPath(path).slot
+  const otherSlots = slide.slots ? slotsFor(slide, block).filter((name) => name !== slot) : []
+
+  const move = (delta: -1 | 1) => {
+    const target = siblingPath(path, delta)
+    if (!getBlockAt(slide, target)) return
+    if (applySlide(moveBlockAt(slide, path, delta)) === null) activeBlockPath.value = target
   }
+
+  const moveTo = (name: string) => {
+    const moved = moveBlockToSlot(slide, path, name)
+    if (moved && applySlide(moved.slide) === null) activeBlockPath.value = moved.path
+  }
+
+  const remove = () => {
+    if (!window.confirm('Delete this block?')) return
+    activeBlockPath.value = null
+    applySlide(removeBlockAt(slide, path))
+  }
+
+  return (
+    <div class="inspector-section inspector-form">
+      <div class="inspector-section-label">
+        <span>Edit {block.type}</span>
+        <span class="inspector-form-actions">
+          <button
+            type="button"
+            class="form-icon-btn"
+            title="Move up"
+            disabled={!getBlockAt(slide, siblingPath(path, -1))}
+            onClick={() => move(-1)}
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="form-icon-btn"
+            title="Move down"
+            disabled={!getBlockAt(slide, siblingPath(path, 1))}
+            onClick={() => move(1)}
+          >
+            ↓
+          </button>
+          <button type="button" class="form-icon-btn" title="Delete" onClick={remove}>
+            ×
+          </button>
+        </span>
+      </div>
+      {own.map((issue) => (
+        <IssueNote issue={issue} key={issue.code} />
+      ))}
+      {otherSlots.length > 0 && (
+        <label class="form-row form-row-inline">
+          <span class="form-label">{slot === undefined ? 'Show in' : 'Slot'}</span>
+          <select
+            class="form-input"
+            data-role="move-to-slot"
+            value={slot ?? ''}
+            onChange={(e) => moveTo(e.currentTarget.value)}
+          >
+            <option value={slot ?? ''}>{slot ?? 'Not shown'}</option>
+            {otherSlots.map((name) => (
+              <option value={name} key={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <BlockForm
+        block={block}
+        onChange={(next) => setRefused(applySlide(replaceBlockAt(slide, path, next)))}
+      />
+      {refused && <p class="form-error">Not applied. {refused}</p>}
+    </div>
+  )
 }
 
 export const Inspector = () => {
   const slide = activeSlide.value
   const path = activeBlockPath.value
-  // Open by default so the textareas are visible right away. Collapse state
-  // persists across slide switches but resets across sessions.
-  const [notesOpen, setNotesOpen] = useState(true)
-  const [annotationOpen, setAnnotationOpen] = useState(true)
 
   if (!slide) {
     return (
       <div class="inspector">
-        <header class="pane-header">
-          <h2>Inspector</h2>
-        </header>
         <p class="form-hint" style={{ padding: '1rem' }}>
           Select a slide to inspect its blocks.
         </p>
@@ -49,191 +146,70 @@ export const Inspector = () => {
     )
   }
 
-  const tree = flattenBlocks(slide)
+  const slideIssues = issues.value.filter((i) => i.slideId === slide.id)
+  const general = slideIssues.filter((i) => ['slide', 'layout'].includes(issueTarget(i).kind))
   const selected = path ? getBlockAt(slide, path) : null
-
-  const updateBlock = async (next: ContentBlock) => {
-    if (!path) return
-    await persistActiveSlide(Slide.parse(replaceBlockAt(slide, path, next)))
-  }
-
-  const moveBlock = async (delta: -1 | 1) => {
-    if (!path) return
-    await persistActiveSlide(Slide.parse(moveBlockAt(slide, path, delta)))
-  }
-
-  const deleteBlock = async () => {
-    if (!path) return
-    if (!window.confirm('Delete this block?')) return
-    await persistActiveSlide(Slide.parse(removeBlockAt(slide, path)))
-    activeBlockPath.value = null
-  }
 
   return (
     <div class="inspector">
-      <header class="pane-header">
-        <h2>Inspector</h2>
-      </header>
-
       <div class="inspector-section">
         <div class="inspector-section-label">Slide</div>
-        <input
-          class="form-input"
-          type="text"
-          value={slide.title ?? ''}
-          placeholder="Title"
-          onInput={(e) =>
-            void persistActiveSlide(
-              Slide.parse({
-                ...slide,
-                title: (e.currentTarget as HTMLInputElement).value || undefined,
-              }),
-            )
-          }
-        />
-        <input
-          class="form-input"
-          type="text"
-          value={slide.header ?? ''}
-          placeholder="Header (kicker)"
-          onInput={(e) =>
-            void persistActiveSlide(
-              Slide.parse({
-                ...slide,
-                header: (e.currentTarget as HTMLInputElement).value || undefined,
-              }),
-            )
-          }
-        />
+        {general.map((issue, i) => (
+          <IssueNote issue={issue} key={`${issue.code}-${i}`} />
+        ))}
+        <Fields defs={SLIDE_FIELDS} target={slide} onChange={applySlide} />
       </div>
 
       <div class="inspector-section">
-        <div class="inspector-section-label">Blocks</div>
-        {tree.length === 0 ? (
-          <p class="form-hint">No blocks. Use "+ Block" in the toolbar to add one.</p>
-        ) : (
-          <ul class="block-tree">
-            {tree.map(({ block, path: bp, depth }) => {
-              const key = formatBlockPath(bp)
-              const isActive = path && formatBlockPath(path) === key
-              return (
-                // biome-ignore lint/a11y/noNoninteractiveTabindex: block tree items are keyboard-navigable
-                <li
-                  key={key}
-                  class={`block-tree-item${isActive ? ' is-active' : ''}`}
-                  style={{ paddingLeft: `${0.65 + depth * 0.85}rem` }}
-                  onClick={() => {
-                    activeBlockPath.value = bp
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') activeBlockPath.value = bp
-                  }}
-                  onMouseEnter={() => {
-                    hoveredBlockPath.value = bp
-                  }}
-                  onMouseLeave={() => {
-                    if (hoveredBlockPath.value === bp) hoveredBlockPath.value = null
-                  }}
-                >
-                  <span class="block-tree-type">{block.type}</span>
-                  <span class="block-tree-summary">{blockSummary(block)}</span>
-                </li>
-              )
-            })}
-          </ul>
-        )}
+        <div class="inspector-section-label">
+          <span>Blocks</span>
+          <button
+            type="button"
+            class="link-btn inspector-layout-link"
+            title="Change layout"
+            onClick={() => {
+              layoutPicker.value = 'switch'
+            }}
+          >
+            {layoutLabel(slide.layout)}
+          </button>
+        </div>
+        <BlockTree slide={slide} issues={slideIssues} />
       </div>
 
       {selected && path && (
-        <div class="inspector-section inspector-form">
-          <div class="inspector-section-label">
-            <span>Edit "{selected.type}"</span>
-            <span class="inspector-form-actions">
-              <button
-                type="button"
-                class="form-icon-btn"
-                title="Move up"
-                onClick={() => void moveBlock(-1)}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                class="form-icon-btn"
-                title="Move down"
-                onClick={() => void moveBlock(1)}
-              >
-                ↓
-              </button>
-              <button
-                type="button"
-                class="form-icon-btn"
-                title="Delete"
-                onClick={() => void deleteBlock()}
-              >
-                ×
-              </button>
-            </span>
-          </div>
-          <BlockForm block={selected} onChange={(next) => void updateBlock(next)} />
-        </div>
+        // Keyed so drafts and messages never carry over to another block.
+        <SelectedBlock
+          key={`${slide.id}/${formatBlockPath(path)}/${selected.type}`}
+          slide={slide}
+          path={path}
+          block={selected}
+        />
       )}
 
-      <div class="inspector-section inspector-section-collapsible">
-        <button
-          type="button"
-          class="inspector-section-toggle"
-          onClick={() => setNotesOpen((v) => !v)}
-          aria-expanded={notesOpen}
-        >
-          <span class="inspector-section-label">Speaker notes</span>
-          <span class="inspector-section-caret">{notesOpen ? '▾' : '▸'}</span>
-        </button>
-        {notesOpen && (
-          <textarea
-            class="form-input form-textarea"
-            value={slide.notes ?? ''}
-            placeholder="Notes shown in speaker mode (?mode=speaker)"
-            rows={4}
-            onInput={(e) =>
-              void persistActiveSlide(
-                Slide.parse({
-                  ...slide,
-                  notes: (e.currentTarget as HTMLTextAreaElement).value || undefined,
-                }),
-              )
-            }
-          />
-        )}
-      </div>
+      <Collapsible label="Speaker notes" startOpen>
+        <textarea
+          class="form-input form-textarea"
+          value={slide.notes ?? ''}
+          placeholder="Notes shown in speaker mode (?mode=speaker)"
+          rows={4}
+          onInput={(e) => applySlide({ ...slide, notes: e.currentTarget.value || undefined })}
+        />
+      </Collapsible>
 
-      <div class="inspector-section inspector-section-collapsible">
-        <button
-          type="button"
-          class="inspector-section-toggle"
-          onClick={() => setAnnotationOpen((v) => !v)}
-          aria-expanded={annotationOpen}
-        >
-          <span class="inspector-section-label">Annotation</span>
-          <span class="inspector-section-caret">{annotationOpen ? '▾' : '▸'}</span>
-        </button>
-        {annotationOpen && (
-          <textarea
-            class="form-input form-textarea"
-            value={slide.annotation ?? ''}
-            placeholder="Free-form note for editors. Not rendered in the deck."
-            rows={4}
-            onInput={(e) =>
-              void persistActiveSlide(
-                Slide.parse({
-                  ...slide,
-                  annotation: (e.currentTarget as HTMLTextAreaElement).value || undefined,
-                }),
-              )
-            }
-          />
-        )}
-      </div>
+      <Collapsible label="Annotation" startOpen>
+        <textarea
+          class="form-input form-textarea"
+          value={slide.annotation ?? ''}
+          placeholder="Free-form note for editors. Not rendered in the deck."
+          rows={4}
+          onInput={(e) => applySlide({ ...slide, annotation: e.currentTarget.value || undefined })}
+        />
+      </Collapsible>
+
+      <Collapsible label="More" startOpen={false}>
+        <Fields defs={SLIDE_MORE_FIELDS} target={slide} onChange={applySlide} key={slide.id} />
+      </Collapsible>
     </div>
   )
 }

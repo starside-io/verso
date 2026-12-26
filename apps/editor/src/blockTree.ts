@@ -66,11 +66,16 @@ export const moveBlockAt = (slide: Slide, path: BlockPath, delta: -1 | 1): Slide
     return next
   })
 
+export interface FlatBlock {
+  block: ContentBlock
+  path: BlockPath
+  /** 0 for blocks directly in a slot, 1 for their children, and so on. */
+  depth: number
+}
+
 /** Every block of the slide with its address: slots first, then `content`. */
-export const flattenBlocks = (
-  slide: Slide,
-): { block: ContentBlock; path: BlockPath; depth: number }[] => {
-  const out: { block: ContentBlock; path: BlockPath; depth: number }[] = []
+export const flattenBlocks = (slide: Slide): FlatBlock[] => {
+  const out: FlatBlock[] = []
   const walk = (blocks: ContentBlock[], parent: BlockPath, depth: number) => {
     blocks.forEach((block, i) => {
       const path: BlockPath = [...parent, i]

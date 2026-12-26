@@ -1,4 +1,4 @@
-import type { ChartBlock } from '@starside-io/verso-schema'
+import { ChartBlock } from '@starside-io/verso-schema'
 
 type Kind = ChartBlock['kind']
 type ChartData = Pick<ChartBlock, 'categories' | 'series' | 'points'>
@@ -8,6 +8,8 @@ type ChartData = Pick<ChartBlock, 'categories' | 'series' | 'points'>
 const cell = (v: string): string => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
 
 const splitRow = (row: string): string[] => {
+  // Rows pasted from a spreadsheet are separated by tabs.
+  if (row.includes('\t')) return row.split('\t').map((c) => c.trim())
   const cells: string[] = []
   let current = ''
   let quoted = false
@@ -71,6 +73,12 @@ export const gridToChart = (text: string, kind: Kind): { data: ChartData } | { e
   const [head, ...body] = rows
   if (!head || !body.length) return { error: 'Add a line of categories and at least one series.' }
   const categories = splitRow(head)
+  // A pasted table has a corner cell above the series names. Typed rows only
+  // count as such when that cell is empty, or a missing value would eat a category.
+  const hasCorner = categories[0] === '' || head.includes('\t')
+  if (hasCorner && body.every((row) => splitRow(row).length === categories.length)) {
+    categories.shift()
+  }
   const series: NonNullable<ChartBlock['series']> = []
   for (const row of body) {
     const [name = '', ...cells] = splitRow(row)
@@ -130,13 +138,18 @@ const reconcile = (next: ChartBlock, previous: ChartBlock): ChartBlock => {
   return out
 }
 
+const sentence = (text: string): string =>
+  `${text.charAt(0).toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? '' : '.'}`
+
 export const applyGrid = (
   block: ChartBlock,
   text: string,
 ): { block: ChartBlock } | { error: string } => {
   const parsed = gridToChart(text, block.kind)
   if ('error' in parsed) return parsed
-  return { block: reconcile({ ...block, ...parsed.data }, block) }
+  const next = ChartBlock.safeParse(reconcile({ ...block, ...parsed.data }, block))
+  if (!next.success) return { error: sentence(next.error.issues[0]?.message ?? 'invalid data') }
+  return { block: next.data }
 }
 
 const SAMPLE = {

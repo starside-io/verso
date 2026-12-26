@@ -1,5 +1,5 @@
 import { computed, signal } from '@preact/signals'
-import type { BlockPath } from '@starside-io/verso-runtime'
+import { type BlockPath, type DeckIssue, isBlockingIssue } from '@starside-io/verso-runtime'
 import {
   Manifest,
   type SectionMarker,
@@ -11,7 +11,6 @@ import {
 } from '@starside-io/verso-schema'
 import { builtInThemes } from '@starside-io/verso-themes'
 import {
-  createSlide as apiCreateSlide,
   deleteSlide as apiDeleteSlide,
   reorderSlides as apiReorderSlides,
   saveTheme as apiSaveTheme,
@@ -21,7 +20,10 @@ import {
   saveManifest,
   saveSlide,
 } from './api'
-import { slideProblem } from './slots'
+import { collectIssues, issueTarget } from './issues'
+import { mergeOverflows } from './overflow'
+import { scaffoldSlide, slugify, uniqueId } from './scaffold'
+import { convertToSlots, layoutLabel, slideProblem, switchLayout } from './slots'
 
 export const manifest = signal<Manifest | null>(null)
 export const slides = signal<Map<string, Slide>>(new Map())
@@ -48,6 +50,9 @@ export const iconPickerSeed = signal<{ name?: string; weight?: string } | null>(
 export const iconPickerCallback = signal<((next: { name: string; weight: string }) => void) | null>(
   null,
 )
+// Layout picker, mounted at the App root. 'switch' changes the active slide's
+// layout; 'new' asks for a title and creates a slide after the active one.
+export const layoutPicker = signal<'switch' | 'new' | null>(null)
 export const loadError = signal<string | null>(null)
 export const loaded = signal(false)
 
@@ -103,6 +108,31 @@ export const slideGroups = computed<SlideGroup[]>(() => {
   return groups
 })
 
+// Slide files the schema rejected on load, with the reason.
+export const loadErrors = signal<Map<string, string>>(new Map())
+
+// Live validation of the deck in memory, including edits not saved yet.
+export const issues = computed<DeckIssue[]>(() =>
+  manifest.value
+    ? collectIssues({
+        manifest: manifest.value,
+        slides: slides.value,
+        loadErrors: loadErrors.value,
+      })
+    : [],
+)
+
+// Slides whose latest edit has an error that blocks saving. They live in memory
+// only until a later edit fixes them.
+export const unsavedSlides = signal<ReadonlySet<string>>(new Set())
+const markUnsaved = (id: string, unsaved: boolean): void => {
+  if (unsavedSlides.value.has(id) === unsaved) return
+  const next = new Set(unsavedSlides.value)
+  if (unsaved) next.add(id)
+  else next.delete(id)
+  unsavedSlides.value = next
+}
+
 export const activeSlide = computed(() => {
   const id = activeSlideId.value
   if (!id) return null
@@ -149,6 +179,9 @@ export const status = signal<{ kind: 'idle' | 'saving' | 'ok' | 'error'; message
 // Right-pane tab state.
 export const rightTab = signal<'inspector' | 'transitions' | 'themes'>('inspector')
 
+// Panel under the preview.
+export const bottomTab = signal<'json' | 'issues'>('json')
+
 // Top-level view mode: normal editor or paths overview.
 export const viewMode = signal<'editor' | 'paths'>('editor')
 
@@ -189,23 +222,42 @@ export const htmlExportOpen = signal(false)
 export const htmlExportRunner = signal<((inlineImages: boolean) => void) | null>(null)
 
 // Slide overflow detection. The viewer iframe (apps/viewer) measures the
-// rendered `.verso-slide` scrollHeight against the 1080px design height and
-// postMessages a `verso:overflow` payload back here whenever the active slide
-// would be clipped in PDF/HTML/PNG export. We keep the running map keyed by
+// rendered slide and postMessages a `verso:overflow` payload back here whenever
+// the active slide would be clipped in PDF/HTML/PNG export. We keep the running map keyed by
 // slide id; the latest report from the viewer wins. Empty array clears the
 // active slide's entry (we only ever know about the visible slide).
 export const slideOverflows = signal<Map<string, number>>(new Map())
-
-export interface OverflowMessage {
-  type: 'verso:overflow'
-  overflows: Array<{ slideId: string; scrollHeight: number; overshoot: number }>
-}
 
 // Editing target. Address of a block in `slide.content` ([2, 0] = first child
 // of the third top-level block) or in a slot (['left', 0]).
 export const activeBlockPath = signal<BlockPath | null>(null)
 // Transient hover highlight, separate from the persistent selection.
 export const hoveredBlockPath = signal<BlockPath | null>(null)
+// Slot (or 'content') the last clicked issue pointed at. The block tree marks it.
+export const focusedSlot = signal<string | null>(null)
+
+export const selectSlide = (id: string, path: BlockPath | null = null): void => {
+  activeSlideId.value = id
+  activeBlockPath.value = path
+  focusedSlot.value = null
+  editNotice.value = null
+}
+
+/** Show the slide an issue is about and select the block or slot it points at. */
+export const goToIssue = (issue: DeckIssue): void => {
+  const { slideId } = issue
+  if (!slideId || !slides.value.has(slideId)) return
+  const target = issueTarget(issue)
+  viewMode.value = 'editor'
+  rightTab.value = 'inspector'
+  selectSlide(slideId, target.kind === 'block' ? target.path : null)
+  if (target.kind === 'slot') focusedSlot.value = target.name
+  if (target.kind === 'content') focusedSlot.value = 'content'
+}
+
+// One line about what the last edit did beyond the obvious, shown above the
+// preview until the next edit.
+export const editNotice = signal<string | null>(null)
 
 // Per-slide undo/redo. We keep snapshots of the previous Slide objects (parsed
 // schema instances are effectively immutable, so reference reuse is safe). We
@@ -243,7 +295,7 @@ export const flashOk = (msg: string, ttlMs = 1500): void => {
   }, ttlMs)
 }
 
-const flashError = (msg: string) => {
+export const flashError = (msg: string) => {
   status.value = { kind: 'error', message: msg }
 }
 
@@ -360,7 +412,8 @@ const writeSlide = async (next: Slide): Promise<void> => {
     await saveSlide(next)
     flashOk(`Saved ${next.id}`)
   } catch (err) {
-    if (prev) {
+    // Roll back, unless a newer edit has replaced this one meanwhile.
+    if (prev && slides.value.get(next.id) === next) {
       const rb = new Map(slides.value)
       rb.set(prev.id, prev)
       slides.value = rb
@@ -370,13 +423,25 @@ const writeSlide = async (next: Slide): Promise<void> => {
   }
 }
 
-export const persistActiveSlide = async (next: Slide): Promise<void> => {
-  // Check before touching state or undo history. The server would refuse it.
-  const problem = slideProblem(next)
-  if (problem) {
-    flashError(problem)
-    throw new Error(problem)
+/**
+ * Apply an edited slide and save it. An edit that leaves the slide with a
+ * blocking error (say, an empty required slot) is kept in memory and listed in
+ * the issues panel; the edit that fixes it saves both.
+ */
+const commitSlide = async (next: Slide): Promise<void> => {
+  if (!slideProblem(next)) {
+    await writeSlide(next)
+    // A newer edit may already be waiting to be fixed.
+    if (slides.value.get(next.id) === next) markUnsaved(next.id, false)
+    return
   }
+  slides.value = new Map(slides.value).set(next.id, next)
+  markUnsaved(next.id, true)
+  const count = issues.value.filter((i) => i.slideId === next.id && isBlockingIssue(i)).length
+  flashError(`Not saved: ${count} error${count === 1 ? '' : 's'} on this slide`)
+}
+
+export const persistActiveSlide = async (next: Slide): Promise<void> => {
   const prev = slides.value.get(next.id)
   if (prev && prev !== next) {
     const h = getHistory(next.id)
@@ -385,7 +450,58 @@ export const persistActiveSlide = async (next: Slide): Promise<void> => {
     h.future.length = 0
     historyTick.value++
   }
-  await writeSlide(next)
+  editNotice.value = null
+  await commitSlide(next)
+}
+
+/**
+ * Check an edited slide against the schema, then apply it. Returns the reason
+ * when the schema refuses it (for example chart data that does not add up).
+ */
+export const applySlide = (next: Slide): string | null => {
+  const parsed = Slide.safeParse(next)
+  if (!parsed.success) {
+    return [...new Set(parsed.error.issues.map((i) => i.message))].join(' ')
+  }
+  // The status area reports a failed save.
+  persistActiveSlide(parsed.data).catch(() => {})
+  return null
+}
+
+export const changeLayout = (layoutName: string): void => {
+  const slide = activeSlide.value
+  if (!slide || slide.layout === layoutName) return
+  const { slide: next, notice } = switchLayout(slide, layoutName)
+  activeBlockPath.value = null
+  focusedSlot.value = null
+  applySlide(next)
+  editNotice.value = notice
+}
+
+export const convertSlide = (): void => {
+  const next = activeSlide.value && convertToSlots(activeSlide.value)
+  if (!next) return
+  activeBlockPath.value = null
+  applySlide(next)
+}
+
+/** Slides that still use positional content and can move to named slots. */
+export const convertibleSlides = computed<Slide[]>(() =>
+  orderedSlides.value.flatMap((slide) => convertToSlots(slide) ?? []),
+)
+
+export const convertDeck = async (): Promise<void> => {
+  const converted = convertibleSlides.value
+  activeBlockPath.value = null
+  try {
+    for (const slide of converted) await persistActiveSlide(slide)
+    flashOk(
+      `Converted ${converted.length} slide${converted.length === 1 ? '' : 's'} to slots`,
+      4000,
+    )
+  } catch {
+    // The status area already says which save failed.
+  }
 }
 
 export const undo = async (): Promise<void> => {
@@ -398,7 +514,8 @@ export const undo = async (): Promise<void> => {
   const prev = h.past.pop() as Slide
   h.future.push(current)
   historyTick.value++
-  await writeSlide(prev)
+  editNotice.value = null
+  await commitSlide(prev)
 }
 
 export const redo = async (): Promise<void> => {
@@ -411,64 +528,48 @@ export const redo = async (): Promise<void> => {
   const next = h.future.pop() as Slide
   h.past.push(current)
   historyTick.value++
-  await writeSlide(next)
+  editNotice.value = null
+  await commitSlide(next)
 }
 
-// Generate a fresh slide id derived from the source. Tries `${src}-copy`,
-// then `${src}-copy-2`, etc. until one is free.
-const uniqueSlideId = (src: string, taken: Set<string>): string => {
-  const base = `${src}-copy`
-  if (!taken.has(base)) return base
-  let i = 2
-  while (taken.has(`${base}-${i}`)) i++
-  return `${base}-${i}`
+/** Write a new slide file, then list it in the deck right after `afterId`. */
+const insertSlide = async (slide: Slide, afterId: string | null): Promise<void> => {
+  const m = manifest.value
+  if (!m) return
+  // The file comes first: the viewer reloads when deck.json changes and must
+  // find the slide by then.
+  await saveSlide(slide)
+  slides.value = new Map(slides.value).set(slide.id, slide)
+  const order = [...m.slide_order]
+  const at = afterId ? order.indexOf(afterId) : -1
+  order.splice(at >= 0 ? at + 1 : order.length, 0, slide.id)
+  await apiReorderSlides(order)
+  manifest.value = Manifest.parse({ ...m, slide_order: order })
+  selectSlide(slide.id)
 }
+
+/** Ids that cannot be given to a new slide, including files that failed to load. */
+export const takenSlideIds = (): Set<string> =>
+  new Set([...slides.value.keys(), ...loadErrors.value.keys()])
 
 export const duplicateSlide = async (srcId: string): Promise<void> => {
-  const m = manifest.value
   const src = slides.value.get(srcId)
-  if (!m || !src) return
-  const taken = new Set(slides.value.keys())
-  const newId = uniqueSlideId(srcId, taken)
+  if (!src) return
   status.value = { kind: 'saving' }
   try {
-    // Create the slide on disk so the file exists, then overwrite with the
-    // source's content under the new id.
-    await apiCreateSlide(newId, src.layout)
-    const dup = Slide.parse({ ...src, id: newId })
-    await saveSlide(dup)
-    const map = new Map(slides.value)
-    map.set(newId, dup)
-    slides.value = map
-    // Insert right after the source in slide_order.
-    const order = [...m.slide_order]
-    const srcIdx = order.findIndex((e) => typeof e === 'string' && e === srcId)
-    const at = srcIdx >= 0 ? srcIdx + 1 : order.length
-    order.splice(at, 0, newId)
-    manifest.value = Manifest.parse({ ...m, slide_order: order })
-    await apiReorderSlides(order)
-    activeSlideId.value = newId
-    flashOk(`Duplicated to ${newId}`)
+    const id = uniqueId(`${srcId}-copy`, takenSlideIds())
+    await insertSlide({ ...src, id }, srcId)
+    flashOk(`Duplicated to ${id}`)
   } catch (err) {
     flashError(`Duplicate failed: ${(err as Error).message}`)
   }
 }
 
-export const addSlide = async (id: string, layout?: string): Promise<void> => {
+export const addSlide = async (id: string, title: string, layout: string): Promise<void> => {
   status.value = { kind: 'saving' }
   try {
-    const { slide } = await apiCreateSlide(id, layout)
-    const map = new Map(slides.value)
-    map.set(slide.id, slide)
-    slides.value = map
-    if (manifest.value && !slideIdsOf(manifest.value.slide_order).includes(slide.id)) {
-      manifest.value = Manifest.parse({
-        ...manifest.value,
-        slide_order: [...manifest.value.slide_order, slide.id],
-      })
-    }
-    activeSlideId.value = slide.id
-    flashOk(`Created ${slide.id}`)
+    await insertSlide(scaffoldSlide(id, title, layout), activeSlideId.value)
+    flashOk(`Created ${id} (${layoutLabel(layout)})`)
   } catch (err) {
     flashError(`Add slide failed: ${(err as Error).message}`)
   }
@@ -493,25 +594,11 @@ export const setSlideOrder = async (newOrder: SlideOrderEntry[]): Promise<void> 
 }
 export const reorderSlides = setSlideOrder
 
-const slugify = (s: string): string =>
-  s
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'section'
-
-const uniqueSectionId = (base: string, order: SlideOrderEntry[]): string => {
-  const taken = new Set(order.filter(isSectionMarker).map((s) => s.id))
-  if (!taken.has(base)) return base
-  let i = 2
-  while (taken.has(`${base}-${i}`)) i++
-  return `${base}-${i}`
-}
-
 export const addSection = async (title: string, beforeIndex?: number): Promise<void> => {
   const m = manifest.value
   if (!m) return
-  const id = uniqueSectionId(slugify(title), m.slide_order)
+  const taken = new Set(m.slide_order.filter(isSectionMarker).map((s) => s.id))
+  const id = uniqueId(slugify(title, 'section'), taken)
   const marker: SectionMarker = { type: 'section', id, title }
   const next = [...m.slide_order]
   const at = beforeIndex == null ? next.length : Math.max(0, Math.min(next.length, beforeIndex))
@@ -557,6 +644,7 @@ export const removeSlide = async (id: string): Promise<void> => {
     const map = new Map(slides.value)
     map.delete(id)
     slides.value = map
+    markUnsaved(id, false)
     if (manifest.value) {
       manifest.value = Manifest.parse({
         ...manifest.value,
@@ -573,54 +661,31 @@ export const removeSlide = async (id: string): Promise<void> => {
   }
 }
 
-// Overflow message listener. Mounted once on bootstrap so the viewer iframe
+// Window listeners. Mounted once on bootstrap so the viewer iframe
 // can push `verso:overflow` payloads at us. The viewer only ever knows about
 // the visible slide, so an empty overflows array means "clear the current
 // slide's entry"; a populated one updates that slide's overshoot.
-let overflowListenerInstalled = false
-const installOverflowListener = (): void => {
-  if (overflowListenerInstalled || typeof window === 'undefined') return
-  overflowListenerInstalled = true
+let listenersInstalled = false
+const installWindowListeners = (): void => {
+  if (listenersInstalled || typeof window === 'undefined') return
+  listenersInstalled = true
   window.addEventListener('message', (e: MessageEvent) => {
-    const data = e.data as OverflowMessage | { type?: string } | null
-    if (!data || data.type !== 'verso:overflow') return
-    const incoming = (data as OverflowMessage).overflows
-    if (!Array.isArray(incoming)) return
-    const current = slideOverflows.value
-    const next = new Map(current)
-    if (incoming.length === 0) {
-      // Empty report. Clear the active slide so a slide that no longer
-      // overflows after an edit drops its badge.
-      const id = activeSlideId.value
-      if (id && next.has(id)) {
-        next.delete(id)
-        slideOverflows.value = next
-      }
-      return
-    }
-    let changed = false
-    for (const o of incoming) {
-      if (!o || typeof o.slideId !== 'string') continue
-      if (o.overshoot > 0) {
-        if (next.get(o.slideId) !== o.overshoot) {
-          next.set(o.slideId, o.overshoot)
-          changed = true
-        }
-      } else if (next.has(o.slideId)) {
-        next.delete(o.slideId)
-        changed = true
-      }
-    }
-    if (changed) slideOverflows.value = next
+    const data = e.data as { type?: string; overflows?: unknown } | null
+    if (data?.type !== 'verso:overflow') return
+    slideOverflows.value = mergeOverflows(slideOverflows.value, data.overflows, activeSlideId.value)
+  })
+  window.addEventListener('beforeunload', (e) => {
+    if (unsavedSlides.value.size > 0) e.preventDefault()
   })
 }
 
 export const bootstrap = async (): Promise<void> => {
-  installOverflowListener()
+  installWindowListeners()
   try {
     const [m, s, t] = await Promise.all([fetchManifest(), fetchSlides(), fetchThemes()])
     manifest.value = m
-    slides.value = s
+    slides.value = s.slides
+    loadErrors.value = s.errors
     projectThemes.value = t
 
     // Pick a sensible default path: first manifest path, fall back to "full".
@@ -628,7 +693,7 @@ export const bootstrap = async (): Promise<void> => {
     activePathId.value = pathIds[0] ?? 'full'
 
     // Pick the first slide in slide_order as the active slide.
-    const first = slideIdsOf(m.slide_order).find((id) => s.has(id))
+    const first = slideIdsOf(m.slide_order).find((id) => s.slides.has(id))
     activeSlideId.value = first ?? null
 
     loaded.value = true

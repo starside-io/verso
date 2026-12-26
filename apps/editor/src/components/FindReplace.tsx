@@ -2,14 +2,7 @@ import { formatBlockPath } from '@starside-io/verso-runtime'
 import { Slide, slideIdsOf } from '@starside-io/verso-schema'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { type Match, applyReplacement, findInDeck, replaceAllInDeck } from '../findReplace'
-import {
-  activeBlockPath,
-  activeSlideId,
-  manifest,
-  persistActiveSlide,
-  slides,
-  viewMode,
-} from '../state'
+import { applySlide, manifest, persistActiveSlide, selectSlide, slides, viewMode } from '../state'
 
 interface Props {
   open: boolean
@@ -37,6 +30,15 @@ const fieldLabel = (m: Match): string => {
   if (m.loc.field === 'cells') {
     return `block ${path} • row ${(m.loc.itemPath?.[0] ?? 0) + 1}, column ${(m.loc.itemPath?.[1] ?? 0) + 1}`
   }
+  const noun = {
+    categories: 'category',
+    series: 'series',
+    points: 'point',
+    annotations: 'annotation',
+  }
+  if (m.loc.field in noun) {
+    return `block ${path} • ${noun[m.loc.field as keyof typeof noun]} ${(m.loc.itemPath?.[0] ?? 0) + 1}`
+  }
   if (m.loc.field === 'columns') {
     return `block ${path} • column ${(m.loc.itemPath?.[0] ?? 0) + 1} label`
   }
@@ -51,6 +53,7 @@ export const FindReplace = ({ open, onClose }: Props) => {
   const [regex, setRegex] = useState(false)
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [cursor, setCursor] = useState(0)
+  const [problem, setProblem] = useState<string | null>(null)
   const queryRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -74,21 +77,17 @@ export const FindReplace = ({ open, onClose }: Props) => {
   if (!open || !m) return null
 
   const jumpTo = (match: Match) => {
-    activeSlideId.value = match.loc.slideId
     if (viewMode.value !== 'editor') viewMode.value = 'editor'
-    activeBlockPath.value = match.loc.blockPath ?? null
+    selectSlide(match.loc.slideId, match.loc.blockPath)
   }
 
-  const replaceCurrent = async () => {
+  const replaceCurrent = () => {
     const cur = matches[cursor]
     if (!cur) return
     const slide = slidesMap.get(cur.loc.slideId)
     if (!slide) return
     const next = applyReplacement(slide, cur, query, replaceText, { regex, caseSensitive })
-    if (next !== slide) {
-      const parsed = Slide.parse(next)
-      await persistActiveSlide(parsed)
-    }
+    setProblem(next === slide ? null : applySlide(next))
   }
 
   const replaceAll = async () => {
@@ -99,9 +98,20 @@ export const FindReplace = ({ open, onClose }: Props) => {
     })
     if (updates.size === 0) return
     // Persist sequentially so each change goes through history + autosave.
-    for (const [, next] of updates) {
-      await persistActiveSlide(Slide.parse(next))
+    const refused: string[] = []
+    for (const [id, next] of updates) {
+      const parsed = Slide.safeParse(next)
+      if (!parsed.success) {
+        refused.push(`${id} (${parsed.error.issues[0]?.message ?? 'invalid'})`)
+        continue
+      }
+      try {
+        await persistActiveSlide(parsed.data)
+      } catch (err) {
+        refused.push(`${id} (${(err as Error).message})`)
+      }
     }
+    setProblem(refused.length > 0 ? `Left unchanged: ${refused.join(', ')}` : null)
   }
 
   // Group matches by slide for readable display.
@@ -203,7 +213,7 @@ export const FindReplace = ({ open, onClose }: Props) => {
               type="button"
               class="toolbar-btn"
               disabled={matches.length === 0}
-              onClick={() => void replaceCurrent()}
+              onClick={replaceCurrent}
               title="Replace current match"
             >
               Replace
@@ -219,6 +229,8 @@ export const FindReplace = ({ open, onClose }: Props) => {
             </button>
           </div>
         </div>
+
+        {problem && <p class="form-error find-replace-problem">{problem}</p>}
 
         <div class="find-replace-results">
           {grouped.length === 0 ? (

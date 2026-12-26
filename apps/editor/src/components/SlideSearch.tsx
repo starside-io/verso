@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { activeBlockPath, activeSlideId, manifest, slides, viewMode } from '../state'
+import { manifest, selectSlide, slides, viewMode } from '../state'
 
 interface SlideSearchProps {
   open: boolean
@@ -50,8 +50,7 @@ export const SlideSearch = ({ open, onClose }: SlideSearchProps) => {
   if (!open) return null
 
   const pick = (id: string) => {
-    activeSlideId.value = id
-    activeBlockPath.value = null
+    selectSlide(id)
     if (viewMode.value !== 'editor') viewMode.value = 'editor'
     onClose()
   }

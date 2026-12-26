@@ -1,5 +1,5 @@
 import type { BlockPath } from '@starside-io/verso-runtime'
-import type { BulletItem, ContentBlock, Slide } from '@starside-io/verso-schema'
+import type { BulletItem, ChartBlock, ContentBlock, Slide } from '@starside-io/verso-schema'
 import { flattenBlocks, getBlockAt, replaceBlockAt } from './blockTree'
 
 // Where in the deck a match was found. The Inspector consumes blockPath to
@@ -10,23 +10,28 @@ export interface MatchLocation {
   blockPath: BlockPath | null // null = slide-level field (title/header/notes/annotation)
   field: SearchableField
   // Position inside a list-like field. bullets: [item] or [item, child, ...].
-  // columns: [column]. cells: [row, column].
+  // columns: [column]. cells: [row, column]. Chart lists: [index].
   itemPath?: number[]
 }
 
 export type SearchableField =
-  | 'title'
-  | 'header'
+  | 'title' // slide, chart, embed
+  | 'header' // slide, card
   | 'notes'
   | 'annotation'
   | 'text' // heading, text, quote, callout, badge
   | 'attribution' // quote
   | 'caption' // image, table
   | 'alt' // image, svg
-  | 'source' // code, svg, html
+  | 'source' // code, svg, html, chart
+  | 'fallback_text' // embed
   | 'bullets' // bullets.items
   | 'columns' // table.columns labels
   | 'cells' // table.rows
+  | 'categories' // chart.categories
+  | 'series' // chart.series names
+  | 'points' // chart.points labels
+  | 'annotations' // chart.annotations texts
 
 export interface Match {
   loc: MatchLocation
@@ -110,8 +115,94 @@ const blockTextFields = (block: ContentBlock): TextField[] => {
           row.map((value, c) => ({ field: 'cells' as const, value, itemPath: [r, c] })),
         ),
       ]
+    case 'card':
+    case 'panel':
+      return scalar('header')
+    case 'embed':
+      return scalar('title', 'fallback_text')
+    case 'chart': {
+      const chart = block as ChartBlock
+      const list = (field: SearchableField, values: (string | undefined)[] = []): TextField[] =>
+        values.flatMap((value, i) => (value ? [{ field, value, itemPath: [i] }] : []))
+      return [
+        ...scalar('title'),
+        ...list('categories', chart.categories),
+        ...list(
+          'series',
+          chart.series?.map((s) => s.name),
+        ),
+        ...list(
+          'points',
+          chart.points?.map((p) => p.label),
+        ),
+        ...list(
+          'annotations',
+          chart.annotations?.map((a) => a.text),
+        ),
+        ...scalar('source'),
+      ]
+    }
     default:
       return []
+  }
+}
+
+const replaceAt = <T>(list: T[] | undefined, index: number, update: (item: T) => T): T[] =>
+  (list ?? []).map((item, i) => (i === index ? update(item) : item))
+
+/**
+ * Write one entry of a chart's text lists. Highlights and annotations refer to
+ * categories, series and points by name, so a rename carries over to them.
+ */
+const setChartText = (chart: ChartBlock, loc: MatchLocation, text: string): ChartBlock => {
+  const i = loc.itemPath?.[0] ?? -1
+  const renamed = (from: string | undefined, v: string | string[] | undefined) =>
+    Array.isArray(v) ? v.map((n) => (n === from ? text : n)) : v === from ? text : v
+  const renameCategory = (from: string | undefined): Partial<ChartBlock> => ({
+    ...(chart.highlight?.category !== undefined
+      ? {
+          highlight: { ...chart.highlight, category: renamed(from, chart.highlight.category) },
+        }
+      : {}),
+    ...(chart.annotations
+      ? {
+          annotations: chart.annotations.map((a) =>
+            a.category === from ? { ...a, category: text } : a,
+          ),
+        }
+      : {}),
+  })
+  switch (loc.field) {
+    case 'categories':
+      return {
+        ...chart,
+        categories: replaceAt(chart.categories, i, () => text),
+        ...renameCategory(chart.categories?.[i]),
+      }
+    case 'points':
+      return {
+        ...chart,
+        points: replaceAt(chart.points, i, (p) => ({ ...p, label: text })),
+        ...renameCategory(chart.points?.[i]?.label),
+      }
+    case 'series':
+      return {
+        ...chart,
+        series: replaceAt(chart.series, i, (s) => ({ ...s, name: text })),
+        ...(chart.highlight?.series !== undefined
+          ? {
+              highlight: {
+                ...chart.highlight,
+                series: renamed(chart.series?.[i]?.name, chart.highlight.series),
+              },
+            }
+          : {}),
+      }
+    default:
+      return {
+        ...chart,
+        annotations: replaceAt(chart.annotations, i, (a) => ({ ...a, text })),
+      }
   }
 }
 
@@ -120,6 +211,7 @@ const samePath = (a: number[] | undefined, b: number[] | undefined): boolean =>
 
 /** Write `text` into one text field of a block and return the new block. */
 const setBlockField = (block: ContentBlock, loc: MatchLocation, text: string): ContentBlock => {
+  if (block.type === 'chart' && loc.itemPath) return setChartText(block as ChartBlock, loc, text)
   const b = block as unknown as Record<string, any>
   const [i = -1, j = -1] = loc.itemPath ?? []
   if (loc.field === 'bullets') {
@@ -262,6 +354,9 @@ export const replaceAllInDeck = (
 ): Map<string, Slide> => {
   const re = buildRegex(query, opts)
   const out = new Map<string, Slide>()
+  // As a function, so "$" in the replacement (prices) is plain text, the same as
+  // for a single replacement.
+  const rewrite = () => replacement
   if (!re) return out
   for (const id of order) {
     const slide = slides.get(id)
@@ -273,7 +368,7 @@ export const replaceAllInDeck = (
       const v = next[field]
       if (typeof v !== 'string' || v.length === 0) continue
       re.lastIndex = 0
-      const replaced = v.replace(re, replacement)
+      const replaced = v.replace(re, rewrite)
       if (replaced !== v) {
         next = { ...next, [field]: replaced }
         mutated = true
@@ -299,7 +394,7 @@ export const replaceAllInDeck = (
       const cur = fieldValue(next, loc)
       if (typeof cur !== 'string') continue
       re.lastIndex = 0
-      const replaced = cur.replace(re, replacement)
+      const replaced = cur.replace(re, rewrite)
       if (replaced !== cur) {
         next = replaceField(loc, replaced, next)
         mutated = true
