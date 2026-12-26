@@ -2,10 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { type DeckIssue, mergeIssues, toReport } from './issues.js'
-import { loadProject } from './project.js'
-import { resolveValidateDeck, validateProject, validateRoot } from './validate.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { type DeckIssue, toReport } from './issues.js'
+import { validateRoot } from './validate.js'
 
 const created: string[] = []
 afterEach(() => {
@@ -82,13 +81,53 @@ describe('validateRoot', () => {
     expect(issue.message).toBe('deck.json: slide_order[0] expected string or object, got number')
   })
 
-  it('reports slide schema errors and still inspects the slide', async () => {
+  it('reports a slide that does not match the schema once', async () => {
+    const issues = await validateRoot(deck([{ id: 'a', title: 3 }]))
+    expect(issues.map((i) => [i.code, i.slideId, i.path])).toEqual([['slide-schema', 'a', 'title']])
+  })
+
+  it('includes the layout rules of the runtime', async () => {
     const issues = await validateRoot(
-      deck([{ id: 'a', layout: 'two-col', content: [{ type: 'image', src: 'nope.png' }] }]),
+      deck([
+        { id: 'few', layout: 'two-col' },
+        { id: 'none', layout: 'two-col', content: [] },
+        { id: 'nope', layout: 'nope', content: [{ type: 'wat' }] },
+        { id: 'slot', layout: 'two-col', content: [], slots: { left: [text], rihgt: [text] } },
+      ]),
     )
-    expect(find(issues, 'slide-schema').slideId).toBe('a')
-    expect(find(issues, 'asset-missing').path).toBe('content[0].src')
-    expect(issues.some((i) => i.code === 'slide-file-missing')).toBe(false)
+    expect(issues.map((i) => [i.code, i.slideId, i.path])).toEqual([
+      ['content-too-few-blocks', 'few', 'content'],
+      ['content-too-few-blocks', 'none', 'content'],
+      ['unknown-layout', 'nope', 'layout'],
+      ['unknown-block-type', 'nope', 'content[0]'],
+      ['unknown-slot', 'slot', 'slots.rihgt'],
+      ['slot-too-few-blocks', 'slot', 'slots.right'],
+    ])
+  })
+
+  it('checks blocks in slots like blocks in content', async () => {
+    const left = [
+      { type: 'panel', content: [{ type: 'image', src: 'gone.png' }] },
+      { type: 'bullets', items: ['x'.repeat(141), ...Array(6).fill('ok')] },
+      { type: 'heading' },
+      { type: 'card', content: [{ type: 'wat', path_include: ['typo'] }] },
+    ]
+    const issues = await validateRoot(
+      deck([
+        { id: 'a', layout: 'two-col', content: [], slots: { left, right: [text] } },
+        { id: 'b', layout: 'content', content: [], slots: { body: [] } },
+      ]),
+    )
+    expect(issues.filter((i) => i.slideId === 'a').map((i) => [i.code, i.path])).toEqual([
+      ['block-schema', 'slots.left[2].text'],
+      ['asset-missing', 'slots.left[0].content[0].src'],
+      ['bullets-too-many', 'slots.left[1].items'],
+      ['bullet-too-long', 'slots.left[1].items[0]'],
+      ['unknown-block-type', 'slots.left[3].content[0]'],
+      ['unknown-path', 'slots.left[3].content[0]'],
+    ])
+    // One problem, one issue: whichever of the two applies, never both.
+    expect(issues.filter((i) => i.slideId === 'b')).toHaveLength(1)
   })
 
   it('reports known blocks that only parse as custom blocks', async () => {
@@ -123,12 +162,13 @@ describe('validateRoot', () => {
     const issues = await validateRoot(
       deck([{ id: 'a' }, { id: 'b' }], { slide_order: ['a', 'ghost', 'a'] }),
     )
-    expect(find(issues, 'slide-file-missing')).toMatchObject({
+    expect(find(issues, 'missing-slide')).toMatchObject({
       severity: 'error',
       slideId: 'ghost',
     })
-    expect(find(issues, 'slide-not-in-order')).toMatchObject({ severity: 'warning', slideId: 'b' })
+    expect(find(issues, 'orphan-slide')).toMatchObject({ severity: 'warning', slideId: 'b' })
     expect(find(issues, 'slide-order-duplicate').path).toBe('slide_order[2]')
+    expect(issues).toHaveLength(3)
   })
 
   it('checks local assets, including nested ones, and ignores remote ones', async () => {
@@ -162,11 +202,17 @@ describe('validateRoot', () => {
   it('warns about unknown path ids on slides and blocks', async () => {
     const issues = await validateRoot(
       deck(
-        [{ id: 'a', path_include: ['pm', 'typo'], content: [{ ...text, path_exclude: ['nah'] }] }],
+        [
+          {
+            id: 'a',
+            path_include: ['pm', 'full', 'typo'],
+            content: [{ ...text, path_exclude: ['nah'] }],
+          },
+        ],
         { paths: { pm: { label: 'PM' } } },
       ),
     )
-    expect(issues.map((i) => i.path)).toEqual(['path_include[1]', 'content[0].path_exclude[0]'])
+    expect(issues.map((i) => i.path)).toEqual(['path_include', 'content[0]'])
     expect(toReport(issues).ok).toBe(true)
     expect(toReport(issues, true).ok).toBe(false)
   })
@@ -248,40 +294,5 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
     const issues = await validateRoot(root)
     expect(issues.map((i) => i.code)).toEqual(['config-load-failed'])
     expect(issues[0]!.message).toContain('boom')
-  })
-})
-
-describe('validateDeck feature detection', () => {
-  it('falls back to unknown layout and block checks', async () => {
-    const root = deck([{ id: 'a', layout: 'nope', content: [{ type: 'wat' }] }])
-    const issues = validateProject(await loadProject(root), resolveValidateDeck({}))
-    expect(issues.map((i) => [i.code, i.path])).toEqual([
-      ['unknown-layout', 'layout'],
-      ['unknown-block-type', 'content[0].type'],
-    ])
-  })
-
-  it('uses the runtime export when present', async () => {
-    const issue: DeckIssue = { severity: 'warning', code: 'slot', slideId: 'a', message: 'm' }
-    const validateDeck = vi.fn(() => [issue])
-    const loaded = await loadProject(deck([{ id: 'a' }]))
-    expect(validateProject(loaded, resolveValidateDeck({ validateDeck }))).toEqual([issue])
-    expect(validateDeck).toHaveBeenCalledWith({
-      manifest: loaded.manifest,
-      slides: loaded.slides,
-      registry: loaded.registry,
-    })
-  })
-
-  it('drops issues the CLI already reported, by code, slide and path', () => {
-    const base: DeckIssue = {
-      severity: 'error',
-      code: 'x',
-      slideId: 'a',
-      path: 'layout',
-      message: 'ours',
-    }
-    const other = { ...base, path: 'content' }
-    expect(mergeIssues([base], [{ ...base, message: 'theirs' }, other])).toEqual([base, other])
   })
 })

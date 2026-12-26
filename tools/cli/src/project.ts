@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createProjectRegistry, loadUserConfig } from '@starside-io/verso-build'
 import type { ResolvedRegistry, VersoConfig } from '@starside-io/verso-runtime'
-import { Manifest, Slide, Theme, z } from '@starside-io/verso-schema'
+import { Manifest, Slide, Theme, type z } from '@starside-io/verso-schema'
 import { type DeckIssue, describeZodError } from './issues.js'
 import { findJsonError } from './json-position.js'
 
@@ -12,11 +12,6 @@ export interface LoadedProject {
   manifest?: Manifest
   /** Slides that match the schema, keyed by slide id. */
   slides: Map<string, Slide>
-  /**
-   * `slides` plus those that only fail a layout rule (say, too few blocks). They
-   * can't be rendered, but their content is still worth checking.
-   */
-  inspectable: Map<string, Slide>
   /** Every slide id found on disk, including slides that failed to load. */
   knownIds: Set<string>
   /** Project-local themes from `themes/*.json`. */
@@ -35,9 +30,6 @@ const listJson = (dir: string): string[] =>
         .filter((f) => f.endsWith('.json'))
         .sort()
     : []
-
-/** The slide schema minus its layout refinements, when it has any. */
-const plainSlideSchema = Slide instanceof z.ZodEffects ? Slide.innerType() : Slide
 
 /**
  * Load a Verso project without throwing on bad input: everything that is wrong
@@ -92,7 +84,6 @@ export const loadProject = async (projectRoot: string): Promise<LoadedProject> =
   }
 
   const slides = new Map<string, Slide>()
-  const inspectable = new Map<string, Slide>()
   const fileById = new Map<string, string>()
   for (const name of listJson(join(root, 'slides'))) {
     const file = `slides/${name}`
@@ -127,14 +118,8 @@ export const loadProject = async (projectRoot: string): Promise<LoadedProject> =
       })
     }
     const parsed = Slide.safeParse(raw.data)
-    if (parsed.success) {
-      slides.set(id, parsed.data)
-      inspectable.set(id, parsed.data)
-    } else {
-      addSchemaIssues(file, 'slide-schema', parsed.error, id)
-      const plain = plainSlideSchema.safeParse(raw.data)
-      if (plain.success) inspectable.set(id, plain.data as Slide)
-    }
+    if (parsed.success) slides.set(id, parsed.data)
+    else addSchemaIssues(file, 'slide-schema', parsed.error, id)
   }
 
   const themes: Theme[] = []
@@ -166,7 +151,6 @@ export const loadProject = async (projectRoot: string): Promise<LoadedProject> =
     root,
     ...(manifest ? { manifest } : {}),
     slides,
-    inspectable,
     knownIds: new Set(fileById.keys()),
     themes,
     userConfig,

@@ -1,14 +1,7 @@
+import type { DeckIssue } from '@starside-io/verso-runtime'
 import { type z, z as zod } from '@starside-io/verso-schema'
 
-/** Shared contract with `validateDeck` in `@starside-io/verso-runtime`. */
-export interface DeckIssue {
-  severity: 'error' | 'warning'
-  code: string
-  slideId?: string
-  path?: string
-  message: string
-  hint?: string
-}
+export type { DeckIssue }
 
 export interface ValidationReport {
   ok: boolean
@@ -21,18 +14,6 @@ export const toReport = (issues: DeckIssue[], strict = false): ValidationReport 
   const errors = issues.filter((i) => i.severity === 'error').length
   const warnings = issues.length - errors
   return { ok: errors === 0 && (!strict || warnings === 0), errors, warnings, issues }
-}
-
-const issueKey = (i: DeckIssue): string => [i.code, i.slideId ?? '', i.path ?? ''].join('\0')
-
-/**
- * Append `extra` to `base`, dropping entries `base` already reports (same code,
- * slide and path). Entries within one source are never dropped: two different
- * problems can legitimately sit at the same path.
- */
-export const mergeIssues = (base: DeckIssue[], extra: DeckIssue[]): DeckIssue[] => {
-  const seen = new Set(base.map(issueKey))
-  return [...base, ...extra.filter((i) => !seen.has(issueKey(i)))]
 }
 
 /** `['content', 0, 'items', 2]` becomes `content[0].items[2]`. */

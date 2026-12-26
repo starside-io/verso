@@ -1,7 +1,11 @@
 import { existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
-import * as runtime from '@starside-io/verso-runtime'
-import type { ResolvedRegistry } from '@starside-io/verso-runtime'
+import {
+  type ResolvedRegistry,
+  parseBlockPath,
+  splitBlockPath,
+  validateDeck,
+} from '@starside-io/verso-runtime'
 import * as schema from '@starside-io/verso-schema'
 import {
   type ContentBlock,
@@ -10,7 +14,7 @@ import {
   slideIdsOf,
   z,
 } from '@starside-io/verso-schema'
-import { type DeckIssue, describeZodError, mergeIssues } from './issues.js'
+import { type DeckIssue, describeZodError } from './issues.js'
 import { type LoadedProject, loadProject } from './project.js'
 
 const MAX_TITLE_CHARS = 90
@@ -32,21 +36,26 @@ const LAYOUTS_WITHOUT_BLOCKS = new Set([
 
 type AnyBlock = ContentBlock & Record<string, unknown>
 
-/** Visit every block, descending into anything that nests blocks in `content`. */
-const walkBlocks = (
-  blocks: readonly ContentBlock[],
-  visit: (block: AnyBlock, path: string) => void,
-  prefix = 'content',
-): void => {
+type Visit = (block: AnyBlock, path: string) => void
+
+const walkList = (blocks: readonly ContentBlock[], visit: Visit, prefix: string): void => {
   blocks.forEach((b, i) => {
     const block = b as AnyBlock
     if (typeof block !== 'object' || block === null) return
     const path = `${prefix}[${i}]`
     visit(block, path)
     if (Array.isArray(block.content)) {
-      walkBlocks(block.content as ContentBlock[], visit, `${path}.content`)
+      walkList(block.content as ContentBlock[], visit, `${path}.content`)
     }
   })
+}
+
+/** Visit every block of `content` and of each slot, including nested ones. */
+const walkBlocks = (slide: Slide, visit: Visit): void => {
+  walkList(slide.content, visit, 'content')
+  for (const [name, blocks] of Object.entries(slide.slots ?? {})) {
+    walkList(blocks, visit, `slots.${name}`)
+  }
 }
 
 /**
@@ -71,8 +80,8 @@ const blockSchemas: Map<string, z.ZodObject<z.ZodRawShape>> = new Map(
 const checkBlockSchemas = (project: LoadedProject): DeckIssue[] => {
   const overridden = new Set((project.userConfig.components ?? []).map((c) => c.name))
   const issues: DeckIssue[] = []
-  for (const slide of project.inspectable.values()) {
-    walkBlocks(slide.content, (block, path) => {
+  for (const slide of project.slides.values()) {
+    walkBlocks(slide, (block, path) => {
       const def = overridden.has(block.type) ? undefined : blockSchemas.get(block.type)
       if (!def) return
       // Children are visited on their own; blank them so errors aren't repeated.
@@ -94,44 +103,24 @@ const checkBlockSchemas = (project: LoadedProject): DeckIssue[] => {
   return issues
 }
 
-const checkOrder = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
-  const issues: DeckIssue[] = []
+const checkOrderDuplicates = (manifest: Manifest): DeckIssue[] => {
   const seen = new Set<string>()
-  manifest.slide_order.forEach((entry, i) => {
-    if (typeof entry !== 'string') return
-    if (seen.has(entry)) {
-      issues.push({
+  return manifest.slide_order.flatMap((entry, i): DeckIssue[] => {
+    if (typeof entry !== 'string') return []
+    if (!seen.has(entry)) {
+      seen.add(entry)
+      return []
+    }
+    return [
+      {
         severity: 'warning',
         code: 'slide-order-duplicate',
         slideId: entry,
         path: `slide_order[${i}]`,
         message: `Slide "${entry}" is listed more than once in slide_order.`,
-      })
-      return
-    }
-    seen.add(entry)
-    if (!project.knownIds.has(entry)) {
-      issues.push({
-        severity: 'error',
-        code: 'slide-file-missing',
-        slideId: entry,
-        path: `slide_order[${i}]`,
-        message: `slide_order lists "${entry}" but there is no slide with that id.`,
-        hint: `Create slides/${entry}.json or remove the entry from deck.json.`,
-      })
-    }
+      },
+    ]
   })
-  for (const id of project.knownIds) {
-    if (seen.has(id)) continue
-    issues.push({
-      severity: 'warning',
-      code: 'slide-not-in-order',
-      slideId: id,
-      message: `Slide "${id}" is not listed in slide_order, so it never appears.`,
-      hint: 'Add it to slide_order in deck.json or delete the file.',
-    })
-  }
-  return issues
 }
 
 const checkTheme = (manifest: Manifest, registry: ResolvedRegistry): DeckIssue[] => {
@@ -145,34 +134,6 @@ const checkTheme = (manifest: Manifest, registry: ResolvedRegistry): DeckIssue[]
       hint: `Available: ${[...registry.themes.keys()].join(', ')}.`,
     },
   ]
-}
-
-const checkPathIds = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
-  // "full" always exists: it is the implicit path of a deck that declares none.
-  const known = new Set([...Object.keys(manifest.paths), 'full'])
-  const issues: DeckIssue[] = []
-  for (const slide of project.inspectable.values()) {
-    const check = (owner: Pick<Slide, 'path_include' | 'path_exclude'>, prefix: string) => {
-      for (const key of ['path_include', 'path_exclude'] as const) {
-        const ids = owner[key]
-        if (!Array.isArray(ids)) continue
-        ids.forEach((id, i) => {
-          if (known.has(id)) return
-          issues.push({
-            severity: 'warning',
-            code: 'path-unknown',
-            slideId: slide.id,
-            path: `${prefix}${key}[${i}]`,
-            message: `${key} refers to path "${id}", which deck.json does not define.`,
-            hint: `Defined paths: ${[...known].join(', ')}.`,
-          })
-        })
-      }
-    }
-    check(slide, '')
-    walkBlocks(slide.content, (block, path) => check(block, `${path}.`))
-  }
-  return issues
 }
 
 const isRemote = (src: string): boolean => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(src)
@@ -191,8 +152,8 @@ const checkAssets = (project: LoadedProject): DeckIssue[] => {
     if (!files.every((f) => f.startsWith(project.root + sep))) return 'outside'
     return files.some((f) => existsSync(f) && statSync(f).isFile()) ? 'ok' : 'missing'
   }
-  for (const slide of project.inspectable.values()) {
-    walkBlocks(slide.content, (block, path) => {
+  for (const slide of project.slides.values()) {
+    walkBlocks(slide, (block, path) => {
       for (const key of ['src', 'fallback_src']) {
         const src = block[key]
         // `{{var}}` is only known at render time.
@@ -219,11 +180,12 @@ const checkAssets = (project: LoadedProject): DeckIssue[] => {
 
 const checkText = (project: LoadedProject): DeckIssue[] => {
   const issues: DeckIssue[] = []
-  for (const slide of project.inspectable.values()) {
+  for (const slide of project.slides.values()) {
     const warn = (issue: Omit<DeckIssue, 'severity' | 'slideId'>) =>
       issues.push({ severity: 'warning', slideId: slide.id, ...issue })
 
-    if (slide.content.length === 0) {
+    const blockCount = [slide.content, ...Object.values(slide.slots ?? {})].flat().length
+    if (blockCount === 0) {
       const titleCarries = LAYOUTS_WITHOUT_BLOCKS.has(slide.layout)
       const hasText = !!(slide.title || slide.header) || slide.layout === 'agenda'
       if (!titleCarries || !hasText) {
@@ -243,7 +205,7 @@ const checkText = (project: LoadedProject): DeckIssue[] => {
         hint: 'State the takeaway in one short sentence and move detail to the body.',
       })
     }
-    walkBlocks(slide.content, (block, path) => {
+    walkBlocks(slide, (block, path) => {
       if (block.type !== 'bullets' || !Array.isArray(block.items)) return
       const items = block.items as unknown[]
       if (items.length > MAX_BULLETS) {
@@ -271,7 +233,7 @@ const checkText = (project: LoadedProject): DeckIssue[] => {
 const checkLayoutVariety = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
   const issues: DeckIssue[] = []
   const deck = [...new Set(slideIdsOf(manifest.slide_order))].flatMap(
-    (id) => project.inspectable.get(id) ?? [],
+    (id) => project.slides.get(id) ?? [],
   )
 
   if (deck.length >= LAYOUT_SHARE_MIN_SLIDES) {
@@ -319,75 +281,53 @@ const checkLayoutVariety = (project: LoadedProject, manifest: Manifest): DeckIss
   return issues
 }
 
-type ValidateDeck = (input: {
-  manifest: Manifest
-  slides: Map<string, Slide>
-  registry: ResolvedRegistry
-}) => DeckIssue[]
+/** Runtime checks that hold even when the project's own layouts are unknown. */
+const REGISTRY_FREE_CODES = new Set(['missing-slide', 'orphan-slide', 'unknown-path'])
 
-/** Minimal stand-in for the runtime's `validateDeck`: unknown layouts and blocks. */
-const checkUnknownTypes: ValidateDeck = ({ slides, registry }) => {
-  const issues: DeckIssue[] = []
-  for (const slide of slides.values()) {
-    if (!registry.layouts.has(slide.layout)) {
-      issues.push({
-        severity: 'error',
-        code: 'unknown-layout',
-        slideId: slide.id,
-        path: 'layout',
-        message: `Layout "${slide.layout}" does not exist.`,
-        hint: `Available: ${[...registry.layouts.keys()].join(', ')}.`,
-      })
-    }
-    walkBlocks(slide.content, (block, path) => {
-      if (registry.components.has(block.type)) return
-      issues.push({
-        severity: 'error',
-        code: 'unknown-block-type',
-        slideId: slide.id,
-        path: `${path}.type`,
-        message: `Block type "${block.type}" does not exist, so nothing would be shown.`,
-        hint: `Available: ${[...registry.components.keys()].join(', ')}.`,
-      })
-    })
-  }
-  return issues
+const BLOCK_ADDRESS = /^(?:.+:)?\d+(?:\.\d+)*$/
+
+/** Runtime block addresses (`left:0.1`) as the JSON paths this CLI reports. */
+const toJsonPath = (path: string): string => {
+  if (!BLOCK_ADDRESS.test(path)) return path
+  const { slot, indices } = splitBlockPath(parseBlockPath(path))
+  const root = slot === undefined ? 'content' : `slots.${slot}`
+  return `${root}${indices.map((n) => `[${n}]`).join('.content')}`
 }
 
-/**
- * Layout-aware checks live in the runtime. Look the function up on the module
- * namespace so this CLI also works with runtimes that don't export it yet.
- */
-export const resolveValidateDeck = (
-  runtimeModule: Record<string, unknown> = runtime,
-): ValidateDeck =>
-  typeof runtimeModule.validateDeck === 'function'
-    ? (runtimeModule.validateDeck as ValidateDeck)
-    : checkUnknownTypes
+/** The runtime's checks: layouts, slots, block types, slide_order and path ids. */
+const checkWithRuntime = (project: LoadedProject, manifest: Manifest): DeckIssue[] =>
+  validateDeck({ manifest, slides: project.slides, registry: project.registry })
+    .filter(
+      (i) =>
+        // The file exists but did not load, which is already reported.
+        !(i.code === 'missing-slide' && i.slideId && project.knownIds.has(i.slideId)) &&
+        (project.configLoaded || REGISTRY_FREE_CODES.has(i.code)),
+    )
+    .map((i) => (i.path ? { ...i, path: toJsonPath(i.path) } : i))
 
 /** Every issue in an already loaded project. */
-export const validateProject = (
-  project: LoadedProject,
-  validateDeck: ValidateDeck = resolveValidateDeck(),
-): DeckIssue[] => {
+export const validateProject = (project: LoadedProject): DeckIssue[] => {
   const { manifest, registry } = project
-  const own = [
+  const fromRuntime = manifest ? checkWithRuntime(project, manifest) : []
+  // "Needs at least 2 blocks" already says that an empty slide is empty.
+  const tooFew = new Set(
+    fromRuntime.filter((i) => i.code.endsWith('-too-few-blocks')).map((i) => i.slideId),
+  )
+  return [
     ...project.issues,
     ...checkBlockSchemas(project),
     ...checkAssets(project),
-    ...checkText(project),
+    ...checkText(project).filter((i) => i.code !== 'slide-empty' || !tooFew.has(i.slideId)),
     ...(manifest
       ? [
-          ...checkOrder(project, manifest),
+          ...checkOrderDuplicates(manifest),
           // A config that failed to load may have been the one defining the theme.
           ...(project.configLoaded ? checkTheme(manifest, registry) : []),
-          ...checkPathIds(project, manifest),
           ...checkLayoutVariety(project, manifest),
         ]
       : []),
+    ...fromRuntime,
   ]
-  if (!manifest || !project.configLoaded) return own
-  return mergeIssues(own, validateDeck({ manifest, slides: project.slides, registry }))
 }
 
 export const validateRoot = async (root: string): Promise<DeckIssue[]> =>

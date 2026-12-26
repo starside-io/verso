@@ -51,7 +51,7 @@ Exit code: `0` when the deck passes, `1` when it has errors (or warnings, with `
 | `severity` | `error` or `warning`. |
 | `code` | Stable identifier, listed below. Match on this rather than on `message`. |
 | `slideId` | The slide concerned. Absent for deck-level issues. |
-| `path` | Where in the file, as a JSON path (`content[0].items[2]`). For unreadable files, the file name. |
+| `path` | Where in the file, as a JSON path (`content[0].items[2]`, `slots.left[0].text`). For unreadable files, the file name. |
 | `message`, `hint` | What is wrong, and how to fix it (optional). |
 
 A missing project is reported the same way (`manifest-missing`), so the output always has this shape.
@@ -66,22 +66,24 @@ A missing project is reported the same way (`manifest-missing`), so the output a
 | `block-schema` | A built-in block has a missing or mistyped field, for example `bullets` without `items`. |
 | `slide-id-mismatch` | The slide's `id` differs from its filename. |
 | `slide-id-duplicate` | Two files share one slide id. |
-| `slide-file-missing` | `slide_order` lists a slide that does not exist. |
+| `missing-slide` | `slide_order` lists a slide that does not exist. |
 | `theme-not-found` | `theme` names neither a built-in nor a project theme. |
 | `asset-missing` | A local `src` or `fallback_src` points to a file that does not exist. |
 | `asset-outside-project` | A local `src` or `fallback_src` leaves the project folder. |
 | `config-load-failed` | `verso.config.*` threw while loading. |
 | `unknown-layout`, `unknown-block-type` | Not built in, and not registered in `verso.config.*`. |
-
-Layout-aware checks from `@starside-io/verso-runtime` are included when the installed version provides them, and may add further codes.
+| `unknown-slot` | The layout has no slot with that name. |
+| `slot-too-few-blocks`, `slot-too-many-blocks`, `slot-wrong-block-type` | A slot does not hold what the layout needs. |
+| `content-too-few-blocks`, `content-uneven-blocks`, `content-missing-image`, `content-missing-headings` | A flat `content` array does not fit the layout. |
 
 ## Warnings
 
 | Code | Cause |
 |------|-------|
-| `slide-not-in-order` | A slide file is not in `slide_order`, so it never appears. |
+| `orphan-slide` | A slide file is not in `slide_order`, so it never appears. |
 | `slide-order-duplicate` | A slide is listed more than once. |
-| `path-unknown` | `path_include` or `path_exclude` names an undefined path. |
+| `unknown-path` | `path_include` or `path_exclude` names an undefined path. |
+| `content-not-rendered` | Blocks are in the file but the layout does not show them. |
 | `slide-empty` | No content blocks, on a layout that needs them. |
 | `title-too-long` | Title over 90 characters. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. |

@@ -255,9 +255,8 @@ export const validateSlide = (slide: Slide, registry: ResolvedRegistry): DeckIss
 }
 
 const checkPathIds = (slide: Slide, manifest: Manifest): DeckIssue[] => {
-  const declared = Object.keys(manifest.paths)
-  // A manifest without paths renders as the implicit "full" path.
-  const known = declared.length > 0 ? declared : ['full']
+  // "full" can always be opened and exported, declared or not.
+  const known = [...new Set([...Object.keys(manifest.paths), 'full'])]
   const issues: DeckIssue[] = []
   const check = (
     owner: Pick<Slide, 'path_include' | 'path_exclude'>,
