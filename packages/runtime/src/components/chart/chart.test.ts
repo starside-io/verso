@@ -5,7 +5,7 @@ import type { RenderContext } from '../../types.js'
 import { foldSlices } from './donut.js'
 import { makeFormat, parseUnit } from './format.js'
 import { fitStart } from './frame.js'
-import { Chart } from './index.js'
+import { CHART_DRAWINGS, Chart } from './index.js'
 import { type Box, declutter, overlaps, spread } from './labels.js'
 import { makePalette } from './paint.js'
 import { band, linear, niceStep, niceTicks } from './scale.js'
@@ -219,17 +219,48 @@ const CASES: Record<ChartKind, object> = {
 }
 
 describe('Chart component', () => {
+  it('draws reference lines, inside the scale even when no mark gets there', () => {
+    for (const kind of ['bar', 'column', 'stacked-bar', 'stacked-column', 'line', 'area']) {
+      const out = render({
+        type: 'chart',
+        kind,
+        categories: ['A', 'B'],
+        series: [{ values: [3, 5] }],
+        reference_lines: [{ value: 9, label: 'Break-even' }],
+      })
+      for (const svg of svgs(out)) {
+        expect(svg).toContain('stroke-dasharray')
+        expect(svg).toContain('>Break-even 9<')
+        assertWellFormed(svg)
+      }
+    }
+  })
+
+  it('keeps the direction of waterfall steps outside the highlight', () => {
+    const out = render({
+      type: 'chart',
+      kind: 'waterfall',
+      categories: ['Start', 'Up', 'Down', 'End'],
+      series: [{ values: ['total', 5, -2, 'total'] }],
+      highlight: { category: 'End' },
+    })
+    expect(svgs(out)[0]).toMatch(/color-mix\([^)]*--color-secondary\) 42%/)
+    expect(svgs(out)[0]).toMatch(/color-mix\([^)]*--color-accent\) 42%/)
+  })
+
+  it('names the value axis above the plot', () => {
+    const out = render({ ...CASES.line, kind: 'line', y_axis: { label: 'Orders' } })
+    for (const svg of svgs(out)) expect(svg).toContain('>Orders<')
+  })
+
   it.each(Object.entries(CASES))('renders %s as well-formed, escaped svg', (kind, block) => {
     const out = render({ ...block, kind })
     expect(out).not.toContain('<script>')
     expect(out).not.toMatch(/NaN|Infinity|undefined/)
     const all = svgs(out)
-    expect(all).toHaveLength(3)
-    for (const svg of all) {
-      assertWellFormed(svg)
-      expect(svg).toMatch(/role="img"/)
-      expect(svg).toMatch(/<title>.+<\/title><desc>.+<\/desc>/)
-    }
+    expect(all).toHaveLength(CHART_DRAWINGS.length)
+    for (const svg of all) assertWellFormed(svg)
+    expect(out).toMatch(/role="img" aria-label="[^"]+\. [^"]+"/)
   })
 
   it('uses theme variables only, never literal colors', () => {
@@ -257,8 +288,8 @@ describe('Chart component', () => {
 
   it('hides the value axis when marks are labelled and shows it when they are not', () => {
     const base = { type: 'chart', kind: 'column', categories: ['A'], series: [{ values: [7] }] }
-    expect(svgs(render(base))[1]).not.toContain('>8<')
-    expect(svgs(render({ ...base, value_labels: false }))[1]).toContain('>8<')
+    expect(svgs(render(base)).at(-1)).not.toContain('>6<')
+    expect(svgs(render({ ...base, value_labels: false })).at(-1)).toContain('>6<')
   })
 
   it('sorts categories together with their values', () => {
@@ -275,6 +306,7 @@ describe('Chart component', () => {
   it('honours an explicit aspect ratio', () => {
     const out = render({ ...CASES.column, kind: 'column', aspect: '4:3' })
     expect(out).toContain('viewBox="0 0 1000 750"')
+    expect(svgs(out)).toHaveLength(5)
   })
 
   it.each([
@@ -286,7 +318,7 @@ describe('Chart component', () => {
     ['one point', { kind: 'scatter', points: [{ x: 0, y: 0 }] }],
   ])('draws the degenerate case: %s', (_, block) => {
     const out = render({ type: 'chart', ...block })
-    expect(svgs(out)).toHaveLength(3)
+    expect(svgs(out)).toHaveLength(CHART_DRAWINGS.length)
     expect(out).not.toMatch(/NaN|Infinity/)
   })
 

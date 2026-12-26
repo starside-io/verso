@@ -92,6 +92,10 @@ export const drawDonut = (m: ChartModel): Drawing => {
     avail / 2 - (direct ? 26 : 4),
     direct ? width / 2 - textRoom : (width - (side ? side.width + 48 : 0)) / 2,
   )
+  // Names around the ring leave no ring in a narrow column: list them on top.
+  if (direct && r < Math.min(width, height) * 0.27) {
+    return drawDonut({ ...m, block: { ...m.block, legend: 'top' } })
+  }
   const inner = r * 0.62
   const cx = side ? (width - side.width - 48 - 2 * r) / 2 + r : width / 2
   const cy = top.height + avail / 2
@@ -126,7 +130,7 @@ export const drawDonut = (m: ChartModel): Drawing => {
       size: heroSize,
       weight: 700,
       anchor: 'middle',
-      fill: lit.length ? 'var(--color-primary)' : undefined,
+      fill: lit.length ? 'var(--color-primary-text)' : undefined,
     })
     body += lines(
       cx,

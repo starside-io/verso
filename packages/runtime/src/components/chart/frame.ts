@@ -1,4 +1,5 @@
-import { type Format, makeFormat } from './format.js'
+import type { ChartUnit } from '@starside-io/verso-schema'
+import { type Format, makeFormat, parseUnit } from './format.js'
 import { spread } from './labels.js'
 import type { ChartModel } from './model.js'
 import type { Paint } from './paint.js'
@@ -6,7 +7,12 @@ import { niceTicks } from './scale.js'
 import { FONT, LINE, label, line, lines, rect, widest } from './svg.js'
 import { textWidth, truncate, wrap } from './text.js'
 
+// Under the dashes, so they also show on top of a dark mark.
+export const PAPER = 'var(--chart-paper, var(--color-background))'
+const REFERENCE = 'var(--color-accent)'
 const SWATCH = 14
+// Between the baseline and the category names, clear of the lowest tick label.
+const GAP_ABOVE = 22
 
 export interface LegendItem {
   name: string
@@ -89,14 +95,14 @@ export const categoryAxis = (m: ChartModel, step: number, maxWidth: number) => {
     rows = categories.map((c) => wrap(c, Math.max(slot, 24), size, 3, bold(c) ? 600 : 400))
   }
   const count = Math.max(1, ...rows.map((r) => r.length))
-  const height = 14 + count * size * LINE
+  const height = GAP_ABOVE + count * size * LINE
   const draw = (center: (i: number) => number, y: number): string =>
     categories
       .map((c, i) => {
         // Count from the end so the latest period always keeps its label.
         if ((categories.length - 1 - i) % every !== 0) return ''
         const own = rows[i] as string[]
-        const mid = y + 14 + (own.length * size * LINE) / 2 - 2
+        const mid = y + GAP_ABOVE + (own.length * size * LINE) / 2 - 2
         const half = widest(own, size) / 2
         const x = Math.max(half, Math.min(maxWidth - half, center(i)))
         return lines(x, mid, own, {
@@ -108,6 +114,62 @@ export const categoryAxis = (m: ChartModel, step: number, maxWidth: number) => {
       })
       .join('')
   return { height, draw }
+}
+
+/** Ticks are rounder than the data: as few decimals as tell them apart. */
+export const tickFormat = (unit: ChartUnit | undefined, ticks: readonly number[]): Format => {
+  const { prefix, suffix } = parseUnit(unit)
+  return makeFormat({ prefix, suffix }, ticks)
+}
+
+/** Reference values take part in the scale, so their lines are always in view. */
+export const withReferences = (m: ChartModel, values: readonly number[]): number[] => [
+  ...values,
+  ...(m.block.reference_lines ?? []).map((r) => r.value),
+]
+
+/**
+ * Dashed lines across the plot. The label sits at the end where the marks leave
+ * more room, `crowded` being the share of the scale the outer marks reach.
+ */
+export const referenceLines = (
+  m: ChartModel,
+  at: (v: number) => number,
+  span: [number, number],
+  crowded: { start: number; end: number },
+): string =>
+  (m.block.reference_lines ?? [])
+    .map(({ value, label: name }) => {
+      const y = at(value)
+      const text = `${name ? `${name} ` : ''}${m.format(value)}`
+      const clear = (level: number) => Math.abs(level - value)
+      const left = clear(crowded.start) >= clear(crowded.end)
+      return (
+        line(span[0], y, span[1], y, { stroke: PAPER, width: 6, opacity: 0.85 }) +
+        line(span[0], y, span[1], y, { stroke: REFERENCE, width: 2.5, dash: '9 7' }) +
+        label(left ? span[0] + 4 : span[1] - 4, y - 16, text, {
+          size: FONT.note,
+          weight: 600,
+          anchor: left ? 'start' : 'end',
+          fill: 'var(--color-accent-text)',
+          halo: true,
+        })
+      )
+    })
+    .join('')
+
+/** Widest a callout may run: over neighbours that stay below its own mark. */
+export const noteRoom = (m: ChartModel, i: number, peaks: readonly number[], step: number) => {
+  const own = peaks[i] as number
+  const free = (k: number) =>
+    k >= 0 &&
+    k < peaks.length &&
+    (peaks[k] as number) < own &&
+    !m.noteFor(m.categories[k] as string)
+  // At either end the text slides inwards, over the one neighbour there is.
+  const sides = Number(free(i - 1)) + Number(free(i + 1))
+  const both = i === 0 || i === peaks.length - 1 ? sides === 1 : sides === 2
+  return Math.max(both ? step * (sides === 2 ? 2.6 : 1.9) : step - 8, 110)
 }
 
 export interface ValueAxis {
@@ -137,14 +199,18 @@ export const valueAxis = (
   hi = axis?.max ?? hi
   if (lo === hi) hi = lo + 1
   if (!opts.show) return { domain: [lo, hi], ticks: [], width: 0, format: m.format }
-  const ticks = niceTicks(lo, hi, m.height < 460 ? 3 : 4)
+  const ticks = niceTicks(lo, hi, m.height < 380 ? 3 : 5)
+  // Reach for the outer round number only when it is close. Data that peaks at
+  // 104 does not deserve an axis up to 150.
+  const step = (ticks[1] as number) - (ticks[0] as number)
+  const reach = (value: number, tick: number) =>
+    Math.abs(tick - value) <= step * 0.35 ? tick : value
   const domain: [number, number] = [
-    axis?.min ?? (ticks[0] as number),
-    axis?.max ?? (ticks.at(-1) as number),
+    axis?.min ?? reach(lo, ticks[0] as number),
+    axis?.max ?? reach(hi, ticks.at(-1) as number),
   ]
   const visible = ticks.filter((t) => t >= domain[0] - 1e-9 && t <= domain[1] + 1e-9)
-  // Ticks are rounder than the data, so they get their own precision.
-  const format = makeFormat(m.block.y_axis?.unit ?? m.block.unit, visible)
+  const format = tickFormat(m.block.y_axis?.unit ?? m.block.unit, visible)
   return {
     domain,
     format,
@@ -174,7 +240,7 @@ export const drawValueAxis = (
         label(axis.width - 12, y(t), axis.format(t), {
           size: FONT.axis,
           anchor: 'end',
-          opacity: 0.65,
+          opacity: 0.75,
         })
       )
     })
@@ -212,7 +278,7 @@ export const note = (text: string, maxWidth: number) => {
         size: FONT.note,
         weight: 600,
         anchor: 'middle',
-        fill: 'var(--color-primary)',
+        fill: 'var(--color-primary-text)',
       })
     },
   }

@@ -4,9 +4,12 @@ import {
   fitStart,
   legendItems,
   note,
+  noteRoom,
+  referenceLines,
   sideLegend,
   topLegend,
   valueAxis,
+  withReferences,
 } from './frame.js'
 import { type Box, declutter } from './labels.js'
 import { type ChartModel, type Drawing, totalAt } from './model.js'
@@ -40,7 +43,7 @@ export const drawColumn = (m: ChartModel): Drawing => {
   const fit = fitLabels(texts, slot)
   const labelled = m.showLabels
   const showAxis = m.block.y_axis?.show ?? (!labelled || !fit.all)
-  const axis = valueAxis(m, values, { show: showAxis, zero: true })
+  const axis = valueAxis(m, withReferences(m, values), { show: showAxis, zero: true })
 
   const cap = (90 + width * 0.07) * (series.length > 1 ? 1.5 : 1)
   const x = band(categories.length, axis.width, right, series.length > 1 ? 0.8 : 0.64, cap)
@@ -49,11 +52,12 @@ export const drawColumn = (m: ChartModel): Drawing => {
   const negative = values.some((v) => v < 0)
   const bottom = height - cats.height - (negative && labelled ? LABEL_ROOM : 0)
 
-  const notes = categories.map((c) => {
-    const text = m.noteFor(c)
-    return text ? note(text, Math.max(x.step - 8, 110)) : undefined
-  })
   const peak = (i: number) => Math.max(0, ...series.map((s) => s.values[i] ?? 0))
+  const peaks = categories.map((_, i) => peak(i))
+  const notes = categories.map((c, i) => {
+    const text = m.noteFor(c)
+    return text ? note(text, noteRoom(m, i, peaks, x.step)) : undefined
+  })
   const plotTop = fitStart(
     bottom,
     top.height + (showAxis ? 10 : 0),
@@ -94,6 +98,7 @@ export const drawColumn = (m: ChartModel): Drawing => {
           weight: 600,
           anchor: 'middle',
           opacity: m.hasHighlight && !lit ? 0.75 : undefined,
+          halo: true,
         }),
       })
     })
@@ -121,6 +126,10 @@ export const drawColumn = (m: ChartModel): Drawing => {
       drawValueAxis(m, axis, y, right),
       marks,
       baseline(axis.width, y(0), right, y(0)),
+      referenceLines(m, y, [axis.width, right], {
+        start: peaks[0] ?? 0,
+        end: peaks.at(-1) ?? 0,
+      }),
       kept.map((l) => l.svg).join(''),
       cats.draw(x.center, bottom + (negative && labelled ? LABEL_ROOM : 0)),
       side?.draw(
@@ -144,7 +153,7 @@ export const drawStackedColumn = (m: ChartModel): Drawing => {
 
   const totals = categories.map((_, i) => totalAt(series, i))
   const showAxis = m.block.y_axis?.show ?? !m.showLabels
-  const axis = valueAxis(m, totals, { show: showAxis, zero: true })
+  const axis = valueAxis(m, withReferences(m, totals), { show: showAxis, zero: true })
   const x = band(categories.length, axis.width, right, 0.68, 100 + width * 0.09)
   const cats = categoryAxis(m, x.step, width)
   const bottom = height - cats.height
@@ -156,9 +165,9 @@ export const drawStackedColumn = (m: ChartModel): Drawing => {
   const totalFits = widest(totalTexts, FONT.total, 700) <= x.step - 4
   const showTotals =
     m.showLabels && series.length > 1 && !(same && categories.length > 1) && totalFits
-  const notes = categories.map((c) => {
+  const notes = categories.map((c, i) => {
     const text = m.noteFor(c)
-    return text ? note(text, Math.max(x.step - 8, 110)) : undefined
+    return text ? note(text, noteRoom(m, i, totals, x.step)) : undefined
   })
   const [lo, hi] = axis.domain
   const above = showTotals ? LABEL_ROOM : 6
@@ -209,6 +218,10 @@ export const drawStackedColumn = (m: ChartModel): Drawing => {
     body += notes[ci]?.draw(cx, y(total) - above, width) ?? ''
   })
   body += baseline(axis.width, y(0), right, y(0))
+  body += referenceLines(m, y, [axis.width, right], {
+    start: totals[0] ?? 0,
+    end: totals.at(-1) ?? 0,
+  })
   body += cats.draw(x.center, bottom)
   // With wide gaps between columns, start the names right at the last column.
   const legendX = Math.min(right + 20, x.center(categories.length - 1) + x.size / 2 + 20)

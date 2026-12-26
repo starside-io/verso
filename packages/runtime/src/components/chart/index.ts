@@ -1,25 +1,17 @@
 import { ChartBlock, type ChartKind } from '@starside-io/verso-schema'
 import { defineComponent } from '../../define.js'
-import { escapeHtml, html, raw } from '../../html.js'
+import { html, raw } from '../../html.js'
 import { drawBar, drawStackedBar } from './bar.js'
 import { drawColumn, drawStackedColumn } from './column.js'
 import { drawDonut } from './donut.js'
+import { CHART_DRAWINGS, CHART_WIDTHS, type ChartDrawing } from './drawings.js'
 import { drawLine, drawStackedArea } from './line.js'
 import { type ChartModel, type Drawing, makeModel } from './model.js'
 import { type Palette, makePalette } from './paint.js'
 import { drawScatter } from './scatter.js'
-import { n } from './svg.js'
+import { FONT, label, n } from './svg.js'
+import { truncate } from './text.js'
 import { drawWaterfall, waterfallSteps } from './waterfall.js'
-
-// Every chart is drawn three times and CSS container queries show the variant
-// that suits the space it lands in (a card, half a slide, a full slide). SVG
-// text scales with its viewBox, so a single drawing would have tiny labels in a
-// column and shouting ones across a full slide.
-const VARIANTS = [
-  { name: 'sm', width: 640, height: 470 },
-  { name: 'md', width: 1000, height: 620 },
-  { name: 'lg', width: 1600, height: 660 },
-] as const
 
 const RATIO: Record<NonNullable<ChartBlock['aspect']>, number> = {
   '16:9': 9 / 16,
@@ -39,6 +31,18 @@ const DRAW: Record<ChartKind, (m: ChartModel) => Drawing> = {
   waterfall: drawWaterfall,
   scatter: drawScatter,
 }
+
+// The value axis of a scatter chart draws its own title.
+const AXIS_TITLED: ReadonlySet<ChartKind> = new Set([
+  'bar',
+  'column',
+  'stacked-bar',
+  'stacked-column',
+  'line',
+  'area',
+  'waterfall',
+])
+const AXIS_TITLE = 38
 
 const NAMES: Record<ChartKind, string> = {
   bar: 'Bar chart',
@@ -79,18 +83,35 @@ const describe = (m: ChartModel): string => {
     .join(' ')
 }
 
-export const renderChartSvg = (
+const renderSvg = (
   block: ChartBlock,
   palette: Palette,
-  variant: (typeof VARIANTS)[number],
+  drawing: ChartDrawing,
+  fixed: boolean,
 ): string => {
-  const { width } = variant
-  const fixed = !!block.aspect
-  const height = block.aspect ? Math.round(width * RATIO[block.aspect]) : variant.height
-  const model = makeModel(block, palette, { width, height, fixed })
-  const drawing = DRAW[block.kind](model)
-  const title = block.title ?? NAMES[block.kind]
-  return `<svg class="verso-chart-svg" data-variant="${variant.name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawing.height)}" preserveAspectRatio="xMinYMid meet" role="img" font-family="inherit"><title>${escapeHtml(title)}</title><desc>${escapeHtml(describe(model))}</desc>${drawing.body}</svg>`
+  const { name, width, height } = drawing
+  const title = AXIS_TITLED.has(block.kind) ? block.y_axis?.label : undefined
+  const head = title ? AXIS_TITLE : 0
+  const model = makeModel(block, palette, { width, height: height - head, fixed })
+  const { body, height: drawn } = DRAW[block.kind](model)
+  const content = title
+    ? `${label(0, 11, truncate(title, width, FONT.axis, 600), { size: FONT.axis, weight: 600, opacity: 0.85 })}<g transform="translate(0 ${head})">${body}</g>`
+    : body
+  return `<svg class="verso-chart-svg" data-drawing="${name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawn + head)}" preserveAspectRatio="xMinYMid meet" fill="currentColor" font-family="inherit" aria-hidden="true">${content}</svg>`
+}
+
+/** Every drawing of a chart. An explicit aspect leaves only the widths to pick from. */
+export const renderChartSvgs = (block: ChartBlock, palette: Palette): string[] => {
+  const { aspect } = block
+  if (!aspect) return CHART_DRAWINGS.map((d) => renderSvg(block, palette, d, false))
+  return CHART_WIDTHS.map(({ name, width }) =>
+    renderSvg(
+      block,
+      palette,
+      { name: `${name}-fixed`, width, height: Math.round(width * RATIO[aspect]) },
+      true,
+    ),
+  )
 }
 
 export const Chart = defineComponent<ChartBlock>({
@@ -109,11 +130,13 @@ export const Chart = defineComponent<ChartBlock>({
     const palette = makePalette(ctx.colors, {
       strokes: block.kind === 'line',
     })
-    const svg = VARIANTS.map((v) => renderChartSvg(block, palette, v)).join('')
-    return html`<figure class="verso-chart" data-kind="${block.kind}">${
+    const svg = renderChartSvgs(block, palette).join('')
+    return html`<figure class="verso-chart" data-kind="${block.kind}"${block.aspect ? raw(` data-aspect style="--ratio:${n(100 / RATIO[block.aspect])}"`) : ''}>${
       block.title ? html`<figcaption class="verso-chart-title">${block.title}</figcaption>` : ''
-    }${raw(svg)}${
+    }<div class="verso-chart-plot" role="img" aria-label="${block.title ?? NAMES[block.kind]}. ${describe(makeModel(block, palette, { width: 1, height: 1, fixed: false }))}">${raw(svg)}</div>${
       block.source ? html`<p class="verso-chart-source">Source: ${block.source}</p>` : ''
     }</figure>`
   },
 })
+
+export { CHART_DRAWINGS, CHART_WIDTHS, chartDrawingRules } from './drawings.js'

@@ -38,6 +38,11 @@ describe('ChartBlock', () => {
       { highlight: { category: '2030' } },
       /unknown category "2030".*"2023", "2024"/,
     ],
+    [
+      'reference line on a donut',
+      { kind: 'donut', reference_lines: [{ value: 3 }] },
+      /do not support "reference_lines"/,
+    ],
     ['unknown annotation', { annotations: [{ category: 'x', text: 'y' }] }, /unknown category "x"/],
     ['truncated bars', { y_axis: { min: 10 } }, /must start at zero/],
     ['axis below data', { y_axis: { max: 15 } }, /below the largest value/],

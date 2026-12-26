@@ -253,6 +253,7 @@ export const Icon = defineComponent<IconBlock>({
 
 export { HtmlEmbed, Svg, Table }
 export { Chart }
+export { CHART_DRAWINGS, chartDrawingRules } from './chart/index.js'
 
 export const builtInComponents = [
   Heading,

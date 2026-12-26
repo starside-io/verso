@@ -1,5 +1,5 @@
 import { makeFormat } from './format.js'
-import { categoryAxis, drawValueAxis, fitStart, note, valueAxis } from './frame.js'
+import { categoryAxis, drawValueAxis, fitStart, note, noteRoom, valueAxis } from './frame.js'
 import type { ChartModel, Drawing } from './model.js'
 import { band, linear } from './scale.js'
 import { FONT, baseline, label, line, rect, widest } from './svg.js'
@@ -52,9 +52,10 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
     FONT.min - 2,
     Math.min(FONT.value, (FONT.value * (x.step - 4)) / (need || 1)),
   )
-  const notes = categories.map((c) => {
+  const peaks = steps.map((s) => Math.max(s.from, s.to))
+  const notes = categories.map((c, i) => {
     const text = m.noteFor(c)
-    return text ? note(text, Math.max(x.step - 8, 110)) : undefined
+    return text ? note(text, noteRoom(m, i, peaks, x.step)) : undefined
   })
   const plotTop = fitStart(
     bottom,
@@ -75,11 +76,10 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
     const upper = y(Math.max(s.from, s.to))
     const lower = y(Math.min(s.from, s.to))
     const lit = !m.hasHighlight || m.isLit(0, c)
-    const paint = m.hasHighlight
-      ? lit
-        ? m.palette.tone('primary')
-        : m.palette.neutral(s.total ? 2 : 1)
-      : m.palette.tone(s.total ? 'primary' : up ? 'secondary' : 'accent')
+    // A highlight dims the other steps but leaves them their color: a bridge
+    // that hides what went up and what went down is no bridge.
+    const role = s.total ? 'primary' : up ? 'secondary' : 'accent'
+    const paint = lit ? m.palette.tone(role) : m.palette.dimmed(role)
     if (i < steps.length - 1) {
       body += line(cx + x.size / 2, y(s.to), x.center(i + 1) - x.size / 2, y(s.to), {
         opacity: 0.45,

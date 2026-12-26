@@ -231,8 +231,12 @@ const specs = (): BlockSpec[] => [
       },
       highlight:
         'The one thing the title is about. Everything else turns grey. For scatter, category is a point label.',
-      annotations: 'Short notes attached to a category. Not available on donut.',
-      y_axis: 'The value axis (horizontal on bar charts). Bars and areas must start at zero.',
+      annotations:
+        'Short notes attached to a category. On a line chart with a highlighted series the note marks the point of that series. Not available on donut.',
+      y_axis:
+        'The value axis (horizontal on bar charts). Bars and areas must start at zero. label prints its name above the plot.',
+      reference_lines:
+        'Up to three dashed lines across the plot, such as a target, a budget or break-even. Not on donut, waterfall or scatter.',
       x_axis: 'Scatter only.',
       sort: {
         description: 'Order by value or stack total. Bars, columns and donuts only.',
