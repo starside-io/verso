@@ -188,7 +188,7 @@ The CLI starts both servers in-process, prints the editor URL, opens the default
 Every button uses the same `<24px icon> + <text label>` shape. Icons live in a single inline-SVG component ([`apps/editor/src/components/Icon.tsx`](apps/editor/src/components/Icon.tsx)) so there's no icon-font dependency; new buttons just pick a `name`.
 
 - **+ Slide** — prompts for an id, creates a stub slide, appends to `slide_order`.
-- **+ Block ▾** — categorized menu: Text (heading, text, bullets, quote) / Media (image, code, table, svg, html) / Containers (card, panel) / Decoration (callout, badge, accent-bar, divider). Click → appends a sensible stub to the active slide.
+- **+ Block ▾**: categorized menu: Text (heading, text, bullets, quote) / Media (image, code, table, svg, html) / Containers (card, panel) / Decoration (callout, badge, accent-bar, divider). Click → appends a sensible stub to the active slide.
 - **Layout: \<name\> ▾** — all 17 built-in layouts grouped into Core / Openers·closers / Structured. Click → sets `slide.layout`.
 - **Align ▾** — segmented controls for `align.horizontal` (left/center/right) and `align.vertical` (top/middle/bottom).
 - **⚙ Deck** — opens the deck-properties dialog: edit the deck title and declare custom **variables** (e.g. `author`, `client`, `version`) that any slide can reference as `{{author}}`. Built-in keys (`date`, `time`, `deckTitle`, `pathId`) are always available without declaration; they resolve at render time.
