@@ -26,7 +26,8 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
     const isPainted = (cs: CSSStyleDeclaration): boolean => {
       const transparent = /^(transparent|rgba\(.*, 0\))$/
       if (!transparent.test(cs.backgroundColor) || cs.backgroundImage !== 'none') return true
-      return (['Top', 'Right', 'Bottom', 'Left'] as const).some(
+      // A lone rule on one side doesn't make the space next to it look occupied.
+      return (['Top', 'Right', 'Bottom', 'Left'] as const).every(
         (side) =>
           Number.parseFloat(cs[`border${side}Width`]) > 0 &&
           !transparent.test(cs[`border${side}Color`]),

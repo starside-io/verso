@@ -136,6 +136,9 @@ importers:
 
   packages/build:
     dependencies:
+      '@phosphor-icons/core':
+        specifier: ^2.1.1
+        version: 2.1.1
       '@starside-io/verso-core':
         specifier: workspace:*
         version: link:../core
