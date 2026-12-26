@@ -218,8 +218,9 @@ A chart drawn as inline SVG in the theme colors, identical in every export.
 | `value_labels` | `boolean` | `true` | Print values on the marks. |
 | `legend` | `"auto" \| "none" \| "top" \| "right"` | `"auto"` | auto names series next to their marks where possible. |
 | `highlight` | `{ category?: string[] \| string, series?: string[] \| string }` |  | The one thing the title is about. Everything else turns grey. For scatter, category is a point label. |
-| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category. Not available on donut. |
-| `y_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | The value axis (horizontal on bar charts). Bars and areas must start at zero. |
+| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category. On a line chart with a highlighted series the note marks the point of that series. Not available on donut. |
+| `y_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | The value axis (horizontal on bar charts). Bars and areas must start at zero. label prints its name above the plot. |
+| `reference_lines` | `{ value: number, label?: string }[]` |  | Up to three dashed lines across the plot, such as a target, a budget or break-even. Not on donut, waterfall or scatter. |
 | `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | Scatter only. |
 | `sort` | `"none" \| "asc" \| "desc"` | `"none"` | Order by value or stack total. Bars, columns and donuts only. |
 | `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | Leave it out and the chart picks a shape for the space it gets. |

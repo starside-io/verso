@@ -45,10 +45,12 @@ const COMPOSE: [Role, number][] = [
   ['accent', 100],
   ['accent', 50],
 ]
-const NEUTRALS = [26, 18, 34, 22, 30, 14]
+const NEUTRALS = [30, 21, 38, 25, 34, 17]
 
 export interface Palette {
   tone: (tone: Tone) => Paint
+  /** A tone faded into the page, for marks outside a highlight. */
+  dimmed: (tone: Tone) => Paint
   neutral: (index?: number) => Paint
   compare: (index: number) => Paint
   compose: (index: number) => Paint
@@ -78,7 +80,11 @@ export const makePalette = (colors: ResolvedColors, opts: { strokes?: boolean } 
     // Bold labels are large text: prefer the background ink until it drops
     // below 3:1, it looks calmer inside a saturated mark.
     const onBg = contrast(actual, bg)
-    return { css, ink: onBg >= 3 || onBg >= contrast(actual, fg) ? BACKGROUND : FOREGROUND }
+    return {
+      css,
+      ink:
+        (role !== 'neutral' && onBg >= 3) || onBg >= contrast(actual, fg) ? BACKGROUND : FOREGROUND,
+    }
   }
   const at = (list: [Role, number][], i: number): Paint => {
     const [role, share] = list[i % list.length] as [Role, number]
@@ -86,6 +92,7 @@ export const makePalette = (colors: ResolvedColors, opts: { strokes?: boolean } 
   }
   return {
     tone: (t) => paint(t, 100),
+    dimmed: (t) => paint(t, luminance(bg) < luminance(fg) ? 52 : 42),
     neutral: (i = 0) => paint('neutral', (NEUTRALS[i % NEUTRALS.length] as number) + boost),
     compare: (i) => at(COMPARE, i),
     compose: (i) => at(COMPOSE, i),

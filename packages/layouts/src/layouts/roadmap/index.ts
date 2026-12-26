@@ -1,22 +1,21 @@
 import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import type { HeadingBlock } from '@starside-io/verso-schema'
-import { allInto, frame, renderBlock, slot } from '../../shared.js'
+import { type HeadingGroup, allInto, flow, frame, groupByHeading, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Roadmap (quarters)',
   category: 'Structured',
   description:
-    'Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-height card of deliverables under each.',
-  whenToUse: 'A plan by quarter where every period contains several deliverables.',
-  avoidWhen:
-    'Periods are not quarters, since the labels are automatic. Use timeline, which takes any date.',
+    'Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over full-height lanes of deliverables.',
+  whenToUse: 'A plan by quarter or phase where every period contains several deliverables.',
+  avoidWhen: 'Every period holds a single event. Use timeline, which sets each date in large type.',
   usesTitle: true,
   usesHeader: true,
   slots: [
     {
       name: 'columns',
       description:
-        'One block per quarter in order, normally a card with a theme heading and a bullets list. Three or four fit.',
+        'One block per quarter in order, normally a card with a theme heading and a bullets list. For other period names, put a heading (the label) before the blocks of each period. Three to five fit.',
       min: 2,
     },
   ],
@@ -29,7 +28,6 @@ const meta: LayoutMeta = {
       columns: [
         {
           type: 'card',
-          tone: 'primary',
           content: [
             { type: 'heading', level: 3, text: 'Prepare' },
             {
@@ -44,7 +42,6 @@ const meta: LayoutMeta = {
         },
         {
           type: 'card',
-          tone: 'primary',
           content: [
             { type: 'heading', level: 3, text: 'Move' },
             {
@@ -59,7 +56,6 @@ const meta: LayoutMeta = {
         },
         {
           type: 'card',
-          tone: 'primary',
           content: [
             { type: 'heading', level: 3, text: 'Close' },
             {
@@ -74,7 +70,6 @@ const meta: LayoutMeta = {
         },
         {
           type: 'card',
-          tone: 'primary',
           content: [
             { type: 'heading', level: 3, text: 'Stabilise' },
             {
@@ -93,23 +88,29 @@ export const roadmap = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('columns'), minBlocks: 2 },
   render: (slide, ctx) => {
-    // Every top-level block is one period. A heading names its own column,
-    // anything else is labelled Q1, Q2, ... by position.
+    // Every top-level block is one period, labelled Q1, Q2, ... by position.
+    // When the slot opens with a heading, headings start and name the periods.
     const entries = slot(ctx, 'columns')
-    const columns = entries.map((entry, i) => {
-      const { block } = entry
-      const heading = block.type === 'heading' ? (block as HeadingBlock) : undefined
-      return html`
+    const groups: HeadingGroup[] =
+      entries[0]?.block.type === 'heading'
+        ? groupByHeading(entries)
+        : entries.map(({ block, path }) =>
+            block.type === 'heading'
+              ? { heading: block as HeadingBlock, body: [] }
+              : { body: [{ block, path }] },
+          )
+    const columns = groups.map(
+      (g, i) => html`
         <div class="verso-roadmap-col">
-          <div class="verso-roadmap-label">${heading ? inline(heading.text) : `Q${i + 1}`}</div>
-          <div class="verso-roadmap-body">${heading ? '' : renderBlock(entry, ctx)}</div>
+          <h2 class="verso-roadmap-label">${g.heading ? inline(g.heading.text) : `Q${i + 1}`}</h2>
+          ${flow(g.body, ctx, 'verso-roadmap-body verso-fill')}
         </div>
-      `
-    })
+      `,
+    )
     return frame(
       'roadmap',
       slide,
-      html`<div class="verso-roadmap" data-count="${entries.length}">${columns}</div>`,
+      html`<div class="verso-roadmap" data-count="${columns.length}">${columns}</div>`,
     )
   },
 })

@@ -11,7 +11,7 @@
   font-size: calc(340px * var(--_type));
   font-weight: var(--fw-heading);
   line-height: 0.95;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.025em;
   font-variant-numeric: lining-nums;
   white-space: nowrap;
 }

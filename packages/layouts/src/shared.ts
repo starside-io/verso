@@ -9,10 +9,12 @@ import {
 } from '@starside-io/verso-runtime'
 import {
   type Align,
+  type CardBlock,
   type ContentBlock,
   type HeadingBlock,
   type HorizontalAlign,
   type ImageBlock,
+  type PanelBlock,
   type Slide,
   type VerticalAlign,
   resolveZoneAlign,
@@ -91,6 +93,10 @@ export const statement = (
   return html`<div class="verso-layout verso-statement layout-${name}" data-h="${h}" data-v="${v}">${body}</div>`
 }
 
+/** Ornament for a flooded opening or closing slide. */
+export const skyline = () =>
+  html`<div class="verso-skyline" aria-hidden="true"><i></i><i></i><i></i></div>`
+
 /** A vertical run of blocks with even spacing. Nothing at all when it is empty. */
 export const flow = (entries: readonly SlotBlock[], ctx: LayoutContext, className = '') =>
   entries.length > 0
@@ -100,6 +106,36 @@ export const flow = (entries: readonly SlotBlock[], ctx: LayoutContext, classNam
 /** A grid column holding one slot. Rendered even when empty, to keep its place. */
 export const column = (entries: readonly SlotBlock[], ctx: LayoutContext, className = '') =>
   html`<div class="verso-col${className ? ` ${className}` : ''}"><div class="verso-flow verso-fill">${renderAll(entries, ctx)}</div></div>`
+
+const PROSE = new Set(['text', 'heading', 'icon', 'badge', 'accent-bar', 'divider'])
+
+/** Nothing but words: no lists, tables, charts or pictures that use up height. */
+export const isProse = (blocks: readonly ContentBlock[]): boolean =>
+  blocks.every((b) => PROSE.has(b.type))
+
+/** Parts of a cell that a `.verso-level` row lines up with its neighbours. */
+export const partCount = (block: ContentBlock): number => {
+  if (block.type !== 'card' && block.type !== 'panel') return 1
+  const { header, icon, content } = block as CardBlock
+  return (header || icon ? 1 : 0) + content.length
+}
+
+const isProseCard = (entries: readonly SlotBlock[]): boolean => {
+  const block = entries.length === 1 ? entries[0]?.block : undefined
+  return (
+    (block?.type === 'card' || block?.type === 'panel') &&
+    isProse((block as CardBlock | PanelBlock).content)
+  )
+}
+
+/**
+ * Equal columns, one per slot. Where each holds one card of prose the row is a
+ * band at mid height (`data-band`) instead of a row of tall, empty boxes.
+ */
+export const columns = (names: readonly string[], ctx: LayoutContext) =>
+  html`<div class="verso-cols"${names.every((n) => isProseCard(slot(ctx, n))) ? raw(' data-band') : ''}>${names.map(
+    (n) => column(slot(ctx, n), ctx),
+  )}</div>`
 
 // --- Slots -----------------------------------------------------------------
 

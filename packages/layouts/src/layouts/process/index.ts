@@ -2,10 +2,10 @@ import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
 import { allInto, frame, renderBlock, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
-  label: 'Process (chevrons)',
+  label: 'Process (steps)',
   category: 'Flow',
   description:
-    'Numbered steps joined by arrows from left to right, with a card of detail under each.',
+    'Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.',
   whenToUse:
     'A sequence where each step leads to the next and the order matters more than the dates.',
   avoidWhen: 'Steps are tied to dates (use timeline), or the items have no order (use icon-grid).',

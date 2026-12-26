@@ -109,6 +109,12 @@ const ChartBlockShape = z.object({
     .array(z.object({ category: z.coerce.string(), text: z.string() }).strict())
     .optional(),
   y_axis: ChartAxis.optional(),
+  // A target, budget or break-even level: a dashed line across the plot, on the
+  // value axis. Use it instead of a series that repeats one number.
+  reference_lines: z
+    .array(z.object({ value: z.number(), label: z.string().optional() }).strict())
+    .max(3)
+    .optional(),
   // Scatter only.
   x_axis: ChartAxis.optional(),
   sort: z.enum(['none', 'asc', 'desc']).optional(),
@@ -140,6 +146,15 @@ const ZERO_BASED: ReadonlySet<ChartKind> = new Set([
   'waterfall',
 ])
 
+const REFERENCED: ReadonlySet<ChartKind> = new Set([
+  'bar',
+  'column',
+  'stacked-bar',
+  'stacked-column',
+  'line',
+  'area',
+])
+
 const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   const fail = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: z.ZodIssueCode.custom, path, message })
@@ -152,6 +167,10 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   }
   if (c.annotations?.length && c.kind === 'donut') {
     fail(['annotations'], 'donut charts do not support annotations, use "highlight" instead')
+  }
+
+  if (c.reference_lines?.length && !REFERENCED.has(c.kind)) {
+    fail(['reference_lines'], `${c.kind} charts do not support "reference_lines"`)
   }
 
   const checkNames = (

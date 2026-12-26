@@ -48,7 +48,7 @@ Set as CSS custom properties on `.verso-slide`. The values below are for a slide
 | `--fs-kicker` | 21px | Kicker. Never below 18px. |
 | `--fs-caption` | 20px | Captions, source line, badges. Never below 18px. |
 
-Line heights: `--lh-display` 1.04, `--lh-title` 1.17, `--lh-heading` 1.24, `--lh-body` 1.42. Weights: `--fw-body` 400, `--fw-medium` 500, `--fw-heading` 620, `--fw-strong` 650. Tracking: `--tracking-display`, `--tracking-title`, `--tracking-kicker`. Families: `--font-heading`, `--font-body`, `--font-mono`.
+Line heights: `--lh-display` 1.04, `--lh-title` 1.17, `--lh-heading` 1.24, `--lh-body` 1.42. Weights: `--fw-body` 400, `--fw-medium` 500, `--fw-heading` 620, `--fw-strong` 650. Tracking: `--tracking-display`, `--tracking-title`, `--tracking-figure`, `--tracking-kicker`. Families: `--font-heading`, `--font-body`, `--font-mono`.
 
 A one-line title holds roughly 65 characters. Titles balance over two lines when they are longer.
 
@@ -59,7 +59,7 @@ A one-line title holds roughly 65 characters. Titles balance over two lines when
 | `--space-1` | 8px | | `--grid-gap` | 64px, between columns |
 | `--space-2` | 16px | | `--tile-gap` | 28px, between cards and tiles |
 | `--space-3` | 24px | | `--tile-pad` | 40px, inside cards and tiles |
-| `--space-4` | 32px | | `--row-max` | 148px, tallest a list or table row grows |
+| `--space-4` | 32px | | `--row-max` | 148px, tallest a list row grows. Lists under five items get `--row-bonus` more per missing item. |
 | `--space-5` | 48px | | `--measure` | 1320px, longest line of text |
 | `--space-6` | 64px | | `--radius` | 8px, or the theme's `radius` |
 | `--space-7` | 96px | | `--rule`, `--rule-strong` | 1px, 3px |
@@ -104,10 +104,15 @@ It runs in the browser on every navigation and in the build before a PDF or PNG 
 
 Titled layouts share one frame: title zone at the top, content zone below. Inside the content zone:
 
-- Lists and tables stretch, up to `--row-max` per row, with a hairline between rows.
-- Cards and tiles in a row are equally high.
-- Charts, embeds and pictures take the space that is left.
-- A heading that opens a column becomes a ruled column header.
+- Lists stretch, up to `--row-max` per row, with a hairline between rows. Rows are equal, so lists with the same number of items share their rules across columns.
+- A table stretches only when it is content of the whole slide. In a column, a tile or with `density: "compact"` its rows keep the height of their text.
+- Cards and tiles in a row are equally high, and their content starts on one line. `stats` and `kpi-band` line up label, figure and change part by part.
+- Charts, embeds and pictures take the space that is left. A chart always spans its column: it is drawn at several heights and the drawing that fits is shown.
+- Headings in a column, and the title of a chart that opens one, are ruled column headers on a shared line.
+- In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar over the full height.
+- Without lists or charts to fill the height, rows of cards form a band at mid height.
+
+A `source` on a chart that ends its column sits on the same line as the `source` of a slide.
 
 `align.vertical: "middle"` or `"bottom"` turns the stretching off and places the content as a block. In `content`, `agenda` and `big-number` the title moves with it.
 
@@ -132,6 +137,7 @@ A fixed size you write yourself does not shrink with the slide. Prefer tokens, o
 | `.verso-flow` | A vertical run of blocks with even spacing |
 | `.verso-fill` | Makes a flow take the height and stretch its lists and cards |
 | `.verso-tiles` > `.verso-tile` | Equal tiles. A card inside becomes the tile, so boxes never nest. |
+| `.verso-level` | One row of cells whose parts share their lines. Set `--cells` and `--parts` (the most parts in any cell). |
 | `.verso-cols` > `.verso-col` | Column grid. Set `grid-template-columns` for other proportions. |
 | `frame.surface` on the layout | `"emphasis"` floods the slide with the brand color, `"image"` sets light text for a picture background |
 | `frame.bleed` | Removes the slide margins |

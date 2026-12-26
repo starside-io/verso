@@ -1,7 +1,7 @@
 /* A lead tile over two rows, smaller tiles around it. */
 .verso-bento {
   grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(min-content, 1fr));
 }
 .verso-bento > .verso-tile:first-child {
   grid-row: span 2;
@@ -21,8 +21,8 @@
 .verso-bento[data-count="6"] > .verso-tile:last-child {
   grid-column: span 2;
 }
-.verso-bento .verso-tile:not(:first-child) .verso-card {
-  justify-content: center;
+.verso-bento {
+  --fs-small: calc(29px * var(--_text));
 }
 /* The lead tile is filled, unless its card already picks a look of its own. */
 .verso-bento > .verso-tile:first-child .verso-card[data-variant="soft"] {

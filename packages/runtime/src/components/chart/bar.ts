@@ -1,4 +1,4 @@
-import { legendItems, sideLegend, topLegend } from './frame.js'
+import { PAPER, legendItems, sideLegend, tickFormat, topLegend, withReferences } from './frame.js'
 import { type ChartModel, type Drawing, totalAt } from './model.js'
 import { band, linear, niceTicks } from './scale.js'
 import { FONT, LINE, baseline, label, line, lines, rect, widest } from './svg.js'
@@ -17,20 +17,22 @@ const drawHorizontal = (m: ChartModel, stacked: boolean): Drawing => {
   const right = width - (side ? side.width + 24 : 0)
 
   const axisRow = (m.block.y_axis?.show ?? !m.showLabels) ? 34 : 0
+  // Names of reference lines run along the top, above the first bar.
+  const referenceRow = m.block.reference_lines?.length ? 34 : 0
   const lanes = stacked ? 1 : series.length
-  // Without an explicit aspect the chart is only as tall as its rows need.
-  const ideal = Math.min(124, 54 + lanes * 34)
-  const available = m.height - top.height - axisRow
+  // Few rows get thicker bars, up to the point where they stop reading as bars.
+  const ideal = lanes > 1 ? 60 + lanes * 58 : 176
+  const available = m.height - top.height - axisRow - referenceRow
   const plotH = m.fixed ? available : Math.min(available, categories.length * ideal)
-  const height = top.height + plotH + axisRow
-  const plotTop = top.height
+  const plotTop = top.height + referenceRow
+  const height = plotTop + plotH + axisRow
   const plotBottom = plotTop + plotH
   const rows = band(
     categories.length,
     plotTop,
     plotBottom,
     lanes > 1 ? 0.8 : 0.62,
-    lanes * (m.fixed ? 84 : 58),
+    lanes > 1 ? lanes * 60 : 96,
   )
 
   const strong = (c: string) => !!m.block.highlight?.category && m.isLit(0, c)
@@ -45,8 +47,10 @@ const drawHorizontal = (m: ChartModel, stacked: boolean): Drawing => {
   const values = stacked
     ? totals
     : series.flatMap((s) => s.values.filter((v): v is number => v !== null))
-  let lo = Math.min(0, m.block.y_axis?.min ?? 0, ...values)
-  let hi = m.block.y_axis?.max ?? Math.max(0, ...values)
+  const extent = withReferences(m, values)
+  const references = m.block.reference_lines ?? []
+  let lo = Math.min(0, m.block.y_axis?.min ?? 0, ...extent)
+  let hi = m.block.y_axis?.max ?? Math.max(0, ...extent)
   if (lo === hi) hi = 1
   const ticks = axisRow ? niceTicks(lo, hi, 4) : []
   if (axisRow) {
@@ -84,12 +88,13 @@ const drawHorizontal = (m: ChartModel, stacked: boolean): Drawing => {
   const x = linear([lo, hi], [left, left + Math.max(40, plotW)])
 
   let body = top.svg
+  const tickLabel = tickFormat(m.block.y_axis?.unit ?? m.block.unit, ticks)
   for (const t of ticks) {
     if (t < lo - 1e-9 || t > hi + 1e-9) continue
-    body += label(x(t), plotBottom + 20, format(t), {
+    body += label(x(t), plotBottom + 20, tickLabel(t), {
       size: FONT.axis,
       anchor: 'middle',
-      opacity: 0.65,
+      opacity: 0.75,
     })
   }
   categories.forEach((c, ci) => {
@@ -150,11 +155,31 @@ const drawHorizontal = (m: ChartModel, stacked: boolean): Drawing => {
       body += lines(end + 18, cy, own, {
         size: FONT.note,
         weight: 600,
-        fill: 'var(--color-primary)',
+        fill: 'var(--color-primary-text)',
       })
     }
   })
   body += baseline(x(0), plotTop, x(0), plotBottom)
+  for (const { value, label: name } of references) {
+    const text = `${name ? `${name} ` : ''}${format(value)}`
+    const half = textWidth(text, FONT.note, 600) / 2
+    body += line(x(value), plotTop - 6, x(value), plotBottom, {
+      stroke: PAPER,
+      width: 6,
+      opacity: 0.85,
+    })
+    body += line(x(value), plotTop - 6, x(value), plotBottom, {
+      stroke: 'var(--color-accent)',
+      width: 2.5,
+      dash: '9 7',
+    })
+    body += label(Math.max(half, Math.min(right - half, x(value))), plotTop - 22, text, {
+      size: FONT.note,
+      weight: 600,
+      anchor: 'middle',
+      fill: 'var(--color-accent-text)',
+    })
+  }
   if (axisRow) body += line(x(lo), plotBottom, x(hi), plotBottom, { opacity: 0.2 })
   body +=
     side?.draw(

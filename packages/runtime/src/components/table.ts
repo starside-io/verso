@@ -16,6 +16,15 @@ const plain = (cell: string): string => cell.replace(/\*\*|~~|==|[*_`]/g, '').tr
 
 export const isNumericCell = (cell: string): boolean => NUMERIC.test(plain(cell))
 
+// Figures line up digit under digit. Only the digits themselves get tabular
+// spacing: applied to a whole cell it also pulls hyphens and signs apart.
+const cellHtml = (cell: string) => {
+  const parts = isNumericCell(cell) ? /^([^\d*_~=`]*)(\d[\d.,']*)([^\d*_~=`]*)$/.exec(cell) : null
+  return parts
+    ? html`${parts[1] ?? ''}<span class="verso-digits">${parts[2] ?? ''}</span>${parts[3] ?? ''}`
+    : inline(cell)
+}
+
 const columnParts = (c: TableColumn | undefined) => {
   if (c === undefined) return { label: '' }
   return typeof c === 'object' ? c : { label: String(c) }
@@ -76,7 +85,7 @@ export const Table = defineComponent<TableBlock>({
         .filter(Boolean)
         .join(' ')
       const cells = columns.map((c, i) => {
-        const value = inline(row[i] ?? '')
+        const value = cellHtml(row[i] ?? '')
         return i === 0
           ? html`<th scope="row" data-align="${c.align}" class="${colClass(i)}">${value}</th>`
           : html`<td data-align="${c.align}" class="${colClass(i)}">${value}</td>`

@@ -1,5 +1,5 @@
 import type { ChartPoint } from '@starside-io/verso-schema'
-import { makeFormat } from './format.js'
+import { tickFormat } from './frame.js'
 import { type Box, overlaps } from './labels.js'
 import { type ChartModel, type Drawing, asList } from './model.js'
 import { GAP } from './paint.js'
@@ -51,8 +51,8 @@ export const drawScatter = (m: ChartModel): Drawing => {
     height < 460 ? 4 : 5,
     bubbles,
   )
-  const fx = makeFormat(m.block.x_axis?.unit, xAxis.ticks)
-  const fy = makeFormat(m.block.y_axis?.unit ?? m.block.unit, yAxis.ticks)
+  const fx = tickFormat(m.block.x_axis?.unit, xAxis.ticks)
+  const fy = tickFormat(m.block.y_axis?.unit ?? m.block.unit, yAxis.ticks)
   const showX = m.block.x_axis?.show !== false
   const showY = m.block.y_axis?.show !== false
 
@@ -64,9 +64,9 @@ export const drawScatter = (m: ChartModel): Drawing => {
         FONT.axis,
       ) + 16
     : 4
-  const right = width - Math.max(16, textWidth(fx(xAxis.ticks.at(-1) ?? 0), FONT.axis) / 2)
+  const right = width - 4
   const top = topTitle ? 44 : 14
-  const bottom = height - (showX ? 32 : 8) - (bottomTitle ? FONT.axis * LINE + 6 : 0)
+  const bottom = height - (showX ? 38 : 8) - (bottomTitle ? FONT.axis * LINE + 6 : 0)
   const x = linear(xAxis.domain, [left, right])
   const y = linear(yAxis.domain, [bottom, top])
 
@@ -90,12 +90,17 @@ export const drawScatter = (m: ChartModel): Drawing => {
     if (m.block.y_axis?.gridlines !== false && y(t) < bottom - 1)
       body += gridline(left, y(t), right)
     if (showY) {
-      body += label(left - 12, y(t), fy(t), { size: FONT.axis, anchor: 'end', opacity: 0.65 })
+      body += label(left - 12, y(t), fy(t), { size: FONT.axis, anchor: 'end', opacity: 0.75 })
     }
   }
   if (showX) {
+    // The outer labels align with the ends of the axis, so they neither stick
+    // out of the plot nor run into the lowest label of the other axis.
     for (const t of xAxis.ticks) {
-      body += label(x(t), bottom + 20, fx(t), { size: FONT.axis, anchor: 'middle', opacity: 0.65 })
+      const at = x(t)
+      const half = textWidth(fx(t), FONT.axis) / 2
+      const anchor = at - half < left ? 'start' : at + half > right ? 'end' : 'middle'
+      body += label(at, bottom + 24, fx(t), { size: FONT.axis, anchor, opacity: 0.75 })
     }
   }
   body += baseline(left, bottom, right, bottom)
@@ -175,7 +180,8 @@ export const drawScatter = (m: ChartModel): Drawing => {
         anchor: spot.anchor,
         weight: strong ? 600 : undefined,
         opacity: strong ? undefined : 0.8,
-        fill: k > 0 ? 'var(--color-primary)' : undefined,
+        fill: k > 0 ? 'var(--color-primary-text)' : undefined,
+        halo: true,
       })
     })
   }

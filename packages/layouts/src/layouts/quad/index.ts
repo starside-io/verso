@@ -4,7 +4,8 @@ import { frame, renderBlock, slot } from '../../shared.js'
 const meta: LayoutMeta = {
   label: 'Quad (2x2)',
   category: 'Grids',
-  description: 'Four equal tinted tiles in a two by two grid.',
+  description:
+    'Four equal cells in a two by two grid parted by a cross of hairlines, each with its icon or number beside the text.',
   whenToUse: 'Exactly four items of equal importance, such as principles, risks or segments.',
   avoidWhen: 'One item matters more than the others. Use bento, which enlarges the first tile.',
   usesTitle: true,
@@ -13,7 +14,7 @@ const meta: LayoutMeta = {
     {
       name: 'cells',
       description:
-        'Exactly four blocks, filled left to right then top to bottom. Use a card with a header and icon for each.',
+        'Exactly four blocks, filled left to right then top to bottom. Use a card with a header for each, and an icon unless the cell should show its number.',
       min: 4,
       max: 4,
     },

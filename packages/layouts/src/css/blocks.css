@@ -164,14 +164,15 @@
   padding: calc(var(--tile-pad) * 1.1);
 }
 :is(.verso-card, .verso-panel)[data-variant="soft"] {
-  background: color-mix(in srgb, var(--tone) 9%, var(--color-background));
+  --chart-paper: color-mix(in srgb, var(--tone) 9%, var(--color-background));
+  background: var(--chart-paper);
 }
-/* Mixed into the surface color, so a dark primary tints instead of greying. */
+/* A dark primary greys a light page, so its tint borrows the second brand color. */
 :is(.verso-card, .verso-panel)[data-variant="soft"][data-tone="primary"] {
-  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  --chart-paper: color-mix(in srgb, var(--color-secondary) 16%, var(--color-background));
 }
 :is(.verso-card, .verso-panel)[data-variant="soft"][data-tone="surface"] {
-  background: var(--color-surface);
+  --chart-paper: var(--color-surface);
 }
 :is(.verso-card, .verso-panel)[data-variant="outline"] {
   border: 2px solid var(--tone);
@@ -418,7 +419,7 @@
 /* ----- Table: thin rules, one strong rule under the header, no vertical grid ----- */
 .verso-table {
   --table-pad-y: 0.55em;
-  --table-pad-x: 0.85em;
+  --table-pad-x: 1.05em;
   width: 100%;
   border-collapse: collapse;
   color: inherit;
@@ -441,8 +442,10 @@
   padding: var(--table-pad-y) var(--table-pad-x);
   border-bottom: var(--rule) solid var(--color-rule);
   font-weight: 400;
-  font-variant-numeric: tabular-nums lining-nums;
   vertical-align: middle;
+}
+.verso-table .verso-digits {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 :is(.verso-table th, .verso-table td):first-child {
   padding-left: 0;
@@ -474,7 +477,7 @@
   background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
 .verso-table tbody tr.is-highlight-row {
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 .verso-table tbody tr.is-highlight-row > * {
   font-weight: 650;
@@ -490,27 +493,35 @@
   padding-left: var(--table-pad-x);
 }
 
-/* ----- Hand-written svg and html ----- */
+/* ----- Hand-written svg and html -----
+   A drawing takes the width it is given. Its viewBox sets the height, and where
+   that is more than the slide has left, the drawing scales down to fit. */
 .verso-svg {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   max-width: 100%;
+  min-height: 0;
   margin-inline: auto;
+  /* Shapes and text that name no color take the ink of the slide. */
+  fill: currentColor;
 }
 .verso-svg > svg {
   display: block;
-  max-width: 100%;
-  max-height: calc(720px * var(--fit-scale, 1));
-  height: auto;
-  margin-inline: auto;
-}
-.verso-svg[data-sized^="w"] > svg {
+  flex: 0 1 auto;
   width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: calc(760px * var(--fit-scale, 1));
 }
 .verso-svg[data-sized$="h"] > svg {
-  width: 100%;
   height: 100%;
+  max-height: none;
 }
 .verso-html {
   position: relative;
+  width: 100%;
   font-size: var(--fs-small);
   line-height: 1.5;
 }

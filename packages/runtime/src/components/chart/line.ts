@@ -3,9 +3,11 @@ import {
   drawValueAxis,
   legendItems,
   note,
+  referenceLines,
   sideLegend,
   topLegend,
   valueAxis,
+  withReferences,
 } from './frame.js'
 import { type Box, declutter, overlaps, spread } from './labels.js'
 import { type ChartModel, type Drawing, totalAt } from './model.js'
@@ -93,7 +95,7 @@ export const drawLine = (m: ChartModel): Drawing => {
       10 <=
       roughStep
   const showAxis = m.block.y_axis?.show ?? !(m.showLabels && zeroBased && everyPoint)
-  const axis = valueAxis(m, values, { show: showAxis, zero })
+  const axis = valueAxis(m, withReferences(m, values), { show: showAxis, zero })
 
   const ends = series.map((s) => {
     const at = lastIndex(s.values)
@@ -114,7 +116,9 @@ export const drawLine = (m: ChartModel): Drawing => {
 
   const firstLabel = widest([categories[0] ?? ''], FONT.category) / 2
   const inset = Math.min(roughStep / 2, Math.max(firstLabel, single ? 34 : 14))
-  const left = axis.width + (axis.width ? Math.max(0, inset - axis.width * 0.6) : inset)
+  // Below zero the lowest tick label is a wide one: keep the first category clear.
+  const clear = axis.domain[0] < 0 ? firstLabel + 6 : Math.max(0, inset - axis.width * 0.6)
+  const left = axis.width + (axis.width ? clear : inset)
   const right = width - Math.max(endRoom, inset)
   const span = right - left
   const px = (i: number) =>
@@ -124,7 +128,7 @@ export const drawLine = (m: ChartModel): Drawing => {
   const bottom = height - cats.height
   const notes = categories.map((c) => {
     const text = m.noteFor(c)
-    return text ? note(text, Math.min(240, Math.max(190, step * 1.6))) : undefined
+    return text ? note(text, Math.max(280, step * 1.8)) : undefined
   })
   const noteRoom = Math.max(0, ...notes.map((t) => (t ? t.height + 8 : 0)))
   const plotTop = top.height + noteRoom + (m.showLabels && single ? ROOM : 12)
@@ -136,6 +140,12 @@ export const drawLine = (m: ChartModel): Drawing => {
   )
   let body = top.svg + drawValueAxis(m, axis, y, plotRight)
   if (!showAxis || !zeroBased) body += baseline(axis.width, bottom, plotRight, bottom)
+
+  const firstOf = (s?: (typeof series)[number]) => s?.values.find((v) => v !== null) ?? 0
+  body += referenceLines(m, y, [axis.width, plotRight], {
+    start: Math.max(...series.map(firstOf)),
+    end: Math.max(...series.map((s, i) => s.values[ends[i]?.at ?? -1] ?? 0)),
+  })
 
   // Muted lines first so the highlighted one is never crossed out.
   const order = series.map((_, i) => i).sort((a, b) => Number(m.isLit(a)) - Number(m.isLit(b)))
@@ -208,6 +218,7 @@ export const drawLine = (m: ChartModel): Drawing => {
             size: FONT.value,
             weight: lit || isEnd ? 700 : 600,
             anchor: 'middle',
+            halo: true,
           }),
         },
       ]
@@ -252,6 +263,11 @@ export const drawLine = (m: ChartModel): Drawing => {
 
   notes.forEach((own, i) => {
     if (!own) return
+    // With one series highlighted the note is about its point, which gets a dot.
+    const litIndex = m.block.highlight?.series ? series.findIndex((_, si) => m.isLit(si)) : -1
+    const noted = tracks[litIndex]?.[i] ? tracks[litIndex] : undefined
+    const point = noted?.[i]
+    if (point && !single) body += dot(point, 8, m.seriesPaint(litIndex).css)
     // Clear everything the text would span horizontally, not just its point.
     const half = own.width / 2 + 6
     const cx = Math.max(half, Math.min(width - half, px(i)))
@@ -260,7 +276,7 @@ export const drawLine = (m: ChartModel): Drawing => {
     for (const track of tracks) {
       track.forEach((p, k) => {
         if (!p) return
-        if (k === i) target = Math.min(target, p[1])
+        if (k === i && (!noted || track === noted)) target = Math.min(target, p[1])
         if (Math.abs(p[0] - cx) <= half) ceiling = Math.min(ceiling, p[1])
         const q = track[k + 1]
         if (!q) return
@@ -299,7 +315,10 @@ export const drawStackedArea = (m: ChartModel): Drawing => {
   const side = mode === 'auto' || mode === 'right' ? sideLegend(withValue, width * 0.3) : undefined
 
   const totals = categories.map((_, i) => totalAt(series, i))
-  const axis = valueAxis(m, totals, { show: m.block.y_axis?.show ?? true, zero: true })
+  const axis = valueAxis(m, withReferences(m, totals), {
+    show: m.block.y_axis?.show ?? true,
+    zero: true,
+  })
   const left = axis.width || 14
   const right = width - (side ? side.width + 20 : 14)
   const px = (i: number) => (last === 0 ? (left + right) / 2 : left + ((right - left) * i) / last)
@@ -327,6 +346,10 @@ export const drawStackedArea = (m: ChartModel): Drawing => {
     body += `<path d="${d}" fill="${m.seriesPaint(si).css}" stroke="${GAP}" stroke-width="2.5" stroke-linejoin="round"/>`
   })
   body += baseline(axis.width, bottom, right, bottom)
+  body += referenceLines(m, y, [left, right], {
+    start: totals[0] ?? 0,
+    end: totals.at(-1) ?? 0,
+  })
   notes.forEach((own, i) => {
     if (!own) return
     const near = totals.filter((_, k) => Math.abs(px(k) - px(i)) <= own.width / 2 + step)

@@ -1,11 +1,36 @@
-/* One column. Everything it needs is in the shared frame. */
+/* One column. */
+.layout-content,
+.layout-title-band {
+  --row-bonus: calc(28px * var(--fit-scale));
+}
 .layout-content
   .verso-content
   > .verso-block[data-block="text"]:first-child:not(:has(+ .verso-block[data-block="text"])) {
   --fs-body: var(--fs-lead);
 }
-/* Nothing but prose: set all of it larger. */
+/* Nothing but prose, or a list of a few points: set all of it larger. */
 .layout-content
-  .verso-content:not(:has(> .verso-block:not([data-block="text"], [data-block="heading"]))) {
-  --fs-body: var(--fs-lead);
+  .verso-content:not(:has(> .verso-block:not([data-block="text"], [data-block="heading"]))),
+:is(.layout-content, .layout-title-band)
+  .verso-content:not(
+    :has(.verso-bullets > li:nth-child(5)),
+    :has(> .verso-block:is([data-block="table"], [data-block="chart"], [data-block="code"])),
+    :has(> .verso-block:is([data-block="card"], [data-block="panel"], [data-block="image"]))
+  ) {
+  --fs-body: calc(34px * var(--_text));
+}
+/* The list opens with a rule, which gives its first row the measure of the rest. */
+.verso-content > .verso-block > .verso-bullets {
+  border-top: var(--rule) solid var(--color-rule);
+}
+:is([data-v-content="middle"], [data-v-content="bottom"])
+  .verso-content
+  > .verso-block
+  > .verso-bullets {
+  border-top: 0;
+}
+/* A single paragraph is a statement. */
+.layout-content .verso-content.verso-fill > .verso-block[data-block="text"]:first-child:last-child {
+  --fs-body: calc(42px * var(--_text));
+  --measure: 1500px;
 }

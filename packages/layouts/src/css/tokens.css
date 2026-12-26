@@ -41,8 +41,9 @@
   --fw-strong: 650;
   --fw-heading: 620;
 
-  --tracking-display: -0.028em;
-  --tracking-title: -0.018em;
+  --tracking-display: -0.02em;
+  --tracking-title: -0.015em;
+  --tracking-figure: -0.012em;
   --tracking-kicker: 0.07em;
 
   /* Space */

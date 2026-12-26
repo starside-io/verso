@@ -379,7 +379,7 @@
     "name": "cover",
     "label": "Cover",
     "category": "Openers / closers",
-    "description": "Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule.",
+    "description": "Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule. Rising columns in tints of the brand color fill the right side, or a picture if you give one.",
     "whenToUse": "First slide of the deck: what this is, for whom, and when.",
     "avoidWhen": "You are opening a part inside the deck. Use section or chapter.",
     "usesTitle": true,
@@ -388,6 +388,14 @@
       {
         "name": "body",
         "description": "Byline: audience, date or presenter, in one or two text blocks."
+      },
+      {
+        "name": "image",
+        "description": "Optional photo down the right third, edge to edge. Portrait format crops best.",
+        "accepts": [
+          "image"
+        ],
+        "max": 1
       }
     ],
     "example": {
@@ -475,7 +483,7 @@
     "name": "closing",
     "label": "Closing",
     "category": "Openers / closers",
-    "description": "End slide on the plain page color: kicker, large closing line on the left, contact details under a full-width rule.",
+    "description": "Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, rising columns in tints of the brand color on the right.",
     "whenToUse": "Last slide: thanks, an invitation to discuss, or a single call to action.",
     "avoidWhen": "You need to list several next steps. Use content or process, then close.",
     "usesTitle": true,
@@ -779,7 +787,7 @@
     "name": "quote",
     "label": "Quote",
     "category": "Structured",
-    "description": "A pull quote in large type, left aligned at mid height, with its attribution below.",
+    "description": "A pull quote in large type, left aligned at mid height, with its attribution below. With a title, the title takes its usual place and the quote the space under it.",
     "whenToUse": "A customer, employee or expert says it better than your own claim would.",
     "avoidWhen": "The quote is one of several pieces of evidence. Put a quote block inside another layout.",
     "usesTitle": true,
@@ -818,7 +826,7 @@
     "name": "timeline",
     "label": "Timeline",
     "category": "Structured",
-    "description": "Horizontal line with a dot per milestone, its date or name above the line and a detail card below.",
+    "description": "Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.",
     "whenToUse": "Dated events or milestones in order, past or future, with a line of text each.",
     "avoidWhen": "Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).",
     "usesTitle": true,
@@ -881,15 +889,15 @@
     "name": "roadmap",
     "label": "Roadmap (quarters)",
     "category": "Structured",
-    "description": "Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-height card of deliverables under each.",
-    "whenToUse": "A plan by quarter where every period contains several deliverables.",
-    "avoidWhen": "Periods are not quarters, since the labels are automatic. Use timeline, which takes any date.",
+    "description": "Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over full-height lanes of deliverables.",
+    "whenToUse": "A plan by quarter or phase where every period contains several deliverables.",
+    "avoidWhen": "Every period holds a single event. Use timeline, which sets each date in large type.",
     "usesTitle": true,
     "usesHeader": true,
     "slots": [
       {
         "name": "columns",
-        "description": "One block per quarter in order, normally a card with a theme heading and a bullets list. Three or four fit.",
+        "description": "One block per quarter in order, normally a card with a theme heading and a bullets list. For other period names, put a heading (the label) before the blocks of each period. Three to five fit.",
         "min": 2
       }
     ],
@@ -902,7 +910,6 @@
         "columns": [
           {
             "type": "card",
-            "tone": "primary",
             "content": [
               {
                 "type": "heading",
@@ -921,7 +928,6 @@
           },
           {
             "type": "card",
-            "tone": "primary",
             "content": [
               {
                 "type": "heading",
@@ -940,7 +946,6 @@
           },
           {
             "type": "card",
-            "tone": "primary",
             "content": [
               {
                 "type": "heading",
@@ -959,7 +964,6 @@
           },
           {
             "type": "card",
-            "tone": "primary",
             "content": [
               {
                 "type": "heading",
@@ -1324,7 +1328,7 @@
     "name": "quad",
     "label": "Quad (2x2)",
     "category": "Grids",
-    "description": "Four equal tinted tiles in a two by two grid.",
+    "description": "Four equal cells in a two by two grid parted by a cross of hairlines, each with its icon or number beside the text.",
     "whenToUse": "Exactly four items of equal importance, such as principles, risks or segments.",
     "avoidWhen": "One item matters more than the others. Use bento, which enlarges the first tile.",
     "usesTitle": true,
@@ -1332,7 +1336,7 @@
     "slots": [
       {
         "name": "cells",
-        "description": "Exactly four blocks, filled left to right then top to bottom. Use a card with a header and icon for each.",
+        "description": "Exactly four blocks, filled left to right then top to bottom. Use a card with a header for each, and an icon unless the cell should show its number.",
         "min": 4,
         "max": 4
       }
@@ -1565,7 +1569,7 @@
     "name": "kpi-band",
     "label": "KPI band",
     "category": "Grids",
-    "description": "Row of metric cards across the top with explanatory content filling the space below.",
+    "description": "Row of metric cards across the top with explanatory content filling the space below. With no more than a sentence below, the figures grow and take the middle of the slide.",
     "whenToUse": "A performance review where the figures need a short reading of what moved them.",
     "avoidWhen": "The numbers speak for themselves. Use stats.",
     "usesTitle": true,
@@ -1578,7 +1582,7 @@
       },
       {
         "name": "body",
-        "description": "What drove the numbers: a heading and a bullets block."
+        "description": "What drove the numbers: a heading and a bullets block, a chart, or a single sentence."
       }
     ],
     "example": {
@@ -1849,9 +1853,9 @@
   },
   {
     "name": "process",
-    "label": "Process (chevrons)",
+    "label": "Process (steps)",
     "category": "Flow",
-    "description": "Numbered steps joined by arrows from left to right, with a card of detail under each.",
+    "description": "Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.",
     "whenToUse": "A sequence where each step leads to the next and the order matters more than the dates.",
     "avoidWhen": "Steps are tied to dates (use timeline), or the items have no order (use icon-grid).",
     "usesTitle": true,

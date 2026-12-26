@@ -1,11 +1,11 @@
-import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { allInto, flow, frame, groupByHeading, slot } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline, raw } from '@starside-io/verso-runtime'
+import { allInto, flow, frame, groupByHeading, isProse, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Timeline',
   category: 'Structured',
   description:
-    'Horizontal line with a dot per milestone, its date or name above the line and a detail card below.',
+    'Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.',
   whenToUse: 'Dated events or milestones in order, past or future, with a line of text each.',
   avoidWhen:
     'Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).',
@@ -44,18 +44,22 @@ export const timeline = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('steps') },
   render: (slide, ctx) => {
-    const groups = groupByHeading(slot(ctx, 'steps'))
+    const steps = slot(ctx, 'steps')
+    const blocks = steps.map((entry) => entry.block)
+    const groups = groupByHeading(steps)
     return frame(
       'timeline',
       slide,
       html`
-        <ol class="verso-timeline" data-count="${groups.length}">
+        <ol class="verso-timeline" data-count="${groups.length}"${isProse(blocks) ? raw(' data-prose') : ''} style="--steps:${groups.length}">
           ${groups.map(
-            (g) => html`
-              <li class="verso-timeline-step">
-                <div class="verso-timeline-label">${g.heading ? inline(g.heading.text) : ''}</div>
+            (g, i) => html`
+              <li class="verso-timeline-step" style="--at:${i + 1}">
                 <div class="verso-timeline-dot"></div>
-                ${flow(g.body, ctx, 'verso-timeline-body')}
+                <div class="verso-timeline-flag">
+                  ${g.heading ? html`<h2 class="verso-timeline-label">${inline(g.heading.text)}</h2>` : ''}
+                  ${flow(g.body, ctx, 'verso-timeline-body')}
+                </div>
               </li>
             `,
           )}

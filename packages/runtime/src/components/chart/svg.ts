@@ -1,9 +1,9 @@
 import { escapeHtml } from '../../html.js'
 import { textWidth } from './text.js'
 
-// Type sizes in viewBox units. Chart variants are drawn at 640, 1000 and 1600
-// units wide and shown at roughly that many pixels, so units are near px.
-export const FONT = { value: 23, total: 24, category: 22, axis: 21, note: 21, min: 17 } as const
+// Type sizes in viewBox units. Every drawing is shown at roughly the
+// width it was made for, so units are near px.
+export const FONT = { value: 23, total: 24, category: 22, axis: 21, note: 21, min: 18 } as const
 export const LINE = 1.18
 
 export const n = (v: number): string => String(Math.round(v * 10) / 10)
@@ -14,6 +14,8 @@ export interface TextStyle {
   anchor?: 'start' | 'middle' | 'end'
   fill?: string
   opacity?: number
+  /** Outline in the page color, for text that may cross a line or a mark. */
+  halo?: boolean
 }
 
 /** One line of text. `y` is the vertical centre, not the baseline. */
@@ -24,8 +26,11 @@ export const label = (x: number, y: number, text: string, s: TextStyle): string 
     `font-size="${n(s.size)}"`,
     s.weight ? `font-weight="${s.weight}"` : '',
     s.anchor && s.anchor !== 'start' ? `text-anchor="${s.anchor}"` : '',
-    `fill="${s.fill ?? 'currentColor'}"`,
+    s.fill ? `fill="${s.fill}"` : '',
     s.opacity ? `fill-opacity="${s.opacity}"` : '',
+    s.halo
+      ? 'stroke="var(--chart-paper, var(--color-background))" stroke-width="6" stroke-linejoin="round" paint-order="stroke"'
+      : '',
   ]
   return `<text ${attrs.filter(Boolean).join(' ')}>${escapeHtml(text)}</text>`
 }
@@ -47,9 +52,9 @@ export const line = (
   y1: number,
   x2: number,
   y2: number,
-  { opacity = 1, width = 1.5, stroke = 'currentColor' } = {},
+  { opacity = 1, width = 1.5, stroke = 'currentColor', dash = '' } = {},
 ): string =>
-  `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="${width}"/>`
+  `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`
 
 export const gridline = (x1: number, y: number, x2: number): string =>
   line(x1, y, x2, y, { opacity: 0.12, width: 1 })

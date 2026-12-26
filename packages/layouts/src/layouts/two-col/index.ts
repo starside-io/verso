@@ -1,5 +1,5 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { column, frame, slot, splitEvenly } from '../../shared.js'
+import { type LayoutMeta, defineLayout } from '@starside-io/verso-runtime'
+import { columns, frame, splitEvenly } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Two columns',
@@ -61,10 +61,5 @@ export const twoCol = defineLayout({
     minBlocksHint: 'one per column',
     multipleOf: 2,
   },
-  render: (slide, ctx) =>
-    frame(
-      'two-col',
-      slide,
-      html`<div class="verso-cols">${column(slot(ctx, 'left'), ctx)}${column(slot(ctx, 'right'), ctx)}</div>`,
-    ),
+  render: (slide, ctx) => frame('two-col', slide, columns(['left', 'right'], ctx)),
 })

@@ -4,11 +4,14 @@
 .verso-icon-grid:is([data-count="1"], [data-count="2"], [data-count="4"]) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.verso-icon-grid:not([data-count="7"], [data-count="8"]) {
+  --fs-small: calc(29px * var(--_text));
+  --fs-h3: calc(37px * var(--_text));
+}
 .verso-icon-grid:is([data-count="7"], [data-count="8"]) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .verso-icon-grid .verso-card {
-  justify-content: center;
   gap: var(--space-2);
 }
 .verso-icon-grid .verso-card-header {
@@ -21,6 +24,11 @@
   flex: none;
 }
 .verso-icon-grid .verso-card-icon svg {
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
+}
+/* A single row: a band at mid height, not three towers. */
+.verso-icon-grid:is([data-count="1"], [data-count="2"], [data-count="3"]) {
+  grid-auto-rows: minmax(min-content, calc(500px * var(--fit-scale)));
+  align-content: center;
 }
