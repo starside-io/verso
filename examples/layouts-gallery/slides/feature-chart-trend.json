@@ -1,0 +1,83 @@
+{
+  "id": "feature-chart-trend",
+  "header": "Charts",
+  "title": "Without the programme, the cost gap to peers keeps widening",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "line",
+        "categories": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2027",
+          "2028"
+        ],
+        "series": [
+          {
+            "name": "Three hubs",
+            "values": [
+              4.71,
+              4.88,
+              5.12,
+              5.35,
+              5.57,
+              5.5,
+              5.2,
+              4.79
+            ]
+          },
+          {
+            "name": "Sector median",
+            "values": [
+              4.52,
+              4.55,
+              4.6,
+              4.62,
+              4.65,
+              4.68,
+              4.7,
+              4.72
+            ]
+          },
+          {
+            "name": "Seven hubs",
+            "values": [
+              null,
+              null,
+              null,
+              null,
+              5.57,
+              5.72,
+              5.86,
+              6.01
+            ]
+          }
+        ],
+        "unit": {
+          "prefix": "$",
+          "decimals": 2
+        },
+        "highlight": {
+          "series": "Three hubs"
+        },
+        "forecast_from": "2026",
+        "annotations": [
+          {
+            "category": "2027",
+            "text": "All four sites closed"
+          }
+        ],
+        "y_axis": {
+          "label": "Logistics cost per parcel"
+        }
+      }
+    ]
+  },
+  "source": "Meridian Parcel cost model; sector benchmark (illustrative)"
+}

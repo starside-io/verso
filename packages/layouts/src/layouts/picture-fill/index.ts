@@ -33,19 +33,17 @@ const meta: LayoutMeta = {
   example: {
     id: 'picture-fill',
     header: 'Vision 2028',
-    title: 'The quietest hub in Europe is also the fastest',
+    title: 'The quietest hub in Europe will also be the fastest',
     layout: 'picture-fill',
     slots: {
       image: [
         {
           type: 'image',
-          src: 'https://placehold.co/1920x1080/16324f/2f5578?text=Automated+hub+at+dawn',
-          alt: 'Automated hub at dawn with trucks leaving',
+          src: 'assets/hub-dawn.svg',
+          alt: 'Trucks leaving an automated hub at sunrise',
         },
       ],
-      body: [
-        { type: 'text', text: 'Three sites, 11,000 parcels an hour each, no night-time lifting.' },
-      ],
+      body: [{ type: 'text', text: 'Three sites, one scan, and nobody lifting parcels at night.' }],
     },
   },
 }

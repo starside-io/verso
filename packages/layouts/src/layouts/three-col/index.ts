@@ -27,20 +27,51 @@ const meta: LayoutMeta = {
     slots: {
       left: [
         { type: 'heading', level: 3, text: 'Footprint' },
-        { type: 'text', text: 'Exit four leases and move their volume to the retained hubs.' },
-        { type: 'bullets', items: ['Owner: VP Operations', 'Saving: $22M a year'] },
+        {
+          type: 'text',
+          text: 'Exit four leases and fill the hubs that stay open. Worth **$22M a year**.',
+        },
+        {
+          type: 'bullets',
+          items: [
+            'Owned by the VP Operations, who signs every closure',
+            'Starts with Dijon, where the lease ends first',
+            'Depends on the works council agreement',
+          ],
+        },
       ],
       center: [
         { type: 'heading', level: 3, text: 'Automation' },
-        { type: 'text', text: 'Install sortation lines in the three hubs that stay open.' },
-        { type: 'bullets', items: ['Owner: CTO', 'Saving: $6M a year'] },
+        {
+          type: 'text',
+          text: 'Install sorting lines in the three hubs that stay open. Worth **$6M a year**.',
+        },
+        {
+          type: 'bullets',
+          items: [
+            'Owned by the CTO, with one site lead for each line',
+            'Starts in Lyon, already proven in the pilot',
+            'Depends on power upgrades in Turin and Mainz',
+          ],
+        },
       ],
       right: [
-        { type: 'heading', level: 3, text: 'Carrier contracts' },
-        { type: 'text', text: 'Re-tender line-haul on the new, shorter set of lanes.' },
-        { type: 'bullets', items: ['Owner: CPO', 'Saving: $3M a year'] },
+        { type: 'heading', level: 3, text: 'Carriers' },
+        {
+          type: 'text',
+          text: 'Tender line-haul again on fewer and fuller lanes. Worth **$3M a year**.',
+        },
+        {
+          type: 'bullets',
+          items: [
+            'Owned by the CPO, together with regional planning',
+            'Starts once the final list of lanes is frozen',
+            'Depends on dates the other two streams confirm',
+          ],
+        },
       ],
     },
+    source: 'Meridian Parcel programme charter; savings from 2028 (illustrative)',
   },
 }
 

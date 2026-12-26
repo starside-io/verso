@@ -1,9 +1,8 @@
 {
   "id": "feature-agenda-auto",
-  "header": "Auto-built",
-  "title": "Agenda (auto)",
+  "header": "Slide setup",
+  "title": "This table of contents was built from the deck itself",
   "layout": "agenda",
-  "content": [],
   "omit_from_agenda": true,
-  "notes": "Same agenda layout, but with no bullets/headings of its own: the layout falls back to the deck outline (path-filtered, omit_from_agenda excluded). Density (sparse / medium / dense) auto-adjusts to the item count."
+  "notes": "An agenda without items lists the sections of the deck, or its slides when it has none. Slides with omit_from_agenda are left out. The number of columns follows the number of entries."
 }

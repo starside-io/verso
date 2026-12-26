@@ -31,6 +31,20 @@ describe('scaffoldSlide', () => {
     expect(slide.slots).not.toBe(example.slots)
   })
 
+  it('swaps sample pictures, which only the gallery deck has', () => {
+    const image = { type: 'image', src: 'assets/map.svg', alt: 'A map' }
+    const example = {
+      layout: 'pair',
+      slots: { left: [image], right: [{ ...image, src: 'x.png' }] },
+    }
+    const meta = { ...(pair.meta as object), example } as typeof pair.meta
+    const { slots } = scaffoldSlide('map', 'pair', { ...pair, meta }) as unknown as {
+      slots: Record<string, { src: string }[]>
+    }
+    expect(slots.left?.[0]?.src).toMatch(/^data:image\/svg\+xml,/)
+    expect(slots.right?.[0]?.src).toBe('x.png')
+  })
+
   it('keeps the structure and drops the example text with placeholders', () => {
     const slide = scaffoldSlide('next-steps', 'pair', pair, { title: 'Mine', placeholders: true })
     const text = { type: 'text', text: 'Add text here.' }

@@ -1,0 +1,69 @@
+{
+  "id": "feature-chart-bridge",
+  "header": "Charts",
+  "title": "The closures alone return the $19M within a year, and the rest is upside",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "waterfall",
+        "title": "Saving a year from 2028",
+        "categories": [
+          "Dijon",
+          "Novara",
+          "Ulm",
+          "Grenoble",
+          "Fewer sites",
+          "New lines",
+          "Carriers",
+          "Total"
+        ],
+        "series": [
+          {
+            "name": "Saving",
+            "values": [
+              6.1,
+              5.9,
+              5.2,
+              4.8,
+              "total",
+              6,
+              3,
+              "total"
+            ]
+          }
+        ],
+        "unit": {
+          "prefix": "$",
+          "suffix": "M",
+          "decimals": 1
+        },
+        "highlight": {
+          "category": [
+            "Fewer sites",
+            "Total"
+          ]
+        }
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "How to read it",
+        "content": [
+          {
+            "type": "text",
+            "text": "`\"total\"` in the middle of a waterfall prints a subtotal, at the end the result."
+          },
+          {
+            "type": "text",
+            "text": "New lines and carriers only pay once the volume sits in three hubs."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Meridian Parcel cost model, base case (illustrative)"
+}

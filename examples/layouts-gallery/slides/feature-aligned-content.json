@@ -1,23 +1,24 @@
 {
   "id": "feature-aligned-content",
-  "header": "Alignment",
-  "title": "Aligned content",
+  "header": "Slide setup",
+  "title": "Any slide can move its content to the middle",
   "layout": "content",
-  "content": [
-    {
-      "type": "text",
-      "text": "The content layout, moved from its default top left to center + middle. Set align on any slide."
-    },
-    {
-      "type": "bullets",
-      "items": [
-        "horizontal: left | center | right",
-        "vertical: top | middle | bottom",
-        "Each layout picks a sensible default; slides override"
-      ]
-    }
-  ],
-  "path_include": [],
+  "slots": {
+    "body": [
+      {
+        "type": "text",
+        "text": "Layouts place content at the top left, so that titles sit on one line from slide to slide. `align` overrides that for a single slide, for example to make a pause between two dense pages."
+      },
+      {
+        "type": "text",
+        "text": "`\"align\": { \"horizontal\": \"center\", \"vertical\": \"middle\" }`"
+      },
+      {
+        "type": "text",
+        "text": "Use it rarely: a deck in which every slide starts somewhere else is hard to follow."
+      }
+    ]
+  },
   "align": {
     "horizontal": "center",
     "vertical": "middle"

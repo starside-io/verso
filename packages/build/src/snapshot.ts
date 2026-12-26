@@ -12,6 +12,7 @@ export const MIN_FONT_PX = 18
 
 /** Layouts that are sparse by design, so a low fill ratio is not a defect. */
 export const FILL_EXEMPT_LAYOUTS = new Set([
+  'agenda',
   'cover',
   'section',
   'hero',

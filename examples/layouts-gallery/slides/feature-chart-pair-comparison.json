@@ -1,0 +1,78 @@
+{
+  "id": "feature-chart-pair-comparison",
+  "header": "Charts",
+  "title": "The three hubs we keep already carry most of the volume, mainly online orders",
+  "layout": "two-col",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "bar",
+        "title": "Volume in 2025, million parcels",
+        "categories": [
+          "Lyon",
+          "Turin",
+          "Mainz",
+          "Dijon",
+          "Novara",
+          "Ulm",
+          "Grenoble"
+        ],
+        "series": [
+          {
+            "name": "Volume",
+            "values": [
+              10.1,
+              7.5,
+              6.6,
+              4.5,
+              4.3,
+              3.7,
+              3.3
+            ]
+          }
+        ],
+        "highlight": {
+          "category": [
+            "Lyon",
+            "Turin",
+            "Mainz"
+          ]
+        }
+      }
+    ],
+    "right": [
+      {
+        "type": "chart",
+        "kind": "stacked-bar",
+        "title": "Where the volume comes from",
+        "categories": [
+          "Kept hubs",
+          "Closing hubs"
+        ],
+        "series": [
+          {
+            "name": "Online",
+            "values": [
+              72,
+              44
+            ]
+          },
+          {
+            "name": "Stores",
+            "values": [
+              28,
+              56
+            ]
+          }
+        ],
+        "unit": "%"
+      },
+      {
+        "type": "text",
+        "text": "Stores that sit next to a closing hub are supplied from the nearest kept hub."
+      }
+    ]
+  },
+  "source": "Meridian Parcel volume data, 2025 (illustrative)"
+}

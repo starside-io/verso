@@ -1,7 +1,7 @@
 {
   "id": "icon-grid",
   "header": "Capabilities",
-  "title": "Six capabilities the retained hubs gain with the new line",
+  "title": "The new line gives the hubs six things they cannot do today",
   "layout": "icon-grid",
   "slots": {
     "cells": [
@@ -12,7 +12,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Parcels are identified once, at intake."
+            "text": "Parcels are identified once, at intake, and followed from there."
           }
         ]
       },
@@ -23,7 +23,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Position accurate to the hour, end to end."
+            "text": "Customers see a position that is accurate to the hour."
           }
         ]
       },
@@ -34,18 +34,18 @@
         "content": [
           {
             "type": "text",
-            "text": "Orders accepted until 22:00 every day."
+            "text": "Orders placed until 22:00 still leave the same night."
           }
         ]
       },
       {
         "type": "card",
-        "header": "Safer lifting",
+        "header": "Safer work",
         "icon": "shield-check",
         "content": [
           {
             "type": "text",
-            "text": "No manual handling above 15 kg."
+            "text": "Nobody lifts a parcel heavier than 15 kg by hand."
           }
         ]
       },
@@ -56,21 +56,22 @@
         "content": [
           {
             "type": "text",
-            "text": "31% less power per parcel sorted."
+            "text": "Belts stop when empty, which uses a third less power."
           }
         ]
       },
       {
         "type": "card",
-        "header": "Peak headroom",
-        "icon": "trend-up",
+        "header": "Early warning",
+        "icon": "bell-ringing",
         "content": [
           {
             "type": "text",
-            "text": "Room for 25% more volume at peak."
+            "text": "The line reports a growing queue before it delays a truck."
           }
         ]
       }
     ]
-  }
+  },
+  "source": "Meridian Parcel, Lyon pilot specification (illustrative)"
 }

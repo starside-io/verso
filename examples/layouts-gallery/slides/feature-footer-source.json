@@ -1,0 +1,60 @@
+{
+  "id": "feature-footer-source",
+  "header": "Slide setup",
+  "title": "Every slide says where it comes from and where it stands",
+  "layout": "one-third-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Look down"
+      },
+      {
+        "type": "text",
+        "text": "The small line under this content is the source of the slide. The row below it is the footer, set once for the deck."
+      }
+    ],
+    "right": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "label": "Field",
+            "width": "34%"
+          },
+          "Where",
+          "What it prints"
+        ],
+        "rows": [
+          [
+            "`source`",
+            "Slide",
+            "Where the facts on the slide come from"
+          ],
+          [
+            "`footer.text`",
+            "Deck",
+            "The company or the project"
+          ],
+          [
+            "`footer.section`",
+            "Deck",
+            "The part of the deck the slide belongs to"
+          ],
+          [
+            "`footer.logo`",
+            "Deck",
+            "A small logo in front of the text"
+          ],
+          [
+            "`hide_footer`",
+            "Slide",
+            "Nothing: it leaves the footer out"
+          ]
+        ]
+      }
+    ]
+  },
+  "source": "Meridian Parcel, all figures in this deck are illustrative"
+}

@@ -3,25 +3,24 @@
   "header": "Programme lead",
   "title": "Elena Marchetti",
   "layout": "author",
-  "omit_from_agenda": true,
   "slots": {
     "portrait": [
       {
         "type": "image",
-        "src": "https://placehold.co/800x800/1f3a5f/f4f6f8?text=EM",
+        "src": "assets/portrait.svg",
         "alt": "Portrait of Elena Marchetti"
       }
     ],
     "body": [
       {
         "type": "text",
-        "text": "Has led three network consolidations in European parcel delivery, the last one finishing four months early."
+        "text": "Has led three network consolidations in European parcel delivery and will run this one from approval to handover."
       },
       {
         "type": "bullets",
         "items": [
-          "elena.marchetti@example.com",
-          "Milan, available Tuesday to Thursday"
+          "First contact for site leads, the works council and the press office",
+          "elena.marchetti@example.com"
         ]
       }
     ]

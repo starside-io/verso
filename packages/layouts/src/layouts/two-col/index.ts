@@ -23,32 +23,36 @@ const meta: LayoutMeta = {
   example: {
     id: 'two-col',
     header: 'Diagnostic',
-    title: 'Utilisation is low because volume moved and the network did not',
+    title: 'Volume moved online and the network did not follow',
     layout: 'two-col',
     slots: {
       left: [
-        { type: 'heading', level: 3, text: 'What we found' },
         {
-          type: 'bullets',
-          items: [
-            'Online orders grew from 22% to 61% of volume since 2021',
-            'Four hubs still sit next to stores that have closed',
-            '37% of parcels cross two hubs before delivery',
+          type: 'chart',
+          kind: 'stacked-column',
+          title: 'Share of parcels by origin',
+          categories: ['2021', '2022', '2023', '2024', '2025'],
+          series: [
+            { name: 'Online', values: [22, 32, 43, 53, 61] },
+            { name: 'Stores', values: [78, 68, 57, 47, 39] },
           ],
+          unit: '%',
         },
       ],
       right: [
-        { type: 'heading', level: 3, text: 'What it means' },
         {
-          type: 'bullets',
-          items: [
-            'Fixed cost per parcel is 1.8 times the sector median',
-            'Adding automation to under-used sites will not pay back',
-            'Footprint has to change before process does',
-          ],
+          type: 'chart',
+          kind: 'bar',
+          title: 'Utilisation by hub, 2025',
+          categories: ['Lyon', 'Turin', 'Mainz', 'Dijon', 'Novara', 'Ulm', 'Grenoble'],
+          series: [{ name: 'Utilisation', values: [72, 68, 66, 50, 48, 46, 41] }],
+          unit: '%',
+          highlight: { category: ['Dijon', 'Novara', 'Ulm', 'Grenoble'] },
+          reference_lines: [{ value: 58, label: 'Network' }],
         },
       ],
     },
+    source: 'Meridian Parcel volume and capacity data, 2021 to 2025 (illustrative)',
   },
 }
 

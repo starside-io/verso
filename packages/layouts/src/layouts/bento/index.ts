@@ -28,20 +28,22 @@ const meta: LayoutMeta = {
   example: {
     id: 'bento',
     header: 'Value at stake',
-    title: 'Footprint is the largest lever, and it unlocks the other three',
+    title: 'The footprint is the largest lever, and it unlocks the other two',
     layout: 'bento',
     slots: {
       hero: [
         {
           type: 'card',
-          tone: 'primary',
-          header: 'Consolidate the footprint',
-          icon: 'buildings',
+          header: '$31M a year from 2028',
+          icon: 'chart-donut',
           content: [
-            { type: 'heading', level: 1, text: '$22M a year' },
             {
-              type: 'text',
-              text: 'Four lease exits and shared overheads. Confirmed with finance, with 80% locked in by the second closure.',
+              type: 'chart',
+              kind: 'donut',
+              categories: ['Fewer sites', 'Automation', 'Carriers'],
+              series: [{ name: 'Annual saving', values: [22, 6, 3] }],
+              unit: '$M',
+              highlight: { category: 'Fewer sites' },
             },
           ],
         },
@@ -49,21 +51,31 @@ const meta: LayoutMeta = {
       cells: [
         {
           type: 'card',
-          header: 'Automation: $6M',
-          content: [{ type: 'text', text: 'Fewer touches per parcel in the retained hubs.' }],
+          header: 'Fewer sites',
+          content: [
+            {
+              type: 'text',
+              text: 'Four leases and their overhead go. Confirmed with finance, site by site.',
+            },
+          ],
         },
         {
           type: 'card',
-          header: 'Carriers: $3M',
-          content: [{ type: 'text', text: 'Shorter lanes and fuller trucks.' }],
+          header: 'Automation',
+          content: [
+            { type: 'text', text: 'Pays back only in full hubs, so it needs the closures first.' },
+          ],
         },
         {
           type: 'card',
-          header: 'Growth: not counted',
-          content: [{ type: 'text', text: 'A later cut-off could add 3 points of conversion.' }],
+          header: 'Carriers',
+          content: [
+            { type: 'text', text: 'Shorter lanes and fuller trucks, once the network is fixed.' },
+          ],
         },
       ],
     },
+    source: 'Meridian Parcel cost model, base case (illustrative)',
   },
 }
 

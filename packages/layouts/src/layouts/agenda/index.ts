@@ -30,7 +30,6 @@ const meta: LayoutMeta = {
     header: 'Today',
     title: 'Four questions to settle in 60 minutes',
     layout: 'agenda',
-    omit_from_agenda: true,
     slots: {
       items: [
         {

@@ -31,16 +31,16 @@ const meta: LayoutMeta = {
     header: 'Root cause',
     title: 'More than a third of parcels take a detour',
     layout: 'big-number',
-    source: 'Scan data, January to March 2026',
     slots: {
       number: [{ type: 'heading', level: 1, text: '37%' }],
       body: [
         {
           type: 'text',
-          text: 'of parcels cross two hubs before delivery, against 9% at the best-run competitor.',
+          text: 'of parcels pass through two hubs before delivery. At the best-run competitor it is 9%.',
         },
       ],
     },
+    source: 'Meridian Parcel scan data, January to March 2026; industry benchmark (illustrative)',
   },
 }
 

@@ -1,0 +1,63 @@
+{
+  "id": "feature-chart-forecast",
+  "header": "Charts",
+  "title": "Forecasts, growth and a target are part of the chart",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2027",
+          "2028"
+        ],
+        "series": [
+          {
+            "name": "Late orders",
+            "values": [
+              2.1,
+              3.4,
+              5.2,
+              7.8,
+              10.1,
+              12.4
+            ]
+          }
+        ],
+        "unit": {
+          "suffix": "M",
+          "decimals": 1
+        },
+        "forecast_from": "2026",
+        "growth": [
+          {
+            "from": "2023",
+            "to": "2025"
+          },
+          {
+            "from": "2025",
+            "to": "2028"
+          }
+        ],
+        "reference_lines": [
+          {
+            "value": 9,
+            "label": "Break-even"
+          }
+        ],
+        "y_axis": {
+          "label": "Orders placed after 18:00, a year"
+        },
+        "highlight": {
+          "category": "2028"
+        }
+      }
+    ]
+  },
+  "source": "Meridian Parcel order data and growth plan (illustrative)"
+}

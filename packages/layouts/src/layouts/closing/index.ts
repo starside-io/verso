@@ -13,10 +13,9 @@ const meta: LayoutMeta = {
   slots: [{ name: 'body', description: 'Contact details or one follow-up line.' }],
   example: {
     id: 'closing',
-    header: 'Thank you',
-    title: 'Decision requested: start with Lyon and Turin',
+    header: 'Next step',
+    title: 'Approve phase one today, and Lyon goes live in September',
     layout: 'closing',
-    omit_from_agenda: true,
     slots: {
       body: [{ type: 'text', text: 'Questions before the vote: network-programme@example.com' }],
     },

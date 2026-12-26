@@ -26,16 +26,16 @@ const meta: LayoutMeta = {
   ],
   example: {
     id: 'image-left',
-    header: 'Site visit',
+    header: 'Site visits',
     title: 'Manual sorting is the bottleneck in every hub we visited',
     layout: 'image-left',
     slots: {
       image: [
         {
           type: 'image',
-          src: 'https://placehold.co/1200x800/1f3a5f/f4f6f8?text=Hub+floor,+06:30+shift',
-          alt: 'Workers sorting parcels by hand on the hub floor',
-          caption: 'Lyon hub, morning peak, March 2026',
+          src: 'assets/hub-floor.svg',
+          alt: 'Three workers sorting parcels by hand in front of full racks',
+          caption: 'Morning shift, as observed in all seven hubs',
         },
       ],
       body: [
@@ -43,13 +43,14 @@ const meta: LayoutMeta = {
         {
           type: 'bullets',
           items: [
-            'Each parcel is handled 4.2 times on average',
-            'Queues form at the second scan from 06:30 to 08:15',
-            'Overtime covers the gap on three days out of five',
+            'Every parcel is lifted, scanned and put down again four times before it leaves the building',
+            'Queues form at the second scan each morning and hold back the first trucks',
+            'Overtime covers the gap on most days, so the delay never shows in the service report',
           ],
         },
       ],
     },
+    source: 'Meridian Parcel site visits, February and March 2026 (illustrative)',
   },
 }
 

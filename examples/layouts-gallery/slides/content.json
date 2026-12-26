@@ -1,23 +1,46 @@
 {
   "id": "content",
   "header": "Executive summary",
-  "title": "Consolidating to three hubs cuts logistics cost by 14% within 18 months",
+  "title": "The programme returns its $19M, and $24M on top, by the end of 2028",
   "layout": "content",
   "slots": {
     "body": [
       {
-        "type": "bullets",
-        "items": [
-          "Seven regional hubs run at 58% average utilisation; the three largest have room for the full volume.",
-          "The programme saves $31M a year against a one-off spend of $19M.",
-          "Next-day coverage stays at 94% because the retained hubs sit within 600 km of every major customer."
+        "type": "chart",
+        "kind": "waterfall",
+        "categories": [
+          "Phase one",
+          "Phase two",
+          "Saving 2027",
+          "Saving 2028",
+          "Net cash by end of 2028"
+        ],
+        "series": [
+          {
+            "name": "Cash effect",
+            "values": [
+              -11,
+              -8,
+              12,
+              31,
+              "total"
+            ]
+          }
+        ],
+        "unit": "$M",
+        "annotations": [
+          {
+            "category": "Saving 2028",
+            "text": "First full year on three hubs"
+          }
         ]
       },
       {
         "type": "callout",
         "tone": "info",
-        "text": "Decision needed today: approve lease exit talks for the four closing sites."
+        "text": "Decision needed today: start lease exit talks for the four closing sites."
       }
     ]
-  }
+  },
+  "source": "Meridian Parcel cost model, base case (illustrative)"
 }

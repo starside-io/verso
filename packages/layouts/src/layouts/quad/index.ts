@@ -23,7 +23,7 @@ const meta: LayoutMeta = {
   example: {
     id: 'quad',
     header: 'Design principles',
-    title: 'Four rules decide every trade-off in the programme',
+    title: 'Four rules settle every trade-off in the programme',
     layout: 'quad',
     slots: {
       cells: [
@@ -34,7 +34,7 @@ const meta: LayoutMeta = {
           content: [
             {
               type: 'text',
-              text: 'No closure starts while next-day coverage in its region is below 92%.',
+              text: 'No closure starts while next-day coverage in its region is below 92%. Cost never outranks service.',
             },
           ],
         },
@@ -45,7 +45,7 @@ const meta: LayoutMeta = {
           content: [
             {
               type: 'text',
-              text: 'Every new line runs in parallel for eight weeks before volume shifts.',
+              text: 'Every new line runs in parallel for eight weeks before the first parcel moves for good.',
             },
           ],
         },
@@ -54,7 +54,10 @@ const meta: LayoutMeta = {
           header: 'Protect the peak',
           icon: 'calendar-check',
           content: [
-            { type: 'text', text: 'Nothing changes in the network between October and January.' },
+            {
+              type: 'text',
+              text: 'Nothing changes in the network from October to January, whatever the plan says.',
+            },
           ],
         },
         {
@@ -62,7 +65,10 @@ const meta: LayoutMeta = {
           header: 'One owner each',
           icon: 'user-focus',
           content: [
-            { type: 'text', text: 'Each site has a single named lead from notice to handover.' },
+            {
+              type: 'text',
+              text: 'Each site has a single named lead, from the first staff meeting to the handover of the keys.',
+            },
           ],
         },
       ],

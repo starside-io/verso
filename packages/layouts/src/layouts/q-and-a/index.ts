@@ -26,31 +26,35 @@ const meta: LayoutMeta = {
   example: {
     id: 'q-and-a',
     header: 'Anticipated question',
-    title: 'What happens if a retained hub goes down?',
+    title: 'One hub can fail without stopping the network',
     layout: 'q-and-a',
     slots: {
       question: [
         {
           type: 'text',
-          text: 'With three hubs instead of seven, does one outage stop the network?',
+          text: 'With three hubs instead of seven, does one outage stop deliveries?',
         },
       ],
       answer: [
         {
           type: 'text',
-          text: 'No. Any two hubs can carry 91% of peak volume for ten days, and the rest moves to contracted carrier capacity.',
+          text: 'No. The other two carry at least 73% of the volume, and contracted carriers take the rest for up to ten days.',
         },
       ],
       support: [
         {
-          type: 'bullets',
-          items: [
-            'Tested in a simulation of the 2025 holiday peak',
-            'Failover contract costs $0.6M a year and is in the business case',
+          type: 'chart',
+          kind: 'stacked-bar',
+          categories: ['Lyon out', 'Turin out', 'Mainz out'],
+          series: [
+            { name: 'Carried by the other two hubs', values: [73, 80, 82] },
+            { name: 'Moved to contracted carriers', values: [27, 20, 18] },
           ],
+          unit: '%',
         },
       ],
     },
+    source: 'Meridian Parcel simulation on 2028 volume (illustrative)',
   },
 }
 

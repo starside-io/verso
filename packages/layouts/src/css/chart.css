@@ -84,6 +84,29 @@
   /* No native tooltip from <title> while presenting. */
   pointer-events: none;
 }
+/* On a filled card the page is the color of the card, and its ink the brand. */
+:is(.verso-card, .verso-panel)[data-variant="solid"] .verso-chart {
+  --on-page: var(--on-tone);
+  --page: var(--tone);
+}
+.verso-bento > .verso-tile:first-child .verso-card[data-variant="soft"] .verso-chart {
+  --on-page: var(--color-on-emphasis);
+  --page: var(--color-emphasis);
+}
+:is(
+    :is(.verso-card, .verso-panel)[data-variant="solid"],
+    .verso-bento > .verso-tile:first-child .verso-card[data-variant="soft"]
+  )
+  .verso-chart
+  > * {
+  --chart-paper: var(--page);
+  --color-background: var(--page);
+  --color-foreground: var(--on-page);
+  --color-primary: var(--on-page);
+  --color-primary-text: var(--on-page);
+  --color-secondary: color-mix(in srgb, var(--on-page) 62%, var(--page));
+  --color-accent: color-mix(in srgb, var(--on-page) 80%, var(--page));
+}
 /* Which drawing shows is decided by container queries that scripts/build-css.ts
    appends, from the sizes in packages/runtime/src/components/chart/drawings.ts. */
 .verso-chart-source {

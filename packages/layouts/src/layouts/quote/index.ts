@@ -31,10 +31,11 @@ const meta: LayoutMeta = {
         {
           type: 'quote',
           text: 'I can plan around a slow delivery. I cannot plan around one that might be slow.',
-          attribution: 'Head of e-commerce, fashion retailer, 40,000 parcels a month',
+          attribution: 'Head of e-commerce, fashion retailer',
         },
       ],
     },
+    source: 'Customer interviews, March 2026 (illustrative)',
   },
 }
 

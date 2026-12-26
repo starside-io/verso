@@ -1,23 +1,45 @@
 {
   "id": "callout-banner",
   "header": "Deadline",
-  "title": "Lease notice for Turin South is due by 30 June",
+  "title": "Notice for the Novara lease is due by 30 June",
   "layout": "callout-banner",
   "slots": {
     "message": [
       {
         "type": "text",
-        "text": "Missing the date renews the lease for five years and removes $5.4M of the annual saving."
+        "text": "If we miss the date, the lease renews for five years and $5.9M of the annual saving is gone."
       }
     ],
     "body": [
       {
-        "type": "bullets",
-        "items": [
-          "Legal has the notice drafted",
-          "Board approval is the only open item"
-        ]
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "Dijon",
+          "Novara",
+          "Ulm",
+          "Grenoble"
+        ],
+        "series": [
+          {
+            "name": "Annual saving",
+            "values": [
+              6.1,
+              5.9,
+              5.2,
+              4.8
+            ]
+          }
+        ],
+        "unit": "$M",
+        "highlight": {
+          "category": "Novara"
+        },
+        "y_axis": {
+          "label": "Annual saving by closing site"
+        }
       }
     ]
-  }
+  },
+  "source": "Meridian Parcel cost model and lease register (illustrative)"
 }

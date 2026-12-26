@@ -1,0 +1,97 @@
+{
+  "id": "feature-table",
+  "header": "Blocks",
+  "title": "Lyon, Turin and Mainz carry 60% of the volume at half the site cost",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "label": "Hub",
+            "width": "20%"
+          },
+          "Parcels a year",
+          "Utilisation",
+          "Site cost per parcel",
+          "Customers overnight",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "**Lyon**",
+            "10.1M",
+            "72%",
+            "$0.98",
+            "41%",
+            "Keep"
+          ],
+          [
+            "**Turin**",
+            "7.5M",
+            "68%",
+            "$1.10",
+            "33%",
+            "Keep"
+          ],
+          [
+            "**Mainz**",
+            "6.6M",
+            "66%",
+            "$1.15",
+            "36%",
+            "Keep"
+          ],
+          [
+            "Dijon",
+            "4.5M",
+            "50%",
+            "$1.84",
+            "17%",
+            "Close in March 2027"
+          ],
+          [
+            "Novara",
+            "4.3M",
+            "48%",
+            "$1.95",
+            "15%",
+            "Close in March 2027"
+          ],
+          [
+            "Ulm",
+            "3.7M",
+            "46%",
+            "$1.98",
+            "19%",
+            "Close in September 2027"
+          ],
+          [
+            "Grenoble",
+            "3.3M",
+            "41%",
+            "$2.20",
+            "11%",
+            "Close in September 2027"
+          ],
+          [
+            "**Network**",
+            "**40.0M**",
+            "**58%**",
+            "**$1.42**",
+            "**94%**",
+            ""
+          ]
+        ],
+        "highlight_rows": [
+          0,
+          1,
+          2
+        ],
+        "total_row": true
+      }
+    ]
+  },
+  "source": "Meridian Parcel hub scorecard, 2025. Overnight areas overlap (illustrative)"
+}

@@ -23,19 +23,31 @@ const MARKER_END = '<!-- generated:layouts:end -->'
 // Hand-written gallery slides. They show features rather than layouts and are
 // never touched here; every other slide file is generated.
 const FEATURE_SLIDES = [
+  'feature-chart-forecast',
+  'feature-chart-pair-comparison',
+  'feature-chart-trend',
+  'feature-chart-bridge',
+  'feature-table',
+  'feature-chart-pair-mix',
+  'feature-svg-diagram',
+  'feature-inline-formatting',
+  'feature-primitives',
+  'feature-bullet-icons',
   'feature-aligned-content',
   'feature-image-alignment',
+  'feature-footer-source',
   'feature-agenda-auto',
-  'feature-bullet-icons',
-  'feature-primitives',
 ]
+
+const aliases = layoutCatalog.filter((l) => l.aliasOf)
 
 const toJson = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 const slugify = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 const byCategory = (): Map<string, LayoutCatalogEntry[]> => {
   const groups = new Map<string, LayoutCatalogEntry[]>()
-  for (const entry of layoutCatalog) {
+  // Other names for a layout come last and on their own: they are not designs.
+  for (const entry of layoutCatalog.filter((l) => !l.aliasOf)) {
     groups.set(entry.category, [...(groups.get(entry.category) ?? []), entry])
   }
   return groups
@@ -67,6 +79,18 @@ const layoutTables = (): string => {
       ...rows,
     ].join('\n')
   })
+  const names = aliases.map((l) => `| \`${l.name}\` | \`${l.aliasOf}\` |`)
+  sections.push(
+    [
+      '### Aliases',
+      '',
+      'Second names that older decks use. They look the same as the layout next to them. Do not use them in new slides.',
+      '',
+      '| Alias | Use instead |',
+      '|-------|-------------|',
+      ...names,
+    ].join('\n'),
+  )
   return sections.join('\n\n')
 }
 
@@ -85,7 +109,13 @@ const galleryDeck = (current: string): string => {
   ])
   return toJson({
     ...JSON.parse(current),
-    slide_order: [...order, section('Features'), ...FEATURE_SLIDES],
+    slide_order: [
+      ...order,
+      section('Features'),
+      ...FEATURE_SLIDES,
+      section('Aliases'),
+      ...aliases.map((l) => l.name),
+    ],
   })
 }
 

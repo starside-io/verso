@@ -29,34 +29,45 @@ const meta: LayoutMeta = {
   example: {
     id: 'compare',
     header: 'Options',
-    title: 'Three automated hubs beat seven upgraded ones on cost and speed',
+    title: 'Consolidating costs less than half as much and saves three times more',
     layout: 'compare',
     slots: {
       left: [
         { type: 'heading', level: 2, text: 'Upgrade all seven hubs' },
         {
-          type: 'bullets',
-          items: [
-            '$44M capital spend',
-            '4% lower unit cost by 2028',
-            'No site closures, no redundancy cost',
-            'Utilisation stays below 65%',
+          type: 'table',
+          columns: ['Measure', 'Result'],
+          rows: [
+            ['One-off investment', '$44M'],
+            ['Saving a year from 2028', '$9M'],
+            ['Utilisation in 2028', '62%'],
+            ['Roles affected', 'None'],
           ],
+        },
+        {
+          type: 'text',
+          text: 'Keeps every site and every lease. Capacity grows where demand has already left.',
         },
       ],
       right: [
         { type: 'heading', level: 2, text: 'Consolidate to three' },
         {
-          type: 'bullets',
-          items: [
-            '$19M capital spend',
-            '14% lower unit cost by 2028',
-            '410 roles affected, 260 redeployed',
-            'Utilisation rises to 86%',
+          type: 'table',
+          columns: ['Measure', 'Result'],
+          rows: [
+            ['One-off investment', '$19M'],
+            ['Saving a year from 2028', '$31M'],
+            ['Utilisation in 2028', '85%'],
+            ['Roles affected', '410'],
           ],
+        },
+        {
+          type: 'text',
+          text: 'Puts volume where customers are. The people plan decides whether it succeeds.',
         },
       ],
     },
+    source: 'Meridian Parcel cost model, base case (illustrative)',
   },
 }
 

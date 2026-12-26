@@ -37,31 +37,47 @@ const meta: LayoutMeta = {
   example: {
     id: 'swot',
     header: 'Strategic position',
-    title: 'Strong reach and loyal clients, held back by an ageing network',
+    title: 'Strong reach and loyal clients are held back by an ageing network',
     layout: 'swot',
     slots: {
       strengths: [
         {
           type: 'bullets',
-          items: ['94% next-day coverage', 'Top five clients retained for eight years or more'],
+          items: [
+            'Next-day delivery to almost every address',
+            'Top five clients have stayed for eight years',
+            'Room to expand at three sites',
+          ],
         },
       ],
       weaknesses: [
         {
           type: 'bullets',
-          items: ['58% average hub utilisation', 'Unit cost 20% above the sector median'],
+          items: [
+            'Seven hubs do the work of four',
+            'Unit cost a fifth above the sector median',
+            'Sorting still done by hand',
+          ],
         },
       ],
       opportunities: [
         {
           type: 'bullets',
-          items: ['Retailers want a 22:00 cut-off', 'Two rivals are leaving southern Europe'],
+          items: [
+            'Retailers ask for a later cut-off',
+            'Two rivals are leaving southern Europe',
+            'Leases end within 18 months',
+          ],
         },
       ],
       threats: [
         {
           type: 'bullets',
-          items: ['Largest client is piloting its own fleet', 'Warehouse wages up 7% a year'],
+          items: [
+            'Largest client is testing its own fleet',
+            'Warehouse wages rise faster than prices',
+            'Consultation could delay the first closure',
+          ],
         },
       ],
     },

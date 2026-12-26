@@ -1,35 +1,64 @@
 {
   "id": "one-third-left",
-  "header": "Selection criteria",
-  "title": "Lyon, Turin and Mainz lead on every criterion that matters",
+  "header": "Governance",
+  "title": "Four triggers pause a closure before customers notice a problem",
   "layout": "one-third-left",
   "slots": {
     "left": [
       {
         "type": "heading",
         "level": 3,
-        "text": "How we ranked"
+        "text": "Who decides"
       },
       {
         "type": "text",
-        "text": "Seven hubs scored on reach, expansion room, lease terms and labour market. Reach counts double."
+        "text": "The steering group meets every two weeks: COO in the chair, with finance, HR and the works council."
+      },
+      {
+        "type": "text",
+        "text": "A trigger pauses the next closure at once. Only the group can lift the pause."
       }
     ],
     "right": [
       {
-        "type": "heading",
-        "level": 3,
-        "text": "Why these three"
-      },
-      {
-        "type": "bullets",
-        "items": [
-          "Lyon reaches 41% of customers overnight and has 9,000 square metres free",
-          "Turin holds the only lease with an expansion option at a fixed price",
-          "Mainz connects directly to the three largest retail clients",
-          "Together they cover 94% of volume within 600 km"
+        "type": "table",
+        "columns": [
+          {
+            "label": "What we watch",
+            "width": "36%"
+          },
+          "Today",
+          "Pause at",
+          "Then we"
+        ],
+        "rows": [
+          [
+            "**Next-day coverage**",
+            "94%",
+            "92%",
+            "Keep both hubs running"
+          ],
+          [
+            "**Utilisation before peak**",
+            "58%",
+            "90%",
+            "Add carrier capacity"
+          ],
+          [
+            "**Leavers within 60 days**",
+            "4%",
+            "10%",
+            "Review the people plan"
+          ],
+          [
+            "**Parcels sorted wrongly**",
+            "1.9%",
+            "2.5%",
+            "Hold the next volume step"
+          ]
         ]
       }
     ]
-  }
+  },
+  "source": "Meridian Parcel programme charter, operations data 2025 (illustrative)"
 }

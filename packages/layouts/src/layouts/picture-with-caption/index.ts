@@ -28,24 +28,29 @@ const meta: LayoutMeta = {
   example: {
     id: 'picture-with-caption',
     header: 'Network map',
-    title: 'Three hubs reach every major customer overnight',
+    title: 'Every site we close is within 300 km of one we keep',
     layout: 'picture-with-caption',
     slots: {
       image: [
         {
           type: 'image',
-          src: 'https://placehold.co/1200x900/2b5a86/f4f6f8?text=Map:+three+hubs,+600+km+reach',
-          alt: 'Map of Europe with 600 km circles around Lyon, Turin and Mainz',
+          src: 'assets/network-map.svg',
+          alt: 'Map of seven hubs with a 300 km circle around Lyon, Turin and Mainz',
         },
       ],
       caption: [
         { type: 'heading', level: 2, text: 'Overlap is the point' },
         {
           type: 'text',
-          text: 'The circles overlap across northern Italy and southern Germany, where 46% of volume lands. Either hub can serve that area if the other one stops.',
+          text: 'The circles around Lyon and Turin overlap where most of the volume lands. If one hub stops, the other can serve the area the same night.',
+        },
+        {
+          type: 'text',
+          text: 'Mainz stands more on its own, which is why the failover contract starts there.',
         },
       ],
     },
+    source: 'Meridian Parcel network model (illustrative)',
   },
 }
 

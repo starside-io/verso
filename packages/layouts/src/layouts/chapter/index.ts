@@ -26,7 +26,7 @@ const meta: LayoutMeta = {
       body: [
         {
           type: 'text',
-          text: 'Closing a hub is a customer risk before it is a cost saving. This chapter covers the order of closures, the parallel-run period and the triggers that would pause the programme.',
+          text: 'Closing a hub is a customer risk before it is a cost saving. This chapter covers the order of closures, the parallel run and the triggers that would pause the programme.',
         },
       ],
     },

@@ -1,5 +1,5 @@
 import type { ContentBlock } from '@starside-io/verso-schema'
-import { placeholderFor } from './placeholders.js'
+import { PLACEHOLDER_IMAGE, placeholderFor } from './placeholders.js'
 import type { LayoutDef } from './types.js'
 
 const titleFromId = (id: string): string =>
@@ -16,6 +16,16 @@ export interface ScaffoldOptions {
    */
   placeholders?: boolean
 }
+
+/** Sample pictures live in the gallery deck, so a new project gets a neutral one. */
+const withoutSampleAssets = <T>(value: T): T =>
+  JSON.parse(
+    JSON.stringify(value, (_key, v) =>
+      v?.type === 'image' && String(v.src).startsWith('assets/')
+        ? { ...v, src: PLACEHOLDER_IMAGE }
+        : v,
+    ),
+  )
 
 /**
  * A new slide that is valid for its layout. Layouts with metadata start from
@@ -34,7 +44,7 @@ export const scaffoldSlide = (
     const text = placeholders ? 'Add text here.' : 'Edit this slide.'
     return { ...base, content: [{ type: 'text', text }] }
   }
-  if (!placeholders) return { ...structuredClone(example), ...base }
+  if (!placeholders) return { ...withoutSampleAssets(example), ...base }
 
   // Only the structure is kept. Header, notes and source are example text.
   const { slots, align } = example as { slots?: Record<string, ContentBlock[]>; align?: unknown }

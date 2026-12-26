@@ -37,18 +37,19 @@ const meta: LayoutMeta = {
   example: {
     id: 'stats',
     header: 'Business case',
-    title: 'The programme pays for itself in eight months',
+    title: 'The programme pays for itself in less than two years',
     layout: 'stats',
     slots: {
       cells: [
-        { type: 'heading', level: 2, text: '$31M' },
-        { type: 'text', text: 'annual run-rate saving from 2028' },
         { type: 'heading', level: 2, text: '$19M' },
-        { type: 'text', text: 'one-off investment, 60% in year one' },
-        { type: 'heading', level: 2, text: '8 months' },
-        { type: 'text', text: 'payback after the second hub closes' },
+        { type: 'text', text: 'one-off investment, $11M of it in phase one' },
+        { type: 'heading', level: 2, text: '$31M' },
+        { type: 'text', text: 'saved every year from 2028, 14% of logistics cost' },
+        { type: 'heading', level: 2, text: '$24M' },
+        { type: 'text', text: 'ahead after all costs by the end of 2028, with payback in March' },
       ],
     },
+    source: 'Meridian Parcel cost model, base case (illustrative)',
   },
 }
 

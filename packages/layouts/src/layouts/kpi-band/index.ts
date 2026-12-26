@@ -26,55 +26,67 @@ const meta: LayoutMeta = {
   example: {
     id: 'kpi-band',
     header: 'Pilot results',
-    title: 'The Lyon pilot beat all four targets after ten weeks',
+    title: 'The Lyon pilot beat all four of its targets after ten weeks',
     layout: 'kpi-band',
     slots: {
       kpis: [
         {
           type: 'card',
-          header: 'Cost per parcel',
+          header: 'Sorting cost',
           content: [
-            { type: 'heading', level: 1, text: '$4.71' },
-            { type: 'text', text: 'down from $5.57' },
+            { type: 'heading', level: 1, text: '$0.79' },
+            { type: 'text', text: 'per parcel, target $0.81' },
           ],
         },
         {
           type: 'card',
           header: 'Throughput',
           content: [
-            { type: 'heading', level: 1, text: '10.8K/h' },
-            { type: 'text', text: 'target 9.5K/h' },
+            { type: 'heading', level: 1, text: '10.8K' },
+            { type: 'text', text: 'parcels an hour, target 9.5K' },
           ],
         },
         {
           type: 'card',
-          header: 'Mis-sorts',
+          header: 'Sorted wrongly',
           content: [
             { type: 'heading', level: 1, text: '0.3%' },
-            { type: 'text', text: 'down from 1.9%' },
+            { type: 'text', text: 'of parcels, target 0.5%' },
           ],
         },
         {
           type: 'card',
-          header: 'On-time',
+          header: 'On time',
           content: [
             { type: 'heading', level: 1, text: '96.2%' },
-            { type: 'text', text: 'up 2.4 points' },
+            { type: 'text', text: 'of deliveries, target 95%' },
           ],
         },
       ],
       body: [
-        { type: 'heading', level: 2, text: 'What drove the result' },
+        { type: 'heading', level: 2, text: 'On-time delivery by week of the pilot' },
         {
-          type: 'bullets',
-          items: [
-            'Single-scan intake removed two handling steps from week three',
-            'Overtime fell to zero once the morning queue cleared',
-            'Mis-sorts are now mostly damaged labels, which the next release handles',
+          type: 'chart',
+          kind: 'line',
+          categories: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+          series: [
+            {
+              name: 'Lyon pilot',
+              values: [93.8, 93.5, 94.1, 94.6, 95, 95.3, 95.4, 95.8, 96, 96.2],
+            },
+            {
+              name: 'Other hubs',
+              values: [93.6, 93.7, 93.4, 93.6, 93.5, 93.7, 93.4, 93.6, 93.5, 93.6],
+            },
           ],
+          unit: '%',
+          highlight: { series: 'Lyon pilot' },
+          reference_lines: [{ value: 95, label: 'Target' }],
+          annotations: [{ category: '3', text: 'Single scan goes live' }],
         },
       ],
     },
+    source: 'Meridian Parcel operations data, weeks 5 to 14 of 2026 (illustrative)',
   },
 }
 

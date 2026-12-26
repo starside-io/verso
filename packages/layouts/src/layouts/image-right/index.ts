@@ -33,8 +33,8 @@ const meta: LayoutMeta = {
       image: [
         {
           type: 'image',
-          src: 'https://placehold.co/1200x800/2b5a86/f4f6f8?text=Automated+sortation+line',
-          alt: 'Automated sortation line with parcels on a conveyor',
+          src: 'assets/sorting-line.svg',
+          alt: 'Conveyor with a scanner arch and three chutes filling teal bins',
         },
       ],
       body: [
@@ -42,13 +42,14 @@ const meta: LayoutMeta = {
         {
           type: 'bullets',
           items: [
-            'One scan at intake instead of four along the route',
-            'Capacity of 11,000 parcels an hour, up from 4,500',
-            'Teams move from lifting to exception handling',
+            'Parcels are scanned once, at intake, and tracked by the line from then on',
+            'Chutes sort by route, so trucks can be loaded as soon as a bin is full',
+            'Teams move from lifting parcels to handling the few that need a decision',
           ],
         },
       ],
     },
+    source: 'Meridian Parcel, design of the Lyon pilot line',
   },
 }
 

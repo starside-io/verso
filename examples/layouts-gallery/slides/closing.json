@@ -1,9 +1,8 @@
 {
   "id": "closing",
-  "header": "Thank you",
-  "title": "Decision requested: start with Lyon and Turin",
+  "header": "Next step",
+  "title": "Approve phase one today, and Lyon goes live in September",
   "layout": "closing",
-  "omit_from_agenda": true,
   "slots": {
     "body": [
       {

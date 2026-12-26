@@ -94,8 +94,6 @@ Slot addresses count blocks as they appear in the JSON. `content` addresses coun
 |--------|------------|------------|-------|
 | `one-third-left` | Title above a narrow left column and a right column twice as wide. | A short framing point, definition or key figure on the left sets up the detailed content on the right.<br>Avoid when: Both sides carry the same amount of content. Use two-col. | `left` (1 or more): Narrow column (one third): a heading and a sentence, or one figure.<br>`right` (1 or more): Wide column (two thirds): the main content. |
 | `one-third-right` | Title above a wide left column and a narrow right column half its width. | The main content comes first and the side column adds a takeaway, a caveat or a source note.<br>Avoid when: The side note is essential to understand the main content. Use one-third-left so it is read first. | `left` (1 or more): Wide column (two thirds): the main content.<br>`right` (1 or more): Narrow column (one third): a takeaway, risk or note. |
-| `two-thirds-left` | Wide left column and narrow right column; looks the same as one-third-right. | Only to keep older decks that name it. New slides should use one-third-right.<br>Avoid when: You are choosing a layout for a new slide. Pick one-third-right. | `left` (1 or more): Wide column (two thirds): the main content.<br>`right` (1 or more): Narrow column (one third): a takeaway, risk or note. |
-| `two-thirds-right` | Narrow left column and wide right column; looks the same as one-third-left. | Only to keep older decks that name it. New slides should use one-third-left.<br>Avoid when: You are choosing a layout for a new slide. Pick one-third-left. | `left` (1 or more): Narrow column (one third): a heading and a sentence, or one figure.<br>`right` (1 or more): Wide column (two thirds): the main content. |
 | `split-vertical` | Two full-width rows of equal height, one above the other, each labelled by its heading on the left. | Two parallel ideas whose content is wide, such as long bullets, or a cause above its effect.<br>Avoid when: The content is narrow enough to sit side by side. Use two-col or compare. | `top` (1 or more): Upper panel: a heading and one or two blocks.<br>`bottom` (1 or more): Lower panel, same structure as the upper one. |
 
 ### Grids
@@ -127,6 +125,15 @@ Slot addresses count blocks as they appear in the JSON. `content` addresses coun
 |--------|------------|------------|-------|
 | `title-band` | Colored band across the top edge holding the title, with a single column of blocks beneath it. | A content slide that should stand out in the run, such as a key recommendation or a summary.<br>Avoid when: Every slide would get one. Use content as the default and keep the band for emphasis. | `body` (1 or more): Blocks stacked under the band. Two to four blocks read best. |
 | `callout-banner` | One filled panel across the slide holding a large title and a sentence, at mid height. | A warning, a decision or a deadline the audience must not miss.<br>Avoid when: The message is a claim to remember, not something to act on. Use hero. | `message` (exactly 1): The sentence under the title inside the panel, as a text block.<br>`body` (optional): Supporting blocks below the panel. |
+
+### Aliases
+
+Second names that older decks use. They look the same as the layout next to them. Do not use them in new slides.
+
+| Alias | Use instead |
+|-------|-------------|
+| `two-thirds-left` | `one-third-right` |
+| `two-thirds-right` | `one-third-left` |
 
 <!-- generated:layouts:end -->
 

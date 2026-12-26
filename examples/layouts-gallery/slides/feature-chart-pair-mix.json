@@ -1,0 +1,88 @@
+{
+  "id": "feature-chart-pair-mix",
+  "header": "Charts",
+  "title": "Service, not price, decides whether a client stays",
+  "layout": "two-col",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "donut",
+        "title": "Main reason clients gave for leaving",
+        "categories": [
+          "Late or missed delivery",
+          "Price",
+          "Tracking",
+          "Other"
+        ],
+        "series": [
+          {
+            "name": "Reason",
+            "values": [
+              52,
+              21,
+              17,
+              10
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "category": "Late or missed delivery"
+        }
+      }
+    ],
+    "right": [
+      {
+        "type": "chart",
+        "kind": "scatter",
+        "title": "Clients by service and renewal",
+        "points": [
+          {
+            "x": 90,
+            "y": 61,
+            "size": 12,
+            "label": "Home"
+          },
+          {
+            "x": 92.5,
+            "y": 72,
+            "size": 20,
+            "label": "Books"
+          },
+          {
+            "x": 94,
+            "y": 84,
+            "size": 34,
+            "label": "Fashion"
+          },
+          {
+            "x": 95.6,
+            "y": 91,
+            "size": 26,
+            "label": "Beauty"
+          },
+          {
+            "x": 97.4,
+            "y": 95,
+            "size": 9,
+            "label": "Pharmacy"
+          }
+        ],
+        "x_axis": {
+          "label": "On-time delivery",
+          "unit": "%",
+          "max": 100
+        },
+        "y_axis": {
+          "label": "Contracts renewed",
+          "unit": "%"
+        },
+        "highlight": {
+          "category": "Fashion"
+        }
+      }
+    ]
+  },
+  "source": "Meridian Parcel exit interviews and contract data, 2025 (illustrative)"
+}

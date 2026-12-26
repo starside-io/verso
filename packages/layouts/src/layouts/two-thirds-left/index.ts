@@ -17,29 +17,33 @@ const meta: LayoutMeta = {
   aliasOf: 'one-third-right',
   example: {
     id: 'two-thirds-left',
-    header: 'People impact',
-    title: 'Most affected staff move to a retained hub',
+    header: 'People',
+    title: 'Six in ten affected colleagues move to a hub we keep',
     layout: 'two-thirds-left',
     slots: {
       left: [
-        { type: 'heading', level: 3, text: 'Of 410 affected roles' },
         {
-          type: 'bullets',
-          items: [
-            '260 redeployed to the three retained hubs or to last-mile teams',
-            '85 retire or leave voluntarily by the end of 2027',
-            '65 receive a redundancy package above the legal minimum',
+          type: 'table',
+          columns: [{ label: 'What happens to the role', width: '56%' }, 'Roles', 'Share'],
+          rows: [
+            ['Moves to Lyon, Turin, Mainz or a delivery team', '260', '63%'],
+            ['Ends with retirement or voluntary leave', '85', '21%'],
+            ['Ends with a redundancy package', '65', '16%'],
+            ['**Total**', '**410**', '**100%**'],
           ],
+          highlight_rows: [0],
+          total_row: true,
         },
       ],
       right: [
         {
           type: 'callout',
           tone: 'warn',
-          text: 'Consultation takes at least 12 weeks and has to start before any lease notice.',
+          text: 'Consultation takes at least 12 weeks and has to start before any lease notice goes out.',
         },
       ],
     },
+    source: 'Meridian Parcel people plan, April 2026 (illustrative)',
   },
 }
 

@@ -37,9 +37,9 @@ export const chartDrawingRules = (): string =>
       .join(' and ')
     const show = (query: string, names: string[]) =>
       `@container chart ${query} {\n${names.map((d) => `  .verso-chart-svg[data-drawing="${d}"]`).join(',\n')} {\n    display: block;\n  }\n}`
-    // Only the width is known in a box that grows with its content: a middle
+    // Only the width is known in a box that grows with its content: a low
     // height it is. Boxes with a height replace it with the one that fits.
-    const middle = `${name}-${heights[Math.floor(heights.length / 2)]}`
+    const middle = `${name}-${heights[Math.floor(heights.length * 0.3)]}`
     const ratio = (i: number) => `${width} / ${heights[i]}`
     return [
       show(band, [middle, `${name}-fixed`]),

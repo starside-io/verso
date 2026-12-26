@@ -77,8 +77,14 @@ export const legendItems = (m: ChartModel): LegendItem[] =>
 
 /** Category names under a vertical chart: wrapped, or thinned out when dense. */
 export const categoryAxis = (m: ChartModel, step: number, maxWidth: number) => {
-  const size = FONT.category
   const slot = step - 12
+  // A long single word gets smaller type before it gets an ellipsis.
+  const word = widest(
+    m.categories.flatMap((c) => c.split(/\s+/)),
+    FONT.category,
+    600,
+  )
+  const size = Math.max(FONT.min, Math.min(FONT.category, (FONT.category * slot) / (word || 1)))
   const marked = m.categories.map((c, i) => (i >= m.forecastFrom ? forecastName(c) : c))
   // In a tight space the divider alone says what is a forecast.
   const categories = widest(marked, size, 600) > slot ? m.categories : marked
@@ -341,7 +347,7 @@ export const growthText = (m: ChartModel, g: ChartGrowth): string => {
   const compound = years >= 2 && ratio > 0
   const change = ((compound ? ratio ** (1 / years) : ratio) - 1) * 100
   const size = Math.abs(change)
-  const digits = size < 9.95 && Math.abs(size - Math.round(size)) >= 0.05 ? 1 : 0
+  const digits = size < 9.95 ? 1 : 0
   const text = size.toFixed(digits)
   const sign = Number(text) === 0 ? '' : change < 0 ? MINUS : '+'
   return `${compound ? 'CAGR ' : ''}${sign}${text}%`

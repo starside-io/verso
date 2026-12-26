@@ -1,0 +1,64 @@
+{
+  "id": "feature-inline-formatting",
+  "header": "Blocks",
+  "title": "Inline formatting puts the weight where the reader needs it",
+  "layout": "one-third-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Less is more"
+      },
+      {
+        "type": "text",
+        "text": "Titles, paragraphs, bullets, cards and table cells all take a little Markdown."
+      },
+      {
+        "type": "text",
+        "text": "One bold phrase in a paragraph gets read. Five do not."
+      }
+    ],
+    "right": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "label": "Write",
+            "width": "44%"
+          },
+          "Get",
+          "Use it for"
+        ],
+        "rows": [
+          [
+            "`**14%**`",
+            "**14%**",
+            "The figure that counts"
+          ],
+          [
+            "`*run rate*`",
+            "*run rate*",
+            "A term or a title"
+          ],
+          [
+            "`==14%==`",
+            "==14%==",
+            "One key figure on a slide"
+          ],
+          [
+            "`~~seven~~ three`",
+            "~~seven~~ three",
+            "A corrected number"
+          ],
+          [
+            "`[model](https://example.com)`",
+            "[model](https://example.com)",
+            "The full source"
+          ]
+        ]
+      }
+    ]
+  },
+  "source": "Verso documentation, inline formatting"
+}

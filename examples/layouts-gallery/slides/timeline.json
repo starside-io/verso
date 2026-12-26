@@ -1,7 +1,7 @@
 {
   "id": "timeline",
   "header": "Transition plan",
-  "title": "Closures follow the peak season, never overlap it",
+  "title": "Hubs close outside the peak season, and only after the new line runs",
   "layout": "timeline",
   "slots": {
     "steps": [
@@ -12,7 +12,7 @@
       },
       {
         "type": "text",
-        "text": "Board approval and start of works council consultation"
+        "text": "Board approval, works council consultation starts"
       },
       {
         "type": "heading",
@@ -21,25 +21,25 @@
       },
       {
         "type": "text",
-        "text": "Automated line live in Lyon, parallel run begins"
+        "text": "Sorting line live in Lyon, parallel run begins"
       },
       {
         "type": "heading",
         "level": 3,
-        "text": "February 2027"
+        "text": "March 2027"
       },
       {
         "type": "text",
-        "text": "First two hubs close after the holiday peak"
+        "text": "Dijon and Novara close after the holiday peak"
       },
       {
         "type": "heading",
         "level": 3,
-        "text": "August 2027"
+        "text": "September 2027"
       },
       {
         "type": "text",
-        "text": "Last two hubs close, programme handed to operations"
+        "text": "Ulm and Grenoble close, savings run in full"
       }
     ]
   }

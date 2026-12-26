@@ -1,20 +1,20 @@
 {
   "id": "full-image",
   "header": "Customer promise",
-  "title": "Every order placed before 22:00 arrives the next day",
+  "title": "Order by 22:00, open the box tomorrow",
   "layout": "full-image",
   "slots": {
     "image": [
       {
         "type": "image",
-        "src": "https://placehold.co/1920x1080/24425f/3d6186?text=Night+shift+loading+bay",
-        "alt": "Loading bay at night with vans being filled"
+        "src": "assets/loading-bay.svg",
+        "alt": "Vans leaving a lit loading bay at night"
       }
     ],
     "body": [
       {
         "type": "text",
-        "text": "The later cut-off is worth 3.1 points of conversion in the two pilot regions."
+        "text": "A cut-off four hours later than today, in every region we serve."
       }
     ]
   }

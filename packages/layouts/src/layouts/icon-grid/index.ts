@@ -21,7 +21,7 @@ const meta: LayoutMeta = {
   example: {
     id: 'icon-grid',
     header: 'Capabilities',
-    title: 'Six capabilities the retained hubs gain with the new line',
+    title: 'The new line gives the hubs six things they cannot do today',
     layout: 'icon-grid',
     slots: {
       cells: [
@@ -29,40 +29,54 @@ const meta: LayoutMeta = {
           type: 'card',
           header: 'Single scan',
           icon: 'barcode',
-          content: [{ type: 'text', text: 'Parcels are identified once, at intake.' }],
+          content: [
+            {
+              type: 'text',
+              text: 'Parcels are identified once, at intake, and followed from there.',
+            },
+          ],
         },
         {
           type: 'card',
           header: 'Live tracking',
           icon: 'map-pin',
-          content: [{ type: 'text', text: 'Position accurate to the hour, end to end.' }],
+          content: [
+            { type: 'text', text: 'Customers see a position that is accurate to the hour.' },
+          ],
         },
         {
           type: 'card',
           header: 'Late cut-off',
           icon: 'clock',
-          content: [{ type: 'text', text: 'Orders accepted until 22:00 every day.' }],
+          content: [
+            { type: 'text', text: 'Orders placed until 22:00 still leave the same night.' },
+          ],
         },
         {
           type: 'card',
-          header: 'Safer lifting',
+          header: 'Safer work',
           icon: 'shield-check',
-          content: [{ type: 'text', text: 'No manual handling above 15 kg.' }],
+          content: [{ type: 'text', text: 'Nobody lifts a parcel heavier than 15 kg by hand.' }],
         },
         {
           type: 'card',
           header: 'Lower energy',
           icon: 'leaf',
-          content: [{ type: 'text', text: '31% less power per parcel sorted.' }],
+          content: [
+            { type: 'text', text: 'Belts stop when empty, which uses a third less power.' },
+          ],
         },
         {
           type: 'card',
-          header: 'Peak headroom',
-          icon: 'trend-up',
-          content: [{ type: 'text', text: 'Room for 25% more volume at peak.' }],
+          header: 'Early warning',
+          icon: 'bell-ringing',
+          content: [
+            { type: 'text', text: 'The line reports a growing queue before it delays a truck.' },
+          ],
         },
       ],
     },
+    source: 'Meridian Parcel, Lyon pilot specification (illustrative)',
   },
 }
 

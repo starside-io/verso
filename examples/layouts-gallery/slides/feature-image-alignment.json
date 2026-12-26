@@ -1,25 +1,28 @@
 {
   "id": "feature-image-alignment",
-  "header": "Alignment",
-  "title": "image-right, vertical: middle",
-  "layout": "image-right",
-  "content": [
-    {
-      "type": "bullets",
-      "items": [
-        "Bullets anchor to the vertical middle of the column",
-        "Lines up with the center of the adjacent image",
-        "Override per slide with align.vertical"
-      ]
-    },
-    {
-      "type": "image",
-      "src": "https://placehold.co/600x400/4A90D9/FFFFFF?text=Middle+Aligned",
-      "alt": "Middle aligned"
-    }
-  ],
-  "path_include": [],
+  "header": "Slide setup",
+  "title": "Text beside a picture can start at the top or sit in its middle",
+  "layout": "image-left",
+  "slots": {
+    "image": [
+      {
+        "type": "image",
+        "src": "assets/hub-floor.svg",
+        "alt": "Three workers sorting parcels by hand"
+      }
+    ],
+    "body": [
+      {
+        "type": "bullets",
+        "items": [
+          "The default lines the text up with the middle of the picture, which suits a short comment",
+          "`\"vertical\": \"top\"` starts at its upper edge, which suits a longer list",
+          "The picture is a drawing in the project folder, used like any photo"
+        ]
+      }
+    ]
+  },
   "align": {
-    "vertical": "middle"
+    "vertical": "top"
   }
 }

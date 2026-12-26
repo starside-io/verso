@@ -30,23 +30,41 @@ const meta: LayoutMeta = {
           type: 'card',
           header: 'Consult',
           content: [
-            { type: 'text', text: 'Agree terms with the works council before giving notice.' },
+            {
+              type: 'text',
+              text: 'Agree terms with the works council before any notice goes out. Every colleague hears it from the site lead first.',
+            },
           ],
         },
         {
           type: 'card',
           header: 'Mirror',
-          content: [{ type: 'text', text: 'Run the retained hub in parallel for eight weeks.' }],
+          content: [
+            {
+              type: 'text',
+              text: 'Run the receiving hub in parallel for eight weeks, with the same routes and the same cut-off.',
+            },
+          ],
         },
         {
           type: 'card',
           header: 'Shift',
-          content: [{ type: 'text', text: 'Move volume in thirds, with a week between each.' }],
+          content: [
+            {
+              type: 'text',
+              text: 'Move the volume in thirds, a week apart. A backlog at intake stops the next third.',
+            },
+          ],
         },
         {
           type: 'card',
           header: 'Exit',
-          content: [{ type: 'text', text: 'Hand back the site once service holds for 30 days.' }],
+          content: [
+            {
+              type: 'text',
+              text: 'Hand back the site once service has held for 30 days, and audit the saving.',
+            },
+          ],
         },
       ],
     },

@@ -2,11 +2,12 @@ import { existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { knownIconNames } from '@starside-io/verso-build'
-import { layoutCatalog } from '@starside-io/verso-layouts'
+import { builtInLayouts } from '@starside-io/verso-layouts'
 import {
   type ResolvedRegistry,
   closestNames,
   parseBlockPath,
+  scaffoldSlide,
   splitBlockPath,
   validateDeck,
 } from '@starside-io/verso-runtime'
@@ -310,7 +311,7 @@ const checkText = (project: LoadedProject): DeckIssue[] => {
 }
 
 const exampleSlots = new Map(
-  layoutCatalog.map((l) => [l.name, (l.example as { slots?: unknown }).slots]),
+  builtInLayouts.map((l) => [l.name, scaffoldSlide(l.name, l.name, l).slots]),
 )
 
 /** Slides scaffolded with `verso new slide` whose sample blocks nobody replaced. */

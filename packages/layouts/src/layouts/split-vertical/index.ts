@@ -18,31 +18,41 @@ const meta: LayoutMeta = {
   ],
   example: {
     id: 'split-vertical',
-    header: 'Service impact',
-    title: 'Customers gain a later cut-off and lose nothing on coverage',
+    header: 'Outlook',
+    title: 'Volume keeps growing, and without a change so does the cost gap',
     layout: 'split-vertical',
     slots: {
       top: [
-        { type: 'heading', level: 3, text: 'What improves' },
+        { type: 'heading', level: 3, text: 'Parcels a year' },
         {
-          type: 'bullets',
-          items: [
-            'Order cut-off moves from 18:00 to 22:00 in all regions',
-            'One scan at intake makes tracking accurate to the hour',
+          type: 'chart',
+          kind: 'area',
+          categories: ['2021', '2022', '2023', '2024', '2025', '2026', '2027', '2028'],
+          series: [{ name: 'Parcels', values: [31, 33, 35, 37.5, 40, 40.8, 41.6, 42.5] }],
+          unit: 'M',
+          forecast_from: '2026',
+          growth: [
+            { from: '2021', to: '2025' },
+            { from: '2025', to: '2028' },
           ],
         },
       ],
       bottom: [
-        { type: 'heading', level: 3, text: 'What stays the same' },
+        { type: 'heading', level: 3, text: 'Logistics cost per parcel' },
         {
-          type: 'bullets',
-          items: [
-            'Next-day coverage holds at 94% of addresses',
-            'Pick-up points and driver routes do not change',
+          type: 'chart',
+          kind: 'line',
+          categories: ['2021', '2022', '2023', '2024', '2025'],
+          series: [
+            { name: 'Meridian Parcel', values: [4.71, 4.88, 5.12, 5.35, 5.57] },
+            { name: 'Sector median', values: [4.52, 4.55, 4.6, 4.62, 4.65] },
           ],
+          unit: { prefix: '$', decimals: 2 },
+          highlight: { series: 'Meridian Parcel' },
         },
       ],
     },
+    source: 'Meridian Parcel accounts and volume plan; sector benchmark (illustrative)',
   },
 }
 

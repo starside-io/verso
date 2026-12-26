@@ -1,13 +1,13 @@
 {
   "id": "hero",
-  "header": "The core idea",
-  "title": "Fewer hubs, faster parcels",
+  "header": "The idea",
+  "title": "Fewer hubs. Faster parcels.",
   "layout": "hero",
   "slots": {
     "body": [
       {
         "type": "text",
-        "text": "A smaller, automated network delivers to more customers next day, at 14% lower cost."
+        "text": "Closing four sites is how we reach more customers by the next morning."
       }
     ]
   }

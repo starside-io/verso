@@ -1,0 +1,17 @@
+{
+  "id": "feature-svg-diagram",
+  "header": "Blocks",
+  "title": "The new line removes three lifts between intake and the truck",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "svg",
+        "source": "<svg viewBox='0 0 1680 680' font-size='30' font-family='inherit'><defs><marker id='tip' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L10 5L0 10z' fill='var(--color-subtle)'/></marker></defs><g fill='var(--color-primary-text)' font-size='30' font-weight='600'><text x='0' y='30'>Today: every parcel is lifted four times</text><text x='0' y='390'>With the new line: once</text></g><g fill='var(--color-surface)'><rect x='0' y='64' width='270' height='210'/><rect x='352' y='64' width='270' height='210'/><rect x='704' y='64' width='270' height='210'/><rect x='1056' y='64' width='270' height='210'/><rect x='1410' y='64' width='270' height='210'/><rect x='0' y='424' width='270' height='210'/><rect x='1410' y='424' width='270' height='210'/></g><rect x='352' y='424' width='976' height='210' fill='var(--color-primary)'/><g fill='none' stroke='var(--color-subtle)' stroke-width='3' marker-end='url(#tip)'><path d='M278 169h66'/><path d='M630 169h66'/><path d='M982 169h66'/><path d='M1334 169h66'/><path d='M278 529h66'/><path d='M1336 529h66'/></g><g fill='currentColor' font-weight='600' text-anchor='middle'><text x='135' y='164'>Intake</text><text x='487' y='164'>First scan</text><text x='839' y='164'>Sort by region</text><text x='1191' y='164'>Sort by route</text><text x='1545' y='164'>Truck</text><text x='135' y='524'>Intake</text><text x='1545' y='524'>Truck</text></g><g fill='var(--color-subtle)' font-size='25' text-anchor='middle'><text x='135' y='204'>first lift</text><text x='487' y='204'>second lift</text><text x='839' y='204'>third lift</text><text x='1191' y='204'>fourth lift</text><text x='1545' y='204'>loaded by 06:30</text><text x='135' y='564'>first lift</text><text x='1545' y='564'>loaded by 04:30</text></g><g fill='var(--color-on-primary)' text-anchor='middle'><text x='840' y='524' font-size='36' font-weight='600'>One scan, then sorted by the line</text><text x='840' y='566' font-size='26'>nobody touches the parcel until the truck</text></g></svg>",
+        "width": "100%",
+        "title": "Handling stages today and with the new line"
+      }
+    ]
+  },
+  "source": "Meridian Parcel, Lyon pilot design (illustrative)"
+}

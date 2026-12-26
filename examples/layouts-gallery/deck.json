@@ -1,5 +1,5 @@
 {
-  "title": "Layouts Gallery",
+  "title": "Layouts gallery",
   "theme": "verso-executive",
   "footer": {
     "text": "Meridian Parcel",
@@ -7,12 +7,8 @@
   },
   "paths": {
     "full": {
-      "label": "All Layouts",
-      "color": "#00eb00"
-    },
-    "test": {
-      "label": "Test",
-      "color": "#a78bfa"
+      "label": "All layouts",
+      "color": "#0F8B8D"
     }
   },
   "slide_order": [
@@ -59,8 +55,6 @@
     },
     "one-third-left",
     "one-third-right",
-    "two-thirds-left",
-    "two-thirds-right",
     "split-vertical",
     {
       "type": "section",
@@ -97,13 +91,26 @@
       "id": "features",
       "title": "Features"
     },
+    "feature-chart-forecast",
+    "feature-chart-pair-comparison",
+    "feature-chart-trend",
+    "feature-chart-bridge",
+    "feature-table",
+    "feature-chart-pair-mix",
+    "feature-svg-diagram",
+    "feature-inline-formatting",
+    "feature-primitives",
+    "feature-bullet-icons",
     "feature-aligned-content",
     "feature-image-alignment",
+    "feature-footer-source",
     "feature-agenda-auto",
-    "feature-bullet-icons",
-    "feature-primitives"
-  ],
-  "variables": {
-    "author": "Mederic"
-  }
+    {
+      "type": "section",
+      "id": "aliases",
+      "title": "Aliases"
+    },
+    "two-thirds-left",
+    "two-thirds-right"
+  ]
 }

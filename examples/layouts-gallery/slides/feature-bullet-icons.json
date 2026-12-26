@@ -1,26 +1,38 @@
 {
   "id": "feature-bullet-icons",
-  "header": "Bullets",
-  "title": "Bullets with icons",
+  "header": "Blocks",
+  "title": "Icons help when bullets name things rather than argue",
   "layout": "image-right",
-  "content": [
-    {
-      "type": "text",
-      "text": "Each item can carry its own Phosphor icon and tone."
-    },
-    {
-      "type": "bullets",
-      "items": [
-        { "text": "Set icon per item, or leave it out", "icon": "stack", "iconTone": "primary" },
-        { "text": "iconTone picks a theme color role", "icon": "squares-four", "iconTone": "secondary" },
-        { "text": "iconWeight switches between six weights", "icon": "image", "iconTone": "accent" }
-      ]
-    },
-    {
-      "type": "image",
-      "src": "https://placehold.co/1200x800",
-      "alt": "Image"
-    }
-  ],
+  "slots": {
+    "body": [
+      {
+        "type": "bullets",
+        "items": [
+          {
+            "text": "Parcels go on the belt once and leave it at the truck",
+            "icon": "package",
+            "iconTone": "primary"
+          },
+          {
+            "text": "Customers follow the position of their order by the hour",
+            "icon": "map-pin",
+            "iconTone": "primary"
+          },
+          {
+            "text": "Drivers find their load complete and sorted by stop",
+            "icon": "truck",
+            "iconTone": "accent"
+          }
+        ]
+      }
+    ],
+    "image": [
+      {
+        "type": "image",
+        "src": "assets/sorting-line.svg",
+        "alt": "Conveyor with a scanner arch and three chutes"
+      }
+    ]
+  },
   "transition": "blur"
 }

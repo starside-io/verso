@@ -1,81 +1,77 @@
 {
   "id": "roadmap",
   "header": "2027 delivery plan",
-  "title": "Automation goes live before the first hub closes",
+  "title": "Each quarter ends with a gate, and nothing moves in the peak season",
   "layout": "roadmap",
   "slots": {
     "columns": [
       {
-        "type": "card",
-        "content": [
-          {
-            "type": "heading",
-            "level": 3,
-            "text": "Prepare"
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Lease exits signed",
-              "Line-haul tender issued",
-              "Lyon line tested at full load"
-            ]
-          }
+        "type": "heading",
+        "level": 3,
+        "text": "Q1: Close first two"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Dijon and Novara hand back their sites",
+          "Staff start in Lyon and Turin",
+          "Line-haul tender goes out"
         ]
       },
       {
-        "type": "card",
-        "content": [
-          {
-            "type": "heading",
-            "level": 3,
-            "text": "Move"
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Turin South volume shifted",
-              "Dijon volume shifted",
-              "Parallel run for eight weeks"
-            ]
-          }
+        "type": "text",
+        "text": "**Gate:** service holds for 30 days"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Q2: Automate"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Sorting lines installed in Turin and Mainz",
+          "Site leads trained on the pilot line",
+          "New lanes contracted"
         ]
       },
       {
-        "type": "card",
-        "content": [
-          {
-            "type": "heading",
-            "level": 3,
-            "text": "Close"
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Four sites handed back",
-              "260 people redeployed",
-              "New carrier lanes in service"
-            ]
-          }
+        "type": "text",
+        "text": "**Gate:** both lines pass a full load test"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Q3: Close last two"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Ulm and Grenoble shift volume in thirds",
+          "Parallel run for eight weeks",
+          "Failover contract signed"
         ]
       },
       {
-        "type": "card",
-        "content": [
-          {
-            "type": "heading",
-            "level": 3,
-            "text": "Stabilise"
-          },
-          {
-            "type": "bullets",
-            "items": [
-              "Holiday peak on three hubs",
-              "Savings audited",
-              "Handover to operations"
-            ]
-          }
+        "type": "text",
+        "text": "**Gate:** no backlog at intake"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Q4: Run the peak"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Holiday season on three hubs",
+          "No changes from October to January",
+          "Savings audited by finance"
         ]
+      },
+      {
+        "type": "text",
+        "text": "**Gate:** handover to operations"
       }
     ]
   }

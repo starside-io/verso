@@ -19,35 +19,41 @@ const meta: LayoutMeta = {
   example: {
     id: 'one-third-right',
     header: 'Cost baseline',
-    title: 'Fixed site cost, not transport, drives the gap to peers',
+    title: 'Our sites, not our transport, make us 20% more expensive than peers',
     layout: 'one-third-right',
     slots: {
       left: [
-        { type: 'heading', level: 3, text: 'Cost per parcel against the sector median' },
         {
-          type: 'bullets',
-          items: [
-            'Sites and leases: $1.42 against $0.78',
-            'Sorting labour: $0.96 against $0.71',
-            'Line-haul: $0.88 against $0.90',
-            'Last mile: $2.31 against $2.26',
+          type: 'chart',
+          kind: 'bar',
+          title: 'Cost per parcel by component, 2025',
+          categories: ['Last mile', 'Sites and leases', 'Sorting labour', 'Line-haul'],
+          series: [
+            { name: 'Meridian Parcel', values: [2.31, 1.42, 0.96, 0.88] },
+            { name: 'Sector median', values: [2.26, 0.78, 0.71, 0.9], tone: 'muted' },
           ],
+          unit: { prefix: '$', decimals: 2 },
         },
       ],
       right: [
         {
           type: 'card',
-          tone: 'accent',
           header: 'So what',
           content: [
             {
               type: 'text',
-              text: '70% of the gap closes by fixing the footprint. Carrier rates are already competitive.',
+              text: 'We pay **$0.92** more per parcel than the median. Sites and leases explain 70% of it.',
+            },
+            {
+              type: 'text',
+              text: 'Carrier rates are already competitive, so another tender cannot close the gap. The footprint can.',
             },
           ],
+          tone: 'accent',
         },
       ],
     },
+    source: 'Meridian Parcel management accounts 2025; sector benchmark (illustrative)',
   },
 }
 

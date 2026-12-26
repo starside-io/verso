@@ -27,19 +27,28 @@ const meta: LayoutMeta = {
     slots: {
       body: [
         {
-          type: 'text',
-          text: 'Phase one covers the Lyon line, consultation, and the first two closures. Phase two returns to the board in March 2027.',
+          type: 'table',
+          columns: [
+            { label: 'Phase', width: '16%' },
+            { label: 'What it pays for', width: '42%' },
+            'Release',
+            'Amount',
+          ],
+          rows: [
+            ['**Phase one**', 'Lyon line, consultation, first two closures', 'May 2026', '$11M'],
+            ['**Phase two**', 'Turin and Mainz lines, last two closures', 'March 2027', '$8M'],
+            ['**Total**', '', '', '**$19M**'],
+          ],
+          highlight_rows: [0],
+          total_row: true,
         },
         {
-          type: 'bullets',
-          items: [
-            'Reversible until February 2027, when the first lease notice is served',
-            'Funded from the approved 2026 capital budget',
-            'Net cash positive by the end of 2027',
-          ],
+          type: 'text',
+          text: 'Reversible until the first lease notice in June. Phase two comes back to the board with audited savings.',
         },
       ],
     },
+    source: 'Meridian Parcel programme budget (illustrative)',
   },
 }
 

@@ -24,12 +24,21 @@ const meta: LayoutMeta = {
   ],
   example: {
     id: 'cover',
-    header: 'Board discussion document',
+    header: 'Operating Committee',
     title: 'Redesigning the delivery network',
     layout: 'cover',
-    omit_from_agenda: true,
     slots: {
-      body: [{ type: 'text', text: 'Meridian Parcel, Operating Committee, 14 May 2026' }],
+      body: [
+        { type: 'text', text: 'Discussion document' },
+        { type: 'text', text: 'Meridian Parcel, 14 May 2026' },
+      ],
+      image: [
+        {
+          type: 'image',
+          src: 'assets/cover-network.svg',
+          alt: 'Lines from many small points joining three large ones',
+        },
+      ],
     },
   },
 }

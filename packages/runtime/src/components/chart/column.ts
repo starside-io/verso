@@ -226,6 +226,14 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
   )
   const y = linear([lo, hi], [bottom, plotTop])
 
+  // One size for all parts. When the widest does not fit its column none is
+  // printed: a chart with labels on a few parts looks broken.
+  const parts = series.flatMap((s) => s.values.map((v) => format(v ?? 0)))
+  const partSize = Math.min(
+    FONT.value,
+    (FONT.value * (x.size - 8)) / (widest(parts, FONT.value, 600) || 1),
+  )
+
   let bars = ''
   let writing = ''
   const text: Box[] = []
@@ -251,9 +259,9 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
       bars += bar(cx - x.size / 2, y2, x.size, Math.max(1, h), paint.css, forecast)
       marks.push({ box: { x: cx - x.size / 2, y: y2, w: x.size, h: Math.max(1, h) }, ink })
       const value = format(v)
-      const size = Math.min(FONT.value, Math.max(FONT.min, h - 6))
+      const size = Math.min(partSize, Math.max(FONT.min, h - 6))
       const w = textWidth(value, size, 600)
-      if (m.showLabels && h >= size + 4 && w <= x.size - 8) {
+      if (m.showLabels && partSize >= FONT.min && h >= size + 4) {
         writing += label(cx, y2 + h / 2, value, { size, weight: 600, anchor: 'middle', fill: ink })
         text.push({ x: cx - w / 2, y: y2 + h / 2 - size / 2, w, h: size })
       }
