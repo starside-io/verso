@@ -3,13 +3,16 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer as createHttpServer } from 'node:http'
-import { dirname, extname, join, resolve } from 'node:path'
+import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { fontFaceCss, resolveThemeRef } from '@starside-io/verso-core'
 import { builtInLayouts } from '@starside-io/verso-layouts'
 import {
+  type FitResult,
   type ResolvedRegistry,
   type VersoConfig,
   buildRegistry,
+  canvasVars,
   formatIssues,
   isBlockingIssue,
   renderDeck,
@@ -205,9 +208,93 @@ const findPackageDir = (pkgName: string): string | undefined => {
 export const loadLayoutsCss = (): string => {
   const layoutsPkg = findPackageDir('@starside-io/verso-layouts')
   if (!layoutsPkg) return ''
-  const cssPath = join(layoutsPkg, 'src/styles.css')
-  return existsSync(cssPath) ? readFileSync(cssPath, 'utf-8') : ''
+  const dist = join(layoutsPkg, 'dist')
+  const cssPath = join(dist, 'styles.css')
+  if (!existsSync(cssPath)) {
+    throw new Error(`Layout styles not found at ${cssPath}. Build @starside-io/verso-layouts first.`)
+  }
+  const css = readFileSync(cssPath, 'utf-8')
+  // Embed the bundled fonts: exported pages must not depend on this package.
+  return css.replace(/url\("\.\/(fonts\/[^"]+)"\)/g, (_, file) => `url("${dataUrl(join(dist, file))}")`)
 }
+
+/** The script that scales, fits and drives slides on a standalone page. */
+export const loadPlayerJs = (): string => {
+  const runtimePkg = findPackageDir('@starside-io/verso-runtime')
+  const file = runtimePkg && join(runtimePkg, 'dist/player.global.js')
+  if (!file || !existsSync(file)) {
+    throw new Error('Player script not found. Build @starside-io/verso-runtime first.')
+  }
+  return readFileSync(file, 'utf-8')
+}
+
+export const MIME_BY_EXT: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+}
+
+const mimeOf = (file: string): string =>
+  MIME_BY_EXT[extname(file).toLowerCase()] ?? 'application/octet-stream'
+
+const dataUrl = (file: string): string =>
+  `data:${mimeOf(file)};base64,${readFileSync(file).toString('base64')}`
+
+/** Absolute path of a project-relative reference, or null when it leaves the project. */
+const resolveInProject = (root: string, ref: string): string | null => {
+  const file = resolve(root, ref.replace(/^\/+/, ''))
+  return file === root || file.startsWith(root + sep) ? file : null
+}
+
+/** A project file as a data URL, or null when it is missing. */
+export const fileToDataUrl = (root: string, ref: string): string | null => {
+  const file = resolveInProject(root, ref)
+  return file && existsSync(file) && statSync(file).isFile() ? dataUrl(file) : null
+}
+
+/**
+ * `@font-face` rules for the fonts the deck's theme ships. Project files are
+ * embedded; remote URLs are left as they are.
+ */
+export const loadThemeFontCss = (
+  root: string,
+  manifest: Manifest,
+  registry: ResolvedRegistry,
+): string =>
+  fontFaceCss(resolveThemeRef({ manifest, registry: registry.themes }).fonts, (src) => {
+    if (/^(https?:|data:)/i.test(src)) return src
+    const url = fileToDataUrl(root, src)
+    if (!url) console.warn(`Theme font "${src}" not found in the project.`)
+    return url ?? src
+  })
+
+export interface DeckStyles {
+  layoutsCss: string
+  fontCss: string
+  projectCss: string
+}
+
+export const loadDeckStyles = (
+  root: string,
+  manifest: Manifest,
+  registry: ResolvedRegistry,
+): DeckStyles => ({
+  layoutsCss: loadLayoutsCss(),
+  fontCss: loadThemeFontCss(root, manifest, registry),
+  projectCss: loadProjectCss(root),
+})
 
 export const loadProjectCss = (root: string): string => {
   for (const name of ['styles.css', 'verso.css']) {
@@ -219,69 +306,30 @@ export const loadProjectCss = (root: string): string => {
 
 export const printCss = (size: PageSize): string => `
 @page { size: ${size.width}px ${size.height}px; margin: 0; }
-html, body {
-  margin: 0;
-  padding: 0;
-  background: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-.verso-slide {
-  width: ${size.width}px !important;
-  height: ${size.height}px !important;
-  min-height: ${size.height}px !important;
-  max-height: ${size.height}px !important;
-  padding: 2.5rem 3rem !important;
-  box-sizing: border-box !important;
-  background: var(--color-background, var(--color-classic, #fff)) !important;
-  color: var(--color-foreground, #1c1c1c) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  break-after: page !important;
-  page-break-after: always !important;
-  overflow: hidden !important;
-  position: relative !important;
-}
-.verso-slide:last-child {
-  break-after: auto !important;
-  page-break-after: auto !important;
-}
+html, body { margin: 0; padding: 0; background: #fff; }
 `
 
 /**
- * After puppeteer paints a page that contains one or more rendered slides,
- * measure each `.verso-slide`'s natural `scrollHeight`. The build pipeline
- * forces `max-height` on the slide (so the PDF/HTML/PNG render at a fixed
- * size), which means content past the bound is silently clipped. The
- * measurement here is purely diagnostic; we don't fail the build, we just
- * collect the data so callers can warn the author.
- *
- * Returns one entry per overflowing slide. Slides at or below the page height
- * are not included.
+ * Shrink slides that do not fit and report the ones that still overflow at the
+ * smallest scale. Must run before a page is captured. Purely diagnostic beyond
+ * that: the build does not fail, callers warn the author.
  */
-export const measureOverflows = async (
+export const fitAndMeasure = async (
   page: import('puppeteer').Page,
   pathId: string,
   pageHeight: number,
 ): Promise<SlideOverflow[]> => {
-  const measurements = await page.evaluate(() => {
-    const slides = Array.from(document.querySelectorAll<HTMLElement>('.verso-slide'))
-    return slides.map((el) => ({
-      slideId: el.getAttribute('data-slide-id') ?? '',
-      scrollHeight: el.scrollHeight,
+  const results = await page.evaluate(() =>
+    (globalThis as unknown as { VersoPlayer: { fitAll: () => Promise<FitResult[]> } }).VersoPlayer.fitAll(),
+  )
+  return results
+    .filter((r) => r.overflow > 0)
+    .map((r) => ({
+      pathId,
+      slideId: r.slideId,
+      scrollHeight: pageHeight + r.overflow,
+      overshoot: r.overflow,
     }))
-  })
-  const out: SlideOverflow[] = []
-  for (const m of measurements) {
-    if (m.scrollHeight > pageHeight) {
-      out.push({
-        pathId,
-        slideId: m.slideId,
-        scrollHeight: m.scrollHeight,
-        overshoot: m.scrollHeight - pageHeight,
-      })
-    }
-  }
-  return out
 }
 
 /**
@@ -303,24 +351,27 @@ export const printOverflowWarnings = (overflows: SlideOverflow[], pageHeight: nu
   }
 }
 
-/** Wrap rendered slides in the fixed-size page used for PDF, PNG and measuring. */
+const escapeText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+/** Wrap rendered slides in the page used for PDF, PNG and measuring. */
 export const pageHtml = (options: {
   title: string
   slidesHtml: string
   size: PageSize
-  layoutsCss: string
-  projectCss: string
+  styles: DeckStyles
 }): string => `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
-<title>${options.title}</title>
-<style>${options.layoutsCss}</style>
-<style>${options.projectCss}</style>
+<title>${escapeText(options.title)}</title>
+<style>${options.styles.layoutsCss}</style>
+<style>${options.styles.fontCss}</style>
 <style>${printCss(options.size)}</style>
+<style>${options.styles.projectCss}</style>
 </head>
-<body>
+<body style="${canvasVars(options.size)}">
 ${options.slidesHtml}
+<script>${loadPlayerJs()}</script>
 </body>
 </html>`
 
@@ -330,16 +381,14 @@ export const buildHtmlForPath = (
   registry: ResolvedRegistry,
   pathId: string,
   size: PageSize,
-  layoutsCss: string,
-  projectCss: string,
+  styles: DeckStyles,
 ): { html: string; slideCount: number } => {
   const deck = renderDeck({ manifest, slides, registry, pathId })
   const html = pageHtml({
     title: `${manifest.title} - ${pathId}`,
     slidesHtml: deck.slides.map((s) => s.html).join('\n'),
     size,
-    layoutsCss,
-    projectCss,
+    styles,
   })
   return { html, slideCount: deck.slides.length }
 }
@@ -348,24 +397,6 @@ export const startStaticServer = async (
   root: string,
   htmlByPath: Map<string, string>,
 ): Promise<{ url: string; close: () => void }> => {
-  const mimeMap: Record<string, string> = {
-    '.html': 'text/html; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.js': 'application/javascript; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.gif': 'image/gif',
-    '.svg': 'image/svg+xml',
-    '.webp': 'image/webp',
-    '.avif': 'image/avif',
-    '.woff': 'font/woff',
-    '.woff2': 'font/woff2',
-    '.ttf': 'font/ttf',
-    '.otf': 'font/otf',
-  }
-
   const server = createHttpServer((req, res) => {
     const url = req.url ?? '/'
     const pathOnly = url.split('?')[0]!
@@ -377,7 +408,7 @@ export const startStaticServer = async (
         res.end(`No path "${id}"`)
         return
       }
-      res.setHeader('Content-Type', mimeMap['.html']!)
+      res.setHeader('Content-Type', MIME_BY_EXT['.html']!)
       res.end(html)
       return
     }
@@ -389,8 +420,8 @@ export const startStaticServer = async (
     } catch {
       // Not valid percent-encoding: look the name up as written.
     }
-    const filePath = resolve(root, safe)
-    if (!filePath.startsWith(root)) {
+    const filePath = resolveInProject(root, safe)
+    if (!filePath) {
       res.statusCode = 403
       res.end('Forbidden')
       return
@@ -400,8 +431,7 @@ export const startStaticServer = async (
       res.end('Not found')
       return
     }
-    const mime = mimeMap[extname(filePath).toLowerCase()] ?? 'application/octet-stream'
-    res.setHeader('Content-Type', mime)
+    res.setHeader('Content-Type', mimeOf(filePath))
     res.end(readFileSync(filePath))
   })
 

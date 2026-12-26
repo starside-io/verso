@@ -1,19 +1,22 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { extname, join, resolve } from 'node:path'
-import { colorsToCssVars, resolveDeckColors, resolveThemeRef } from '@starside-io/verso-core'
-import { type ResolvedRegistry, renderDeck } from '@starside-io/verso-runtime'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { colorsToCssVars, resolveDeckColors } from '@starside-io/verso-core'
+import { type ResolvedRegistry, progressHtml, renderDeck, stageHtml } from '@starside-io/verso-runtime'
 import type { Manifest, Slide } from '@starside-io/verso-schema'
 import puppeteer from 'puppeteer'
 import {
+  type DeckStyles,
   type PageSize,
   type SIZE_PRESETS,
   type SlideOverflow,
   assertPathExists,
   buildHtmlForPath,
-  loadLayoutsCss,
+  fileToDataUrl,
+  fitAndMeasure,
+  loadDeckStyles,
+  loadPlayerJs,
   loadProject,
-  loadProjectCss,
-  measureOverflows,
+  printCss,
   printOverflowWarnings,
   resolveSize,
   startStaticServer,
@@ -95,7 +98,7 @@ export const buildPngs = async (options: BuildPngsOptions): Promise<BuildPngsRes
   const files: BuildPngsResult['files'] = []
   const overflows: SlideOverflow[] = []
   await withSlidePage({ project, pathId, size, slideIds: options.slideIds }, async (ctx) => {
-    overflows.push(...(await measureOverflows(ctx.page, pathId, size.height)))
+    overflows.push(...ctx.overflows)
     await ctx.eachSlide(async ({ slide, png }) => {
       const file = join(outDir, `${pathId}-${safeFileName(slide.id)}.png`)
       writeFileSync(file, png)
@@ -131,16 +134,6 @@ export interface BuildHtmlResult {
   overflows?: SlideOverflow[]
 }
 
-const MIME_BY_EXT: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-  '.webp': 'image/webp',
-  '.avif': 'image/avif',
-}
-
 const fetchAsDataUrl = async (url: string): Promise<string | null> => {
   try {
     const res = await fetch(url)
@@ -151,16 +144,6 @@ const fetchAsDataUrl = async (url: string): Promise<string | null> => {
   } catch {
     return null
   }
-}
-
-const fileToDataUrl = (root: string, ref: string): string | null => {
-  const stripped = ref.replace(/^\/+/, '')
-  const filePath = resolve(root, stripped)
-  if (!filePath.startsWith(root)) return null
-  if (!existsSync(filePath)) return null
-  const buf = readFileSync(filePath)
-  const mime = MIME_BY_EXT[extname(filePath).toLowerCase()] ?? 'application/octet-stream'
-  return `data:${mime};base64,${buf.toString('base64')}`
 }
 
 const inlineImageSrcs = async (html: string, root: string): Promise<string> => {
@@ -188,96 +171,17 @@ const inlineImageSrcs = async (html: string, root: string): Promise<string> => {
   })
 }
 
-const viewerCss = (size: PageSize): string => `
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  background: var(--color-background, var(--color-classic, #111));
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  overflow: hidden;
-}
-.verso-deck {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  background: var(--color-background, var(--color-classic, #111));
-}
-.verso-deck-stage {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: ${size.width}px;
-  height: ${size.height}px;
-  transform-origin: center center;
-  /* JS sets transform: translate(-50%, -50%) scale(...) */
-}
-.verso-slide {
-  width: ${size.width}px;
-  height: ${size.height}px;
-  min-height: ${size.height}px;
-  max-height: ${size.height}px;
-  padding: 2.5rem 3rem;
-  box-sizing: border-box;
-  background: var(--color-background, var(--color-classic, #fff));
-  color: var(--color-foreground, #1c1c1c);
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-.verso-slide.is-current { display: flex; }
-.verso-html-progress {
-  position: fixed;
-  bottom: 0.75rem;
-  right: 1rem;
-  font-size: 0.85rem;
-  color: var(--color-foreground, #444);
-  opacity: 0.55;
-  font-variant-numeric: tabular-nums;
-  z-index: 10;
-  pointer-events: none;
-}
+const viewerCss = (size: PageSize): string => `${printCss(size)}
+html, body { height: 100%; overflow: hidden; background: var(--color-background); }
+.verso-deck { position: fixed; inset: 0; background: var(--color-background); }
+@media print { html, body { height: auto; overflow: visible; } }
 `
 
-const viewerScript = (total: number, width: number, height: number): string => `
-(function(){
-  const total = ${total};
-  const W = ${width};
-  const H = ${height};
-  const slides = Array.from(document.querySelectorAll('.verso-slide'));
-  const stage = document.querySelector('.verso-deck-stage');
-  const progress = document.getElementById('verso-html-progress');
-  let i = 0;
-  const fit = () => {
-    if (!stage) return;
-    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
-  };
-  const update = () => {
-    slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
-    if (progress) progress.textContent = (i + 1) + ' / ' + total;
-    if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
-  };
-  const fromHash = () => {
-    const h = parseInt((location.hash || '').slice(1), 10);
-    if (!isNaN(h) && h >= 1 && h <= total) i = h - 1;
-  };
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { i = Math.min(total - 1, i + 1); update(); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { i = Math.max(0, i - 1); update(); e.preventDefault(); }
-    else if (e.key === 'Home') { i = 0; update(); }
-    else if (e.key === 'End') { i = total - 1; update(); }
-  });
-  window.addEventListener('hashchange', () => { fromHash(); update(); });
-  window.addEventListener('resize', fit);
-  fromHash();
-  update();
-  fit();
-})();
-`
+// The bundled italic is only worth its size when a slide uses it.
+const dropUnusedItalic = (css: string, slidesHtml: string): string =>
+  /<(em|i)\b|font-style:\s*italic/i.test(slidesHtml)
+    ? css
+    : css.replace(/@font-face\s*\{[^}]*?font-style:\s*italic;[^}]*\}/g, '')
 
 const buildSelfContainedHtml = (
   manifest: Manifest,
@@ -285,16 +189,13 @@ const buildSelfContainedHtml = (
   registry: ResolvedRegistry,
   pathId: string,
   size: PageSize,
-  layoutsCss: string,
-  projectCss: string,
+  styles: DeckStyles,
 ): { html: string; slideCount: number } => {
   const deck = renderDeck({ manifest, slides, registry, pathId })
   const slidesHtml = deck.slides.map((s) => s.html).join('\n')
-
-  // Inject the resolved deck colors as CSS vars on body so the letterboxing
-  // background matches the slide background instead of falling back to black.
-  const theme = resolveThemeRef({ manifest, registry: registry.themes })
-  const deckVars = Object.entries(colorsToCssVars(resolveDeckColors(theme, manifest)))
+  const total = deck.slides.length
+  // The letterbox around the stage takes the resolved deck background.
+  const deckVars = Object.entries(colorsToCssVars(resolveDeckColors(deck.theme, manifest)))
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
 
@@ -303,18 +204,19 @@ const buildSelfContainedHtml = (
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${manifest.title} - ${pathId}</title>
-<style>${layoutsCss}</style>
-<style>${projectCss}</style>
+<title>${manifest.title.replace(/&/g, '&amp;').replace(/</g, '&lt;')} - ${pathId}</title>
+<style>${dropUnusedItalic(styles.layoutsCss, slidesHtml + styles.projectCss)}</style>
+<style>${styles.fontCss}</style>
 <style>${viewerCss(size)}</style>
+<style>${styles.projectCss}</style>
 </head>
 <body style="${deckVars}">
-<div class="verso-deck"><div class="verso-deck-stage">${slidesHtml}</div></div>
-<div class="verso-html-progress" id="verso-html-progress"></div>
-<script>${viewerScript(deck.slides.length, size.width, size.height)}</script>
+<div class="verso-deck">${stageHtml(slidesHtml, size)}${progressHtml(1, total, !manifest.footer)}</div>
+<script>${loadPlayerJs()}
+VersoPlayer.start()</script>
 </body>
 </html>`
-  return { html, slideCount: deck.slides.length }
+  return { html, slideCount: total }
 }
 
 export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlResult> => {
@@ -328,8 +230,7 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
   const pathIds = options.pathId ? [options.pathId] : allPathIds.length ? allPathIds : ['full']
   if (options.pathId) assertPathExists(manifest, options.pathId)
 
-  const layoutsCss = loadLayoutsCss()
-  const projectCss = loadProjectCss(root)
+  const styles = loadDeckStyles(root, manifest, registry)
   const inline = options.inlineImages !== false
 
   const results: BuildHtmlResult['files'] = []
@@ -344,8 +245,7 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
       registry,
       pathId,
       size,
-      layoutsCss,
-      projectCss,
+      styles,
     )
     const html = inline ? await inlineImageSrcs(rawHtml, root) : rawHtml
     const file = join(outDir, `${pathId}.html`)
@@ -358,8 +258,7 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
       registry,
       pathId,
       size,
-      layoutsCss,
-      projectCss,
+      styles,
     )
     measureHtmlByPath.set(pathId, printHtml)
   }
@@ -396,7 +295,7 @@ const measureOverflowsForPaths = async (
       await page.goto(`${server.url}/__verso/page/${encodeURIComponent(pathId)}`, {
         waitUntil: 'networkidle0',
       })
-      out.push(...(await measureOverflows(page, pathId, size.height)))
+      out.push(...(await fitAndMeasure(page, pathId, size.height)))
       await page.close()
     }
   } finally {
@@ -417,8 +316,7 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
   const pathIds = options.pathId ? [options.pathId] : allPathIds.length ? allPathIds : ['full']
   if (options.pathId) assertPathExists(manifest, options.pathId)
 
-  const layoutsCss = loadLayoutsCss()
-  const projectCss = loadProjectCss(root)
+  const styles = loadDeckStyles(root, manifest, registry)
 
   const htmlByPath = new Map<string, string>()
   const slideCounts = new Map<string, number>()
@@ -429,8 +327,7 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
       registry,
       pathId,
       size,
-      layoutsCss,
-      projectCss,
+      styles,
     )
     htmlByPath.set(pathId, html)
     slideCounts.set(pathId, slideCount)
@@ -450,10 +347,9 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
       await page.goto(`${server.url}/__verso/page/${encodeURIComponent(pathId)}`, {
         waitUntil: 'networkidle0',
       })
-      // Overflow detection: measure each rendered slide before we rasterize.
-      // The print CSS clips content past `size.height`, so silent overflow
-      // would otherwise only surface when the author opens the PDF.
-      const pageOverflows = await measureOverflows(page, pathId, size.height)
+      // Shrink slides that need it, and collect the ones that still overflow:
+      // clipped content would otherwise only surface when the PDF is opened.
+      const pageOverflows = await fitAndMeasure(page, pathId, size.height)
       overflows.push(...pageOverflows)
       // Use CSS pixels at 96 DPI for the page size. Puppeteer treats unitless
       // numbers as inches, so we must include the px unit explicitly.

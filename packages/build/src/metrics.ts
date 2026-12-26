@@ -10,13 +10,15 @@ export interface SlideMetrics {
   /** Smallest rendered font size of visible text, or null without any text. */
   minFontPx: number | null
   wordCount: number
+  /** `--fit-scale` the slide was shrunk to so its content fits. 1 when untouched. */
+  fitScale: number
 }
 
 /**
  * Measure every slide on the page, in document order.
  *
  * `fillRatio` is the union of the vertical spans covered by text lines, media
- * and painted boxes (cards, bars), clipped to the slide's padding box. Spans
+ * and painted boxes (cards, bars, ruled rows), clipped to the slide's padding box. Spans
  * closer than `gap` px are merged, so ordinary spacing between blocks counts as
  * occupied and only real voids lower the ratio.
  */
@@ -34,6 +36,15 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
       )
     }
 
+    // Rows of a ruled list or table read as one filled block, however airy.
+    const isRuledRow = (el: Element, cs: CSSStyleDeclaration): boolean => {
+      if (!/^(LI|TH|TD)$/.test(el.tagName)) return false
+      const next = el.nextElementSibling
+      return [cs.borderTopWidth, cs.borderBottomWidth, next && getComputedStyle(next).borderTopWidth].some(
+        (w) => Number.parseFloat(w || '0') > 0,
+      )
+    }
+
     return Array.from(document.querySelectorAll<HTMLElement>('.verso-slide')).map((slide) => {
       const box = slide.getBoundingClientRect()
       const style = getComputedStyle(slide)
@@ -47,7 +58,8 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         if (bottom > top) spans.push([top, bottom])
       }
 
-      let overflowY = slide.scrollHeight - slide.clientHeight
+      // The fit step measures against the content area, inside the margins.
+      let overflowY = Number(slide.dataset.overflow ?? 0)
       let overflowX = 0
       let minFont = Number.POSITIVE_INFINITY
       let words = 0
@@ -72,7 +84,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
       }
 
       const visit = (el: Element) => {
-        if (el.classList.contains('verso-watermark')) return
+        if (el.classList.contains('verso-footer')) return
         const cs = getComputedStyle(el)
         if (cs.display === 'none' || cs.opacity === '0') return
         if (cs.visibility === 'visible') {
@@ -82,6 +94,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
           if (r.width > 1 && r.height > 1) {
             if (MEDIA.has(el.tagName) || isSvgRoot) addSpan(r)
             else if (el instanceof HTMLElement && !isBackdrop && isPainted(cs)) addSpan(r)
+            else if (isRuledRow(el, cs)) addSpan(r)
           }
           for (const child of Array.from(el.childNodes)) {
             if (child.nodeType === Node.TEXT_NODE) visitText(child, el, cs)
@@ -114,6 +127,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         fillRatio: round(filled / Math.max(1, areaBottom - areaTop), 2),
         minFontPx: Number.isFinite(minFont) ? round(minFont, 1) : null,
         wordCount: words,
+        fitScale: Number(slide.dataset.fit ?? 1),
       }
     })
   }, 48)

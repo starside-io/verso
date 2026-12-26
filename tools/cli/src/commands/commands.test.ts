@@ -142,6 +142,7 @@ describe('snapshot --json', () => {
       expect(Object.keys(intro).sort()).toEqual(
         [
           'fillRatio',
+          'fitScale',
           'file',
           'id',
           'index',

@@ -3,8 +3,9 @@ import type { Manifest, Slide } from '@starside-io/verso-schema'
 import puppeteer, { type Browser, type Page } from 'puppeteer'
 import {
   type PageSize,
-  loadLayoutsCss,
-  loadProjectCss,
+  type SlideOverflow,
+  fitAndMeasure,
+  loadDeckStyles,
   pageHtml,
   startStaticServer,
 } from './shared.js'
@@ -35,6 +36,8 @@ export interface SlidePageContext {
   browser: Browser
   /** Holds every selected slide, stacked, in deck order. */
   page: Page
+  /** Slides that do not fit even at the smallest scale. */
+  overflows: SlideOverflow[]
   selected: Array<{ slide: Slide; index: number }>
   /** Show the slides one at a time, screenshot each, and hand it to `fn`. */
   eachSlide: (fn: (captured: CapturedSlide) => Promise<void>) => Promise<void>
@@ -64,8 +67,7 @@ export const withSlidePage = async (
     title: `${manifest.title} - ${pathId}`,
     slidesHtml: selected.map((s) => s.html).join('\n'),
     size,
-    layoutsCss: loadLayoutsCss(),
-    projectCss: loadProjectCss(root),
+    styles: loadDeckStyles(root, manifest, registry),
   })
   const server = await startStaticServer(root, new Map([[pathId, html]]))
   try {
@@ -76,12 +78,11 @@ export const withSlidePage = async (
       await page.goto(`${server.url}/__verso/page/${encodeURIComponent(pathId)}`, {
         waitUntil: 'networkidle0',
       })
-      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const overflows = await fitAndMeasure(page, pathId, size.height)
 
       const eachSlide: SlidePageContext['eachSlide'] = async (onSlide) => {
-        // Doubled class so this outranks the print CSS's own !important rule.
         await page.addStyleTag({
-          content: '.verso-slide.verso-slide[data-verso-hidden] { display: none !important; }',
+          content: '.verso-slide[data-verso-hidden] { display: none !important; }',
         })
         for (const [i, { slide, index }] of selected.entries()) {
           await page.evaluate(async (current) => {
@@ -102,6 +103,7 @@ export const withSlidePage = async (
       await fn({
         browser,
         page,
+        overflows,
         selected: selected.map(({ slide, index }) => ({ slide, index })),
         eachSlide,
       })

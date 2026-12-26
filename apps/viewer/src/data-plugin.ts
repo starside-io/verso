@@ -114,6 +114,14 @@ const ASSET_MIME: Record<string, string> = {
   '.avif': 'image/avif',
 }
 
+// Served but not accepted as uploads: fonts a theme ships.
+const FONT_MIME: Record<string, string> = {
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+}
+
 const ASSET_MAX_BYTES = 25 * 1024 * 1024 // 25 MB cap; binary-safe upload
 
 const sanitizeAssetName = (raw: string): string | null => {
@@ -454,7 +462,8 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
         const filePath = resolve(assetsDir, rel)
         if (!filePath.startsWith(assetsDir)) return next()
         if (!existsSync(filePath) || statSync(filePath).isDirectory()) return next()
-        const mime = ASSET_MIME[extname(filePath).toLowerCase()] ?? 'application/octet-stream'
+        const ext = extname(filePath).toLowerCase()
+        const mime = ASSET_MIME[ext] ?? FONT_MIME[ext] ?? 'application/octet-stream'
         res.setHeader('Content-Type', mime)
         res.setHeader('Cache-Control', 'no-cache')
         res.end(readFileSync(filePath))

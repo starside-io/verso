@@ -8,17 +8,19 @@ import { safeFileName, withSlidePage } from './slide-page.js'
 const THUMB_WIDTH = 640
 const SLIDES_PER_SHEET = 12
 const MIN_FILL_RATIO = 0.35
-const MIN_FONT_PX = 14
+const MIN_FONT_PX = 18
 
 /** Layouts that are sparse by design, so a low fill ratio is not a defect. */
 const FILL_EXEMPT_LAYOUTS = new Set([
   'cover',
   'section',
+  'hero',
   'chapter',
   'closing',
   'title-only',
   'quote',
   'big-number',
+  'callout-banner',
 ])
 
 export interface SnapshotOptions {
@@ -42,6 +44,8 @@ export interface SnapshotSlide {
   fillRatio: number
   minFontPx: number | null
   wordCount: number
+  /** Scale the slide was shrunk to so its content fits. 1 when untouched. */
+  fitScale: number
   warnings: string[]
 }
 
@@ -63,7 +67,12 @@ const renderSheet = async (
 ): Promise<Uint8Array> => {
   const cells = slides.map((s) => {
     const src = `data:image/png;base64,${readFileSync(s.file).toString('base64')}`
-    const note = s.overflowPx > 0 ? `<span class="over">overflows by ${s.overflowPx}px</span>` : ''
+    const note =
+      s.overflowPx > 0
+        ? `<span class="over">overflows by ${s.overflowPx}px</span>`
+        : s.fitScale < 1
+          ? `<span class="shrunk">shrunk to ${percent(s.fitScale)}</span>`
+          : ''
     return `<figure class="${s.overflowPx > 0 ? 'is-over' : ''}">
 <img src="${src}" />
 <figcaption><b>${s.index}.</b> <span class="id">${escapeHtml(s.id)}</span>
@@ -82,6 +91,7 @@ figcaption { padding-top: 14px; overflow-wrap: anywhere; }
 .id { font-weight: 600; }
 .meta { color: #555; }
 .over { color: #d40000; font-weight: 700; margin-left: 16px; }
+.shrunk { color: #8a5a00; margin-left: 16px; }
 </style>${cells.join('\n')}`
 
   const page = await browser.newPage()
@@ -120,6 +130,11 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         const { overflowXPx, ...m } = metrics[result.slides.length]!
         const warnings: string[] = []
         if (m.overflowPx > 0) warnings.push(`Content overflows the slide by ${m.overflowPx}px.`)
+        if (m.overflowPx === 0 && m.fitScale < 1) {
+          warnings.push(
+            `Text was shrunk to ${percent(m.fitScale)} to fit. Cut content or split the slide.`,
+          )
+        }
         if (overflowXPx > 0) warnings.push(`Text runs ${overflowXPx}px past the slide's side edge.`)
         if (m.fillRatio < MIN_FILL_RATIO && !FILL_EXEMPT_LAYOUTS.has(slide.layout)) {
           warnings.push(`Content fills only ${percent(m.fillRatio)} of the slide height.`)

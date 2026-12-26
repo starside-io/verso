@@ -1,6 +1,8 @@
 import { builtInLayouts } from '@starside-io/verso-layouts'
 import {
   type BlockPath,
+  DEFAULT_CANVAS,
+  type FitResult,
   type VersoConfig,
   buildRegistry,
   formatBlockPath,
@@ -106,6 +108,13 @@ const bootstrap = async () => {
     return
   }
 
+  // Edit mode: two-way block selection between this iframe and the editor parent
+  // window. Listens before mounting so the first fit result is reported too.
+  if (editMode) {
+    enableEditBridge()
+    enableOverflowReporter()
+  }
+
   const pathId = pathParam ?? pathIds[0] ?? 'full'
   const initialSlideId = params.get('slide') ?? undefined
   mount(root as HTMLElement, {
@@ -118,82 +127,30 @@ const bootstrap = async () => {
     initialSlideId,
     disableLaser: editMode,
   })
-
-  // Edit mode: enable two-way block selection between this iframe and the
-  // editor parent window. Activated via ?edit=1 (set by the editor's iframe).
-  if (params.get('edit') === '1') {
-    enableEditBridge()
-    enableOverflowReporter()
-  }
 }
 
 /**
- * Editor-side overflow detection. The CLI's build pipeline measures
- * `.verso-slide` scrollHeight against the configured page height and warns
- * authors when content gets clipped. We do the same thing live in the
- * viewer iframe and postMessage the report up to the editor so it can show
- * a badge in the slide list and a chip in the toolbar.
+ * Tells the editor when the slide on screen does not fit, so it can flag it in
+ * the slide list. The runtime fits every slide it shows and announces the
+ * outcome; content that still sticks out at the smallest scale gets clipped.
  *
  * The viewer renders one slide at a time, so we only ever report the active
  * slide. The editor merges incoming reports into a Map<slideId, overshoot>.
- * Re-measures after every navigate (MutationObserver) and on a debounced
- * window resize.
  */
 const enableOverflowReporter = (): void => {
-  const editorTarget = (): Window | null =>
-    window.parent && window.parent !== window ? window.parent : null
-
-  // Treat 1080 as the design height. The CLI uses the configured page size,
-  // but the editor preview always runs at 16:9 (1920x1080) per the layouts
-  // and renderer convention. Keeping this hard-coded avoids round-tripping
-  // the page size through bootstrap.
-  const PAGE_HEIGHT = 1080
-
-  const measureAndReport = () => {
-    const slide = document.querySelector<HTMLElement>('.verso-slide')
-    const target = editorTarget()
-    if (!target) return
-    if (!slide) {
-      target.postMessage({ type: 'verso:overflow', overflows: [] }, '*')
-      return
-    }
-    const slideId = slide.getAttribute('data-slide-id') ?? ''
-    const sh = slide.scrollHeight
-    const overshoot = sh > PAGE_HEIGHT ? sh - PAGE_HEIGHT : 0
-    target.postMessage(
+  window.addEventListener('verso:fit', (e) => {
+    if (!window.parent || window.parent === window) return
+    const { slideId, overflow } = (e as CustomEvent<FitResult>).detail
+    window.parent.postMessage(
       {
         type: 'verso:overflow',
-        overflows: overshoot > 0 ? [{ slideId, scrollHeight: sh, overshoot }] : [],
+        overflows:
+          overflow > 0
+            ? [{ slideId, scrollHeight: DEFAULT_CANVAS.height + overflow, overshoot: overflow }]
+            : [],
       },
       '*',
     )
-  }
-
-  // Wait for layout + fonts before measuring. Initial pass.
-  const initial = () => {
-    requestAnimationFrame(() => requestAnimationFrame(measureAndReport))
-  }
-  initial()
-
-  // Re-measure after every render (slide change). MutationObserver fires
-  // whenever the runtime swaps innerHTML on the root.
-  let pending = false
-  const obs = new MutationObserver(() => {
-    if (pending) return
-    pending = true
-    requestAnimationFrame(() => {
-      pending = false
-      measureAndReport()
-    })
-  })
-  obs.observe(document.body, { childList: true, subtree: true })
-
-  // Debounced resize. Resizing the iframe can change wrap points on
-  // text-heavy slides, so re-measure after the resize settles.
-  let resizeTimer: ReturnType<typeof setTimeout> | null = null
-  window.addEventListener('resize', () => {
-    if (resizeTimer) clearTimeout(resizeTimer)
-    resizeTimer = setTimeout(measureAndReport, 150)
   })
 }
 
