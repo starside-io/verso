@@ -22,11 +22,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./catalog.json": "./catalog.json",
     "./styles.css": "./src/styles.css"
   },
   "files": [
     "dist",
     "src/styles.css",
+    "catalog.json",
     "README.md"
   ],
   "publishConfig": {
