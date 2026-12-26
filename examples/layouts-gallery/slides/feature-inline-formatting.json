@@ -25,9 +25,13 @@
         "columns": [
           {
             "label": "Write",
-            "width": "44%"
+            "width": "52%"
           },
-          "Get",
+          {
+            "label": "Get",
+            "align": "left",
+            "width": "16%"
+          },
           "Use it for"
         ],
         "rows": [
@@ -44,11 +48,11 @@
           [
             "`==14%==`",
             "==14%==",
-            "One key figure on a slide"
+            "One key figure"
           ],
           [
-            "`~~seven~~ three`",
-            "~~seven~~ three",
+            "`~~7~~ 3`",
+            "~~7~~ 3",
             "A corrected number"
           ],
           [

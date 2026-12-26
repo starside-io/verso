@@ -109,6 +109,20 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
   const marks: { box: Box; ink: string }[] = []
   const levels = refs.map((r) => x(r.value))
   const crossed = (b: Box) => levels.some((l) => l > b.x - 6 && l < b.x + b.w + 6)
+  // Once a line pushes one label inside its bar, every shorter bar follows: two
+  // places for the same kind of number look like a mistake.
+  const inward = Math.max(
+    0,
+    ...series.flatMap((s) =>
+      s.values.flatMap((v) => {
+        const end = x(v ?? 0) + PAD
+        const wide = textWidth(format(v ?? 0), size, 600)
+        return !stacked && endLabels && v && v > 0 && crossed({ x: end, y: 0, w: wide, h: 0 })
+          ? [v + 1e-9]
+          : []
+      }),
+    ),
+  )
   const tickLabel = tickFormat(m.block.y_axis?.unit ?? m.block.unit, ticks)
   for (const t of ticks) {
     if (t < lo - 1e-9 || t > hi + 1e-9) continue
@@ -184,7 +198,8 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
           const outside = place(v < 0 ? x(v) - PAD - w : x(v) + PAD)
           const within = place(v < 0 ? x(v) + PAD : x(v) - PAD - w)
           // A reference line just past the end of the bar: the label goes inside.
-          const moved = crossed(outside) && !crossed(within) && box.w > w + 2 * PAD && lane >= size
+          const fits = !crossed(within) && box.w > w + 2 * PAD && lane >= size
+          const moved = fits && (crossed(outside) || (v > 0 && v < inward))
           const at = moved ? within : outside
           writing += label(v < 0 !== moved ? at.x + w : at.x, y + lane / 2, value, {
             size,

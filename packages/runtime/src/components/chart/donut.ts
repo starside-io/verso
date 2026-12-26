@@ -121,7 +121,9 @@ export const drawDonut = (m: ChartModel): Drawing => {
       : ''
     : m.series[0]?.name || (trivial ? '' : 'Total')
   const heroSize = Math.min(64, (inner * 1.35 * 64) / Math.max(1, textWidth(heroText, 64, 700)))
-  const underRows = under ? wrap(under, inner * 1.45, FONT.category, 3) : []
+  // A long name is left out: the label next to the ring already says it.
+  const wrapped = under ? wrap(under, inner * 1.45, FONT.category, 3) : []
+  const underRows = wrapped.length > 2 && direct ? [] : wrapped
   if (trivial) {
     body += lines(cx, cy, underRows, { size: FONT.category, anchor: 'middle', opacity: 0.8 })
   } else {
