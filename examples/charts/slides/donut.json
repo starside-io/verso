@@ -1,0 +1,42 @@
+{
+  "id": "donut",
+  "header": "Share",
+  "title": "Direct sales is still the largest channel, and the least scalable one",
+  "layout": "two-col",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "donut",
+      "categories": [
+        "Direct sales",
+        "Partners",
+        "Marketplace",
+        "Self-serve"
+      ],
+      "series": [
+        {
+          "name": "Revenue by channel",
+          "values": [
+            46,
+            27,
+            15,
+            12
+          ]
+        }
+      ],
+      "unit": "%",
+      "highlight": {
+        "category": "Direct sales"
+      },
+      "source": "Illustrative data"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "Direct sales closes the largest deals but needs one rep per $1.4M of revenue",
+        "Partners grew twice as fast as direct over the same period",
+        "Self-serve is small today, yet costs almost nothing to scale"
+      ]
+    }
+  ]
+}

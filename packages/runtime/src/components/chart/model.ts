@@ -1,0 +1,117 @@
+import type { ChartBlock } from '@starside-io/verso-schema'
+import { type Format, makeFormat } from './format.js'
+import type { Paint, Palette } from './paint.js'
+
+export interface Series {
+  name: string
+  values: (number | null)[]
+  tone?: NonNullable<ChartBlock['series']>[number]['tone']
+}
+
+export interface ChartModel {
+  block: ChartBlock
+  /** Viewport of the variant being drawn. */
+  width: number
+  height: number
+  /** True when the author asked for an exact aspect ratio. */
+  fixed: boolean
+  categories: string[]
+  series: Series[]
+  format: Format
+  palette: Palette
+  showLabels: boolean
+  /** Paint for one mark, with highlight and tone applied. */
+  paint: (seriesIndex: number, category?: string) => Paint
+  /** Paint for a legend entry. */
+  seriesPaint: (seriesIndex: number) => Paint
+  isLit: (seriesIndex: number, category?: string) => boolean
+  hasHighlight: boolean
+  noteFor: (category: string) => string | undefined
+}
+
+export interface Drawing {
+  body: string
+  height: number
+}
+
+export const asList = (v: string | string[] | undefined): string[] =>
+  v === undefined ? [] : Array.isArray(v) ? v : [v]
+
+export const totalAt = (series: readonly Series[], i: number): number =>
+  series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0)
+
+/** Reorder categories by value, keeping every series aligned. */
+const sorted = (block: ChartBlock) => {
+  const categories = block.categories ?? []
+  const series: Series[] = (block.series ?? []).map((s) => ({
+    name: s.name ?? '',
+    tone: s.tone,
+    values: s.values.map((v) => (typeof v === 'number' ? v : null)),
+  }))
+  if (!block.sort || block.sort === 'none') return { categories, series }
+  const sign = block.sort === 'asc' ? 1 : -1
+  const order = categories
+    .map((_, i) => i)
+    .sort((a, b) => sign * (totalAt(series, a) - totalAt(series, b)) || a - b)
+  return {
+    categories: order.map((i) => categories[i] as string),
+    series: series.map((s) => ({ ...s, values: order.map((i) => s.values[i] ?? null) })),
+  }
+}
+
+const isStacked = (block: ChartBlock): boolean =>
+  block.kind.startsWith('stacked') || (block.kind === 'area' && (block.series?.length ?? 0) > 1)
+
+export const makeModel = (
+  block: ChartBlock,
+  palette: Palette,
+  size: { width: number; height: number; fixed: boolean },
+): ChartModel => {
+  const { categories, series } = sorted(block)
+  const stacked = isStacked(block)
+  const numbers = series.flatMap((s) => s.values.filter((v): v is number => v !== null))
+  if (stacked) numbers.push(...categories.map((_, i) => totalAt(series, i)))
+
+  const litSeries = asList(block.highlight?.series)
+  const litCategories = asList(block.highlight?.category)
+  const hasHighlight = litSeries.length + litCategories.length > 0
+  const isLit = (si: number, category?: string): boolean =>
+    (!litSeries.length || litSeries.includes(series[si]?.name ?? '')) &&
+    (!litCategories.length || category === undefined || litCategories.includes(category))
+
+  const base = (si: number): Paint => {
+    const tone = series[si]?.tone
+    if (tone) return palette.tone(tone)
+    return stacked ? palette.compose(si) : palette.compare(si)
+  }
+  const lit = (si: number): Paint => {
+    if (series[si]?.tone || !litSeries.length) return base(si)
+    // The first highlighted series is always primary, whatever its position.
+    const rank = series.filter((s) => litSeries.includes(s.name)).findIndex((s) => s === series[si])
+    return stacked ? palette.compose(rank) : palette.compare(rank)
+  }
+  const muted = (si: number): Paint => {
+    // Number the greys by position among the muted series so that neighbours in
+    // a stack always differ.
+    const rank = series.slice(0, si).filter((s) => !litSeries.includes(s.name)).length
+    return palette.neutral(litSeries.length ? rank : si)
+  }
+
+  return {
+    block,
+    ...size,
+    categories,
+    series,
+    format: makeFormat(block.unit, numbers),
+    palette,
+    showLabels: block.value_labels !== false,
+    isLit,
+    hasHighlight,
+    paint: (si, category) => (!hasHighlight || isLit(si, category) ? lit(si) : muted(si)),
+    seriesPaint: (si) => (isLit(si) ? lit(si) : muted(si)),
+    noteFor: (category) => {
+      const texts = (block.annotations ?? []).filter((a) => a.category === category)
+      return texts.length ? texts.map((a) => a.text).join(' ') : undefined
+    },
+  }
+}

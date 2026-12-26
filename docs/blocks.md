@@ -238,6 +238,186 @@ Tints: `color-mix(in srgb, var(--color-primary) 12%, transparent)`.
 A `<style>` element inside the source is kept and scoped the same way as `css`. Ids are prefixed per block, so two drawings can both use `id="arrow"`. Unknown tags are removed but their text stays.
 
 The filter stops code from running. It does not judge the content: markup can still load remote images, link anywhere, or cover the slide with `position: fixed`. Review blocks from people you do not trust.
+## Charts
+
+### `chart`
+
+Consulting-style charts drawn as inline SVG at render time. There is no client JavaScript and no dependency, so a chart looks the same in the viewer, PDF, HTML and PNG exports. All colors come from the theme, including any `style_overrides`.
+
+```json
+{
+  "type": "chart",
+  "kind": "column",
+  "categories": ["2023", "2024", "2025"],
+  "series": [{ "name": "Revenue", "values": [58, 79, 121] }],
+  "unit": "$M",
+  "highlight": { "category": "2025" },
+  "annotations": [{ "category": "2025", "text": "+53% in one year" }],
+  "source": "Company filings, 2025"
+}
+```
+
+#### Which chart for which message
+
+Write the slide title first, as a full sentence that states the conclusion. The verb usually picks the chart.
+
+| The title says | Use | Notes |
+|----------------|-----|-------|
+| A is bigger than B | `bar` | Best with long labels. Add `"sort": "desc"` unless the order means something. |
+| It grew, it fell (few periods) | `column` | Up to about 12 periods, then switch to `line`. |
+| It grew, it fell (many periods, or several series) | `line` | Keep to 5 series and highlight the one the title is about. |
+| Volume built up over time | `area` | Several series are stacked. |
+| The mix changed | `stacked-column` | Put the most important series first, it sits on the baseline. |
+| The mix differs between groups | `stacked-bar` | Use percentages that add up to 100. |
+| One part dominates the whole | `donut` | Up to 6 slices, the rest folds into "Other". |
+| This is how we got from X to Y | `waterfall` | Totals are checked against the steps. |
+| These two things move together | `scatter` | Name both axes. |
+
+Four habits make the difference:
+
+- **One message, one highlight.** `highlight` paints the subject in the primary color and turns everything else grey.
+- **Leave out the chart title** when the slide title already says it. Use `title` when two charts share a slide.
+- **Keep direct labels on.** The value axis disappears when every mark is labelled, because it would say the same thing twice.
+- **Always give a `source`.**
+
+#### Fields
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `kind` | required | `bar`, `column`, `stacked-bar`, `stacked-column`, `line`, `area`, `donut`, `waterfall`, `scatter`. |
+| `categories` | required | One label per value. Not used by `scatter`. |
+| `series` | required | `{ name, values, tone? }`. One value per category, `null` for missing data. `tone` pins a color: `primary`, `secondary`, `accent`, `muted`, `surface`. |
+| `points` | | `scatter` only: `{ x, y, label?, size? }`. `size` turns points into bubbles. |
+| `totals` | | `waterfall` only: indexes of columns that are absolute totals. |
+| `unit` | | `"$M"`, `"%"`, `"users"`, or `{ "prefix": "$", "suffix": "M", "decimals": 1 }`. |
+| `value_labels` | `true` | Labels on the marks. They shrink, move or drop out rather than overlap. |
+| `highlight` | | `{ "category": "2025" }` or `{ "series": "Cloud" }`. Both accept a list. For `scatter`, `category` is a point label. |
+| `annotations` | | `[{ "category": "2025", "text": "+53%" }]`. Not available on `donut`. |
+| `legend` | `auto` | `auto` names series next to their marks where possible. Also `none`, `top`, `right`. |
+| `sort` | `none` | `asc` or `desc`, by value or stack total. Bars, columns and donuts only. |
+| `y_axis` | | `{ min, max, show, gridlines, label, unit }`. The value axis, horizontal on `bar` charts. `label` is drawn on `scatter` only. |
+| `x_axis` | | Same shape, `scatter` only. |
+| `aspect` | | `16:9`, `4:3`, `1:1`, `21:9`. Leave it out and the chart picks a shape for the space it gets. `4:3` works well for two charts side by side. |
+| `title`, `source` | | Small heading above, source line below. |
+
+Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, a bar chart that does not start at zero, a waterfall that does not add up.
+
+#### Examples
+
+Comparison with long labels:
+
+```json
+{
+  "type": "chart",
+  "kind": "bar",
+  "categories": ["Slow or confusing onboarding", "Missing integrations", "Price increase at renewal"],
+  "series": [{ "name": "Share of churned accounts", "values": [38, 21, 17] }],
+  "unit": "%",
+  "highlight": { "category": "Slow or confusing onboarding" }
+}
+```
+
+Trend with one series in focus:
+
+```json
+{
+  "type": "chart",
+  "kind": "line",
+  "categories": ["2021", "2022", "2023", "2024", "2025"],
+  "series": [
+    { "name": "Cloud", "values": [27, 36, 45, 54, 63] },
+    { "name": "On-premise", "values": [57, 48, 39, 31, 24] }
+  ],
+  "unit": "%",
+  "highlight": { "series": "Cloud" }
+}
+```
+
+Volume over time:
+
+```json
+{
+  "type": "chart",
+  "kind": "area",
+  "categories": ["Q1", "Q2", "Q3", "Q4"],
+  "series": [{ "name": "Orders per day", "values": [8200, 9100, 14100, 18600] }]
+}
+```
+
+Composition over time:
+
+```json
+{
+  "type": "chart",
+  "kind": "stacked-column",
+  "categories": ["2023", "2024", "2025"],
+  "series": [
+    { "name": "Subscriptions", "values": [29, 48, 81] },
+    { "name": "Services", "values": [18, 20, 26] }
+  ],
+  "unit": "$M"
+}
+```
+
+Composition by group:
+
+```json
+{
+  "type": "chart",
+  "kind": "stacked-bar",
+  "categories": ["Enterprise", "Small business"],
+  "series": [
+    { "name": "Multi-year", "values": [58, 12] },
+    { "name": "Annual", "values": [33, 39] },
+    { "name": "Monthly", "values": [9, 49] }
+  ],
+  "unit": "%"
+}
+```
+
+Share of a whole:
+
+```json
+{
+  "type": "chart",
+  "kind": "donut",
+  "categories": ["Direct sales", "Partners", "Marketplace"],
+  "series": [{ "name": "Revenue by channel", "values": [54, 31, 15] }],
+  "unit": "%",
+  "highlight": { "category": "Direct sales" }
+}
+```
+
+Bridge. Values are changes, `totals` marks the opening column, and `"total"` shows the running total:
+
+```json
+{
+  "type": "chart",
+  "kind": "waterfall",
+  "categories": ["EBITDA 2024", "Volume", "Pricing", "Input costs", "EBITDA 2025"],
+  "series": [{ "name": "EBITDA", "values": [64, 18, 14, -21, "total"] }],
+  "totals": [0],
+  "unit": "$M"
+}
+```
+
+Relationship:
+
+```json
+{
+  "type": "chart",
+  "kind": "scatter",
+  "points": [
+    { "x": 21, "y": 24, "size": 110, "label": "India" },
+    { "x": 4, "y": 11, "size": 120, "label": "Germany" }
+  ],
+  "x_axis": { "label": "Revenue growth", "unit": "%" },
+  "y_axis": { "label": "Operating margin", "unit": "%" },
+  "highlight": { "category": "India" }
+}
+```
+
+The `examples/charts` deck shows every kind on a full slide.
 
 ## Containers (recursive)
 

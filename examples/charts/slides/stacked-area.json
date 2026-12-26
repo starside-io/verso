@@ -1,0 +1,57 @@
+{
+  "id": "stacked-area",
+  "header": "Composition over time",
+  "title": "Renewables provided all of the net growth in generation",
+  "layout": "content",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "area",
+      "categories": [
+        "2015",
+        "2017",
+        "2019",
+        "2021",
+        "2023",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Fossil",
+          "values": [
+            640,
+            622,
+            588,
+            560,
+            511,
+            468
+          ]
+        },
+        {
+          "name": "Nuclear",
+          "values": [
+            210,
+            208,
+            205,
+            201,
+            198,
+            196
+          ]
+        },
+        {
+          "name": "Renewables",
+          "values": [
+            150,
+            196,
+            262,
+            341,
+            455,
+            574
+          ]
+        }
+      ],
+      "unit": "TWh",
+      "source": "Illustrative data"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "stacked-column",
+  "header": "Composition over time",
+  "title": "Subscriptions now carry two thirds of revenue, up from a third",
+  "layout": "content",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "stacked-column",
+      "categories": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Subscriptions",
+          "values": [
+            14,
+            21,
+            29,
+            48,
+            81
+          ]
+        },
+        {
+          "name": "Services",
+          "values": [
+            18,
+            19,
+            18,
+            20,
+            26
+          ]
+        },
+        {
+          "name": "Licenses",
+          "values": [
+            10,
+            11,
+            11,
+            11,
+            14
+          ]
+        }
+      ],
+      "unit": "$M",
+      "source": "Illustrative data"
+    }
+  ]
+}

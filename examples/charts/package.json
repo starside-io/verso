@@ -1,0 +1,12 @@
+{
+  "name": "@verso-example/charts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "verso dev"
+  },
+  "dependencies": {
+    "@starside-io/verso-cli": "workspace:*"
+  }
+}

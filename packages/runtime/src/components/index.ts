@@ -19,6 +19,7 @@ import { defineComponent } from '../define.js'
 import { type RawHtml, html, raw } from '../html.js'
 import { type IconWeightName, applyIconAttrs, requestIconLoad, resolveIcon } from '../icons.js'
 import { inline } from '../inline.js'
+import { Chart } from './chart/index.js'
 import { HtmlEmbed, Svg } from './markup.js'
 import { Table } from './table.js'
 
@@ -251,6 +252,7 @@ export const Icon = defineComponent<IconBlock>({
 })
 
 export { HtmlEmbed, Svg, Table }
+export { Chart }
 
 export const builtInComponents = [
   Heading,
@@ -270,4 +272,5 @@ export const builtInComponents = [
   Table,
   Svg,
   HtmlEmbed,
+  Chart,
 ]

@@ -1,0 +1,77 @@
+{
+  "id": "scatter",
+  "header": "Relationship",
+  "title": "Two regions combine high growth with high margin and deserve the next dollar",
+  "layout": "content",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "scatter",
+      "points": [
+        {
+          "x": 4,
+          "y": 11,
+          "size": 120,
+          "label": "Germany"
+        },
+        {
+          "x": 6,
+          "y": 14,
+          "size": 90,
+          "label": "France"
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "size": 60,
+          "label": "Spain"
+        },
+        {
+          "x": 17,
+          "y": 21,
+          "size": 75,
+          "label": "Brazil"
+        },
+        {
+          "x": 21,
+          "y": 24,
+          "size": 110,
+          "label": "India"
+        },
+        {
+          "x": 12,
+          "y": 6,
+          "size": 40,
+          "label": "Mexico"
+        },
+        {
+          "x": 3,
+          "y": 18,
+          "size": 70,
+          "label": "Japan"
+        },
+        {
+          "x": 14,
+          "y": 13,
+          "size": 35,
+          "label": "Poland"
+        }
+      ],
+      "x_axis": {
+        "label": "Revenue growth, last 12 months",
+        "unit": "%"
+      },
+      "y_axis": {
+        "label": "Operating margin",
+        "unit": "%"
+      },
+      "highlight": {
+        "category": [
+          "India",
+          "Brazil"
+        ]
+      },
+      "source": "Illustrative data. Bubble size shows revenue"
+    }
+  ]
+}

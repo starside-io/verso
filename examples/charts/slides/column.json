@@ -1,0 +1,42 @@
+{
+  "id": "column",
+  "header": "Trend",
+  "title": "Revenue nearly tripled in five years, with most of the gain in 2025",
+  "layout": "content",
+  "content": [
+    {
+      "type": "chart",
+      "kind": "column",
+      "categories": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Revenue",
+          "values": [
+            42,
+            51,
+            58,
+            79,
+            121
+          ]
+        }
+      ],
+      "unit": "$M",
+      "highlight": {
+        "category": "2025"
+      },
+      "annotations": [
+        {
+          "category": "2025",
+          "text": "+53% in one year"
+        }
+      ],
+      "source": "Illustrative data"
+    }
+  ]
+}
