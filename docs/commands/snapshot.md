@@ -29,6 +29,8 @@ Exit code: `0` when the images were written, even if slides have warnings. `1` w
 | `01-<slideId>.png`, ... | Each slide at 1920x1080. |
 | `report.json` | The same data as `--json`. |
 
+With `--slides` the contact sheets are called `sheet-partial-1.png` and so on, and the report `report-partial.json`, so the sheets and the report of the last full run stay in place. The next full run removes the partial ones.
+
 ## JSON output
 
 ```json
@@ -41,24 +43,44 @@ Exit code: `0` when the images were written, even if slides have warnings. `1` w
       "layout": "content",
       "file": "/abs/deck/dist/snapshot/full/03-roadmap.png",
       "overflowPx": 212,
+      "overflowBlock": { "type": "table", "path": "body:1" },
       "fillRatio": 1,
       "minFontPx": 20,
       "wordCount": 148,
-      "warnings": ["Content overflows the slide by 212px."]
+      "fitScale": 0.76,
+      "warnings": ["Content overflows the slide by 212px (table at body:1)."]
     }
   ]
 }
 ```
 
-| Field | Meaning | Warns when |
-|-------|---------|------------|
-| `index` | Position in the path, starting at 1. Stays the same with `--slides`. | |
-| `overflowPx` | Pixels of content past the top or bottom edge. That content is cut off in every export. | above 0 |
-| `fillRatio` | Share of the slide's content height that text, media and cards occupy, from 0 to 1. | below 0.35 |
-| `minFontPx` | Smallest visible text at 1920x1080. `null` when the slide has no text. | below 14 |
-| `wordCount` | Visible words. The watermark is not counted. | |
+`index` is the position in the path, starting at 1, and stays the same with `--slides`.
 
-The fill warning is skipped for layouts that are sparse by design: `cover`, `section`, `chapter`, `closing`, `title-only`, `quote`, `big-number`. Text that runs past the left or right edge also adds a warning.
+<!-- generated:measures:start -->
+
+| Measure | Meaning | Warns | Usual fix |
+| --- | --- | --- | --- |
+| `overflowPx`, `overflowBlock` | Pixels of content outside the content area even at the smallest scale, and the block that sticks out furthest: `{ "type": "table", "path": "left:1" }` is the second block of slot `left`. `null` with an overflow means the title. | above 0 | That content is cut off in every export. Shorten it, move a block to another slot, choose a roomier layout, or split the slide. |
+| `fitScale` | The scale the whole slide was shrunk to so that it fits, title included. `1` is untouched, 0.76 is the smallest. | below 1 | An error to fix, never to accept: the slide has smaller type than its neighbours. Cut words or split it until it says `1`. |
+| `fillRatio` | Share of the content height that text, media and cards occupy, 0 to 1. | below 0.35 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
+| `minFontPx` | Smallest visible text on the 1920x1080 canvas. `null` without text. | below 18 | Too small to read. Usually a chart with many categories, a wide table, or a custom drawing. |
+| `wordCount` | Words in the title and the blocks, chart labels included. The kicker, the source line and the footer do not count. | never | Above roughly 120 words the slide is a document. Move detail to `notes`. |
+
+<!-- generated:measures:end -->
+
+Three more warnings come without a measure:
+
+- `Text runs 40px past the slide's side edge.` A long unbroken word or URL, a table with too many columns, or an element with a fixed width in custom markup.
+- `Block svg at body:0 renders with no visible size.` Custom markup without a size, such as an `svg` without a `viewBox`.
+- `Text was shrunk to 88% to fit.` Says the same as `fitScale`.
+
+The fill warning is skipped for layouts that are sparse by design:
+
+<!-- generated:fill-exempt:start -->
+
+`big-number`, `callout-banner`, `chapter`, `closing`, `cover`, `hero`, `quote`, `section`, `title-only`
+
+<!-- generated:fill-exempt:end -->
 
 A stretched card counts as filled over its whole height, so a high `fillRatio` does not prove the slide looks full. Look at the sheet.
 

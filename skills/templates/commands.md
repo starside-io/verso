@@ -12,10 +12,10 @@ Install once with `npm install -g @starside-io/verso-cli` (Node 20 or later). Ru
 | `verso layouts <name> --json` | `{ ok, layout: { ..., example } }`, where `example` is a complete slide |
 | `verso blocks --json` | `{ ok, commonFields, blocks: [{ type, category, whenToUse, fields: [{ name, type, required, default, description }] }] }` |
 | `verso blocks <type> --json` | `{ ok, commonFields, block: { ..., examples } }` |
-| `verso themes --json` | `{ ok, themes: [{ name, colors, source, active }], issues }` |
+| `verso themes --json` | `{ ok, themes: [{ name, colors, typography, radius, source, active }], issues }` |
 | `verso new slide ... --json` | `{ ok, slides: [{ id, layout, file }], warnings }` |
 | `verso validate --json` | `{ ok, errors, warnings, issues: [{ severity, code, slideId, path, message, hint }] }` |
-| `verso snapshot --json` | `{ sheets: [file], slides: [{ id, index, layout, file, overflowPx, fillRatio, minFontPx, wordCount, warnings }] }`. On failure `{ ok: false, error, issues, sheets, slides }` |
+| `verso snapshot --json` | `{ sheets: [file], slides: [{ id, index, layout, file, overflowPx, overflowBlock, fillRatio, minFontPx, wordCount, fitScale, warnings }] }`, explained in [validation.md](validation.md#verso-snapshot---json). On failure `{ ok: false, error, issues, sheets, slides }` |
 | `verso migrate --json` | `{ ok, dryRun, schemaVersion, migrated, skipped, slides: [{ id, layout, status, slots, reason, warnings }] }` |
 | `verso build --json` | `{ ok, format, files: [{ pathId, file, bytes }], overflows, validation }` |
 

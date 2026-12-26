@@ -45,10 +45,10 @@
         "totals": [
           0
         ],
-        "unit": "%",
-        "source": "Internal cost model, base case (illustrative)"
+        "unit": "%"
       }
     ]
   },
+  "source": "Internal cost model, base case (illustrative)",
   "notes": "18 minus 5, 2.5 and 1.5 gives 9."
 }

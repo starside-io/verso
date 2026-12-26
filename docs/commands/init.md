@@ -47,7 +47,7 @@ verso init sales-pitch -t multi-path
 
 ## Output
 
-Creates the directory `<name>/` (defaults to `my-verso-deck`) with the chosen template's files and prints next-step instructions.
+Creates the directory `<name>/` (defaults to `my-verso-deck`) with the chosen template's files and prints the next steps, including the commands an AI agent needs. Every template has a `footer` with page numbers.
 
 It adds an `AGENTS.md` that tells any AI agent how to work on the deck: the steps, the rules and the commands.
 

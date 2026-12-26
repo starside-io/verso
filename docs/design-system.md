@@ -96,9 +96,9 @@ Items are blocks, bullets and table rows. Titles, display type and figures ignor
 When content still does not fit, the runtime steps `--fit-scale` through 1, 0.94, 0.88, 0.82 and 0.76 until it does. All type and spacing tokens multiply by it. The slide carries the outcome:
 
 - `data-fit="0.88"`: the scale that was applied. `1` means untouched.
-- `data-overflow="34"`: pixels that still stick out at 0.76. That part is cut off.
+- `data-overflow="34"`: pixels that still stick out at 0.76. That part is cut off. `data-overflow-block` holds the address of the block.
 
-It runs in the browser on every navigation and in the build before a PDF or PNG is captured. `verso snapshot` reports both. Treat a shrunk slide as a hint to cut words: a deck looks best when every slide sits at 1.
+It runs in the browser on every navigation and in the build before a PDF or PNG is captured. `verso snapshot` reports them as `fitScale` and `overflowPx`. Treat a shrunk slide as a mistake to fix by cutting words or splitting it: the title shrinks too, so it no longer matches its neighbours.
 
 ## Filling the height
 

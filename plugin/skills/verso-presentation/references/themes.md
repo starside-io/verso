@@ -2,43 +2,55 @@
 
 # Themes
 
-A theme is a set of color roles. Every layout and block reads the roles, so changing `theme` in `deck.json` restyles the whole deck. `verso themes --json` lists what a project can use.
+A theme is a set of color roles, optionally with fonts and a corner radius. Every layout and block reads it, so changing `theme` in `deck.json` restyles the whole deck. `verso themes --json` lists what a project can use.
 
-<!-- design-system: refresh after merge (typography, new themes, which theme to pick by default) -->
+## Which theme
 
-## Built-in themes
+A deck without a `theme` uses `verso-slate`. For business decks set `verso-executive`. When someone asks for a mood ("warmer", "greener", "darker"), go by the second column.
 
-| Theme | primary | secondary | classic | accent | surface | muted | background | foreground |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `verso-slate` | `#1A3C6E` | `#4A90D9` | `#F4F4F4` | `#E8A23C` | `#EDF2F8` | `#BFCCDC` | `#FFFFFF` | `#1F2937` |
-| `verso-executive` | `#0B2545` | `#5B7C99` | `#FFFFFF` | `#0F8B8D` | `#F2F5F8` | `#C5D0DB` | `#FFFFFF` | `#1E2A38` |
-| `verso-warm` | `#A84F22` | `#E8B26A` | `#FAF6F1` | `#2F7A6A` | `#F3EAE0` | `#DCC9B4` | `#FDFAF6` | `#33281F` |
-| `verso-mono` | `#1C1C1C` | `#6B6B6B` | `#FFFFFF` | `#E63946` | `#F3F3F2` | `#C9C9C6` | `#FFFFFF` | `#1C1C1C` |
-| `verso-forest` | `#2C5F4A` | `#7CA982` | `#F0EAD2` | `#C4532F` | `#E9E4CD` | `#BFC4A8` | `#F7F3E3` | `#1F2E27` |
-| `verso-neon` | `#FF2E88` | `#00E5FF` | `#0B0E1F` | `#C7FF3D` | `#161B33` | `#5C6688` | `#0B0E1F` | `#E8F4FF` |
-| `verso-mars` | `#E86A4A` | `#F5A582` | `#1A0E0A` | `#F2C94C` | `#2B1812` | `#7A4A3A` | `#1A0E0A` | `#F5E6DD` |
+| Theme | Looks | Pick it for |
+| --- | --- | --- |
+| `verso-slate` | Neutral, blue, light | The default. Product updates, internal decks, no strong wish. |
+| `verso-executive` | Corporate, sober, light | Business and board decks, strategy, anything with many numbers. Pick this one when unsure. |
+| `verso-warm` | Warm, terracotta, paper | People, culture, hospitality, workshops, storytelling. |
+| `verso-mono` | Black and white, stark, red accent | Editorial, design and brand talks. |
+| `verso-forest` | Green, natural, cream | Sustainability, health, food, the public sector. |
+| `verso-neon` | Dark, loud, magenta and cyan | Developer events and launches on a stage. Not for print. |
+| `verso-mars` | Dark, warm, rust | Keynotes and evening events. Not for print. |
+
+Pick one theme per deck. Ask for brand colors if the deck is for a company. Light themes suit printed and emailed decks, dark ones a stage.
+
+## Values
+
+| Theme | primary | secondary | classic | accent | surface | muted | background | foreground | Fonts | Radius |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `verso-slate` | `#1A3C6E` | `#4A90D9` | `#F4F4F4` | `#E8A23C` | `#EDF2F8` | `#BFCCDC` | `#FFFFFF` | `#1F2937` | Inter | 8 |
+| `verso-executive` | `#0B2545` | `#5B7C99` | `#FFFFFF` | `#0F8B8D` | `#F2F5F8` | `#C5D0DB` | `#FFFFFF` | `#1E2A38` | Inter | 0 |
+| `verso-warm` | `#A84F22` | `#E8B26A` | `#FAF6F1` | `#2F7A6A` | `#F3EAE0` | `#DCC9B4` | `#FDFAF6` | `#33281F` | Inter | 8 |
+| `verso-mono` | `#1C1C1C` | `#6B6B6B` | `#FFFFFF` | `#E63946` | `#F3F3F2` | `#C9C9C6` | `#FFFFFF` | `#1C1C1C` | Inter | 0 |
+| `verso-forest` | `#2C5F4A` | `#7CA982` | `#F0EAD2` | `#C4532F` | `#E9E4CD` | `#BFC4A8` | `#F7F3E3` | `#1F2E27` | Inter | 8 |
+| `verso-neon` | `#FF2E88` | `#00E5FF` | `#0B0E1F` | `#C7FF3D` | `#161B33` | `#5C6688` | `#0B0E1F` | `#E8F4FF` | Inter | 8 |
+| `verso-mars` | `#E86A4A` | `#F5A582` | `#1A0E0A` | `#F2C94C` | `#2B1812` | `#7A4A3A` | `#1A0E0A` | `#F5E6DD` | Inter | 8 |
 
 A role shown as "derived" is computed from the others.
-
-Pick one theme per deck. Ask for brand colors if the deck is for a company; otherwise use the default. Light themes suit printed and emailed decks. Use the dark ones for a stage.
 
 ## Roles
 
 | Role | Use |
 | --- | --- |
-| `primary` | Brand color: headings, highlighted marks. |
-| `secondary` | Supporting color: connectors, second series. |
+| `primary` | Brand color: titles, highlighted marks, the fill of covers. |
+| `secondary` | Supporting color: bullets, connectors, second series. |
 | `accent` | The one thing to look at. Falls back to `secondary`. |
-| `classic` | Page background on light themes. |
+| `classic` | Page color on light themes, when `background` is missing. |
 | `surface` | Card fills. Derived from `primary` when missing. |
 | `muted` | Quiet lines. Derived from `secondary` when missing. |
 | `background`, `foreground` | Page and text color. Set both for a dark theme. |
 
-Blocks refer to roles through `tone` (`primary`, `secondary`, `accent`, `muted`, `surface`). In `svg`, `html` and project CSS, use `var(--color-primary)` and so on.
+Blocks refer to roles through `tone` (`primary`, `secondary`, `accent`, `muted`, `surface`). For the CSS variables in `svg` and `html` blocks see [blocks.md](blocks.md#rules-for-svg-and-html).
 
-## Brand colors
+## Brand themes
 
-For a brand, write one project theme, `themes/acme.json`:
+For a brand, write one project theme, `themes/acme.json`. Only `name` and three colors are required:
 
 ```json
 {
@@ -48,11 +60,19 @@ For a brand, write one project theme, `themes/acme.json`:
     "secondary": "#5B8E7D",
     "classic": "#FAFAF7",
     "accent": "#D9822B"
-  }
+  },
+  "typography": { "heading": "Acme Serif", "body": "Inter", "heading_weight": 600, "scale": 1 },
+  "radius": 0,
+  "fonts": [{ "family": "Acme Serif", "src": "assets/acme-serif.woff2", "weight": "400 700" }]
 }
 ```
 
-Then set `"theme": "acme"` in `deck.json`. Check the contrast of white text on `primary`, and of `primary` on `classic`.
+Then set `"theme": "acme"` in `deck.json`.
+
+- Inter is built in and embedded in every export. Any other family needs an entry in `fonts`, or readers without it see a fallback.
+- `scale` (0.8 to 1.25) evens out a typeface that runs small or large. It is not a way to fit more text.
+- `radius` is in pixels, 0 is square.
+- A brand color that is too light for text is darkened automatically where it is used as text, and text on top of it switches between light and dark. Still look at the snapshot.
 
 ## Overrides
 

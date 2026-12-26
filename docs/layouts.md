@@ -1,6 +1,6 @@
 # Layouts
 
-A **layout** receives a `slide` and a `LayoutContext` and returns the slide's inner HTML. Verso ships 36 built-ins grouped by purpose. You can also write your own in `verso.config.ts` (or scaffolded with `verso new layout`).
+A **layout** receives a `slide` and a `LayoutContext` and returns the slide's inner HTML. The built-ins below are grouped by purpose. You can also write your own in `verso.config.ts` (or scaffolded with `verso new layout`).
 
 Every built-in layout describes itself: what it looks like, when to use it, and which **slots** it has. The tables below, the editor's Layout menu, the `layouts-gallery` example and the machine-readable `@starside-io/verso-layouts/catalog.json` are all generated from that description.
 
@@ -48,7 +48,7 @@ In code an address is an array whose first element may be a slot name: `[2, 0]` 
 
 Slot addresses count blocks as they appear in the JSON. `content` addresses count the blocks left after path filtering.
 
-## The 36 built-ins
+## Built-in layouts
 
 <!-- generated:layouts:start -->
 

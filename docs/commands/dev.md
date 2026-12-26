@@ -17,6 +17,8 @@ verso dev [options]
 | `-H, --host <host>` | Host to bind. Default: `localhost`. |
 | `--open` | Open the default browser on start. |
 
+A slide file with a syntax error, a wrong field or blocks that do not fit its layout does not stop the viewer. In its place you see the slide id, what is wrong and how to fix it. Exports refuse such a deck.
+
 ## URL parameters
 
 The viewer reads these query params:

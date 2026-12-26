@@ -1,23 +1,53 @@
-# Other features
+# Slide fields, footer and other features
 
-Most decks need none of these. Offer them when the user asks for something they solve.
+The slide fields, `source` and the footer belong in every business deck. The rest is for when the user asks for something it solves.
 
 ## Slide fields
 
-| Field | Use |
-| --- | --- |
-| `id` | Same as the filename. Lowercase words with hyphens. |
-| `header` | Short label above the title, such as the part of the deck. |
-| `title` | The takeaway, as a sentence. |
-| `layout`, `slots` | See [layouts.md](layouts.md). |
-| `notes` | Speaker notes. Put detail and sources here instead of on the slide. |
-| `omit_from_agenda` | `true` keeps the slide out of an automatic agenda. Use it on the cover, the agenda and the closing. |
-| `align` | `{ "horizontal": "left", "vertical": "top" }`. Layouts have good defaults, leave it out unless a snapshot looks wrong. |
-| `transition` | See below. |
-| `path_include`, `path_exclude` | See [path-branching.md](path-branching.md). |
-| `style_overrides` | See [themes.md](themes.md). |
+<!-- insert: slide-fields -->
 
-<!-- design-system: refresh after merge (footer, page numbers and the per-slide source line) -->
+### Source
+
+Every slide that shows data says where the data comes from, in `source`:
+
+```json
+{
+  "id": "cost",
+  "title": "Fixed site cost drives the gap to peers",
+  "layout": "big-number",
+  "slots": {
+    "number": [{ "type": "heading", "level": 1, "text": "$1.40" }],
+    "body": [{ "type": "text", "text": "more per parcel than the best competitor" }]
+  },
+  "source": "Annual reports 2025; team analysis"
+}
+```
+
+- Use the slide field. Do not write the source as a text block, and do not hide it in `notes`.
+- A chart has a `source` of its own. Use that only when two charts on one slide come from different places.
+- For invented numbers write "Illustrative data".
+- A text that starts with "Source", "Note" or a footnote number is printed as it is, without the prefix.
+
+### Kicker
+
+`header` is the section tracker: all slides of one part carry the same words ("Why customers leave"), and the words change when the part changes. Use it on every content slide or on none.
+
+## Footer
+
+`footer` in `deck.json` draws a row at the bottom of every slide. Set it on every business deck. `"footer": {}` is enough for page numbers.
+
+```json
+{
+  "title": "Network redesign",
+  "theme": "verso-executive",
+  "footer": { "text": "Meridian Parcel, board meeting", "page_format": "n / total" },
+  "slide_order": ["cover"]
+}
+```
+
+<!-- insert: footer-fields -->
+
+Covers, dividers, closings and full-bleed pictures leave it out by themselves. `hide_footer` on a slide does the same for a slide of your choice. When `header` already names the part of the deck, leave `section` off.
 
 ## Agenda and sections
 
@@ -35,7 +65,7 @@ Most decks need none of these. Offer them when the user asks for something they 
 }
 ```
 
-An `agenda` slide without slots lists the sections, or the slide titles when there are none. Markers group slides in the editor and draw nothing themselves. For a visible divider add a slide with the `section` or `chapter` layout.
+An `agenda` slide without slots lists the sections, or the slide titles when there are none. Markers group slides in the editor and feed the agenda and the footer's `section`. They draw nothing themselves and do not count as slides. For a visible divider add a slide with the `section` or `chapter` layout.
 
 ## Variables
 

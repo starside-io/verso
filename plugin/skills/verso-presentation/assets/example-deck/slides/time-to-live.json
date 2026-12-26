@@ -34,10 +34,10 @@
             "category": "Up to 30 days",
             "text": "Only 1 account in 4 today"
           }
-        ],
-        "source": "Product usage data, accounts opened in 2024 (illustrative)"
+        ]
       }
     ]
   },
+  "source": "Product usage data, accounts opened in 2024 (illustrative)",
   "notes": "Horizontal axis: days from contract to first closed month in the product."
 }

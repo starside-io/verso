@@ -223,7 +223,7 @@ A chart drawn as inline SVG in the theme colors, identical in every export.
 | `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | Scatter only. |
 | `sort` | `"none" \| "asc" \| "desc"` | `"none"` | Order by value or stack total. Bars, columns and donuts only. |
 | `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | Leave it out and the chart picks a shape for the space it gets. |
-| `source` | `string` |  | Where the numbers come from, printed below the plot. |
+| `source` | `string` |  | Where the numbers come from, printed below the plot. Use it when two charts on one slide have different sources. Otherwise set `source` on the slide. |
 
 ```json
 {
@@ -492,13 +492,13 @@ Hand-written HTML with scoped CSS, sanitized when the slide renders.
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `source` | `string` | required | The markup. Scripts, forms, iframes and event handlers are removed. |
-| `css` | `string` |  | Styles for this block only. Use the theme variables for every color. |
+| `css` | `string` |  | Styles for this block only. Use the theme variables for colors, var(--fs-body) and px for sizes, never rem or vw. |
 
 ```json
 {
   "type": "html",
   "source": "<div class=\"path\"><b>7 hubs</b><span>becomes</span><b class=\"to\">3 hubs</b></div>",
-  "css": ".path { display: flex; gap: 2rem; align-items: baseline; } .path b { font-size: 4rem; } .path .to { color: var(--color-primary); }"
+  "css": ".path { display: flex; gap: var(--space-4); align-items: baseline; font-size: var(--fs-body); } .path b { font-size: var(--fs-headline); } .path .to { color: var(--color-primary-text); }"
 }
 ```
 

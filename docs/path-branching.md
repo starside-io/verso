@@ -56,6 +56,22 @@ Same fields work on any block, including nested ones inside `card` / `panel`:
 
 Want different items per path? Either split into two `bullets` blocks (each with its own `path_include`) or use [variables](./features/variables.md) for the simple case.
 
+The byline of a cover is the usual case: one cover slide, one text block per audience.
+
+```json
+{
+  "id": "cover",
+  "layout": "cover",
+  "title": "Three hubs instead of seven",
+  "slots": {
+    "body": [
+      { "type": "text", "text": "Board meeting, 12 March", "path_include": ["exec"] },
+      { "type": "text", "text": "Engineering all-hands, 14 March", "path_include": ["engineering"] }
+    ]
+  }
+}
+```
+
 ## URL parameters
 
 | Param | Effect |

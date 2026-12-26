@@ -59,19 +59,23 @@ Inter ships with Verso (SIL Open Font License) and is embedded in every export, 
 
 ## Built-in themes
 
-Listed by `verso theme list`. All seven ship with `@starside-io/verso-themes`:
+Listed by `verso themes`, shipped with `@starside-io/verso-themes`:
 
-| Name | Vibe |
-|------|------|
-| `verso-slate` | White, slate navy and steel blue. The default. |
-| `verso-executive` | White, deep navy, one teal accent, square corners. The strategy consulting look. |
-| `verso-warm` | Warm paper + terracotta. |
-| `verso-mono` | Black on white with a red accent, square corners. |
-| `verso-forest` | Cream + forest green + sage. |
-| `verso-neon` | Cyberpunk dark: near-black background, neon accents. |
-| `verso-mars` | Dark with rust red and dust pink. |
+<!-- generated:theme-picker:start -->
 
-Body text meets WCAG AA contrast on all of them.
+| Theme | Looks | Pick it for |
+| --- | --- | --- |
+| `verso-slate` | Neutral, blue, light | The default. Product updates, internal decks, no strong wish. |
+| `verso-executive` | Corporate, sober, light | Business and board decks, strategy, anything with many numbers. Pick this one when unsure. |
+| `verso-warm` | Warm, terracotta, paper | People, culture, hospitality, workshops, storytelling. |
+| `verso-mono` | Black and white, stark, red accent | Editorial, design and brand talks. |
+| `verso-forest` | Green, natural, cream | Sustainability, health, food, the public sector. |
+| `verso-neon` | Dark, loud, magenta and cyan | Developer events and launches on a stage. Not for print. |
+| `verso-mars` | Dark, warm, rust | Keynotes and evening events. Not for print. |
+
+<!-- generated:theme-picker:end -->
+
+A new deck starts with `verso-slate`. Body text meets WCAG AA contrast on every built-in theme.
 
 ## Authoring a theme
 
@@ -175,4 +179,5 @@ Layouts and components reference these via `var(--color-primary)` etc. Never har
 - A list of every theme available (built-ins + project-local).
 - Click to switch. The viewer reloads with the new theme.
 - For project themes: clickable color swatches that open the native color picker. "Edit details" expands to show every role with both a picker and a hex input.
+- "Edit details" also sets the heading and body font, heading weight, type scale and corner radius.
 - For built-ins: read-only. "Duplicate to project" creates an editable copy in `themes/`.

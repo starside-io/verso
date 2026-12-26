@@ -30,8 +30,12 @@
         "unit": "%",
         "highlight": {
           "category": "Slow or confusing onboarding"
-        },
-        "source": "Exit survey, 412 churned accounts, 2025 (illustrative)"
+        }
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "text": "Fixing the first weeks reaches more than twice as many leavers as a price cut."
       }
     ],
     "right": [
@@ -43,8 +47,16 @@
       {
         "type": "text",
         "text": "A discount would address **one reason in six**. The larger problem starts in the first weeks, before price is ever discussed."
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Integrations are the second reason, and also surface during setup",
+          "Support is rarely the trigger"
+        ]
       }
     ]
   },
+  "source": "Exit survey, 412 churned accounts, 2025 (illustrative)",
   "notes": "Price and support add up to 29%, against 38% for onboarding."
 }

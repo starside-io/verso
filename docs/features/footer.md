@@ -46,4 +46,6 @@ Say where the facts on a slide come from with `source`:
 
 It is printed in small type at the bottom of the content area, above the footer, as "Source: Annual reports 2025; team analysis". The prefix is left out when the text already starts with "Source" or "Note", or with a footnote number ("1 Excludes one-offs"). Inline formatting and links work.
 
-Charts have a `source` of their own. Use that one when a slide holds several charts with different origins.
+Charts have a `source` of their own. Use it only when two charts on one slide come from different places. `verso validate` warns when a slide with a chart or table has neither.
+
+In the editor, the footer is in **Deck**, and the source line and `hide_footer` are in the Inspector.

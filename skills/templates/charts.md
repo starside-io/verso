@@ -24,10 +24,10 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 
 - **One message, one highlight.** `highlight` keeps the subject in color and turns the rest grey. A chart without a highlight usually means the title has no point.
 - **The slide title carries the takeaway.** Use the chart's own `title` only when two charts share a slide, to say what each one measures.
-- **Always give a `source`**, and mark estimates and illustrative data as such.
+- **Always say where the data comes from.** Use the `source` field of the slide. Use the `source` of the chart only when two charts on one slide come from different places. Mark estimates and illustrative data as such.
 - **Say the unit** with `unit` and leave it out of the labels.
 - Keep direct value labels on. Do not repeat the numbers in bullets next to the chart: use that space for what they mean.
-- Match the chart to the space. A `bar` or `stacked-bar` chart with two or three bars is short: put it in a one-third layout with a text beside it, or use the column form. On its own in `content` it leaves half the slide empty.
+- Match the chart to the space. A chart with few bars is short and leaves room below it. Pair it with a takeaway column in a one-third layout, or with a `callout` under it, or use the column form.
 - Never invent data. If a number is missing, ask, or label the chart as illustrative.
 
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, bars that do not start at zero, a waterfall that does not add up.
@@ -52,8 +52,7 @@ A trend with one series in focus:
     { "name": "On-premise", "values": [57, 48, 39, 31, 24] }
   ],
   "unit": "%",
-  "highlight": { "series": "Cloud" },
-  "source": "Annual reports 2021 to 2025"
+  "highlight": { "series": "Cloud" }
 }
 ```
 
@@ -67,8 +66,7 @@ Growth over a few periods, with a note:
   "series": [{ "name": "Revenue", "values": [58, 79, 121] }],
   "unit": "$M",
   "highlight": { "category": "2025" },
-  "annotations": [{ "category": "2025", "text": "+53% in one year" }],
-  "source": "Company filings, 2025"
+  "annotations": [{ "category": "2025", "text": "+53% in one year" }]
 }
 ```
 
@@ -79,8 +77,7 @@ Volume over time:
   "type": "chart",
   "kind": "area",
   "categories": ["Q1", "Q2", "Q3", "Q4"],
-  "series": [{ "name": "Orders per day", "values": [8200, 9100, 14100, 18600] }],
-  "source": "Order system, 2025"
+  "series": [{ "name": "Orders per day", "values": [8200, 9100, 14100, 18600] }]
 }
 ```
 
@@ -95,8 +92,7 @@ A mix that changes over time:
     { "name": "Subscriptions", "values": [29, 48, 81] },
     { "name": "Services", "values": [18, 20, 26] }
   ],
-  "unit": "$M",
-  "source": "Company filings, 2025"
+  "unit": "$M"
 }
 ```
 
@@ -112,8 +108,7 @@ A mix that differs between groups:
     { "name": "Annual", "values": [33, 39] },
     { "name": "Monthly", "values": [9, 49] }
   ],
-  "unit": "%",
-  "source": "Contract database, January 2026"
+  "unit": "%"
 }
 ```
 
@@ -126,8 +121,7 @@ A share of a whole:
   "categories": ["Direct sales", "Partners", "Marketplace"],
   "series": [{ "name": "Revenue by channel", "values": [54, 31, 15] }],
   "unit": "%",
-  "highlight": { "category": "Direct sales" },
-  "source": "Sales ledger, 2025"
+  "highlight": { "category": "Direct sales" }
 }
 ```
 
@@ -144,7 +138,6 @@ A relationship:
   ],
   "x_axis": { "label": "Revenue growth", "unit": "%" },
   "y_axis": { "label": "Operating margin", "unit": "%" },
-  "highlight": { "category": "India" },
-  "source": "Country accounts, 2025"
+  "highlight": { "category": "India" }
 }
 ```

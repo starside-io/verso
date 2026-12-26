@@ -51,5 +51,6 @@
       }
     ]
   },
-  "notes": "Source: internal cost model, February 2026 (illustrative)."
+  "source": "Internal cost model, February 2026 (illustrative)",
+  "notes": "Hiring reaches the same goal later, because recruiting takes a quarter."
 }

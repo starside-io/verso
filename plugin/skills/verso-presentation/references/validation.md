@@ -2,7 +2,7 @@
 
 # Validation
 
-Two checks, in this order. `verso validate` reads the files, `verso snapshot` renders the slides. A deck is finished when both are clean and you have looked at the images.
+Two checks, in this order. `verso validate` reads the files, `verso snapshot` renders the slides. The first proves structure only: names, counts and files. Whether the titles are true, the argument holds and the slides look good comes from reading them. A deck is finished when both are clean and you have read every slide.
 
 ## `verso validate --json`
 
@@ -50,6 +50,9 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 | `content-not-rendered` | Blocks are in the file but the layout does not show them. | Move them into a slot or delete them. |
 | `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
 | `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
+| `unknown-icon` | An icon name is not in the Phosphor set. A blank square is drawn. | Use one of the names in the hint, or remove the icon. |
+| `source-missing` | The slide has a chart or table and no `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
+| `footer-missing` | A deck of 6 or more slides has no `footer`, so there are no page numbers. | Add `"footer": {}` to `deck.json`. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
 | `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`. |
@@ -60,14 +63,23 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 
 Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file`), and measures every slide. Entries with a non-empty `warnings` list come first in your attention.
 
-| Measure | Warns | Usual fix |
-| --- | --- | --- |
-| `overflowPx` | above 0 | Content is cut off in every export. Shorten the text, move a block to another slot, choose a roomier layout, or split the slide. |
-| `fillRatio` | below 0.35 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
-| `minFontPx` | below 14 | Text is too small to read. Cut table rows, words or chart categories. |
-| `wordCount` | never | Above roughly 90 words, the slide is a document. Move detail to `notes`. |
+| Measure | Meaning | Warns | Usual fix |
+| --- | --- | --- | --- |
+| `overflowPx`, `overflowBlock` | Pixels of content outside the content area even at the smallest scale, and the block that sticks out furthest: `{ "type": "table", "path": "left:1" }` is the second block of slot `left`. `null` with an overflow means the title. | above 0 | That content is cut off in every export. Shorten it, move a block to another slot, choose a roomier layout, or split the slide. |
+| `fitScale` | The scale the whole slide was shrunk to so that it fits, title included. `1` is untouched, 0.76 is the smallest. | below 1 | An error to fix, never to accept: the slide has smaller type than its neighbours. Cut words or split it until it says `1`. |
+| `fillRatio` | Share of the content height that text, media and cards occupy, 0 to 1. | below 0.35 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
+| `minFontPx` | Smallest visible text on the 1920x1080 canvas. `null` without text. | below 18 | Too small to read. Usually a chart with many categories, a wide table, or a custom drawing. |
+| `wordCount` | Words in the title and the blocks, chart labels included. The kicker, the source line and the footer do not count. | never | Above roughly 120 words the slide is a document. Move detail to `notes`. |
 
-`stats`, `hero`, `timeline` and `callout-banner` hold little on purpose and can be flagged for a low `fillRatio`. Judge those by eye. In the other direction, a high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled.
+Three more warnings come without a measure of their own:
+
+- "Text runs 40px past the slide's side edge": a long unbroken word or URL, a table with too many columns, or a fixed width in custom markup.
+- "Block svg at body:0 renders with no visible size": custom markup without a size. Give the SVG a `viewBox`.
+- "Text was shrunk to 88% to fit": the same as `fitScale` 0.88.
+
+A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled. The full result is also in `report.json` next to the images.
+
+The text adapts before anything shrinks. Slides with up to 40 words get larger type, slides with 130 words or 22 items and more get smaller type. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
 
 ### What the numbers cannot see
 
@@ -78,7 +90,7 @@ Open every sheet and ask:
 3. Are columns balanced, or does one end halfway down?
 4. Does each title fit on two lines, without a single word on the last one?
 5. On each chart, is the highlighted mark the one the title talks about?
-6. Do icons and images show up? A wrong icon name leaves a gap.
+6. Do icons, images and drawings show up?
 7. Is any sample text left from an example?
 
-After a fix, render only what changed: `verso snapshot --slides cost-gap,options --json`.
+After a fix, render only what changed: `verso snapshot --slides cost-gap,options --json`. This writes `sheet-partial-1.png` and `report-partial.json`, and leaves the sheets of the last full run alone. Those are then out of date, so finish with a full run.

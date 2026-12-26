@@ -239,7 +239,8 @@ const specs = (): BlockSpec[] => [
         default: 'none',
       },
       aspect: 'Leave it out and the chart picks a shape for the space it gets.',
-      source: 'Where the numbers come from, printed below the plot.',
+      source:
+        'Where the numbers come from, printed below the plot. Use it when two charts on one slide have different sources. Otherwise set `source` on the slide.',
     },
     examples: [
       {

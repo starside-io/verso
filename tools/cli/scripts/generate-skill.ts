@@ -2,7 +2,8 @@
 //
 //   skills/verso-presentation/references/*.md   from skills/templates/*.md
 //   plugin/skills/verso-presentation/**         copy of the skill, for the plugin
-//   docs/blocks.md, docs/commands/validate.md   the parts between generated markers
+//   docs/blocks.md, docs/themes.md, docs/commands/{validate,snapshot}.md
+//                                               the parts between generated markers
 //
 //   pnpm skill:generate      write the files
 //   pnpm skill:check         write nothing, exit non-zero when a file is stale
@@ -20,8 +21,10 @@ import {
 } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { FILL_EXEMPT_LAYOUTS, MIN_FILL_RATIO, MIN_FONT_PX } from '@starside-io/verso-build'
 import { layoutCatalog } from '@starside-io/verso-layouts'
-import { blockCatalog, commonBlockFields } from '@starside-io/verso-runtime'
+import { FIT_STEPS, blockCatalog, commonBlockFields } from '@starside-io/verso-runtime'
+import { Footer, Slide } from '@starside-io/verso-schema'
 import { builtInThemes } from '@starside-io/verso-themes'
 import type { Command } from 'commander'
 import { ISSUE_CODES } from '../src/issue-codes.js'
@@ -90,16 +93,158 @@ const commandSections = (parent: Command, prefix: string): string[] =>
     ]
   })
 
+/** `rows` with one entry per key, no more and no less, so a new field cannot go undocumented. */
+const complete = <T>(what: string, keys: string[], rows: Record<string, T>): Array<[string, T]> => {
+  const missing = keys.filter((k) => !(k in rows))
+  const extra = Object.keys(rows).filter((k) => !keys.includes(k))
+  if (missing.length + extra.length > 0) {
+    throw new Error(
+      `${what}: describe ${missing.join(', ') || '-'}; drop ${extra.join(', ') || '-'}.`,
+    )
+  }
+  return keys.map((k) => [k, rows[k]!])
+}
+
 const themeTable = (): string => {
   const roles = unique(builtInThemes.flatMap((t) => Object.keys(t.colors)))
   return table(
-    ['Theme', ...roles],
+    ['Theme', ...roles, 'Fonts', 'Radius'],
     builtInThemes.map((t) => {
       const colors = t.colors as Record<string, string | undefined>
-      return [`\`${t.name}\``, ...roles.map((r) => (colors[r] ? `\`${colors[r]}\`` : 'derived'))]
+      const { heading, body } = t.typography ?? {}
+      return [
+        `\`${t.name}\``,
+        ...roles.map((r) => (colors[r] ? `\`${colors[r]}\`` : 'derived')),
+        unique([heading ?? body ?? 'Inter', body ?? 'Inter']).join(' and '),
+        String(t.radius ?? 8),
+      ]
     }),
   )
 }
+
+const THEME_NOTES: Record<string, [look: string, pick: string]> = {
+  'verso-slate': [
+    'Neutral, blue, light',
+    'The default. Product updates, internal decks, no strong wish.',
+  ],
+  'verso-executive': [
+    'Corporate, sober, light',
+    'Business and board decks, strategy, anything with many numbers. Pick this one when unsure.',
+  ],
+  'verso-warm': [
+    'Warm, terracotta, paper',
+    'People, culture, hospitality, workshops, storytelling.',
+  ],
+  'verso-mono': ['Black and white, stark, red accent', 'Editorial, design and brand talks.'],
+  'verso-forest': ['Green, natural, cream', 'Sustainability, health, food, the public sector.'],
+  'verso-neon': [
+    'Dark, loud, magenta and cyan',
+    'Developer events and launches on a stage. Not for print.',
+  ],
+  'verso-mars': ['Dark, warm, rust', 'Keynotes and evening events. Not for print.'],
+}
+
+const themePicker = (): string =>
+  table(
+    ['Theme', 'Looks', 'Pick it for'],
+    complete(
+      'THEME_NOTES',
+      builtInThemes.map((t) => t.name),
+      THEME_NOTES,
+    ).map(([name, notes]) => [`\`${name}\``, ...notes]),
+  )
+
+const SLIDE_FIELD_NOTES: Record<string, string> = {
+  $schema: 'Written by the CLI for editor autocompletion. Leave it.',
+  id: 'Same as the filename. Lowercase words with hyphens.',
+  header: 'Kicker: the short line above the title. Names the part of the deck, see below.',
+  title: 'The takeaway, as a sentence.',
+  layout: 'Name of the layout. See [layouts.md](layouts.md).',
+  slots: 'The blocks, by slot name. See [layouts.md](layouts.md).',
+  content: 'Older flat form of `slots`. Do not use it for new slides.',
+  source:
+    'Where the facts on the slide come from. Printed small at the bottom with "Source: " in front. See below.',
+  hide_footer: '`true` leaves the deck footer off this slide.',
+  notes: 'Speaker notes: explanations, caveats, method. Never the only place for a source.',
+  annotation: 'A note for whoever edits the deck. Never shown to an audience.',
+  tags: 'Free labels for people who search or sort slides. No effect on the slide.',
+  omit_from_agenda:
+    '`true` keeps the slide out of an automatic agenda. Use it on the cover, the agenda and the closing.',
+  align:
+    '`{ "horizontal": "left", "vertical": "top" }`. Layouts have good defaults, leave it out unless a snapshot looks wrong.',
+  transition: 'See below.',
+  path_include: 'Show the slide only in these paths. See [path-branching.md](path-branching.md).',
+  path_exclude: 'Hide the slide in these paths.',
+  style_overrides: 'Other colors on this slide. See [themes.md](themes.md).',
+}
+
+const FOOTER_FIELD_NOTES: Record<string, [fallback: string, note: string]> = {
+  page_number: ['`true`', 'Position in the path, on the right.'],
+  page_format: ['`"n"`', '`"n"` or `"n / total"`.'],
+  text: ['', 'Free text on the left, such as a client name. Takes variables.'],
+  logo: ['', 'Image left of the text: a URL or a file under `assets/`.'],
+  section: ['`false`', 'Name of the section marker the slide falls under.'],
+}
+
+const code = (name: string): string => `\`${name}\``
+
+const slideFields = (): string =>
+  table(
+    ['Field', 'Use'],
+    complete('SLIDE_FIELD_NOTES', Object.keys(Slide.shape), SLIDE_FIELD_NOTES).map(([k, v]) => [
+      code(k),
+      v,
+    ]),
+  )
+
+const footerFields = (): string =>
+  table(
+    ['Field', 'Default', ''],
+    complete('FOOTER_FIELD_NOTES', Object.keys(Footer.shape), FOOTER_FIELD_NOTES).map(([k, v]) => [
+      code(k),
+      ...v,
+    ]),
+  )
+
+/** What `verso snapshot` measures, with the thresholds it really uses. */
+const measures = (): string =>
+  table(
+    ['Measure', 'Meaning', 'Warns', 'Usual fix'],
+    [
+      [
+        '`overflowPx`, `overflowBlock`',
+        'Pixels of content outside the content area even at the smallest scale, and the block that sticks out furthest: `{ "type": "table", "path": "left:1" }` is the second block of slot `left`. `null` with an overflow means the title.',
+        'above 0',
+        'That content is cut off in every export. Shorten it, move a block to another slot, choose a roomier layout, or split the slide.',
+      ],
+      [
+        '`fitScale`',
+        `The scale the whole slide was shrunk to so that it fits, title included. \`1\` is untouched, ${Math.min(...FIT_STEPS)} is the smallest.`,
+        'below 1',
+        'An error to fix, never to accept: the slide has smaller type than its neighbours. Cut words or split it until it says `1`.',
+      ],
+      [
+        '`fillRatio`',
+        'Share of the content height that text, media and cards occupy, 0 to 1.',
+        `below ${MIN_FILL_RATIO}`,
+        'The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it.',
+      ],
+      [
+        '`minFontPx`',
+        'Smallest visible text on the 1920x1080 canvas. `null` without text.',
+        `below ${MIN_FONT_PX}`,
+        'Too small to read. Usually a chart with many categories, a wide table, or a custom drawing.',
+      ],
+      [
+        '`wordCount`',
+        'Words in the title and the blocks, chart labels included. The kicker, the source line and the footer do not count.',
+        'never',
+        'Above roughly 120 words the slide is a document. Move detail to `notes`.',
+      ],
+    ],
+  )
+
+const fillExempt = (): string => [...FILL_EXEMPT_LAYOUTS].sort().map(code).join(', ')
 
 /** Transition names, read from the stylesheet that defines them. */
 const transitionList = (): string => {
@@ -126,6 +271,10 @@ const inserts: Record<string, () => string> = {
   'chart-examples': () => chart.examples.map(jsonFence).join('\n\n'),
   commands: () => commandSections(createProgram(), 'verso').join('\n\n'),
   themes: themeTable,
+  'theme-picker': themePicker,
+  'slide-fields': slideFields,
+  'footer-fields': footerFields,
+  measures,
   transitions: transitionList,
   errors: () => issueTable(errors),
   warnings: () => issueTable(warnings),
@@ -188,6 +337,17 @@ export const generateOutputs = (): Map<string, string> => {
       'block-index': blockIndex((t) => `[\`${t}\`](#${t})`),
       'common-fields': fieldTable(commonBlockFields),
       blocks: blockCatalog.map((b) => blockSection(b, 3)).join('\n\n'),
+    }),
+  )
+  outputs.set(
+    join(repoRoot, 'docs/themes.md'),
+    betweenMarkers('docs/themes.md', { 'theme-picker': themePicker() }),
+  )
+  outputs.set(
+    join(repoRoot, 'docs/commands/snapshot.md'),
+    betweenMarkers('docs/commands/snapshot.md', {
+      measures: measures(),
+      'fill-exempt': fillExempt(),
     }),
   )
   outputs.set(

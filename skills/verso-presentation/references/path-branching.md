@@ -17,7 +17,7 @@ One deck can serve several audiences. Each path is a named filter over the same 
 }
 ```
 
-`full` always exists, even when it is not declared, and shows everything that has no `path_include`. Declare it if you want it in the path picker and in the default export.
+`full` always exists, even when it is not declared, and shows everything that has no `path_include`. It is a working view, not an audience: slides with a `path_include` are missing from it, so it tells no complete story. When the audiences are declared, leave `full` undeclared and never hand it out. `verso build` then exports the declared paths only. Declare `full` in `paths` only if somebody really wants the common slides as a deck, and note that `verso snapshot` without `--path` prefers it.
 
 ## Filter slides and blocks
 
@@ -39,6 +39,24 @@ One deck can serve several audiences. Each path is a named filter over the same 
 }
 ```
 
+A cover needs one text block per audience, not one cover per audience:
+
+```json
+{
+  "id": "cover",
+  "title": "Three hubs instead of seven",
+  "layout": "cover",
+  "slots": {
+    "body": [
+      { "type": "text", "text": "Board meeting, 12 March 2026", "path_include": ["board"] },
+      { "type": "text", "text": "Operations briefing, 14 March 2026", "path_include": ["operations"] }
+    ]
+  }
+}
+```
+
+The same works for `closing`, and for the last text of a slide where only the conclusion differs.
+
 ## Rules
 
 - Each path must tell a complete story. Read the titles of every path in order, not only those of the whole deck.
@@ -47,4 +65,4 @@ One deck can serve several audiences. Each path is a named filter over the same 
 - Snapshot every path: `verso snapshot --path board --json`, then the next one.
 - Layout repetition is judged per path, because that is the sequence an audience sees.
 
-`verso build` exports every declared path, `verso build --path board` only one. In the browser, `?path=board` opens a path and no parameter shows a picker.
+`verso build` writes one file per declared path, `dist/board.pdf` and `dist/operations.pdf`. `--format html` does the same with one self-contained `.html` file per path. `verso build --path board` exports one. In the browser, `?path=board` opens a path and no parameter shows a picker.

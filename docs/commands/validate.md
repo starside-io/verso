@@ -100,6 +100,9 @@ A missing project is reported the same way (`manifest-missing`), so the output a
 | `content-not-rendered` | Blocks are in the file but the layout does not show them. | Move them into a slot or delete them. |
 | `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
 | `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
+| `unknown-icon` | An icon name is not in the Phosphor set. A blank square is drawn. | Use one of the names in the hint, or remove the icon. |
+| `source-missing` | The slide has a chart or table and no `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
+| `footer-missing` | A deck of 6 or more slides has no `footer`, so there are no page numbers. | Add `"footer": {}` to `deck.json`. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
 | `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`. |

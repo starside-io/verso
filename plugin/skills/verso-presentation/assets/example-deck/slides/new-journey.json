@@ -21,7 +21,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Bank and payroll links use ready-made templates"
+            "text": "Bank and payroll links use a ready-made template for each provider"
           }
         ]
       },
@@ -41,7 +41,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The first real month closes by day 21"
+            "text": "The first real month closes by day 21, with the specialist on call"
           }
         ]
       }

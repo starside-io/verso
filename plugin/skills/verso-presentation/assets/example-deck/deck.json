@@ -1,11 +1,15 @@
 {
   "title": "Fixing onboarding would halve our churn",
   "schema_version": 2,
-  "theme": "verso-slate",
+  "theme": "verso-executive",
   "paths": {
     "full": {
       "label": "Full deck"
     }
+  },
+  "footer": {
+    "text": "Harbor Accounting, executive committee",
+    "page_format": "n / total"
   },
   "slide_order": [
     "cover",
