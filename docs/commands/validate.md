@@ -99,6 +99,7 @@ A missing project is reported the same way (`manifest-missing`), so the output a
 | `unknown-path` | `path_include` or `path_exclude` names an undefined path. | Correct the id or declare the path in `deck.json`. |
 | `content-not-rendered` | Blocks are in the file but the layout does not show them. | Move them into a slot or delete them. |
 | `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
+| `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
 | `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`. |

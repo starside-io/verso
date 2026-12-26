@@ -198,6 +198,12 @@ export const ISSUE_CODES: readonly IssueCode[] = [
     fix: 'Fill the slots, or switch to a title-led layout such as `section`.',
   },
   {
+    code: 'sample-content',
+    severity: 'warning',
+    meaning: 'The slide still shows the sample blocks that `verso new slide` started it with.',
+    fix: 'Replace every block with your own content.',
+  },
+  {
     code: 'title-too-long',
     severity: 'warning',
     meaning: 'The title is over 90 characters.',

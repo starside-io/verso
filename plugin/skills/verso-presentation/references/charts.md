@@ -29,6 +29,7 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 - **Always give a `source`**, and mark estimates and illustrative data as such.
 - **Say the unit** with `unit` and leave it out of the labels.
 - Keep direct value labels on. Do not repeat the numbers in bullets next to the chart: use that space for what they mean.
+- Match the chart to the space. A `bar` or `stacked-bar` chart with two or three bars is short: put it in a one-third layout with a text beside it, or use the column form. On its own in `content` it leaves half the slide empty.
 - Never invent data. If a number is missing, ask, or label the chart as illustrative.
 
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, bars that do not start at zero, a waterfall that does not add up.

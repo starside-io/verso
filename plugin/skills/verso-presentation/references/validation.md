@@ -49,6 +49,7 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 | `unknown-path` | `path_include` or `path_exclude` names an undefined path. | Correct the id or declare the path in `deck.json`. |
 | `content-not-rendered` | Blocks are in the file but the layout does not show them. | Move them into a slot or delete them. |
 | `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
+| `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
 | `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`. |
@@ -66,7 +67,7 @@ Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file
 | `minFontPx` | below 14 | Text is too small to read. Cut table rows, words or chart categories. |
 | `wordCount` | never | Above roughly 90 words, the slide is a document. Move detail to `notes`. |
 
-A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled.
+`stats`, `hero`, `timeline` and `callout-banner` hold little on purpose and can be flagged for a low `fillRatio`. Judge those by eye. In the other direction, a high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled.
 
 ### What the numbers cannot see
 

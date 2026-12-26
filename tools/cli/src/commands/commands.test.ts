@@ -115,7 +115,13 @@ describe('new slide', () => {
       expect(slide).not.toHaveProperty('content')
     }
     await runValidate({ dir, json: true })
-    expect(output()).toMatchObject({ errors: 0 })
+    const report = output()
+    expect(report.errors).toBe(0)
+    const samples = report.issues.filter((i: { code: string }) => i.code === 'sample-content')
+    // title-only has no blocks to replace.
+    expect(samples).toHaveLength(
+      layoutCatalog.filter((l) => (l.example as { slots?: object }).slots).length,
+    )
   })
 
   it('imports every heading of a Markdown outline', async () => {

@@ -29,7 +29,7 @@ Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file
 | `minFontPx` | below 14 | Text is too small to read. Cut table rows, words or chart categories. |
 | `wordCount` | never | Above roughly 90 words, the slide is a document. Move detail to `notes`. |
 
-A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled.
+`stats`, `hero`, `timeline` and `callout-banner` hold little on purpose and can be flagged for a low `fillRatio`. Judge those by eye. In the other direction, a high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled.
 
 ### What the numbers cannot see
 
