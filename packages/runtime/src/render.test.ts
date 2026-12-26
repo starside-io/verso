@@ -195,9 +195,7 @@ describe('rich content blocks', () => {
     expect(out).toContain('<th scope="col" data-align="right" class="is-highlight-col">FY25</th>')
     expect(out).toContain('<th scope="row" data-align="left" class="">EMEA</th>')
     expect(out).toContain('<td data-align="right" class="is-highlight-col">n/a</td>')
-    expect(out).toContain(
-      '<td data-align="center" class=""><span class="verso-digits">12</span></td>',
-    )
+    expect(out).toContain('<td data-align="center" class="">12</td>')
     expect(out).toContain('<tr class="is-highlight-row">')
     expect(out).toContain('<tr class="is-total-row">')
   })

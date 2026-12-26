@@ -77,7 +77,7 @@ A timeline step can hold more than a sentence. Text plus a short list works well
 | [`closing`](#closing) | Openers / closers | Last slide: thanks, an invitation to discuss, or a single call to action. |
 | [`author`](#author) | Openers / closers | Introducing one speaker, expert or point of contact. |
 | [`title-only`](#title-only) | Openers / closers | A deliberate pause: a question put to the room, or a one-line statement you talk over. |
-| [`agenda`](#agenda) | Structured | Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles. |
+| [`agenda`](#agenda) | Structured | Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles. Repeat it between chapters with `agenda_current` as a tracker. |
 | [`compare`](#compare) | Structured | Judging two alternatives on the same points: before and after, option A and B, us and them. |
 | [`stats`](#stats) | Structured | Two to four headline numbers are the whole message of the slide. |
 | [`big-number`](#big-number) | Structured | A single number carries the point and deserves the whole slide. |
@@ -369,7 +369,7 @@ Picture covers the whole slide; the title and body sit on a solid panel in one c
 
 ## `cover`
 
-Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule. Rising columns in tints of the brand color fill the right side, or a picture if you give one.
+Filled opening slide: large title on the left, a kicker above, a byline under a short accent rule. A quiet band down the right edge, or a picture if you give one. The fill is the primary color on light themes and the surface color on dark ones. Cover art with a background of its own should use the same.
 
 **Use it for:** First slide of the deck: what this is, for whom, and when.  
 **Avoid when:** You are opening a part inside the deck. Use section or chapter.
@@ -399,7 +399,7 @@ Divider with a band of brand color down the left edge, a large title and one fra
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
-| `body` | optional | any | One sentence saying what this part answers, optionally after an accent-bar. |
+| `body` | optional | any | One sentence saying what this part answers. An accent rule is drawn above it. |
 
 ```json
 {
@@ -418,7 +418,7 @@ Divider with a band of brand color down the left edge, a large title and one fra
 
 ## `chapter`
 
-Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it.
+Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it. The fill is the primary color on light themes and the surface color on dark ones.
 
 **Use it for:** Separating two to four major parts of a long deck, where each part opens with its own summary.  
 **Avoid when:** Dividers come every few slides. Use section, which is lighter.
@@ -446,7 +446,7 @@ Filled chapter page: numbered kicker, oversized title on the left and an intro p
 
 ## `closing`
 
-Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, rising columns in tints of the brand color on the right.
+Filled end slide that mirrors the cover: kicker, large closing line on the left, contact details under a rule, a quiet band down the right edge. The fill is the primary color on light themes and the surface color on dark ones.
 
 **Use it for:** Last slide: thanks, an invitation to discuss, or a single call to action.  
 **Avoid when:** You need to list several next steps. Use content or process, then close.
@@ -529,9 +529,9 @@ No slots. The title is the content.
 
 ## `agenda`
 
-Numbered list of topics that reflows into two or three columns as it grows.
+Numbered list of topics that reflows into two or three columns as it grows. Set the slide field `agenda_current` (a position from 1, or the id of a section) to emphasize one topic and dim the rest.
 
-**Use it for:** Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles.  
+**Use it for:** Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles. Repeat it between chapters with `agenda_current` as a tracker.  
 **Avoid when:** The list is an argument, not a running order. Use content.
 
 | Slot | Blocks | Accepts | What goes in |
@@ -563,15 +563,15 @@ Numbered list of topics that reflows into two or three columns as it grows.
 
 ## `compare`
 
-Two equal panels side by side, each with a header strip naming the option; the right strip is the stronger one.
+Two equal panels side by side, each with a header strip naming the option; the left strip is neutral, the right one carries the brand color.
 
 **Use it for:** Judging two alternatives on the same points: before and after, option A and B, us and them.  
 **Avoid when:** The two sides are not alternatives. Use two-col.
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
-| `left` | 1 or more | any | First option, usually the baseline. Start with a heading (it becomes the header strip), then the points. |
-| `right` | 1 or more | any | Second option, usually the recommended one. Same structure and same order of points. |
+| `left` | 1 or more | any | First option, usually the baseline. Start with a heading (it becomes the header strip), then the points. A level 1 heading holding a number ("11 days") is set as a poster-size figure. |
+| `right` | 1 or more | any | Second option, usually the recommended one. Same structure and same order of points, and a figure when the other side has one. |
 
 ```json
 {
@@ -671,7 +671,7 @@ One figure in poster-size type on the left, with a line or two of context beside
 
 ## `quote`
 
-A pull quote in large type, left aligned at mid height, with its attribution below. With a title, the title takes its usual place and the quote the space under it.
+A pull quote filling the slide, larger the shorter it is, left aligned at mid height with its attribution below. With a title, the title takes its usual place and the quote the space under it.
 
 **Use it for:** A customer, employee or expert says it better than your own claim would.  
 **Avoid when:** The quote is one of several pieces of evidence. Put a quote block inside another layout.
@@ -700,7 +700,7 @@ A pull quote in large type, left aligned at mid height, with its attribution bel
 
 ## `timeline`
 
-Horizontal line across the middle with a dot per milestone. Milestones hang above and below it in turn, each with its date in large type and its detail underneath.
+Horizontal line over the full width with a dot per milestone, and under each dot its date and detail in equal columns. From six milestones on they hang above and below the line in turn.
 
 **Use it for:** Dated events or milestones in order, past or future, with a line of text each.  
 **Avoid when:** Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).
@@ -796,7 +796,7 @@ Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, over full-he
 
 ## `q-and-a`
 
-The question in a filled band, its answer in a tinted one below, each led by a large Q or A.
+The question in large type in a filled band, its answer below it on the page, each led by a large Q or A.
 
 **Use it for:** Tackling one objection or frequent question head-on.  
 **Avoid when:** You have a list of questions. Use two-col, or one slide per question.
@@ -848,7 +848,7 @@ Title above a narrow left column and a right column twice as wide.
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
-| `left` | 1 or more | any | Narrow column (one third): a heading and a sentence, or one figure. |
+| `left` | 1 or more | any | Narrow column (one third): a heading and a sentence, or a figure: a level 1 heading holding a number ("$15M") is set at poster size. |
 | `right` | 1 or more | any | Wide column (two thirds): the main content. |
 
 ```json
@@ -891,7 +891,7 @@ Title above a wide left column and a narrow right column half its width.
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
 | `left` | 1 or more | any | Wide column (two thirds): the main content. |
-| `right` | 1 or more | any | Narrow column (one third): a takeaway, risk or note. |
+| `right` | 1 or more | any | Narrow column (one third): a takeaway, risk or note. A level 1 heading holding a number ("$15M") is set at poster size. |
 
 ```json
 {
@@ -1216,7 +1216,7 @@ Magazine-style grid: one large lead tile with smaller tiles arranged around it.
 
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
-| `hero` | exactly 1 | any | The lead tile, about twice the size of the others. One card with the main message. |
+| `hero` | exactly 1 | any | The lead tile, about twice the size of the others. One card with the main message; a heading holding a number is set as a large figure. |
 | `cells` | 2 or more | any | Smaller supporting tiles, one card each with a header and a sentence. Two to four. |
 
 ```json
@@ -1332,7 +1332,7 @@ Large picture on the left (about 60%) with a caption column in prominent type on
 
 ## `process`
 
-Tall tiles from left to right, each opened by a large step number with an arrow to the next, then the action and its detail.
+Tiles from left to right, each opened by a step number with an arrow to the next, then the action and its detail.
 
 **Use it for:** A sequence where each step leads to the next and the order matters more than the dates.  
 **Avoid when:** Steps are tied to dates (use timeline), or the items have no order (use icon-grid).
@@ -1412,7 +1412,7 @@ Colored band across the top edge holding the title, with a single column of bloc
 
 ## `callout-banner`
 
-One filled panel across the slide holding a large title and a sentence, at mid height.
+One filled panel across the slide near the top, holding a large title and a sentence.
 
 **Use it for:** A warning, a decision or a deadline the audience must not miss.  
 **Avoid when:** The message is a claim to remember, not something to act on. Use hero.

@@ -39,7 +39,7 @@
   font-size: var(--fs-small);
 }
 .verso-kpi-body {
-  --fs-body: calc(32px * var(--_text));
+  --fs-body: min(calc(32px * var(--_text)), calc(36px * var(--fit-scale)));
 }
 /* Nothing below but a sentence or two: the figures carry the slide. */
 .verso-content-zone:has(> .verso-kpi-row[data-hero]) {

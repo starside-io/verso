@@ -64,8 +64,13 @@ describe('number formatting', () => {
   })
 
   it('puts the sign before the currency', () => {
-    expect(one('$M', -7)).toBe('-$7M')
+    expect(one('$M', -7)).toBe('\u2212$7M')
     expect(makeFormat('$M', [7])(7, { signed: true })).toBe('+$7M')
+  })
+
+  it('drops the magnitude of zero, and keeps other units', () => {
+    expect(makeFormat('$M', [0, 7])(0)).toBe('$0')
+    expect(makeFormat('%', [0, 7])(0)).toBe('0%')
   })
 })
 

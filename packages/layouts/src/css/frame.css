@@ -127,6 +127,10 @@
   width: 100%;
   max-width: none;
 }
+/* Long lists close up. */
+.verso-fill > .verso-block > .verso-bullets:has(> li:nth-child(7)) {
+  --row-gap: calc(16px * var(--_gap));
+}
 .verso-bullets > li.verso-bullet-with-icon {
   align-items: flex-start;
 }

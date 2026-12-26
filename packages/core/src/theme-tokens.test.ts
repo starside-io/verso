@@ -31,6 +31,12 @@ describe('colorsToCssVars', () => {
     const dark = { ...base, background: '#0B0E1F', surface: '#161B33' }
     expect(colorsToCssVars(dark)['--color-emphasis']).toBe('#161B33')
   })
+
+  it('sets titles in the brand color on light pages and in the body ink on dark ones', () => {
+    expect(colorsToCssVars(base)['--color-title']).toBe('#1A3C6E')
+    const dark = colorsToCssVars({ ...base, background: '#0B0E1F', foreground: '#E8F4FF' })
+    expect(dark['--color-title']).toBe('#E8F4FF')
+  })
 })
 
 describe('themeToCssVars', () => {

@@ -23,6 +23,9 @@
 .verso-content > .verso-block > .verso-bullets > li {
   padding-block: calc(20px * var(--_gap));
 }
+.verso-content > .verso-block > .verso-bullets:has(> li:nth-child(7)) > li {
+  padding-block: calc(12px * var(--_gap));
+}
 .verso-content > .verso-block > .verso-bullets > li:first-child {
   padding-top: 0;
 }

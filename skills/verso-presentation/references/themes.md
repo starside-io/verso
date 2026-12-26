@@ -26,11 +26,11 @@ Pick one theme per deck. Ask for brand colors if the deck is for a company. Ligh
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `verso-slate` | `#1A3C6E` | `#4A90D9` | `#F4F4F4` | `#E8A23C` | `#E8EFF7` | `#BFCCDC` | `#FFFFFF` | `#1F2937` | Inter | 8 |
 | `verso-executive` | `#0B2545` | `#5B7C99` | `#FFFFFF` | `#0F8B8D` | `#EDF1F5` | `#C5D0DB` | `#FFFFFF` | `#1E2A38` | Inter | 0 |
-| `verso-warm` | `#9F4A1F` | `#E8B26A` | `#FAF6F1` | `#2F7A6A` | `#F0E4D6` | `#DCC9B4` | `#FDFAF6` | `#33281F` | Inter | 8 |
+| `verso-warm` | `#9F4A1F` | `#E8B26A` | `#FAF6F1` | `#2F7A6A` | `#F5EADE` | `#DCC9B4` | `#FDFAF6` | `#33281F` | Inter | 8 |
 | `verso-mono` | `#1C1C1C` | `#6B6B6B` | `#FFFFFF` | `#E63946` | `#EFEFED` | `#C9C9C6` | `#FFFFFF` | `#1C1C1C` | Inter | 0 |
-| `verso-forest` | `#2C5F4A` | `#5F9068` | `#F0EAD2` | `#C4532F` | `#E5DFC4` | `#B3BA98` | `#F7F3E3` | `#1F2E27` | Inter | 8 |
-| `verso-neon` | `#FF2E88` | `#00E5FF` | `#0B0E1F` | `#C7FF3D` | `#161B33` | `#5C6688` | `#0B0E1F` | `#E8F4FF` | Inter | 8 |
-| `verso-mars` | `#E86A4A` | `#F5A582` | `#1A0E0A` | `#F2C94C` | `#2B1812` | `#7A4A3A` | `#1A0E0A` | `#F5E6DD` | Inter | 8 |
+| `verso-forest` | `#2C5F4A` | `#5F9068` | `#F0EAD2` | `#C4532F` | `#EDE8D2` | `#B3BA98` | `#F7F3E3` | `#1F2E27` | Inter | 8 |
+| `verso-neon` | `#FF3D91` | `#00E5FF` | `#080A17` | `#C7FF3D` | `#1D2347` | `#5C6688` | `#080A17` | `#E8F4FF` | Inter | 8 |
+| `verso-mars` | `#E86A4A` | `#F5A582` | `#150B07` | `#F2C94C` | `#38211A` | `#7A4A3A` | `#150B07` | `#F5E6DD` | Inter | 8 |
 
 A role shown as "derived" is computed from the others.
 

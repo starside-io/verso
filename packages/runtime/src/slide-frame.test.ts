@@ -96,7 +96,8 @@ describe('source line', () => {
     expect(source('Annual *report*')).toContain('>Source: Annual <em>report</em></div>')
     expect(source('Sources: a, b')).toContain('>Sources: a, b</div>')
     expect(source('Note: rounded')).toContain('>Note: rounded</div>')
-    expect(source('1 Excludes one-offs')).toContain('>1 Excludes one-offs</div>')
+    expect(source('1 Excludes one-offs')).toMatch(/>1\sExcludes one-offs<\/div>/)
+    expect(source('212 tenders')).toMatch(/>Source: 212\stenders<\/div>/)
   })
 
   it('is absent without a source', () => {

@@ -118,11 +118,11 @@ describe('inline formatting, hostile input', () => {
 describe('inlineToPlainText', () => {
   it.each([
     ['**Costs** fell *again*', 'Costs fell again'],
-    ['==up **12%**== ~~now~~ `a < b`', 'up 12% now a < b'],
-    ['[R&D "plan"](https://x.io/?a=1&b=>)', 'R&D "plan"'],
+    ['==up **12%**== ~~now~~ `a < b`', 'up 12%\u00a0now a < b'],
+    ['[R&D "plan"](https://x.io/?a=1&b=>)', 'R&D \u201cplan\u201d'],
     ['two\nlines', 'two lines'],
     ['2 * 3 and snake_case_name \\*', '2 * 3 and snake_case_name *'],
-    ["<b>&amp;</b> 'x'", "<b>&amp;</b> 'x'"],
+    ["<b>&amp;</b> 'x'", '<b>&amp;</b> \u2018x\u2019'],
     ['**{{client}}** plan', '{{client}} plan'],
   ])('%j', (input, expected) => {
     expect(inlineToPlainText(input)).toBe(expected)
