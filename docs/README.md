@@ -28,7 +28,12 @@ verso dev           # serves the deck at http://localhost:5173
 | [`verso new layout <name>`](./commands/new.md#new-layout) | Scaffold a custom layout file. |
 | [`verso theme add <target>`](./commands/theme.md) | Add a theme by built-in name or file path. |
 | [`verso theme list`](./commands/theme.md) | List built-in and project-local themes. |
-| [`verso build`](./commands/build.md) | Export each path as PDF or self-contained HTML; PNG available from the editor. |
+| [`verso validate`](./commands/validate.md) | Check the deck for errors and common slide design problems. |
+| [`verso schema [name]`](./commands/schema.md) | Print the JSON Schema for the deck, slides or themes. |
+| [`verso snapshot`](./commands/snapshot.md) | Render contact sheets and per-slide measurements, to see the whole deck at once. |
+| [`verso build`](./commands/build.md) | Export the deck as PDF, self-contained HTML or PNG images. |
+
+`validate`, `schema`, `snapshot` and `build` take `--json` for scripts and AI agents.
 
 ## Authoring reference
 

@@ -42,3 +42,5 @@ verso init sales-pitch -t multi-path
 ## Output
 
 Creates the directory `<name>/` (defaults to `verso-deck`) with the chosen template's files and prints next-step instructions.
+
+It also writes JSON Schemas to `.verso/schema/` and references them from every generated file, so editors offer autocomplete. See [`verso schema`](./schema.md).
