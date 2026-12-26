@@ -34,6 +34,8 @@
   },
   "scripts": {
     "build": "tsup",
+    "generate": "tsx scripts/generate.ts",
+    "snapshot": "tsx scripts/render-snapshot.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "clean": "rm -rf dist .turbo"
@@ -43,7 +45,9 @@
     "@starside-io/verso-schema": "workspace:*"
   },
   "devDependencies": {
+    "@starside-io/verso-themes": "workspace:*",
     "tsup": "8.3.5",
+    "tsx": "4.19.2",
     "typescript": "5.7.3",
     "vitest": "2.1.8"
   }
