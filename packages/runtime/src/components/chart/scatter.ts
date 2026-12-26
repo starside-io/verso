@@ -180,7 +180,7 @@ export const drawScatter = (m: ChartModel): Drawing => {
         anchor: spot.anchor,
         weight: strong ? 600 : undefined,
         opacity: strong ? undefined : 0.8,
-        fill: k > 0 ? 'var(--color-primary-text)' : undefined,
+        fill: k > 0 ? m.noteInk(p.label as string) : undefined,
         halo: true,
       })
     })

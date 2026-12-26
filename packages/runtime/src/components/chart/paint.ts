@@ -17,11 +17,32 @@ export interface Paint {
   css: string
   /** Text color with the better contrast on top of `css`. */
   ink: string
+  /** Text color with the better contrast on the light fill of a forecast. */
+  faintInk: string
 }
+
+/** Share of the color left in the fill of a forecast. */
+const FAINT = 0.34
 
 const BACKGROUND = 'var(--color-background)'
 const FOREGROUND = 'var(--color-foreground)'
 export const GAP = BACKGROUND
+
+/** Fill of a forecast: the color of the mark, faded into the page. */
+export const faint = (css: string): string =>
+  `color-mix(in oklab, ${css} ${FAINT * 100}%, ${BACKGROUND})`
+
+/** Hue in degrees and chroma from 0 to 1. */
+const hue = ([r, g, b]: Rgb): { angle: number; chroma: number } => {
+  const max = Math.max(r, g, b)
+  const chroma = max - Math.min(r, g, b)
+  if (chroma === 0) return { angle: 0, chroma }
+  const sector =
+    max === r ? ((g - b) / chroma + 6) % 6 : max === g ? (b - r) / chroma + 2 : (r - g) / chroma + 4
+  return { angle: sector * 60, chroma }
+}
+const between = (angle: number, from: number, to: number): boolean =>
+  from <= to ? angle >= from && angle <= to : angle >= from || angle <= to
 
 type Role = 'primary' | 'secondary' | 'accent' | 'muted' | 'surface' | 'neutral'
 
@@ -49,9 +70,12 @@ const NEUTRALS = [30, 21, 38, 25, 34, 17]
 
 export interface Palette {
   tone: (tone: Tone) => Paint
-  /** A tone faded into the page, for marks outside a highlight. */
-  dimmed: (tone: Tone) => Paint
   neutral: (index?: number) => Paint
+  /** Steps of a bridge, quieter than its totals. Falls never share the hue of rises. */
+  rise: (dimmed?: boolean) => Paint
+  fall: (dimmed?: boolean) => Paint
+  /** An intermediate total of a bridge. */
+  subtotal: () => Paint
   compare: (index: number) => Paint
   compose: (index: number) => Paint
 }
@@ -71,28 +95,50 @@ export const makePalette = (colors: ResolvedColors, opts: { strokes?: boolean } 
     surface: parseColor(colors.surface) ?? bg,
     neutral: fg,
   }
-  const paint = (role: Role, share: number): Paint => {
-    const source = role === 'neutral' ? FOREGROUND : `var(--color-${role})`
+  const paint = (role: Role, share: number): Paint =>
+    blend(
+      role === 'neutral' ? FOREGROUND : `var(--color-${role})`,
+      rgb[role],
+      share,
+      role === 'neutral',
+    )
+  const blend = (source: string, base: Rgb | undefined, share: number, neutral = false): Paint => {
     const css = share === 100 ? source : `color-mix(in oklab, ${source} ${share}%, ${BACKGROUND})`
-    const base = rgb[role]
-    if (!base) return { css, ink: share >= 60 ? BACKGROUND : FOREGROUND }
+    if (!base) return { css, ink: share >= 60 ? BACKGROUND : FOREGROUND, faintInk: FOREGROUND }
     const actual = mix(base, bg, share / 100)
+    const faint = mix(actual, bg, FAINT)
     // Bold labels are large text: prefer the background ink until it drops
     // below 3:1, it looks calmer inside a saturated mark.
     const onBg = contrast(actual, bg)
     return {
       css,
-      ink:
-        (role !== 'neutral' && onBg >= 3) || onBg >= contrast(actual, fg) ? BACKGROUND : FOREGROUND,
+      ink: (!neutral && onBg >= 3) || onBg >= contrast(actual, fg) ? BACKGROUND : FOREGROUND,
+      faintInk: contrast(faint, bg) >= contrast(faint, fg) ? BACKGROUND : FOREGROUND,
     }
   }
   const at = (list: [Role, number][], i: number): Paint => {
     const [role, share] = list[i % list.length] as [Role, number]
     return paint(role, share)
   }
+  const dark = luminance(bg) < luminance(fg)
+  // Falls are red: the red of the theme when its accent is one, else a muted
+  // salmon. A theme that is red itself paints its totals so, and gets a grey.
+  const brand = rgb.primary ? hue(rgb.primary) : undefined
+  const accent = rgb.accent ? hue(rgb.accent) : undefined
+  const isRed = (h: typeof brand, to: number) =>
+    h !== undefined && h.chroma > 0.24 && between(h.angle, 320, to)
+  const salmon = dark ? [218, 120, 104] : [201, 104, 88]
+  const fall = (share: number): Paint => {
+    if (isRed(brand, 40)) return paint('neutral', Math.min(100, share * 0.42 + boost))
+    if (isRed(accent, 20)) return paint('accent', share)
+    return blend(`rgb(${salmon.join(' ')})`, salmon.map((v) => v / 255) as Rgb, share)
+  }
+  const step = dark ? 55 : 100
   return {
+    rise: (dimmed) => paint('secondary', dimmed ? 38 : step),
+    fall: (dimmed) => fall(dimmed ? 42 : dark ? 72 : 100),
+    subtotal: () => paint('primary', 62),
     tone: (t) => paint(t, 100),
-    dimmed: (t) => paint(t, luminance(bg) < luminance(fg) ? 52 : 42),
     neutral: (i = 0) => paint('neutral', (NEUTRALS[i % NEUTRALS.length] as number) + boost),
     compare: (i) => at(COMPARE, i),
     compose: (i) => at(COMPOSE, i),

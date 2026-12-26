@@ -7,7 +7,7 @@ import { safeFileName, withSlidePage } from './slide-page.js'
 
 const THUMB_WIDTH = 640
 const SLIDES_PER_SHEET = 12
-export const MIN_FILL_RATIO = 0.35
+export const MIN_FILL_RATIO = 0.2
 export const MIN_FONT_PX = 18
 
 /** Layouts that are sparse by design, so a low fill ratio is not a defect. */
@@ -135,7 +135,7 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         const file = join(outDir, `${String(index).padStart(2, '0')}-${safeFileName(slide.id)}.png`)
         writeFileSync(file, png)
 
-        const { overflowXPx, invisibleBlocks, ...m } = metrics[result.slides.length]!
+        const { overflowXPx, invisibleBlocks, stretchedLists, ...m } = metrics[result.slides.length]!
         const warnings: string[] = []
         if (m.overflowPx > 0) {
           const what = m.overflowBlock ? ` (${describe(m.overflowBlock)})` : ''
@@ -151,7 +151,12 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         }
         if (overflowXPx > 0) warnings.push(`Text runs ${overflowXPx}px past the slide's side edge.`)
         if (m.fillRatio < MIN_FILL_RATIO && !FILL_EXEMPT_LAYOUTS.has(slide.layout)) {
-          warnings.push(`Content fills only ${percent(m.fillRatio)} of the slide height.`)
+          warnings.push(`Content fills only ${percent(m.fillRatio)} of the slide.`)
+        }
+        for (const block of stretchedLists) {
+          warnings.push(
+            `Stretched list (${describe(block)}): one-line items stand further apart than twice their height.`,
+          )
         }
         if (m.minFontPx !== null && m.minFontPx < MIN_FONT_PX) {
           warnings.push(`Smallest text is ${m.minFontPx}px, below the ${MIN_FONT_PX}px minimum.`)

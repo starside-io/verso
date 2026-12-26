@@ -15,8 +15,10 @@ export interface SlideMetrics {
   invisibleBlocks: BlockRef[]
   /** Pixels of text past the slide's left or right edge. 0 when it fits. */
   overflowXPx: number
-  /** Share (0 to 1) of the content area's height that content occupies. */
+  /** Share (0 to 1) of the content area covered by ink: text, pictures and marks. */
   fillRatio: number
+  /** Lists whose one-line items stand further apart than twice their height. */
+  stretchedLists: BlockRef[]
   /** Smallest rendered font size of visible text, or null without any text. */
   minFontPx: number | null
   /** Words in the title and the blocks. Kicker, source line and footer are left out. */
@@ -28,45 +30,32 @@ export interface SlideMetrics {
 /**
  * Measure every slide on the page, in document order.
  *
- * `fillRatio` is the union of the vertical spans covered by text lines, media
- * and painted boxes (cards, bars, ruled rows), clipped to the slide's padding box. Spans
- * closer than `gap` px are merged, so ordinary spacing between blocks counts as
- * occupied and only real voids lower the ratio.
+ * `fillRatio` counts ink: the union of text line boxes, pictures, table cells
+ * with content and the marks of drawings, as a share of the area inside the
+ * slide's margins. Boxes are widened by `halo` px, so the space between the lines
+ * of a paragraph counts and a void does not. The empty part of a card, a tile or
+ * a stretched list row is not ink.
  */
 export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
-  page.evaluate((gap: number) => {
+  page.evaluate(({ cell, halo }) => {
     const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME'])
-    const isPainted = (cs: CSSStyleDeclaration): boolean => {
-      const transparent = /^(transparent|rgba\(.*, 0\))$/
-      if (!transparent.test(cs.backgroundColor) || cs.backgroundImage !== 'none') return true
-      // A lone rule on one side doesn't make the space next to it look occupied.
-      return (['Top', 'Right', 'Bottom', 'Left'] as const).every(
-        (side) =>
-          Number.parseFloat(cs[`border${side}Width`]) > 0 &&
-          !transparent.test(cs[`border${side}Color`]),
-      )
-    }
-
-    // Rows of a ruled list or table read as one filled block, however airy.
-    const isRuledRow = (el: Element, cs: CSSStyleDeclaration): boolean => {
-      if (!/^(LI|TH|TD)$/.test(el.tagName)) return false
-      const next = el.nextElementSibling
-      return [cs.borderTopWidth, cs.borderBottomWidth, next && getComputedStyle(next).borderTopWidth].some(
-        (w) => Number.parseFloat(w || '0') > 0,
-      )
-    }
-
     return Array.from(document.querySelectorAll<HTMLElement>('.verso-slide')).map((slide) => {
       const box = slide.getBoundingClientRect()
       const style = getComputedStyle(slide)
       const areaTop = box.top + Number.parseFloat(style.paddingTop)
       const areaBottom = box.bottom - Number.parseFloat(style.paddingBottom)
+      const areaLeft = box.left + Number.parseFloat(style.paddingLeft)
+      const areaRight = box.right - Number.parseFloat(style.paddingRight)
 
-      const spans: Array<[number, number]> = []
-      const addSpan = (r: DOMRect) => {
-        const top = Math.max(r.top, areaTop)
-        const bottom = Math.min(r.bottom, areaBottom)
-        if (bottom > top) spans.push([top, bottom])
+      const cols = Math.max(1, Math.floor((areaRight - areaLeft) / cell))
+      const rows = Math.max(1, Math.floor((areaBottom - areaTop) / cell))
+      const grid = new Uint8Array(cols * rows)
+      const addInk = (r: { left: number; right: number; top: number; bottom: number }) => {
+        const c0 = Math.max(0, Math.round((r.left - halo - areaLeft) / cell))
+        const c1 = Math.min(cols, Math.round((r.right + halo - areaLeft) / cell))
+        const r0 = Math.max(0, Math.round((r.top - halo - areaTop) / cell))
+        const r1 = Math.min(rows, Math.round((r.bottom + halo - areaTop) / cell))
+        for (let y = r0; y < r1; y++) if (c1 > c0) grid.fill(1, y * cols + c0, y * cols + c1)
       }
 
       // The fit step measures against the content area, inside the margins.
@@ -83,7 +72,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1)
         if (rects.length === 0) return
         for (const r of rects) {
-          addSpan(r)
+          addInk(r)
           // Centered content also spills past the top, which scrollHeight misses.
           overflowY = Math.max(overflowY, r.bottom - box.bottom, box.top - r.top)
           overflowX = Math.max(overflowX, r.right - box.right, box.left - r.left)
@@ -101,11 +90,16 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         if (cs.visibility === 'visible') {
           const r = el.getBoundingClientRect()
           const isBackdrop = r.width >= box.width * 0.95 && r.height >= box.height * 0.95
-          const isSvgRoot = el.tagName.toLowerCase() === 'svg'
-          if (r.width > 1 && r.height > 1) {
-            if (MEDIA.has(el.tagName) || isSvgRoot) addSpan(r)
-            else if (el instanceof HTMLElement && !isBackdrop && isPainted(cs)) addSpan(r)
-            else if (isRuledRow(el, cs)) addSpan(r)
+          if (MEDIA.has(el.tagName) || cs.backgroundImage.includes('url(')) addInk(r)
+          else if (r.width > 1 && r.height > 1 && !isBackdrop) {
+            // Marks of a drawing. Rules and gridlines are thinner than this.
+            if (el instanceof SVGGeometryElement && r.width > 4 && r.height > 4) addInk(r)
+            else if (/^(TD|TH)$/.test(el.tagName)) {
+              const range = document.createRange()
+              range.selectNodeContents(el)
+              const t = range.getBoundingClientRect()
+              if (t.height > 1) addInk({ left: r.left, right: r.right, top: t.top, bottom: t.bottom })
+            }
           }
           for (const child of Array.from(el.childNodes)) {
             if (child.nodeType === Node.TEXT_NODE) visitText(child, el, cs)
@@ -117,18 +111,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
       }
       for (const child of Array.from(slide.children)) visit(child)
 
-      spans.sort((a, b) => a[0] - b[0])
-      let filled = 0
-      let current: [number, number] | undefined
-      for (const span of spans) {
-        if (current && span[0] - current[1] <= gap) {
-          current[1] = Math.max(current[1], span[1])
-        } else {
-          if (current) filled += current[1] - current[0]
-          current = [span[0], span[1]]
-        }
-      }
-      if (current) filled += current[1] - current[0]
+      const filled = grid.reduce((sum, on) => sum + on, 0) / grid.length
 
       const refOf = (el: Element | null | undefined) =>
         el instanceof HTMLElement
@@ -143,6 +126,25 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         return r.width < 1 || r.height < 1
       }
 
+      const isStretched = (el: HTMLElement): boolean => {
+        const lines = Array.from(el.querySelectorAll('ul, ol')).flatMap((list) => {
+          const items = Array.from(list.children).map((li) => {
+            const range = document.createRange()
+            range.selectNodeContents(li)
+            const texts = Array.from(range.getClientRects()).filter((r) => r.width > 1)
+            const top = Math.min(...texts.map((r) => r.top))
+            const bottom = Math.max(...texts.map((r) => r.bottom))
+            const lh = Number.parseFloat(getComputedStyle(li).fontSize) * 1.5
+            return { top, bottom, height: bottom - top, single: bottom - top <= lh }
+          })
+          return items.slice(1).map((item, i) => {
+            const prev = items[i]!
+            return prev.single && item.single && item.top - prev.bottom > 2 * prev.height
+          })
+        })
+        return lines.length > 0 && lines.filter(Boolean).length * 2 > lines.length
+      }
+
       const round = (n: number, digits: number) => Number(n.toFixed(digits))
       return {
         // Glyph boxes may poke a pixel past the edge without anything being cut.
@@ -150,10 +152,13 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         overflowBlock: refOf(at ? blocks.find((el) => el.dataset.blockPath === at) : null),
         invisibleBlocks: blocks.filter(isInvisible).map((el) => refOf(el)!),
         overflowXPx: overflowX > 1 ? Math.ceil(overflowX) : 0,
-        fillRatio: round(filled / Math.max(1, areaBottom - areaTop), 2),
+        fillRatio: round(filled, 2),
+        stretchedLists: blocks
+          .filter((el) => el.dataset.block === 'bullets' && isStretched(el))
+          .map((el) => refOf(el)!),
         minFontPx: Number.isFinite(minFont) ? round(minFont, 1) : null,
         wordCount: words,
         fitScale: Number(slide.dataset.fit ?? 1),
       }
     })
-  }, 48)
+  }, { cell: 8, halo: 12 })

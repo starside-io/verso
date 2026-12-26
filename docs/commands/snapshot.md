@@ -62,16 +62,17 @@ With `--slides` the contact sheets are called `sheet-partial-1.png` and so on, a
 | --- | --- | --- | --- |
 | `overflowPx`, `overflowBlock` | Pixels of content outside the content area even at the smallest scale, and the block that sticks out furthest: `{ "type": "table", "path": "left:1" }` is the second block of slot `left`. `null` with an overflow means the title. | above 0 | That content is cut off in every export. Shorten it, move a block to another slot, choose a roomier layout, or split the slide. |
 | `fitScale` | The scale the whole slide was shrunk to so that it fits, title included. `1` is untouched, 0.76 is the smallest. | below 1 | An error to fix, never to accept: the slide has smaller type than its neighbours. Cut words or split it until it says `1`. |
-| `fillRatio` | Share of the content height that text, media and cards occupy, 0 to 1. | below 0.35 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
+| `fillRatio` | Share of the area inside the margins that is covered by ink, 0 to 1: lines of text, pictures, table cells with content and the marks of charts and drawings. Card backgrounds and the space in stretched rows do not count. A full slide of text and charts reaches 0.3 to 0.6. | below 0.2 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
 | `minFontPx` | Smallest visible text on the 1920x1080 canvas. `null` without text. | below 18 | Too small to read. Usually a chart with many categories, a wide table, or a custom drawing. |
 | `wordCount` | Words in the title and the blocks, chart labels included. The kicker, the source line and the footer do not count. | never | Above roughly 120 words the slide is a document. Move detail to `notes`. |
 
 <!-- generated:measures:end -->
 
-Three more warnings come without a measure:
+Four more warnings come without a measure:
 
 - `Text runs 40px past the slide's side edge.` A long unbroken word or URL, a table with too many columns, or an element with a fixed width in custom markup.
 - `Block svg at body:0 renders with no visible size.` Custom markup without a size, such as an `svg` without a `viewBox`.
+- `Stretched list (bullets at left:1): one-line items stand further apart than twice their height.` The list was pulled apart to fill its column. Give it more to say, put it next to a chart or a table, or use a layout with less room.
 - `Text was shrunk to 88% to fit.` Says the same as `fitScale`.
 
 The fill warning is skipped for layouts that are sparse by design:
@@ -82,7 +83,7 @@ The fill warning is skipped for layouts that are sparse by design:
 
 <!-- generated:fill-exempt:end -->
 
-A stretched card counts as filled over its whole height, so a high `fillRatio` does not prove the slide looks full. Look at the sheet.
+`fillRatio` used to be a share of the height, in which a stretched card or a ruled row counted as filled over its whole height. Since it measures ink, numbers are lower: 0.35 of the old measure is roughly 0.2 of the new one. A high value still does not prove that a slide looks good. Look at the sheet.
 
 When rendering fails, the output is:
 

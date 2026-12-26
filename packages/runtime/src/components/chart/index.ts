@@ -43,6 +43,7 @@ const AXIS_TITLED: ReadonlySet<ChartKind> = new Set([
   'waterfall',
 ])
 const AXIS_TITLE = 38
+type Anchor = 'start' | 'middle' | 'end'
 
 const NAMES: Record<ChartKind, string> = {
   bar: 'Bar chart',
@@ -91,13 +92,34 @@ const renderSvg = (
 ): string => {
   const { name, width, height } = drawing
   const title = AXIS_TITLED.has(block.kind) ? block.y_axis?.label : undefined
-  const head = title ? AXIS_TITLE : 0
-  const model = makeModel(block, palette, { width, height: height - head, fixed })
+  // The name of the category axis: under the columns, or above the row names.
+  const categories = AXIS_TITLED.has(block.kind) ? block.x_axis?.label : undefined
+  const isBar = block.kind === 'bar' || block.kind === 'stacked-bar'
+  const head = title || (categories && isBar) ? AXIS_TITLE : 0
+  const foot = categories && !isBar ? AXIS_TITLE - 4 : 0
+  const model = makeModel(block, palette, { width, height: height - head - foot, fixed })
   const { body, height: drawn } = DRAW[block.kind](model)
-  const content = title
-    ? `${label(0, 11, truncate(title, width, FONT.axis, 600), { size: FONT.axis, weight: 600, opacity: 0.85 })}<g transform="translate(0 ${head})">${body}</g>`
-    : body
-  return `<svg class="verso-chart-svg" data-drawing="${name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawn + head)}" preserveAspectRatio="xMinYMid meet" fill="currentColor" font-family="inherit" aria-hidden="true">${content}</svg>`
+  const axisName = (text: string, x: number, y: number, room: number, anchor: Anchor) =>
+    label(x, y, truncate(text, room, FONT.axis, 600), {
+      size: FONT.axis,
+      weight: 600,
+      opacity: 0.85,
+      anchor,
+    })
+  const both = isBar && !!title && !!categories
+  let titles = ''
+  if (categories && isBar)
+    titles += axisName(categories, 0, 11, both ? width * 0.48 : width, 'start')
+  if (title) {
+    titles += both
+      ? axisName(title, width, 11, width * 0.48, 'end')
+      : axisName(title, 0, 11, width, 'start')
+  }
+  if (categories && !isBar) {
+    titles += axisName(categories, width / 2, head + drawn + foot - 12, width, 'middle')
+  }
+  const content = head ? `${titles}<g transform="translate(0 ${head})">${body}</g>` : titles + body
+  return `<svg class="verso-chart-svg" data-drawing="${name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawn + head + foot)}" preserveAspectRatio="xMinYMid meet" fill="currentColor" font-family="inherit" aria-hidden="true">${content}</svg>`
 }
 
 /** Every drawing of a chart. An explicit aspect leaves only the widths to pick from. */

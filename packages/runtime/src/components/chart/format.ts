@@ -60,6 +60,11 @@ const decimalsFor = (values: readonly number[]): number => {
   return need
 }
 
+/** U+2212. As wide as a plus sign, unlike a hyphen. */
+export const MINUS = '\u2212'
+
+const MAGNITUDE = /^\s*(k|m|mm|mn|b|bn|t|tn|million|billion|thousand|trillion)\b/i
+
 export type Format = (value: number, opts?: { signed?: boolean }) => string
 
 /**
@@ -70,14 +75,14 @@ export type Format = (value: number, opts?: { signed?: boolean }) => string
 export const makeFormat = (unit: ChartUnit | undefined, values: readonly number[]): Format => {
   const { prefix, suffix, decimals } = parseUnit(unit)
   const max = Math.max(0, ...values.map(Math.abs))
-  const scaled = /^\s*(k|m|mm|mn|b|bn|t|tn|million|billion|thousand|trillion)\b/i.test(suffix)
+  const scaled = MAGNITUDE.test(suffix)
   const useCompact = decimals === undefined && max >= 10_000 && !scaled
   const digits = decimals ?? decimalsFor(values)
   return (value, opts) => {
     const abs = Math.abs(value)
-    const isZero = abs === 0
-    const body = isZero ? '0' : useCompact ? compact(abs) : fixed(abs, digits)
-    const sign = isZero || !/[1-9]/.test(body) ? '' : value < 0 ? '-' : opts?.signed ? '+' : ''
+    if (abs === 0) return `${prefix}0${scaled ? suffix.replace(MAGNITUDE, '') : suffix}`
+    const body = useCompact ? compact(abs) : fixed(abs, digits)
+    const sign = !/[1-9]/.test(body) ? '' : value < 0 ? MINUS : opts?.signed ? '+' : ''
     return `${sign}${prefix}${body}${suffix}`
   }
 }

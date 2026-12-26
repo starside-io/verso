@@ -220,7 +220,7 @@ const specs = (): BlockSpec[] => [
       title: 'Small heading above the plot. Leave it out when the slide title already says it.',
       categories: 'One label per value. Required for every kind except scatter.',
       series:
-        'One value per category, null for missing data. Required for every kind except scatter. "total" is for waterfall only.',
+        'One value per category, null for missing data. Required for every kind except scatter. In a waterfall, "total" prints the running total: use it mid-series for a subtotal and at the end for the result.',
       points: 'Scatter only, and required there. size turns points into bubbles.',
       totals: 'Waterfall only: indexes of columns that are absolute totals instead of changes.',
       unit: '"$M" gives $12M, "%" gives 12%, "users" gives 12 users. The object form is used verbatim.',
@@ -232,12 +232,17 @@ const specs = (): BlockSpec[] => [
       highlight:
         'The one thing the title is about. Everything else turns grey. For scatter, category is a point label.',
       annotations:
-        'Short notes attached to a category. On a line chart with a highlighted series the note marks the point of that series. Not available on donut.',
+        'Short notes attached to a category, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut.',
       y_axis:
         'The value axis (horizontal on bar charts). Bars and areas must start at zero. label prints its name above the plot.',
       reference_lines:
-        'Up to three dashed lines across the plot, such as a target, a budget or break-even. Not on donut, waterfall or scatter.',
-      x_axis: 'Scatter only.',
+        'Up to three dashed lines across the plot, such as a target, a budget or break-even. The value is printed after the label, unless the label already contains it ("Break-even: 90"). Neutral by default, tone gives it a brand color. Not on donut, waterfall or scatter.',
+      forecast_from:
+        'The first category that is a forecast. Marks from there on are light with an outline (dashed on lines), behind a divider, and "2027" is printed as "2027F". Bars, columns, lines and areas only.',
+      growth:
+        'Brackets for the change between two categories, up to three. Without a label they print the percent change, or the CAGR when both categories are years at least two apart. series picks one of several, stacks use their total. column, stacked-column, line and area only.',
+      x_axis:
+        'On scatter charts the horizontal axis. On the other kinds only label applies: it names the categories, such as "Number of sites".',
       sort: {
         description: 'Order by value or stack total. Bars, columns and donuts only.',
         default: 'none',
@@ -265,6 +270,17 @@ const specs = (): BlockSpec[] => [
         totals: [0],
         unit: { prefix: '$', decimals: 2 },
         source: 'Network model, base case',
+      },
+      {
+        type: 'chart',
+        kind: 'column',
+        categories: ['2023', '2024', '2025', '2026', '2027'],
+        series: [{ name: 'Revenue', values: [58, 79, 121, 148, 170] }],
+        unit: '$M',
+        forecast_from: '2026',
+        growth: [{ from: '2023', to: '2025' }],
+        reference_lines: [{ value: 100, label: 'Break-even' }],
+        source: 'Management accounts, 2026 and 2027 from the approved plan',
       },
     ],
   },

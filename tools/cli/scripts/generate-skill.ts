@@ -225,7 +225,7 @@ const measures = (): string =>
       ],
       [
         '`fillRatio`',
-        'Share of the content height that text, media and cards occupy, 0 to 1.',
+        'Share of the area inside the margins that is covered by ink, 0 to 1: lines of text, pictures, table cells with content and the marks of charts and drawings. Card backgrounds and the space in stretched rows do not count. A full slide of text and charts reaches 0.3 to 0.6.',
         `below ${MIN_FILL_RATIO}`,
         'The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it.',
       ],

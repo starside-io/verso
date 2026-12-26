@@ -27,6 +27,10 @@ export interface ChartModel {
   isLit: (seriesIndex: number, category?: string) => boolean
   hasHighlight: boolean
   noteFor: (category: string) => string | undefined
+  /** Notes take the color of the mark they are about: brand color or plain ink. */
+  noteInk: (category: string) => string | undefined
+  /** Index of the first forecast category, or the category count without any. */
+  forecastFrom: number
 }
 
 export interface Drawing {
@@ -84,6 +88,7 @@ export const makeModel = (
     if (tone) return palette.tone(tone)
     return stacked ? palette.compose(si) : palette.compare(si)
   }
+  const forecastAt = block.forecast_from ? categories.indexOf(block.forecast_from) : -1
   const lit = (si: number): Paint => {
     if (series[si]?.tone || !litSeries.length) return base(si)
     // The first highlighted series is always primary, whatever its position.
@@ -113,5 +118,10 @@ export const makeModel = (
       const texts = (block.annotations ?? []).filter((a) => a.category === category)
       return texts.length ? texts.map((a) => a.text).join(' ') : undefined
     },
+    noteInk: (category) =>
+      litCategories.length && !litCategories.includes(category)
+        ? undefined
+        : 'var(--color-primary-text)',
+    forecastFrom: forecastAt < 0 ? categories.length : forecastAt,
   }
 }

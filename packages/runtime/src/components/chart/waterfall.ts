@@ -55,7 +55,7 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
   const peaks = steps.map((s) => Math.max(s.from, s.to))
   const notes = categories.map((c, i) => {
     const text = m.noteFor(c)
-    return text ? note(text, noteRoom(m, i, peaks, x.step)) : undefined
+    return text ? note(text, noteRoom(m, i, peaks, x.step), m.noteInk(c), showAxis) : undefined
   })
   const plotTop = fitStart(
     bottom,
@@ -69,6 +69,9 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
 
   let body = drawValueAxis(m, axis, y, width)
   let labels = ''
+  // With only totals in the highlight, the steps have nothing to step back for.
+  const totalsLit =
+    m.hasHighlight && steps.every((s, i) => s.total || !m.isLit(0, categories[i] as string))
   steps.forEach((s, i) => {
     const c = categories[i] as string
     const cx = x.center(i)
@@ -76,10 +79,16 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
     const upper = y(Math.max(s.from, s.to))
     const lower = y(Math.min(s.from, s.to))
     const lit = !m.hasHighlight || m.isLit(0, c)
-    // A highlight dims the other steps but leaves them their color: a bridge
-    // that hides what went up and what went down is no bridge.
-    const role = s.total ? 'primary' : up ? 'secondary' : 'accent'
-    const paint = lit ? m.palette.tone(role) : m.palette.dimmed(role)
+    // Totals carry the brand color and the steps stay quieter. A highlighted
+    // total turns the other totals grey. Steps keep their colors in any case: a
+    // bridge that hides what went up and what went down is no bridge.
+    const paint = s.total
+      ? !lit
+        ? m.palette.neutral(2)
+        : i > 0 && i < steps.length - 1 && !m.hasHighlight
+          ? m.palette.subtotal()
+          : m.palette.tone('primary')
+      : (up ? m.palette.rise : m.palette.fall)(!lit && !totalsLit)
     if (i < steps.length - 1) {
       body += line(cx + x.size / 2, y(s.to), x.center(i + 1) - x.size / 2, y(s.to), {
         opacity: 0.45,
@@ -96,7 +105,7 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
         size,
         weight: s.total ? 700 : 600,
         anchor: 'middle',
-        opacity: lit ? undefined : 0.75,
+        opacity: lit || (totalsLit && !s.total) ? undefined : 0.75,
       })
     }
     const lift = m.showLabels && !below ? ROOM : 6

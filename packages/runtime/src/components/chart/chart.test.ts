@@ -4,11 +4,12 @@ import { renderToString } from '../../html.js'
 import type { RenderContext } from '../../types.js'
 import { foldSlices } from './donut.js'
 import { makeFormat, parseUnit } from './format.js'
-import { fitStart } from './frame.js'
+import { fitStart, forecastName, growthText, referenceText } from './frame.js'
 import { CHART_DRAWINGS, Chart } from './index.js'
 import { type Box, declutter, overlaps, spread } from './labels.js'
+import { makeModel } from './model.js'
 import { makePalette } from './paint.js'
-import { band, linear, niceStep, niceTicks } from './scale.js'
+import { band, linear, niceStep, niceTicks, snugTicks } from './scale.js'
 import { textWidth, truncate, wrap } from './text.js'
 import { waterfallSteps } from './waterfall.js'
 
@@ -31,6 +32,10 @@ describe('scales', () => {
     expect(niceTicks(0, 121)).toEqual([0, 50, 100, 150])
     expect(niceTicks(0, 1, 5)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1])
     expect(niceTicks(-12, 30)).toEqual([-20, 0, 20, 40])
+    expect(snugTicks(0, 104)).toEqual([0, 25, 50, 75, 100, 125])
+    const signed = snugTicks(-3.2, 4.5)
+    expect(signed[0]).toBeLessThanOrEqual(-3.2)
+    expect(signed.at(-1)).toBeGreaterThanOrEqual(4.5)
     expect(niceTicks(7, 7).length).toBeGreaterThan(1)
   })
 })
@@ -43,6 +48,13 @@ describe('number formatting', () => {
     expect(parseUnit('%')).toMatchObject({ prefix: '', suffix: '%' })
     expect(parseUnit('users')).toMatchObject({ prefix: '', suffix: ' users' })
     expect(parseUnit({ suffix: 'x' })).toMatchObject({ prefix: '', suffix: 'x' })
+  })
+
+  it('drops the magnitude of a zero, but not its unit', () => {
+    expect(one('$M', 0, [0, 5])).toBe('$0')
+    expect(one('$', 0)).toBe('$0')
+    expect(one('%', 0)).toBe('0%')
+    expect(one('users', 0)).toBe('0 users')
   })
 
   it('groups thousands and compacts large numbers', () => {
@@ -64,7 +76,7 @@ describe('number formatting', () => {
   })
 
   it('puts the sign before the currency', () => {
-    expect(one('$M', -7)).toBe('-$7M')
+    expect(one('$M', -7)).toBe('\u2212$7M')
     expect(makeFormat('$M', [7])(7, { signed: true })).toBe('+$7M')
   })
 })
@@ -244,8 +256,103 @@ describe('Chart component', () => {
       series: [{ values: ['total', 5, -2, 'total'] }],
       highlight: { category: 'End' },
     })
-    expect(svgs(out)[0]).toMatch(/color-mix\([^)]*--color-secondary\) 42%/)
-    expect(svgs(out)[0]).toMatch(/color-mix\([^)]*--color-accent\) 42%/)
+    const fills = [...(svgs(out)[0] as string).matchAll(/<rect[^>]*fill="([^"]+)"/g)].map(
+      (m) => m[1],
+    )
+    // Only the highlighted total keeps the brand color. The steps keep theirs.
+    expect(fills).toHaveLength(4)
+    expect(fills[0]).toContain('--color-foreground')
+    expect(fills[1]).toBe('var(--color-secondary)')
+    expect(fills[2]).toMatch(/^rgb\(/)
+    expect(fills[3]).toBe('var(--color-primary)')
+  })
+
+  it('gives falls a red of their own, and a grey when the brand is red', () => {
+    const base = { secondary: '#5B7C99', classic: '#FFFFFF' }
+    expect(makePalette({ ...base, primary: '#0B2545', accent: '#0F8B8D' }).fall().css).toMatch(
+      /^rgb\(/,
+    )
+    expect(makePalette({ ...base, primary: '#2C5F4A', accent: '#C4532F' }).fall().css).toBe(
+      'var(--color-accent)',
+    )
+    expect(makePalette({ ...base, primary: '#FF2E88', accent: '#C7FF3D' }).fall().css).toContain(
+      '--color-foreground',
+    )
+  })
+
+  const growing = {
+    type: 'chart',
+    kind: 'column',
+    categories: ['2023', '2024', '2025', '2026'],
+    series: [{ values: [50, 60, 72, 90] }],
+  } as const
+  const model = (block: object) =>
+    makeModel(block as ChartBlock, makePalette(ctx.colors), {
+      width: 1000,
+      height: 500,
+      fixed: false,
+    })
+
+  it('computes growth as a CAGR over years, and as a plain change otherwise', () => {
+    const text = (from: string, to: string, label?: string) =>
+      growthText(model(growing), { from, to, label })
+    expect(text('2023', '2025')).toBe('CAGR +20%')
+    expect(text('2023', '2024')).toBe('+20%')
+    expect(text('2023', '2026', 'x1.8')).toBe('x1.8')
+    const quarters = { ...growing, categories: ['Q1', 'Q2', 'Q3', 'Q4'] }
+    expect(growthText(model(quarters), { from: 'Q4', to: 'Q1' })).toBe('\u221244%')
+  })
+
+  it('does not repeat the value of a reference line its label contains', () => {
+    const m = model({ ...growing, unit: '$M' })
+    expect(referenceText(m, 90, 'Break-even: 90')).toBe('Break-even: 90')
+    expect(referenceText(m, 90, 'Plan $90M')).toBe('Plan $90M')
+    expect(referenceText(m, 90, 'Plan 2026')).toBe('Plan 2026 $90M')
+    expect(referenceText(m, 15.6, 'Target')).toBe('Target $15.6M')
+    expect(referenceText(m, 90)).toBe('$90M')
+  })
+
+  it('marks forecasts on every kind that supports them', () => {
+    expect(['2027', 'FY27', 'Q3', 'Q3 2027', 'Base case'].map(forecastName)).toEqual([
+      '2027F',
+      'FY27F',
+      'Q3F',
+      'Q3 2027F',
+      'Base case',
+    ])
+    for (const kind of ['bar', 'column', 'stacked-bar', 'stacked-column', 'line', 'area']) {
+      const out = render({ ...growing, kind, forecast_from: '2026' })
+      const wide = svgs(out).at(-1) as string
+      expect(wide).toContain('>2026F<')
+      if (!kind.includes('bar')) expect(wide).toContain('>Forecast<')
+      if (kind === 'line') expect(wide).toContain('stroke-dasharray="10 9"')
+      for (const svg of svgs(out)) assertWellFormed(svg)
+    }
+  })
+
+  it('keeps the baseline when the gridlines are off', () => {
+    const lines = (gridlines: boolean) =>
+      (
+        svgs(render({ ...growing, kind: 'line', y_axis: { gridlines, show: true } }))[0] as string
+      ).match(/<line /g)?.length ?? 0
+    expect(lines(true)).toBeGreaterThan(1)
+    expect(lines(false)).toBe(1)
+  })
+
+  it('colors a note like the mark it is about', () => {
+    const out = render({
+      ...growing,
+      highlight: { category: '2026' },
+      annotations: [{ category: '2023', text: 'Grey' }],
+    })
+    expect(svgs(out)[0]).toMatch(/<text(?![^>]*primary-text)[^>]*>Grey</)
+  })
+
+  it('names the category axis', () => {
+    for (const kind of ['bar', 'column', 'line', 'waterfall']) {
+      const out = render({ ...growing, kind, x_axis: { label: 'Year' } })
+      for (const svg of svgs(out)) expect(svg).toContain('>Year<')
+    }
   })
 
   it('names the value axis above the plot', () => {

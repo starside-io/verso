@@ -428,7 +428,7 @@ describe('snapshot --json', () => {
       expect(intro.overflowPx).toBeGreaterThan(0)
       expect(intro.overflowBlock).toEqual({ type: 'bullets', path: '0' })
       expect(closing).toMatchObject({ id: 'closing', index: 5, overflowPx: 0, wordCount: 2 })
-      expect(closing.fillRatio).toBeLessThan(0.35)
+      expect(closing.fillRatio).toBeLessThan(0.3)
       expect(closing.warnings).toHaveLength(1)
       for (const file of [...result.sheets, intro.file, closing.file]) {
         expect(readFileSync(file).subarray(1, 4).toString()).toBe('PNG')

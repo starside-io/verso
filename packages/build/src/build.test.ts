@@ -10,6 +10,7 @@ const PIXEL =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
 let root: string
+let airy: string
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'verso-build-'))
   mkdirSync(join(root, 'slides'))
@@ -41,7 +42,25 @@ beforeAll(() => {
     content: [{ type: 'svg', width: '0px', source: '<svg viewBox="0 0 9 9"><path d="M0 0h9"/></svg>' }],
   })
 })
-afterAll(() => rmSync(root, { recursive: true, force: true }))
+beforeAll(() => {
+  airy = mkdtempSync(join(tmpdir(), 'verso-airy-'))
+  mkdirSync(join(airy, 'slides'))
+  const write = (file: string, value: unknown) =>
+    writeFileSync(join(airy, file), JSON.stringify(value))
+  write('deck.json', { title: 'Airy', theme: 'verso-slate', slide_order: ['card', 'list'] })
+  const card = { type: 'card', header: 'A', content: [{ type: 'text', text: 'One line' }] }
+  write('slides/card.json', { id: 'card', title: 'Cards', layout: 'two-col', content: [card, card] })
+  write('slides/list.json', {
+    id: 'list',
+    title: 'List',
+    content: [{ type: 'bullets', items: ['One', 'Two', 'Three'] }],
+  })
+  // Rows set apart whatever the layouts do.
+  writeFileSync(join(airy, 'styles.css'), '.verso-bullets > li { margin-bottom: 130px; }')
+})
+afterAll(() => {
+  for (const dir of [root, airy]) rmSync(dir, { recursive: true, force: true })
+})
 
 describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
   it('exports html that depends on nothing outside the file', async () => {
@@ -91,9 +110,17 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
     expect(hopeless!.overflowPx).toBeGreaterThan(0)
     expect(hopeless!.overflowBlock).toEqual({ type: 'bullets', path: '0' })
     expect(hopeless!.warnings[0]).toMatch(/\(bullets at 0\)/)
+    expect(hopeless!.warnings.join()).not.toMatch(/Stretched list/)
     expect(fits!.overflowBlock).toBeNull()
     // "Fits" plus three times "Point number n".
     expect(fits!.wordCount).toBe(10)
+  })
+  it('counts ink, not boxes, and reports lists that were pulled apart', async () => {
+    const { slides } = await snapshotDeck({ projectRoot: airy, outDir: join(airy, 'shots') })
+    const [card, list] = slides
+    expect(card!.fillRatio).toBeLessThan(0.2)
+    expect(card!.warnings.join()).toMatch(/fills only/)
+    expect(list!.warnings.join()).toMatch(/Stretched list \(bullets at 0\)/)
   })
   it('names blocks without a size, and keeps full sheets when rendering a few slides', async () => {
     const outDir = join(root, 'partial')

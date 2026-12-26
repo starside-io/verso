@@ -22,9 +22,8 @@ export const CHART_DRAWINGS: ChartDrawing[] = CHART_WIDTHS.flatMap(({ name, widt
   heights.map((height) => ({ name: `${name}-${height}`, width, height })),
 )
 
-// A drawing may be this much taller than its container before the next shorter
-// one replaces it: it is then shown a touch narrower than the column.
-const SLACK = 0.975
+// A drawing is never taller than its container: it would be shown narrower than
+// the column and miss the right margin of the slide.
 
 /** The container query rules that go with the drawings. Part of styles.css. */
 export const chartDrawingRules = (): string =>
@@ -41,7 +40,7 @@ export const chartDrawingRules = (): string =>
     // Only the width is known in a box that grows with its content: a middle
     // height it is. Boxes with a height replace it with the one that fits.
     const middle = `${name}-${heights[Math.floor(heights.length / 2)]}`
-    const ratio = (i: number) => `${width} / ${Math.round((heights[i] as number) * SLACK)}`
+    const ratio = (i: number) => `${width} / ${heights[i]}`
     return [
       show(band, [middle, `${name}-fixed`]),
       `@container chart ${band} and (min-aspect-ratio: 1 / 1000) {\n  .verso-chart-svg[data-drawing="${middle}"] {\n    display: none;\n  }\n}`,

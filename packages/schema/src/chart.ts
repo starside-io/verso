@@ -73,6 +73,17 @@ export const ChartAxis = z
   .strict()
 export type ChartAxis = z.infer<typeof ChartAxis>
 
+export const ChartGrowth = z
+  .object({
+    from: z.coerce.string(),
+    to: z.coerce.string(),
+    label: z.string().optional(),
+    // Which series, when there are several and none is highlighted.
+    series: z.string().optional(),
+  })
+  .strict()
+export type ChartGrowth = z.infer<typeof ChartGrowth>
+
 // Array first: coercing would otherwise flatten it into one string.
 const OneOrMany = z.union([z.array(z.coerce.string()).min(1), z.coerce.string()])
 
@@ -110,12 +121,23 @@ const ChartBlockShape = z.object({
     .optional(),
   y_axis: ChartAxis.optional(),
   // A target, budget or break-even level: a dashed line across the plot, on the
-  // value axis. Use it instead of a series that repeats one number.
+  // value axis. Use it instead of a series that repeats one number. The value is
+  // printed after the label, unless the label already contains it.
   reference_lines: z
-    .array(z.object({ value: z.number(), label: z.string().optional() }).strict())
+    .array(
+      z.object({ value: z.number(), label: z.string().optional(), tone: Tone.optional() }).strict(),
+    )
     .max(3)
     .optional(),
-  // Scatter only.
+  // The first category that is a forecast. Marks from there on render lighter
+  // (dashed on line charts) behind a thin divider, and their names get an "F".
+  forecast_from: z.coerce.string().optional(),
+  // Change between two categories, drawn as a bracket above the plot. Without a
+  // label it says the percent change, or the CAGR when both categories are
+  // years at least two apart.
+  growth: z.array(ChartGrowth).max(3).optional(),
+  // The full axis on scatter charts. Everywhere else the axis holds the
+  // categories, and only `label` applies.
   x_axis: ChartAxis.optional(),
   sort: z.enum(['none', 'asc', 'desc']).optional(),
   // Omit to let the chart pick a shape that suits its container.
@@ -155,6 +177,34 @@ const REFERENCED: ReadonlySet<ChartKind> = new Set([
   'area',
 ])
 
+const FORECASTABLE = REFERENCED
+
+const GROWING: ReadonlySet<ChartKind> = new Set(['column', 'stacked-column', 'line', 'area'])
+
+const isStackedChart = (c: { kind: ChartKind; series?: unknown[] }): boolean =>
+  c.kind.startsWith('stacked') || (c.kind === 'area' && (c.series?.length ?? 0) > 1)
+
+/**
+ * The series a growth bracket measures: the one it names, the only one, or the
+ * only highlighted one. "stack" is the stack total. Undefined when ambiguous.
+ */
+export const growthSeries = (
+  c: Pick<Shape, 'kind' | 'series' | 'highlight'>,
+  g: ChartGrowth,
+): number | 'stack' | undefined => {
+  const names = (c.series ?? []).map((s) => s.name)
+  if (g.series !== undefined) {
+    const at = names.indexOf(g.series)
+    return at < 0 ? undefined : at
+  }
+  if (isStackedChart(c)) return 'stack'
+  if (names.length === 1) return 0
+  const lit = list(c.highlight?.series)
+  return lit.length === 1 ? names.indexOf(lit[0] as string) : undefined
+}
+
+const kinds = (set: ReadonlySet<ChartKind>): string => quoted([...set])
+
 const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   const fail = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: z.ZodIssueCode.custom, path, message })
@@ -171,6 +221,15 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
 
   if (c.reference_lines?.length && !REFERENCED.has(c.kind)) {
     fail(['reference_lines'], `${c.kind} charts do not support "reference_lines"`)
+  }
+  if (c.forecast_from !== undefined && !FORECASTABLE.has(c.kind)) {
+    fail(
+      ['forecast_from'],
+      `${c.kind} charts do not support "forecast_from", use one of: ${kinds(FORECASTABLE)}`,
+    )
+  }
+  if (c.growth?.length && !GROWING.has(c.kind)) {
+    fail(['growth'], `${c.kind} charts do not support "growth", use one of: ${kinds(GROWING)}`)
   }
 
   const checkNames = (
@@ -216,7 +275,15 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   }
 
   if (c.points) fail(['points'], `"points" only applies to scatter charts, not ${c.kind}`)
-  if (c.x_axis) fail(['x_axis'], `"x_axis" only applies to scatter charts, not ${c.kind}`)
+  for (const key of Object.keys(c.x_axis ?? {})) {
+    if (key === 'label' && c.kind !== 'donut') continue
+    fail(
+      ['x_axis', key],
+      c.kind === 'donut'
+        ? 'donut charts have no axes, name the slices in "categories"'
+        : `"x_axis.${key}" only applies to scatter charts. On ${c.kind} charts the x axis holds the categories: name it with "x_axis": { "label": "..." }, and scale the values with "y_axis"`,
+    )
+  }
   const categories = c.categories ?? []
   const series = c.series ?? []
   if (!categories.length) {
@@ -263,7 +330,20 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   c.annotations?.forEach((a, i) =>
     checkNames(['annotations', i, 'category'], [a.category], categories, 'category'),
   )
+  if (c.forecast_from !== undefined && FORECASTABLE.has(c.kind)) {
+    checkNames(['forecast_from'], [c.forecast_from], categories, 'category')
+    if (c.forecast_from === categories[0]) {
+      fail(
+        ['forecast_from'],
+        `"forecast_from" is the first category, so nothing is left as actuals. Name the first forecast period, for example "${categories[1] ?? categories[0]}"`,
+      )
+    }
+    if (c.sort && c.sort !== 'none') {
+      fail(['sort'], '"sort" would mix actuals and forecasts, remove it or "forecast_from"')
+    }
+  }
   if (!aligned) return
+  if (GROWING.has(c.kind)) checkGrowth(c, categories, series, fail)
 
   const numbers = series.flatMap((s) => s.values.filter((v): v is number => typeof v === 'number'))
   if (!numbers.length && c.kind !== 'waterfall') {
@@ -311,6 +391,46 @@ const checkAxis = (key: string, axis: ChartAxis | undefined, data: number[], fai
   if (axis?.min != null && axis.min > lo) {
     fail([key, 'min'], `${key}.min (${axis.min}) is above the smallest value (${lo})`)
   }
+}
+
+const checkGrowth = (c: Shape, categories: string[], series: ChartSeries[], fail: Fail) => {
+  c.growth?.forEach((g, i) => {
+    const unknown = [g.from, g.to].filter((name) => !categories.includes(name))
+    if (unknown.length) {
+      fail(
+        ['growth', i, categories.includes(g.from) ? 'to' : 'from'],
+        `unknown category ${quoted(unknown)}, expected one of: ${quoted(categories)}`,
+      )
+      return
+    }
+    if (categories.indexOf(g.from) >= categories.indexOf(g.to)) {
+      fail(['growth', i], `growth has to run forward: "${g.from}" does not come before "${g.to}"`)
+      return
+    }
+    const which = growthSeries(c, g)
+    if (which === undefined) {
+      fail(
+        ['growth', i, 'series'],
+        `say which series the growth is about, with "series" set to one of: ${quoted(series.map((s) => s.name))}`,
+      )
+      return
+    }
+    for (const name of [g.from, g.to]) {
+      const at = categories.indexOf(name)
+      const own = which === 'stack' ? series : [series[which] as ChartSeries]
+      const known = own.filter((s) => typeof s.values[at] === 'number')
+      if (!known.length) fail(['growth', i], `there is no value at "${name}" to measure from`)
+      else if (g.label === undefined && name === g.from) {
+        const sum = known.reduce((t, s) => t + (s.values[at] as number), 0)
+        if (sum <= 0) {
+          fail(
+            ['growth', i, 'label'],
+            `growth from ${sum} at "${name}" has no percentage, write a "label" instead`,
+          )
+        }
+      }
+    }
+  })
 }
 
 const checkWaterfall = (c: Shape, categories: string[], series: ChartSeries, fail: Fail) => {

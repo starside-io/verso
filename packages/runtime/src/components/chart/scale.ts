@@ -32,6 +32,27 @@ export const niceTicks = (min: number, max: number, count = 4): number[] => {
   return out
 }
 
+/**
+ * Round ticks around the data, at the step that leaves the least empty scale:
+ * a peak of 104 deserves an axis up to 120, not 150.
+ */
+export const snugTicks = (min: number, max: number, count = 5): number[] => {
+  const data = max - min || 1
+  let best: number[] | undefined
+  let cost = Number.POSITIVE_INFINITY
+  for (const wanted of [count, count + 1, count - 1]) {
+    if (wanted < 2) continue
+    const ticks = niceTicks(min, max, wanted)
+    const span = (ticks.at(-1) as number) - (ticks[0] as number)
+    const own = span / data + Math.abs(ticks.length - 1 - count) * 0.06
+    if (own < cost - 1e-9) {
+      best = ticks
+      cost = own
+    }
+  }
+  return best ?? niceTicks(min, max, count)
+}
+
 export interface Band {
   /** Width of one slot, gap included. */
   step: number
