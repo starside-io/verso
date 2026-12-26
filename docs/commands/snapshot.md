@@ -74,7 +74,7 @@ When rendering fails, the output is:
 
 ```bash
 verso snapshot                             # whole deck
-verso snapshot --path sales --cols 3       # one audience, larger grid cells per row
+verso snapshot --path sales --cols 3       # one audience, three thumbnails per row
 verso snapshot --slides roadmap,team       # only the slides you just changed
 ```
 
