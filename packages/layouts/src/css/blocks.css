@@ -1,0 +1,508 @@
+/* Content blocks. Blocks carry no outer margin inside a .verso-flow: the flow
+   spaces them. The margin below is for custom layouts that stack blocks bare. */
+.verso-block {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 var(--space-3);
+}
+.verso-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.verso-flow > .verso-block,
+:is(.verso-card, .verso-panel, .verso-tile) > .verso-block {
+  margin: 0;
+}
+
+/* Semantic tone of a decorated block, and the ink that reads on top of it. */
+[data-tone="primary"] {
+  --tone: var(--color-primary);
+  --tone-ink: var(--color-primary-text);
+  --on-tone: var(--color-on-primary);
+}
+[data-tone="secondary"] {
+  --tone: var(--color-secondary);
+  --tone-ink: var(--color-secondary-text);
+  --on-tone: var(--color-on-secondary);
+}
+[data-tone="accent"] {
+  --tone: var(--color-accent);
+  --tone-ink: var(--color-accent-text);
+  --on-tone: var(--color-on-accent);
+}
+[data-tone="muted"] {
+  --tone: var(--color-muted);
+  --tone-ink: var(--color-subtle);
+  --on-tone: var(--color-foreground);
+}
+[data-tone="surface"] {
+  --tone: var(--color-surface);
+  --tone-ink: var(--color-foreground);
+  --on-tone: var(--color-foreground);
+}
+
+/* ----- Bullets ----- */
+.verso-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.verso-bullets li {
+  padding-left: 1.25em;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+.verso-bullets li::before {
+  content: "";
+  display: inline-block;
+  width: 0.34em;
+  height: 0.34em;
+  margin: 0 0.91em 0 -1.25em;
+  vertical-align: 0.16em;
+  background: var(--color-secondary);
+}
+.verso-bullets li.verso-bullet-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-left: 0;
+}
+.verso-bullets li.verso-bullet-with-icon::before {
+  content: none;
+}
+.verso-bullet-icon {
+  flex: none;
+}
+.verso-bullet-text {
+  flex: 1;
+  min-width: 0;
+}
+.verso-bullets .verso-bullets-nested {
+  margin: 0.35em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.verso-bullets .verso-bullets-nested > li {
+  padding: 0.14em 0 0.14em 1.1em;
+  border: 0;
+  color: var(--color-subtle);
+  font-size: 0.88em;
+}
+.verso-bullets .verso-bullets-nested > li::before {
+  width: 0.5em;
+  height: 2px;
+  margin: 0 0.6em 0 -1.1em;
+  vertical-align: 0.28em;
+}
+
+/* ----- Icon ----- */
+.verso-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 0;
+  color: var(--tone-ink, var(--color-primary-text));
+}
+.verso-icon-pending {
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  opacity: 0.35;
+}
+
+/* ----- Card and panel ----- */
+.verso-card,
+.verso-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius);
+  color: var(--color-foreground);
+  --fs-body: var(--fs-small);
+  --row-max: calc(92px * var(--fit-scale));
+}
+.verso-card {
+  padding: var(--tile-pad);
+}
+.verso-card[data-padding="none"] {
+  padding: 0;
+}
+.verso-card[data-padding="sm"] {
+  padding: calc(var(--tile-pad) * 0.6);
+}
+.verso-card[data-padding="lg"] {
+  padding: calc(var(--tile-pad) * 1.35);
+}
+.verso-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.verso-card-header-text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.verso-card-icon {
+  flex: none;
+}
+.verso-panel {
+  padding: calc(var(--tile-pad) * 1.1);
+}
+:is(.verso-card, .verso-panel)[data-variant="soft"] {
+  background: color-mix(in srgb, var(--tone) 9%, var(--color-background));
+}
+/* Mixed into the surface color, so a dark primary tints instead of greying. */
+:is(.verso-card, .verso-panel)[data-variant="soft"][data-tone="primary"] {
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+}
+:is(.verso-card, .verso-panel)[data-variant="soft"][data-tone="surface"] {
+  background: var(--color-surface);
+}
+:is(.verso-card, .verso-panel)[data-variant="outline"] {
+  border: 2px solid var(--tone);
+}
+/* Everything inside a solid fill takes its ink, whatever its own tone. */
+:is(.verso-card, .verso-panel)[data-variant="solid"] {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+:is(.verso-card, .verso-panel)[data-variant="solid"] > * {
+  --color-foreground: currentColor;
+  --color-primary-text: currentColor;
+  --color-secondary-text: currentColor;
+  --color-accent-text: currentColor;
+  --color-subtle: color-mix(in srgb, currentColor 84%, transparent);
+  --color-rule: color-mix(in srgb, currentColor 28%, transparent);
+  --color-secondary: color-mix(in srgb, currentColor 70%, transparent);
+}
+:is(.verso-card, .verso-panel)[data-variant="solid"] .verso-card-icon {
+  color: inherit;
+}
+.verso-panel[data-bleed="left"] {
+  margin-left: calc(-1 * var(--margin-x));
+  padding-left: var(--margin-x);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.verso-panel[data-bleed="right"] {
+  margin-right: calc(-1 * var(--margin-x));
+  padding-right: var(--margin-x);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.verso-panel[data-bleed="top"] {
+  margin-top: calc(-1 * var(--margin-top));
+  padding-top: var(--margin-top);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.verso-panel[data-bleed="bottom"] {
+  margin-bottom: calc(-1 * var(--margin-bottom));
+  padding-bottom: var(--margin-bottom);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.verso-panel[data-bleed="all"] {
+  margin: calc(-1 * var(--margin-top)) calc(-1 * var(--margin-x)) calc(-1 * var(--margin-bottom));
+  padding: var(--margin-top) var(--margin-x) var(--margin-bottom);
+  border-radius: 0;
+}
+
+/* ----- Small decorations ----- */
+.verso-accent-bar {
+  flex: none;
+  background: var(--tone);
+}
+.verso-accent-bar[data-orientation="horizontal"] {
+  width: 96px;
+  height: 6px;
+}
+.verso-accent-bar[data-orientation="horizontal"][data-size="thin"] {
+  height: 3px;
+}
+.verso-accent-bar[data-orientation="vertical"] {
+  width: 6px;
+  height: 96px;
+}
+.verso-accent-bar[data-orientation="vertical"][data-size="thin"] {
+  width: 3px;
+}
+.verso-badge {
+  display: inline-block;
+  padding: 0.3em 0.75em;
+  border: 2px solid transparent;
+  border-radius: calc(var(--radius) * 0.5);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.verso-badge[data-variant="soft"] {
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone-ink);
+}
+.verso-badge[data-variant="solid"] {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.verso-badge[data-variant="outline"] {
+  border-color: var(--tone);
+  color: var(--tone-ink);
+}
+.verso-divider {
+  width: 100%;
+  height: var(--rule);
+  margin: 0;
+  border: 0;
+  background: var(--color-rule);
+}
+:is(
+    .verso-divider[data-tone="primary"],
+    .verso-divider[data-tone="secondary"],
+    .verso-divider[data-tone="accent"]
+  ) {
+  background: var(--tone);
+}
+
+/* ----- Quote, code, callout ----- */
+.verso-quote {
+  max-width: var(--measure);
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: var(--rule-strong) solid var(--color-accent);
+  font-size: var(--fs-lead);
+  line-height: 1.36;
+}
+.verso-quote p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.verso-quote cite {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-subtle);
+  font-size: var(--fs-small);
+  font-style: normal;
+}
+/* Long lines wrap inside the block instead of pushing it past the slide edge. */
+.verso-code {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  font-family: var(--font-mono);
+  font-size: calc(var(--fs-small) * 0.96);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.verso-code code {
+  font: inherit;
+}
+.verso-callout {
+  --callout: var(--color-primary);
+  padding: var(--space-3) var(--space-4);
+  border-left: 6px solid var(--callout);
+  background: color-mix(in srgb, var(--callout) 8%, var(--color-background));
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+.verso-callout p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.verso-callout[data-tone="warn"] {
+  --callout: #d9a300;
+}
+.verso-callout[data-tone="success"] {
+  --callout: #2ea043;
+}
+.verso-callout[data-tone="danger"] {
+  --callout: #cf222e;
+}
+
+/* ----- Image and embed ----- */
+.verso-image {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14px * var(--fit-scale, 1));
+  min-height: 0;
+  margin: 0;
+}
+.verso-image img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(620px * var(--fit-scale, 1));
+  border-radius: var(--radius);
+  object-fit: contain;
+}
+.verso-image figcaption {
+  flex: none;
+  color: var(--color-subtle);
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+}
+.verso-embed {
+  --ratio: 1.7778;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+}
+.verso-embed[data-aspect="4:3"] {
+  --ratio: 1.3333;
+}
+.verso-embed[data-aspect="1:1"] {
+  --ratio: 1;
+}
+.verso-embed[data-aspect="21:9"] {
+  --ratio: 2.3333;
+}
+.verso-embed-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+.verso-embed-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.verso-embed-fallback-text {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  text-align: center;
+}
+.verso-embed-fallback-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+.verso-embed-fallback-src {
+  margin: 0;
+  color: var(--color-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  word-break: break-all;
+}
+
+/* ----- Table: thin rules, one strong rule under the header, no vertical grid ----- */
+.verso-table {
+  --table-pad-y: 0.55em;
+  --table-pad-x: 0.85em;
+  width: 100%;
+  border-collapse: collapse;
+  color: inherit;
+  font-size: calc(var(--fs-body) * 0.93);
+  line-height: 1.3;
+  text-align: left;
+}
+.verso-table[data-density="compact"] {
+  --table-pad-y: 0.34em;
+  font-size: var(--fs-small);
+}
+.verso-table caption {
+  padding: 0 0 0.75em;
+  font-weight: 600;
+  text-align: left;
+  caption-side: top;
+}
+.verso-table th,
+.verso-table td {
+  padding: var(--table-pad-y) var(--table-pad-x);
+  border-bottom: var(--rule) solid var(--color-rule);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+  vertical-align: middle;
+}
+:is(.verso-table th, .verso-table td):first-child {
+  padding-left: 0;
+}
+.verso-table [data-align="left"] {
+  text-align: left;
+}
+.verso-table [data-align="center"] {
+  text-align: center;
+}
+.verso-table [data-align="right"] {
+  text-align: right;
+}
+.verso-table thead th {
+  height: 1px;
+  border-bottom: var(--rule-strong) solid var(--color-primary);
+  color: var(--color-primary-text);
+  font-size: 0.88em;
+  font-weight: 650;
+  vertical-align: bottom;
+}
+.verso-table tbody th {
+  font-weight: 500;
+}
+.verso-table[data-zebra="true"] tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+}
+.verso-table .is-highlight-col {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+.verso-table tbody tr.is-highlight-row {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.verso-table tbody tr.is-highlight-row > * {
+  font-weight: 650;
+}
+.verso-table tbody tr.is-total-row > * {
+  border-top: 2px solid var(--color-foreground);
+  border-bottom: 0;
+  font-weight: 700;
+}
+/* Tinted rows and zebra stripes need the inset back. */
+.verso-table:is([data-zebra="true"], :has(.is-highlight-row, .is-highlight-col:first-child))
+  :is(th, td):first-child {
+  padding-left: var(--table-pad-x);
+}
+
+/* ----- Hand-written svg and html ----- */
+.verso-svg {
+  max-width: 100%;
+  margin-inline: auto;
+}
+.verso-svg > svg {
+  display: block;
+  max-width: 100%;
+  max-height: calc(720px * var(--fit-scale, 1));
+  height: auto;
+  margin-inline: auto;
+}
+.verso-svg[data-sized^="w"] > svg {
+  width: 100%;
+}
+.verso-svg[data-sized$="h"] > svg {
+  width: 100%;
+  height: 100%;
+}
+.verso-html {
+  position: relative;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}

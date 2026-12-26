@@ -1,0 +1,18 @@
+.layout-picture-with-caption .verso-cols {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+/* Maps and diagrams: show all of the picture, never crop it. */
+.layout-picture-with-caption .verso-image-side .verso-image img {
+  object-fit: contain;
+  object-position: left center;
+}
+.verso-caption-side {
+  justify-content: center;
+}
+.verso-caption-side .verso-heading {
+  font-size: calc(44px * var(--_type));
+  line-height: 1.15;
+}
+.verso-caption-side .verso-flow {
+  --fs-body: max(22px, calc(30px * var(--_type)));
+}

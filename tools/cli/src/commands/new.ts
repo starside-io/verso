@@ -229,13 +229,13 @@ export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions)
 }
 
 const layoutTemplate = (name: string): string =>
-  `import { defineLayout, html } from '@starside-io/verso-runtime'
+  `import { defineLayout, html, inline } from '@starside-io/verso-runtime'
 
 export const ${toIdent(name)} = defineLayout({
   name: '${name}',
   render: (slide, ctx) => html\`
     <div class="layout-${name}">
-      \${slide.title ? html\`<h1 class="verso-title">\${slide.title}</h1>\` : ''}
+      \${slide.title ? html\`<h1 class="verso-title">\${inline(slide.title)}</h1>\` : ''}
       <div class="verso-content">\${ctx.blocks.map((b) => ctx.block(b))}</div>
     </div>
   \`,

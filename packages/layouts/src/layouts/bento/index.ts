@@ -1,6 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { oneEach, renderBlock, slot, withZones } from '../../shared.js'
+import { frame, oneEach, renderBlock, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Bento',
@@ -73,23 +72,13 @@ export const bento = defineLayout({
   meta,
   legacyContent: { toSlots: oneEach(['hero'], 'cells'), minBlocks: 3 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    // First block is the "hero" cell (takes 2 columns on top row); next two
-    // blocks are stacked on the right or sit on the bottom row depending on
-    // how many blocks total. With 3+ blocks, renders as a 2-row asymmetric grid.
     const entries = [...slot(ctx, 'hero'), ...slot(ctx, 'cells')]
-    const cells = entries.map(
-      (entry, i) => html`
-      <div class="verso-bento-cell" data-cell="${String(i)}">
-        <div class="verso-side-content">${renderBlock(entry, ctx)}</div>
-      </div>
-    `,
-    )
-    return withZones(
-      'layout-bento',
+    return frame(
+      'bento',
       slide,
-      z,
-      html`<div class="verso-bento" data-count="${String(entries.length)}">${cells}</div>`,
+      html`<div class="verso-tiles verso-bento" data-count="${entries.length}">${entries.map(
+        (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
+      )}</div>`,
     )
   },
 })

@@ -1,0 +1,64 @@
+.verso-stats {
+  flex: 1 1 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, calc(540px * var(--fit-scale)));
+  align-content: var(--v-align, center);
+  gap: var(--tile-gap);
+}
+.verso-stats:is([data-count="5"], [data-count="6"]) {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+}
+.verso-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--tile-pad) calc(var(--tile-pad) * 1.2);
+  border-top: 8px solid var(--color-primary);
+  background: var(--color-surface);
+}
+.verso-stat-number {
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-figure);
+  font-weight: var(--fw-heading);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+.verso-stats[data-count="3"] .verso-stat-number {
+  font-size: calc(var(--fs-figure) * 0.84);
+}
+.verso-stats:is([data-count="4"], [data-count="5"], [data-count="6"]) .verso-stat-number {
+  font-size: calc(var(--fs-figure) * 0.62);
+}
+.verso-stat-label {
+  --fs-body: calc(28px * var(--_text));
+}
+/* A card is its own cell. Its heading becomes the figure. */
+.verso-stat:has(> .verso-flow > .verso-block > .verso-card) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.verso-stat > .verso-flow:has(> .verso-block > .verso-card),
+.verso-stat > .verso-flow > .verso-block:has(> .verso-card) {
+  flex: 1;
+}
+.verso-stat .verso-card {
+  flex: 1;
+  justify-content: center;
+}
+.verso-stat .verso-card .verso-heading {
+  font-size: calc(var(--fs-figure) * 0.62);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}

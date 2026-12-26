@@ -1,14 +1,5 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  allInto,
-  contentZone,
-  headerBlock,
-  renderAll,
-  slot,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { type LayoutMeta, defineLayout } from '@starside-io/verso-runtime'
+import { allInto, flow, frame, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Content',
@@ -57,28 +48,8 @@ export const content = defineLayout({
   name: 'content',
   meta,
   legacyContent: { toSlots: allInto('body') },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    if (z.perZone) {
-      return html`
-        <div class="layout-content has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(
-            html`<div class="verso-content">${renderAll(slot(ctx, 'body'), ctx)}</div>`,
-            z.content.horizontal,
-            z.content.vertical,
-          )}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-content" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        <div class="verso-stack">
-          ${headerBlock(slide)}
-          ${titleBlock(slide)}
-          <div class="verso-content">${renderAll(slot(ctx, 'body'), ctx)}</div>
-        </div>
-      </div>
-    `
-  },
+  render: (slide, ctx) =>
+    frame('content', slide, flow(slot(ctx, 'body'), ctx, 'verso-content verso-fill'), {
+      groupable: true,
+    }),
 })

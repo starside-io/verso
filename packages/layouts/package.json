@@ -23,11 +23,10 @@
       "import": "./dist/index.js"
     },
     "./catalog.json": "./catalog.json",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist",
-    "src/styles.css",
     "catalog.json",
     "README.md"
   ],
@@ -35,7 +34,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && tsx scripts/build-css.ts",
+    "css:watch": "tsx scripts/build-css.ts --watch",
     "generate": "tsx scripts/generate.ts",
     "snapshot": "tsx scripts/render-snapshot.ts",
     "typecheck": "tsc --noEmit",

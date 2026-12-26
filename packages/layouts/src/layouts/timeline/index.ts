@@ -1,21 +1,11 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  allInto,
-  contentZone,
-  groupByHeading,
-  headerBlock,
-  renderAll,
-  slot,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import { allInto, flow, frame, groupByHeading, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Timeline',
   category: 'Structured',
   description:
-    'Horizontal line with a dot per milestone, its date or name as the label and details below.',
+    'Horizontal line with a dot per milestone, its date or name above the line and a detail card below.',
   whenToUse: 'Dated events or milestones in order, past or future, with a line of text each.',
   avoidWhen:
     'Each period holds a list of deliverables (use roadmap), or steps have no dates (use process).',
@@ -54,35 +44,23 @@ export const timeline = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('steps') },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
     const groups = groupByHeading(slot(ctx, 'steps'))
-    const list = html`
-      <ol class="verso-timeline" data-count="${groups.length}">
-        ${groups.map(
-          (g) => html`
-            <li class="verso-timeline-step">
-              <div class="verso-timeline-dot"></div>
-              ${g.heading ? html`<div class="verso-timeline-label">${g.heading.text}</div>` : ''}
-              <div class="verso-timeline-body">${renderAll(g.body, ctx)}</div>
-            </li>
-          `,
-        )}
-      </ol>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-timeline has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(list, z.content.horizontal, z.content.vertical)}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-timeline" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${list}
-      </div>
-    `
+    return frame(
+      'timeline',
+      slide,
+      html`
+        <ol class="verso-timeline" data-count="${groups.length}">
+          ${groups.map(
+            (g) => html`
+              <li class="verso-timeline-step">
+                <div class="verso-timeline-label">${g.heading ? inline(g.heading.text) : ''}</div>
+                <div class="verso-timeline-dot"></div>
+                ${flow(g.body, ctx, 'verso-timeline-body')}
+              </li>
+            `,
+          )}
+        </ol>
+      `,
+    )
   },
 })

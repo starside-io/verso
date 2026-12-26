@@ -1,0 +1,82 @@
+/* Design tokens. Sizes are pixels on the design canvas (1920x1080 for 16:9);
+   the stage scales the finished slide, so nothing here depends on the window.
+
+   Three multipliers feed them:
+     --type-scale     theme.typography.scale
+     --density-scale  set below from data-density, which the renderer stamps
+     --fit-scale      stepped down by the runtime when content does not fit
+
+   Titles ignore density, so they keep one size across a deck. */
+.verso-slide {
+  --canvas-width: var(--canvas-w, 1920px);
+  --canvas-height: var(--canvas-h, 1080px);
+
+  --fit-scale: 1;
+  --density-scale: 1;
+  --density-gap: 1;
+  --_type: calc(var(--fit-scale) * var(--type-scale, 1));
+  --_text: calc(var(--_type) * var(--density-scale));
+  --_gap: calc(var(--fit-scale) * var(--density-gap));
+
+  /* Type */
+  --fs-figure: calc(136px * var(--_type));
+  --fs-display: calc(108px * var(--_type));
+  --fs-headline: calc(76px * var(--_type));
+  --fs-title: max(40px, calc(52px * var(--_type)));
+  --fs-h2: calc(40px * var(--_text));
+  --fs-h3: calc(34px * var(--_text));
+  --fs-lead: calc(36px * var(--_text));
+  --fs-body: max(20px, calc(30px * var(--_text)));
+  --fs-small: max(18px, calc(26px * var(--_text)));
+  --fs-caption: max(18px, calc(20px * var(--_type)));
+  --fs-kicker: max(18px, calc(21px * var(--_type)));
+
+  --lh-display: 1.04;
+  --lh-title: 1.17;
+  --lh-heading: 1.24;
+  --lh-body: 1.42;
+
+  --fw-body: 400;
+  --fw-medium: 500;
+  --fw-strong: 650;
+  --fw-heading: 620;
+
+  --tracking-display: -0.028em;
+  --tracking-title: -0.018em;
+  --tracking-kicker: 0.07em;
+
+  /* Space */
+  --space-1: calc(8px * var(--_gap));
+  --space-2: calc(16px * var(--_gap));
+  --space-3: calc(24px * var(--_gap));
+  --space-4: calc(32px * var(--_gap));
+  --space-5: calc(48px * var(--_gap));
+  --space-6: calc(64px * var(--_gap));
+  --space-7: calc(96px * var(--_gap));
+
+  /* Slide frame */
+  --margin-x: 96px;
+  --margin-top: 72px;
+  --margin-bottom: 100px;
+  --title-gap: calc(48px * var(--fit-scale));
+  --grid-gap: calc(64px * var(--fit-scale));
+  --tile-gap: calc(28px * var(--fit-scale));
+  --tile-pad: calc(40px * var(--_gap));
+  /* Tallest a list or table row may grow while filling the slide. */
+  --row-max: calc(148px * var(--fit-scale));
+  --measure: 1320px;
+
+  /* Shape */
+  --radius: 8px;
+  --rule: 1px;
+  --rule-strong: 3px;
+  --shadow: 0 2px 4px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.08);
+}
+.verso-slide[data-density="sparse"] {
+  --density-scale: 1.14;
+  --density-gap: 1.15;
+}
+.verso-slide[data-density="dense"] {
+  --density-scale: 0.88;
+  --density-gap: 0.8;
+}

@@ -1,6 +1,10 @@
 {
   "title": "Layouts Gallery",
-  "theme": "verso-mars",
+  "theme": "verso-executive",
+  "footer": {
+    "text": "Meridian Parcel",
+    "section": true
+  },
   "paths": {
     "full": {
       "label": "All Layouts",
@@ -101,10 +105,5 @@
   ],
   "variables": {
     "author": "Mederic"
-  },
-  "watermark": {
-    "text": "DRAFT",
-    "position": "bottom-left",
-    "opacity": 0.18
   }
 }

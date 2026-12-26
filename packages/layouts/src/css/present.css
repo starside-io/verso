@@ -1,0 +1,164 @@
+/* Screens around the slides: path picker, speaker view, debug panel. These are
+   ordinary UI at window scale, not on the canvas. */
+.verso-path-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 2rem;
+  text-align: center;
+}
+.verso-path-picker h1 {
+  margin: 0 0 0.5rem;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+}
+.verso-path-picker p {
+  margin: 0;
+  color: var(--color-subtle);
+}
+.verso-paths {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 360px;
+  margin: 2rem auto;
+  padding: 0;
+  list-style: none;
+}
+/* Buttons follow the theme; a dot keeps each path's own color. */
+.verso-paths a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.verso-paths a::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--path-accent, var(--color-primary));
+}
+.verso-paths a:hover,
+.verso-paths a:focus-visible {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+}
+
+.verso-speaker {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+  background: #15171c;
+  color: #e9ebef;
+  font: 16px / 1.5 system-ui, sans-serif;
+}
+.verso-speaker-main {
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+}
+.verso-speaker-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  padding: 24px 24px 24px 0;
+}
+.verso-speaker-side h2 {
+  margin: 0 0 8px;
+  color: #9aa1ad;
+  font-size: 13px;
+  font-weight: 600;
+}
+.verso-next {
+  flex: none;
+}
+.verso-next-slide {
+  height: auto;
+  aspect-ratio: var(--canvas-ratio);
+}
+.verso-next-end {
+  margin: 0;
+  color: #9aa1ad;
+}
+.verso-notes {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.verso-notes p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.verso-speaker-bar {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.verso-speaker-timer {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: 600 32px / 1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.verso-speaker-count {
+  color: #9aa1ad;
+}
+
+.verso-debug-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  width: 280px;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: rgb(20 20 24 / 0.92);
+  color: #f0f0f0;
+  font: 0.78rem / 1.45 ui-monospace, SFMono-Regular, monospace;
+}
+.verso-debug-panel header,
+.verso-debug-panel h4 {
+  margin: 0 0 0.4rem;
+  color: #ffc97a;
+  font-size: 0.75rem;
+}
+.verso-debug-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.6rem;
+  margin: 0 0 0.5rem;
+}
+.verso-debug-panel dt {
+  color: #9adcff;
+}
+.verso-debug-panel dd {
+  margin: 0;
+  word-break: break-word;
+}
+.verso-debug-panel p {
+  margin: 0;
+  white-space: pre-wrap;
+}

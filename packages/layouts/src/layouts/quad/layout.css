@@ -1,0 +1,16 @@
+.verso-quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.verso-quad .verso-card,
+.verso-quad .verso-panel {
+  justify-content: center;
+  gap: var(--space-3);
+  --fs-body: calc(27px * var(--_text));
+}
+.verso-quad .verso-card-icon svg {
+  width: 56px;
+  height: 56px;
+}
+.verso-quad .verso-card-header-text {
+  font-size: calc(35px * var(--_text));
+}

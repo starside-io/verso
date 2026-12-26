@@ -1,0 +1,45 @@
+.verso-picture-fill-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.layout-picture-fill {
+  align-items: stretch;
+}
+.verso-picture-fill-overlay {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: var(--h-align);
+  padding: 260px var(--margin-x) 88px;
+  background: linear-gradient(to top, rgb(8 12 18 / 0.88), rgb(8 12 18 / 0.62) 50%, transparent);
+}
+.layout-picture-fill[data-v="top"] .verso-picture-fill-overlay {
+  padding-block: var(--margin-top) 260px;
+  background: linear-gradient(to bottom, rgb(8 12 18 / 0.88), rgb(8 12 18 / 0.62) 50%, transparent);
+}
+.layout-picture-fill[data-v="middle"] .verso-picture-fill-overlay {
+  flex: 1;
+  justify-content: center;
+  padding-block: var(--margin-top);
+  background: rgb(8 12 18 / 0.58);
+}
+.layout-picture-fill .verso-kicker {
+  margin: 0;
+}
+.verso-picture-fill-title {
+  max-width: 1500px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(92px * var(--_type));
+  font-weight: var(--fw-heading);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.verso-picture-fill-body {
+  --fs-body: var(--fs-lead);
+}

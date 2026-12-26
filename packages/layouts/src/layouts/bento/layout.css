@@ -1,0 +1,65 @@
+/* A lead tile over two rows, smaller tiles around it. */
+.verso-bento {
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.verso-bento > .verso-tile:first-child {
+  grid-row: span 2;
+}
+.verso-bento[data-count="3"] {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.verso-bento[data-count="4"] > .verso-tile:last-child {
+  grid-column: span 2;
+}
+.verso-bento[data-count="6"] {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.verso-bento[data-count="6"] > .verso-tile:first-child {
+  grid-row: span 3;
+}
+.verso-bento[data-count="6"] > .verso-tile:last-child {
+  grid-column: span 2;
+}
+.verso-bento .verso-tile:not(:first-child) .verso-card {
+  justify-content: center;
+}
+/* The lead tile is filled, unless its card already picks a look of its own. */
+.verso-bento > .verso-tile:first-child .verso-card[data-variant="soft"] {
+  background: var(--color-emphasis);
+  color: var(--color-on-emphasis);
+}
+.verso-bento > .verso-tile:first-child .verso-card[data-variant="soft"] > * {
+  --color-primary-text: currentColor;
+  --color-secondary-text: currentColor;
+  --color-accent-text: currentColor;
+  --color-foreground: currentColor;
+  --color-secondary: currentColor;
+}
+.verso-bento > .verso-tile:first-child .verso-card {
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: calc(var(--tile-pad) * 1.4);
+  --fs-body: calc(30px * var(--_text));
+}
+.verso-bento > .verso-tile:first-child .verso-card-header {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: auto;
+}
+.verso-bento > .verso-tile:first-child .verso-card-header-text {
+  flex: none;
+  font-size: var(--fs-h2);
+}
+.verso-bento > .verso-tile:first-child .verso-card-icon {
+  color: inherit;
+}
+.verso-bento > .verso-tile:first-child .verso-card-icon svg {
+  width: 76px;
+  height: 76px;
+}
+.verso-bento > .verso-tile:first-child .verso-heading {
+  font-size: var(--fs-headline);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}

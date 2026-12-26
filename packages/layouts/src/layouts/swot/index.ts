@@ -1,6 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { oneEach, renderAll, slot, withZones } from '../../shared.js'
+import { flow, frame, oneEach, slot } from '../../shared.js'
 
 const LABELS = ['Strengths', 'Weaknesses', 'Opportunities', 'Threats']
 
@@ -77,20 +76,22 @@ export const swot = defineLayout({
     minBlocks: 4,
   },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    // 2x2 grid with fixed quadrant labels at the top of each cell. Trailing
-    // empty quadrants are dropped; an empty one before a filled one is kept so
-    // the labels stay in their corners.
+    // Trailing empty quadrants are dropped; an empty one before a filled one is
+    // kept so the labels stay in their corners.
     const quadrants = LABELS.map((label) => ({ label, entries: slot(ctx, label.toLowerCase()) }))
     const count = quadrants.reduce((n, q, i) => (q.entries.length > 0 ? i + 1 : n), 0)
     const cells = quadrants.slice(0, count).map(
       ({ label, entries }) => html`
-      <div class="verso-swot-cell" data-quadrant="${label.toLowerCase()}">
-        <div class="verso-swot-label">${label}</div>
-        <div class="verso-side-content">${renderAll(entries, ctx)}</div>
-      </div>
-    `,
+        <div class="verso-tile verso-swot-cell" data-quadrant="${label.toLowerCase()}">
+          <div class="verso-swot-label">${label}</div>
+          ${flow(entries, ctx, 'verso-fill')}
+        </div>
+      `,
     )
-    return withZones('layout-swot', slide, z, html`<div class="verso-swot">${cells}</div>`)
+    return frame(
+      'swot',
+      slide,
+      html`<div class="verso-tiles verso-swot" data-count="${count}">${cells}</div>`,
+    )
   },
 })

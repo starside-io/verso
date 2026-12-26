@@ -1,11 +1,12 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { renderAll, slot, splitEvenly, withZones } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import type { HeadingBlock } from '@starside-io/verso-schema'
+import { flow, frame, slot, splitEvenly } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Split top + bottom',
   category: 'Asymmetric splits',
-  description: 'Two full-width panels of equal height stacked one above the other.',
+  description:
+    'Two full-width rows of equal height, one above the other, each labelled by its heading on the left.',
   whenToUse:
     'Two parallel ideas whose content is wide, such as long bullets, or a cause above its effect.',
   avoidWhen: 'The content is narrow enough to sit side by side. Use two-col or compare.',
@@ -50,13 +51,21 @@ export const splitVertical = defineLayout({
   meta,
   legacyContent: { toSlots: splitEvenly('top', 'bottom'), minBlocks: 2, multipleOf: 2 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    const stack = html`
-      <div class="verso-rows">
-        <div class="verso-row verso-row-top"><div class="verso-side-content">${renderAll(slot(ctx, 'top'), ctx)}</div></div>
-        <div class="verso-row verso-row-bottom"><div class="verso-side-content">${renderAll(slot(ctx, 'bottom'), ctx)}</div></div>
-      </div>
-    `
-    return withZones('layout-split-vertical', slide, z, stack)
+    const row = (name: string) => {
+      const entries = slot(ctx, name)
+      const first = entries[0]?.block
+      const label = first?.type === 'heading' ? (first as HeadingBlock) : undefined
+      return html`
+        <div class="verso-row">
+          ${label ? html`<h2 class="verso-heading verso-row-label">${inline(label.text)}</h2>` : ''}
+          ${flow(label ? entries.slice(1) : entries, ctx, 'verso-fill')}
+        </div>
+      `
+    }
+    return frame(
+      'split-vertical',
+      slide,
+      html`<div class="verso-rows">${row('top')}${row('bottom')}</div>`,
+    )
   },
 })

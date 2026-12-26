@@ -1,0 +1,69 @@
+/* Date above the line, dot on it, a card of detail hanging below. */
+.verso-timeline {
+  flex: 1 1 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, calc(340px * var(--fit-scale)));
+  align-content: center;
+  padding-bottom: 60px;
+  column-gap: var(--tile-gap);
+  margin: 0;
+  padding-inline: 0;
+  list-style: none;
+  text-align: left;
+}
+.verso-timeline-step {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.verso-timeline-label {
+  align-self: end;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-heading);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.verso-timeline-dot {
+  position: relative;
+  height: 24px;
+  margin: var(--space-3) 0;
+}
+.verso-timeline-dot::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: calc(-1 * var(--tile-gap));
+  left: 0;
+  height: 4px;
+  background: var(--color-muted);
+}
+.verso-timeline-step:last-child > .verso-timeline-dot::before {
+  right: 0;
+}
+.verso-timeline-dot::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 8px var(--color-background);
+}
+.verso-timeline-body {
+  padding: calc(var(--tile-pad) * 0.8);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.verso-timeline:is([data-count="5"], [data-count="6"], [data-count="7"], [data-count="8"]) {
+  --fs-body: var(--fs-small);
+  --tile-pad: calc(28px * var(--_gap));
+  --fs-h3: calc(27px * var(--_text));
+}

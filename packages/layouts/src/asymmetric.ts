@@ -1,19 +1,11 @@
 import { type LayoutContext, type RenderResult, html } from '@starside-io/verso-runtime'
-import { type Slide, resolveZoneAlign } from '@starside-io/verso-schema'
-import { renderAll, slot, withZones } from './shared.js'
+import type { Slide } from '@starside-io/verso-schema'
+import { column, frame, slot } from './shared.js'
 
-// Two unequal columns. The proportions come from the layout class in styles.css.
-export const renderAsymmetric = (
-  slide: Slide,
-  ctx: LayoutContext,
-  layoutClass: string,
-): RenderResult => {
-  const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-  const cols = html`
-    <div class="verso-cols">
-      <div class="verso-col"><div class="verso-side-content">${renderAll(slot(ctx, 'left'), ctx)}</div></div>
-      <div class="verso-col"><div class="verso-side-content">${renderAll(slot(ctx, 'right'), ctx)}</div></div>
-    </div>
-  `
-  return withZones(layoutClass, slide, z, cols)
-}
+// Two unequal columns. The proportions live in each layout's layout.css.
+export const renderAsymmetric = (name: string, slide: Slide, ctx: LayoutContext): RenderResult =>
+  frame(
+    name,
+    slide,
+    html`<div class="verso-cols">${column(slot(ctx, 'left'), ctx)}${column(slot(ctx, 'right'), ctx)}</div>`,
+  )

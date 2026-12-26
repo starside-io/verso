@@ -1,6 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { firstOfType, renderAll, slot, withZones } from '../../shared.js'
+import { column, firstOfType, frame, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Picture with caption',
@@ -58,21 +57,11 @@ export const pictureWithCaption = defineLayout({
     minBlocks: 2,
     needsImage: true,
   },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
-    // Image on the left at 60% width, large caption (first heading + first
-    // text block) on the right at 40%. Different from image-left in that the
-    // caption side is type-heavy, not block-stack.
-    const cols = html`
-      <div class="verso-cols verso-picture-caption-cols">
-        <div class="verso-picture-caption-img">
-          ${renderAll(slot(ctx, 'image'), ctx)}
-        </div>
-        <div class="verso-picture-caption-text">
-          <div class="verso-side-content">${renderAll(slot(ctx, 'caption'), ctx)}</div>
-        </div>
-      </div>
-    `
-    return withZones('layout-picture-with-caption', slide, z, cols)
-  },
+  render: (slide, ctx) =>
+    frame(
+      'picture-with-caption',
+      slide,
+      html`<div class="verso-cols">${column(slot(ctx, 'image'), ctx, 'verso-image-side')}${column(slot(ctx, 'caption'), ctx, 'verso-caption-side')}</div>`,
+      { vertical: 'middle' },
+    ),
 })

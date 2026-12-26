@@ -1,0 +1,3 @@
+.layout-two-thirds-left .verso-cols {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}

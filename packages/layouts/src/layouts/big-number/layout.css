@@ -1,0 +1,32 @@
+/* The figure on the left at poster size, its meaning on the right. */
+.verso-big-number-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 96px;
+}
+.verso-big-number {
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: calc(340px * var(--_type));
+  font-weight: var(--fw-heading);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+.verso-big-number-body {
+  padding: var(--space-3) 0 var(--space-3) 64px;
+  border-left: var(--rule-strong) solid var(--color-accent);
+  --fs-body: calc(36px * var(--_type));
+}
+.verso-content-zone:is([data-h-content="center"], [data-h-content="right"])
+  > .verso-big-number-row {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: var(--h-align);
+  gap: 48px;
+}
+.verso-content-zone:is([data-h-content="center"], [data-h-content="right"]) .verso-big-number-body {
+  padding: 0;
+  border: 0;
+}

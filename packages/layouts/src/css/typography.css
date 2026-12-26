@@ -1,0 +1,66 @@
+.verso-kicker {
+  margin: 0 0 calc(14px * var(--fit-scale, 1));
+  color: var(--color-secondary-text);
+  font-size: var(--fs-kicker);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+.verso-title,
+.verso-heading {
+  margin: 0;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-weight: var(--fw-heading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.verso-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tracking-title);
+}
+.verso-heading {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.012em;
+}
+h3.verso-heading {
+  font-size: var(--fs-h3);
+}
+.verso-text {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+/* Inline formatting. Colors derive from currentColor or the theme accent so the
+   marks also read on solid cards and dark themes. */
+.verso-slide strong {
+  font-weight: var(--fw-strong);
+}
+.verso-mark {
+  padding: 0.05em 0.22em;
+  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.verso-inline-code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.2em;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.verso-link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-secondary);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}

@@ -1,21 +1,10 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  type HeadingGroup,
-  allInto,
-  contentZone,
-  groupByHeading,
-  headerBlock,
-  renderAll,
-  slot,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import { type HeadingGroup, allInto, flow, frame, groupByHeading, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Stats',
   category: 'Structured',
-  description: 'A centred row of large figures, each with a short label underneath.',
+  description: 'A row of equal tiles, each with one large figure and a short label underneath.',
   whenToUse: 'Two to four headline numbers are the whole message of the slide.',
   avoidWhen:
     'The numbers need explanation below them. Use kpi-band. For a single number use big-number.',
@@ -52,39 +41,28 @@ export const stats = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('cells'), minBlocks: 1 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'center', vertical: 'middle' })
     // Containers are one cell each. Otherwise every heading starts a new cell.
     const entries = slot(ctx, 'cells')
     const hasContainers = entries.some((e) => e.block.type === 'card' || e.block.type === 'panel')
     const cells: HeadingGroup[] = hasContainers
       ? entries.map((entry) => ({ body: [entry] }))
       : groupByHeading(entries)
-    const grid = html`
-      <div class="verso-stats" data-count="${cells.length}">
-        ${cells.map(
-          (g) => html`
-            <div class="verso-stat">
-              ${g.heading ? html`<div class="verso-stat-number">${g.heading.text}</div>` : ''}
-              <div class="verso-stat-label">${renderAll(g.body, ctx)}</div>
-            </div>
-          `,
-        )}
-      </div>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-stats has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(grid, z.content.horizontal, z.content.vertical)}
+    return frame(
+      'stats',
+      slide,
+      html`
+        <div class="verso-stats" data-count="${cells.length}">
+          ${cells.map(
+            (g) => html`
+              <div class="verso-stat">
+                ${g.heading ? html`<div class="verso-stat-number">${inline(g.heading.text)}</div>` : ''}
+                ${flow(g.body, ctx, 'verso-stat-label')}
+              </div>
+            `,
+          )}
         </div>
-      `
-    }
-    return html`
-      <div class="layout-stats" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${grid}
-      </div>
-    `
+      `,
+      { vertical: 'middle' },
+    )
   },
 })

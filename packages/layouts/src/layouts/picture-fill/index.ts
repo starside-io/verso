@@ -1,6 +1,13 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { firstOfType, headerBlock, renderAll, slot, slotImage, titleBlock } from '../../shared.js'
+import {
+  firstOfType,
+  flow,
+  headerBlock,
+  slot,
+  slotImage,
+  statement,
+  titleBlock,
+} from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Picture fill',
@@ -46,26 +53,26 @@ const meta: LayoutMeta = {
 export const pictureFill = defineLayout({
   name: 'picture-fill',
   meta,
+  frame: { surface: 'image', bleed: true, footer: false },
   legacyContent: {
     toSlots: firstOfType('image', 'image', 'body'),
     minBlocks: 1,
     needsImage: true,
   },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'bottom' })
     const image = slotImage(ctx, 'image')
-    // Image fills the slide as background. Title + minimal text overlay sit at
-    // the bottom (or wherever align.content.vertical puts them) with a gradient
-    // for readability.
-    return html`
-      <div class="layout-picture-fill" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
+    return statement(
+      'picture-fill',
+      slide,
+      html`
         ${image ? html`<img class="verso-picture-fill-img" src="${image.src}" alt="${image.alt ?? ''}" />` : ''}
         <div class="verso-picture-fill-overlay">
           ${headerBlock(slide)}
           ${titleBlock(slide, 'verso-picture-fill-title')}
-          <div class="verso-picture-fill-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
+          ${flow(slot(ctx, 'body'), ctx, 'verso-picture-fill-body')}
         </div>
-      </div>
-    `
+      `,
+      { vertical: 'bottom' },
+    )
   },
 })

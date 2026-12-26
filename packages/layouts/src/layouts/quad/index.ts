@@ -1,11 +1,10 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { renderBlock, slot, withZones } from '../../shared.js'
+import { frame, renderBlock, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Quad (2x2)',
   category: 'Grids',
-  description: 'Four equal bordered tiles in a two by two grid.',
+  description: 'Four equal tinted tiles in a two by two grid.',
   whenToUse: 'Exactly four items of equal importance, such as principles, risks or segments.',
   avoidWhen: 'One item matters more than the others. Use bento, which enlarges the first tile.',
   usesTitle: true,
@@ -77,12 +76,13 @@ export const quad = defineLayout({
     minBlocks: 4,
   },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    const cells = slot(ctx, 'cells').map(
-      (entry) => html`
-      <div class="verso-quad-cell"><div class="verso-side-content">${renderBlock(entry, ctx)}</div></div>
-    `,
+    const entries = slot(ctx, 'cells')
+    return frame(
+      'quad',
+      slide,
+      html`<div class="verso-tiles verso-quad" data-count="${entries.length}">${entries.map(
+        (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
+      )}</div>`,
     )
-    return withZones('layout-quad', slide, z, html`<div class="verso-quad">${cells}</div>`)
   },
 })

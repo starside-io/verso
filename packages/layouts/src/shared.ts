@@ -5,19 +5,20 @@ import {
   type SlotBlock,
   html,
   inline,
+  raw,
 } from '@starside-io/verso-runtime'
-import type {
-  Align,
-  ContentBlock,
-  HeadingBlock,
-  HorizontalAlign,
-  ImageBlock,
-  Slide,
-  VerticalAlign,
+import {
+  type Align,
+  type ContentBlock,
+  type HeadingBlock,
+  type HorizontalAlign,
+  type ImageBlock,
+  type Slide,
+  type VerticalAlign,
   resolveZoneAlign,
 } from '@starside-io/verso-schema'
 
-// Helpers shared by the built-in layouts: title and zone markup, slot
+// Helpers shared by the built-in layouts: the slide frame, slot
 // rendering, and the positional rules that map legacy `content` to slots.
 
 // --- Alignment -------------------------------------------------------------
@@ -27,20 +28,16 @@ interface AlignDefaults {
   vertical: VerticalAlign
 }
 
-// Flat resolver used for the root layout container. When the slide opts into
-// per-zone alignment (align.title / align.content set), the renderer instead
-// wraps header+title in `.verso-title-zone` and the blocks in
-// `.verso-content-zone` so each can be aligned independently. See
-// `resolveZoneAlign` and the `has-zones` CSS in styles.css.
+/** Alignment of a layout with a single zone: the title moves with everything else. */
 export const resolveAlign = (
   override: Align | undefined,
   defaults: AlignDefaults,
-): { h: HorizontalAlign; v: VerticalAlign } => ({
-  h: override?.horizontal ?? defaults.horizontal,
-  v: override?.vertical ?? defaults.vertical,
-})
+): { h: HorizontalAlign; v: VerticalAlign } => {
+  const { content } = resolveZoneAlign(override, defaults)
+  return { h: content.horizontal, v: content.vertical }
+}
 
-// --- Title and zones -------------------------------------------------------
+// --- Title and frame -------------------------------------------------------
 
 export const headerBlock = (slide: Slide) =>
   slide.header ? html`<div class="verso-kicker">${inline(slide.header)}</div>` : ''
@@ -48,55 +45,61 @@ export const headerBlock = (slide: Slide) =>
 export const titleBlock = (slide: Slide, className = 'verso-title') =>
   slide.title ? html`<h1 class="${className}">${inline(slide.title)}</h1>` : ''
 
-// Per-zone wrappers. Only emitted when the slide opts into per-zone alignment
-// (align.title or align.content set). Empty wrappers degrade gracefully if
-// the slide has neither header nor title (we still emit the zone so the
-// content-zone keeps a known sibling for the per-zone CSS rules).
-export const titleZone = (
+/**
+ * The frame every titled layout shares: kicker and title in a fixed place at the
+ * top left, content in the space below. Titles stay put whatever the content
+ * does, unless the slide aligns them itself.
+ *
+ * In `groupable` layouts, `align.vertical` middle or bottom moves title and
+ * content as one group (`data-group`). Grids fill the height, so there it only
+ * places what is inside the cells.
+ */
+export const frame = (
+  name: string,
   slide: Slide,
-  h: HorizontalAlign,
-  v: VerticalAlign,
-  titleClass = 'verso-title',
-) =>
-  html`
-    <div class="verso-title-zone" data-h-title="${h}" data-v-title="${v}">
-      ${headerBlock(slide)}
-      ${slide.title ? html`<h1 class="${titleClass}">${inline(slide.title)}</h1>` : ''}
-    </div>
-  `
-
-export const contentZone = (inner: unknown, h: HorizontalAlign, v: VerticalAlign) =>
-  html`
-    <div class="verso-content-zone" data-h-content="${h}" data-v-content="${v}">
-      ${inner}
-    </div>
-  `
-
-// Wrap a layout body with optional per-zone title/content wrappers. Layouts
-// with both a title strip and a content area follow the same pattern; this
-// collapses the boilerplate.
-export const withZones = (
-  layoutClass: string,
-  slide: Slide,
-  z: ReturnType<typeof resolveZoneAlign>,
   body: unknown,
+  { groupable, ...defaults }: Partial<AlignDefaults> & { groupable?: boolean } = {},
 ): RenderResult => {
-  if (z.perZone) {
-    return html`
-      <div class="${layoutClass} has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-        ${contentZone(body, z.content.horizontal, z.content.vertical)}
-      </div>
-    `
-  }
+  const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top', ...defaults })
+  const titleH = slide.align?.title?.horizontal ?? slide.align?.horizontal ?? 'left'
+  const flat = z.perZone ? undefined : slide.align?.vertical
+  const grouped = groupable && (flat === 'middle' || flat === 'bottom')
   return html`
-    <div class="${layoutClass}" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-      ${headerBlock(slide)}
-      ${titleBlock(slide)}
-      ${body}
+    <div class="verso-layout layout-${name}" data-h="${z.content.horizontal}" data-v="${z.content.vertical}"${grouped ? raw(' data-group') : ''}>
+      ${
+        slide.header || slide.title
+          ? html`<header class="verso-title-zone" data-h-title="${titleH}">${headerBlock(slide)}${titleBlock(slide)}</header>`
+          : ''
+      }
+      <div class="verso-content-zone" data-h-content="${z.content.horizontal}" data-v-content="${z.content.vertical}">${body}</div>
     </div>
   `
 }
+
+/** Root of a layout that places its own title (covers, dividers, pictures). */
+export const statement = (
+  name: string,
+  slide: Slide,
+  body: unknown,
+  defaults: Partial<AlignDefaults> = {},
+): RenderResult => {
+  const { h, v } = resolveAlign(slide.align, {
+    horizontal: 'left',
+    vertical: 'middle',
+    ...defaults,
+  })
+  return html`<div class="verso-layout verso-statement layout-${name}" data-h="${h}" data-v="${v}">${body}</div>`
+}
+
+/** A vertical run of blocks with even spacing. Nothing at all when it is empty. */
+export const flow = (entries: readonly SlotBlock[], ctx: LayoutContext, className = '') =>
+  entries.length > 0
+    ? html`<div class="verso-flow${className ? ` ${className}` : ''}">${renderAll(entries, ctx)}</div>`
+    : ''
+
+/** A grid column holding one slot. Rendered even when empty, to keep its place. */
+export const column = (entries: readonly SlotBlock[], ctx: LayoutContext, className = '') =>
+  html`<div class="verso-col${className ? ` ${className}` : ''}"><div class="verso-flow verso-fill">${renderAll(entries, ctx)}</div></div>`
 
 // --- Slots -----------------------------------------------------------------
 

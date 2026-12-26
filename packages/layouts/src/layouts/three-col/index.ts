@@ -1,14 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  contentZone,
-  headerBlock,
-  renderAll,
-  slot,
-  splitEvenly,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { column, frame, slot, splitEvenly } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Three columns',
@@ -62,34 +53,12 @@ export const threeCol = defineLayout({
     minBlocksHint: 'one per column',
     multipleOf: 3,
   },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    const cols = ['left', 'center', 'right'].map((name) => slot(ctx, name))
-    const grid = html`
-      <div class="verso-cols verso-cols-3">
-        ${cols.map(
-          (col) => html`
-            <div class="verso-col">
-              <div class="verso-side-content">${renderAll(col, ctx)}</div>
-            </div>
-          `,
-        )}
-      </div>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-three-col has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(grid, z.content.horizontal, z.content.vertical)}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-three-col" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${grid}
-      </div>
-    `
-  },
+  render: (slide, ctx) =>
+    frame(
+      'three-col',
+      slide,
+      html`<div class="verso-cols verso-cols-3">${['left', 'center', 'right'].map((name) =>
+        column(slot(ctx, name), ctx),
+      )}</div>`,
+    ),
 })

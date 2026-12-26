@@ -1,0 +1,30 @@
+/* Two rows of equal height. A leading heading labels its row from a narrow left
+   column, so the eye finds both labels in one place. */
+.layout-split-vertical {
+  --grid-gap: calc(40px * var(--fit-scale));
+}
+.verso-rows {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.verso-row {
+  display: flex;
+  gap: calc(64px * var(--fit-scale));
+  min-height: 0;
+  padding-top: var(--space-2);
+  border-top: var(--rule-strong) solid var(--color-primary);
+}
+.verso-row-label {
+  flex: none;
+  width: 420px;
+  margin: 0;
+  padding-top: var(--space-2);
+}
+.verso-row > .verso-flow {
+  flex: 1;
+}
+.verso-row > .verso-flow > .verso-block:first-child:not([data-block="bullets"]) {
+  padding-top: var(--space-2);
+}

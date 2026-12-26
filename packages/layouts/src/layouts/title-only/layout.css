@@ -1,0 +1,14 @@
+.verso-title-only-title {
+  max-width: 1560px;
+  margin: 0;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: calc(92px * var(--_type));
+  font-weight: var(--fw-heading);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.layout-title-only .verso-kicker {
+  margin-bottom: var(--space-3);
+}

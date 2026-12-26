@@ -1,6 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { allInto, renderBlock, slot, withZones } from '../../shared.js'
+import { allInto, frame, renderBlock, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Icon grid',
@@ -72,20 +71,13 @@ export const iconGrid = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('cells'), minBlocks: 3 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    // Renders any block. Cells size to content; CSS Grid auto-flow handles 2x2,
-    // 3x2, or 4x2 depending on count. Best with card or icon blocks.
     const entries = slot(ctx, 'cells')
-    const cells = entries.map(
-      (entry) => html`
-      <div class="verso-icon-grid-cell"><div class="verso-side-content">${renderBlock(entry, ctx)}</div></div>
-    `,
-    )
-    return withZones(
-      'layout-icon-grid',
+    return frame(
+      'icon-grid',
       slide,
-      z,
-      html`<div class="verso-icon-grid" data-count="${String(entries.length)}">${cells}</div>`,
+      html`<div class="verso-tiles verso-icon-grid" data-count="${entries.length}">${entries.map(
+        (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
+      )}</div>`,
     )
   },
 })

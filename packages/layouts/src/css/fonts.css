@@ -1,0 +1,16 @@
+/* Inter, SIL Open Font License 1.1 (fonts/LICENSE-Inter.txt). Bundled so slides
+   render the same on every machine, online or not. */
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/InterVariable-Italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: block;
+}

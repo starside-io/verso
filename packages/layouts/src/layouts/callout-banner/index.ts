@@ -1,12 +1,11 @@
-import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { headerBlock, oneEach, renderAll, slot } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { flow, headerBlock, oneEach, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Callout banner',
   category: 'Special',
   description:
-    'One tinted panel with an accent edge holding the title and a sentence, in the middle of the slide.',
+    'One filled panel across the slide holding a large title and a sentence, at mid height.',
   whenToUse: 'A warning, a decision or a deadline the audience must not miss.',
   avoidWhen: 'The message is a claim to remember, not something to act on. Use hero.',
   usesTitle: true,
@@ -46,21 +45,17 @@ export const calloutBanner = defineLayout({
   name: 'callout-banner',
   meta,
   legacyContent: { toSlots: oneEach(['message'], 'body'), minBlocks: 1 },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'center', vertical: 'middle' })
-    // Single full-width attention banner. The slide title becomes the banner
-    // headline, `message` the supporting sentence. `body` sits below the banner.
-    const message = slot(ctx, 'message')
-    const body = slot(ctx, 'body')
-    return html`
-      <div class="layout-callout-banner" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
+  render: (slide, ctx) =>
+    statement(
+      'callout-banner',
+      slide,
+      html`
         <div class="verso-callout-banner">
           ${headerBlock(slide)}
-          ${slide.title ? html`<h1 class="verso-callout-banner-title">${inline(slide.title)}</h1>` : ''}
-          ${message.length > 0 ? html`<div class="verso-callout-banner-body">${renderAll(message, ctx)}</div>` : ''}
+          ${titleBlock(slide, 'verso-callout-banner-title')}
+          ${flow(slot(ctx, 'message'), ctx, 'verso-callout-banner-body')}
         </div>
-        ${body.length > 0 ? html`<div class="verso-callout-banner-after">${renderAll(body, ctx)}</div>` : ''}
-      </div>
-    `
-  },
+        ${flow(slot(ctx, 'body'), ctx, 'verso-callout-banner-after')}
+      `,
+    ),
 })

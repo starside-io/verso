@@ -1,6 +1,5 @@
 import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { firstOfType, renderAll, slot, slotImage } from '../../shared.js'
+import { firstOfType, flow, slot, slotImage, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Author / contact',
@@ -56,55 +55,24 @@ export const author = defineLayout({
   meta,
   legacyContent: { toSlots: firstOfType('image', 'portrait', 'body') },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
     const image = slotImage(ctx, 'portrait')
-    // Author is the one layout where title and content live in the same right
-    // column inside a 2-col grid. Per-zone wrappers apply inside that column
-    // when opted in; otherwise we keep the historical sibling order so the
-    // existing CSS rules around `.verso-author-info` keep working.
-    const portrait = html`
-      <div class="verso-author-portrait">
-        ${
-          image
-            ? html`<img class="verso-author-img" src="${image.src}" alt="${image.alt ?? ''}" />`
-            : html`<div class="verso-author-placeholder"></div>`
-        }
-      </div>
-    `
-    const role = slide.header
-      ? html`<div class="verso-author-role">${inline(slide.header)}</div>`
-      : ''
-    const name = slide.title ? html`<h1 class="verso-author-name">${inline(slide.title)}</h1>` : ''
-    const body = html`<div class="verso-side-content">${renderAll(slot(ctx, 'body'), ctx)}</div>`
-    if (z.perZone) {
-      return html`
-        <div class="layout-author has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          <div class="verso-cols verso-author-cols">
-            ${portrait}
-            <div class="verso-author-info">
-              <div class="verso-title-zone" data-h-title="${z.title.horizontal}" data-v-title="${z.title.vertical}">
-                ${role}
-                ${name}
-              </div>
-              <div class="verso-content-zone" data-h-content="${z.content.horizontal}" data-v-content="${z.content.vertical}">
-                ${body}
-              </div>
-            </div>
-          </div>
+    return statement(
+      'author',
+      slide,
+      html`
+        <div class="verso-author-portrait">
+          ${
+            image
+              ? html`<img class="verso-author-img" src="${image.src}" alt="${image.alt ?? ''}" />`
+              : html`<div class="verso-author-placeholder"></div>`
+          }
         </div>
-      `
-    }
-    return html`
-      <div class="layout-author" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        <div class="verso-cols verso-author-cols">
-          ${portrait}
-          <div class="verso-author-info">
-            ${role}
-            ${name}
-            ${body}
-          </div>
+        <div class="verso-author-info">
+          ${slide.header ? html`<div class="verso-author-role">${inline(slide.header)}</div>` : ''}
+          ${titleBlock(slide, 'verso-author-name')}
+          ${flow(slot(ctx, 'body'), ctx)}
         </div>
-      </div>
-    `
+      `,
+    )
   },
 })

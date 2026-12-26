@@ -1,0 +1,4 @@
+/* Two equal columns: the shared .verso-cols grid as is. */
+.layout-two-col {
+  --row-max: calc(148px * var(--fit-scale));
+}

@@ -1,10 +1,11 @@
 import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { allInto, renderAll, resolveAlign, slot } from '../../shared.js'
+import { allInto, flow, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Section divider',
   category: 'Openers / closers',
-  description: 'Left-aligned divider with a small kicker, a large title and one framing line.',
+  description:
+    'Divider with a band of brand color down the left edge, a large title and one framing line.',
   whenToUse:
     'Marking the start of each part in a deck with several short parts, so the pause stays light.',
   avoidWhen: 'The deck has only two or three major parts that deserve a full stop. Use chapter.',
@@ -33,15 +34,16 @@ const meta: LayoutMeta = {
 export const section = defineLayout({
   name: 'section',
   meta,
+  frame: { footer: false },
   legacyContent: { toSlots: allInto('body') },
-  render: (slide, ctx) => {
-    const { h, v } = resolveAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
-    return html`
-      <div class="layout-section" data-h="${h}" data-v="${v}">
+  render: (slide, ctx) =>
+    statement(
+      'section',
+      slide,
+      html`
         ${slide.header ? html`<div class="verso-section-kicker">${inline(slide.header)}</div>` : ''}
-        ${slide.title ? html`<h1 class="verso-section-title">${inline(slide.title)}</h1>` : ''}
-        <div class="verso-section-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
-      </div>
-    `
-  },
+        ${titleBlock(slide, 'verso-section-title')}
+        ${flow(slot(ctx, 'body'), ctx, 'verso-section-body')}
+      `,
+    ),
 })

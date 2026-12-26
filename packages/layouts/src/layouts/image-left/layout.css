@@ -1,0 +1,7 @@
+/* Picture on the left half. Shared with image-right, which mirrors it. */
+:is(.layout-image-left, .layout-image-right) .verso-text-side {
+  justify-content: center;
+}
+:is(.layout-image-left, .layout-image-right) .verso-text-side .verso-bullets {
+  gap: var(--space-3);
+}

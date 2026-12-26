@@ -1,11 +1,11 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { allInto, renderBlock, slot, withZones } from '../../shared.js'
+import { allInto, frame, renderBlock, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Process (chevrons)',
   category: 'Flow',
-  description: 'Numbered steps running left to right in connected panels.',
+  description:
+    'Numbered steps joined by arrows from left to right, with a card of detail under each.',
   whenToUse:
     'A sequence where each step leads to the next and the order matters more than the dates.',
   avoidWhen: 'Steps are tied to dates (use timeline), or the items have no order (use icon-grid).',
@@ -58,17 +58,18 @@ export const processFlow = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('steps'), minBlocks: 2 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
-    // Horizontal chevrons. Each block becomes one step. Steps are numbered
-    // by CSS counter; cards / text blocks render inside the step body.
-    const steps = slot(ctx, 'steps').map(
-      (entry, i) => html`
-      <div class="verso-process-step" data-step="${String(i + 1)}">
-        <div class="verso-process-step-num">${String(i + 1)}</div>
-        <div class="verso-process-step-body">${renderBlock(entry, ctx)}</div>
-      </div>
-    `,
+    const steps = slot(ctx, 'steps')
+    return frame(
+      'process',
+      slide,
+      html`<ol class="verso-process" data-count="${steps.length}">${steps.map(
+        (entry, i) => html`
+          <li class="verso-process-step">
+            <div class="verso-process-num">${i + 1}</div>
+            <div class="verso-process-body">${renderBlock(entry, ctx)}</div>
+          </li>
+        `,
+      )}</ol>`,
     )
-    return withZones('layout-process', slide, z, html`<div class="verso-process">${steps}</div>`)
   },
 })

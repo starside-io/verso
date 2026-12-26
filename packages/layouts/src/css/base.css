@@ -1,0 +1,85 @@
+/* The slide canvas, the stage that scales it, and the page around both. */
+.verso-root {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+/* Fills its parent. The runtime writes --stage-scale. */
+.verso-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.verso-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+}
+
+.verso-slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  padding: var(--margin-top) var(--margin-x) var(--margin-bottom);
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-body);
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+:where(.verso-slide, .verso-slide *) {
+  box-sizing: border-box;
+}
+.verso-slide[data-bleed] {
+  padding: 0;
+}
+/* A filled slide. Block colors are remapped so accents and headings that sit on
+   it stay legible without every layout having to think about it. */
+.verso-slide[data-surface="emphasis"] {
+  background: var(--color-emphasis);
+  color: var(--color-on-emphasis);
+}
+.verso-slide[data-surface="image"] {
+  background: #14181f;
+  color: #fff;
+}
+.verso-slide[data-surface] > .verso-layout {
+  --color-foreground: currentColor;
+  --color-primary: currentColor;
+  --color-primary-text: currentColor;
+  --color-secondary-text: color-mix(in srgb, currentColor 78%, transparent);
+  --color-accent-text: currentColor;
+  --color-subtle: color-mix(in srgb, currentColor 82%, transparent);
+  --color-rule: color-mix(in srgb, currentColor 28%, transparent);
+  --color-surface: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.verso-empty {
+  padding: 4rem;
+  text-align: center;
+}
+
+/* The HTML export keeps every slide in one stage and shows the current one. */
+.verso-deck .verso-stage > .verso-slide:not(.is-current) {
+  display: none;
+}

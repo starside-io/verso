@@ -1,6 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { renderAll, slot, withZones } from '../../shared.js'
+import { flow, frame, renderAll, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'KPI band',
@@ -92,14 +91,14 @@ export const kpiBand = defineLayout({
     minBlocks: 1,
   },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
     const kpis = slot(ctx, 'kpis')
-    const body = slot(ctx, 'body')
-    const kpiRow = html`
-      <div class="verso-kpi-band-row" data-count="${String(kpis.length)}">${renderAll(kpis, ctx)}</div>
-    `
-    const bodyBlock =
-      body.length > 0 ? html`<div class="verso-kpi-band-body">${renderAll(body, ctx)}</div>` : ''
-    return withZones('layout-kpi-band', slide, z, html`${kpiRow}${bodyBlock}`)
+    return frame(
+      'kpi-band',
+      slide,
+      html`
+        <div class="verso-kpi-row" data-count="${kpis.length}">${renderAll(kpis, ctx)}</div>
+        ${flow(slot(ctx, 'body'), ctx, 'verso-kpi-body verso-fill')}
+      `,
+    )
   },
 })

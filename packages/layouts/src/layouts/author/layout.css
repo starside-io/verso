@@ -1,0 +1,36 @@
+.layout-author {
+  display: grid;
+  grid-template-columns: 520px minmax(0, 1fr);
+  align-items: center;
+  align-content: var(--v-align, center);
+  gap: 112px;
+}
+.verso-author-img,
+.verso-author-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+.verso-author-placeholder {
+  background: var(--color-surface);
+}
+.verso-author-role {
+  margin-bottom: var(--space-2);
+  color: var(--color-secondary-text);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+}
+.verso-author-name {
+  margin: 0 0 var(--space-5);
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-headline);
+  font-weight: var(--fw-heading);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-display);
+}
+.verso-author-info .verso-flow {
+  gap: var(--space-4);
+}

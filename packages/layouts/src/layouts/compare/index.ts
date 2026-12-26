@@ -1,19 +1,12 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { type HeadingBlock, resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  contentZone,
-  headerBlock,
-  headingGroupEach,
-  renderAll,
-  slot,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import type { HeadingBlock } from '@starside-io/verso-schema'
+import { flow, frame, headingGroupEach, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Compare',
   category: 'Structured',
-  description: 'Two framed panels side by side, each with a header strip naming the option.',
+  description:
+    'Two equal panels side by side, each with a header strip naming the option; the right strip is the stronger one.',
   whenToUse:
     'Judging two alternatives on the same points: before and after, option A and B, us and them.',
   avoidWhen: 'The two sides are not alternatives. Use two-col.',
@@ -72,39 +65,22 @@ export const compare = defineLayout({
   meta,
   legacyContent: { toSlots: headingGroupEach('left', 'right'), minBlocks: 2, minHeadings: 2 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    const renderSide = (name: string, sideClass: string) => {
+    const side = (name: string) => {
       // A leading heading becomes the side's header strip.
       const entries = slot(ctx, name)
       const first = entries[0]?.block
       const heading = first?.type === 'heading' ? (first as HeadingBlock) : undefined
       return html`
-      <div class="verso-compare-side ${sideClass}">
-        ${heading ? html`<div class="verso-compare-header">${heading.text}</div>` : ''}
-        <div class="verso-side-content">${renderAll(heading ? entries.slice(1) : entries, ctx)}</div>
-      </div>
-    `
-    }
-    const grid = html`
-      <div class="verso-cols verso-compare-cols">
-        ${renderSide('left', 'verso-compare-left')}
-        ${renderSide('right', 'verso-compare-right')}
-      </div>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-compare has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(grid, z.content.horizontal, z.content.vertical)}
+        <div class="verso-compare-side verso-compare-${name}">
+          ${heading ? html`<h2 class="verso-compare-header">${inline(heading.text)}</h2>` : ''}
+          ${flow(heading ? entries.slice(1) : entries, ctx, 'verso-fill')}
         </div>
       `
     }
-    return html`
-      <div class="layout-compare" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${grid}
-      </div>
-    `
+    return frame(
+      'compare',
+      slide,
+      html`<div class="verso-cols">${side('left')}${side('right')}</div>`,
+    )
   },
 })

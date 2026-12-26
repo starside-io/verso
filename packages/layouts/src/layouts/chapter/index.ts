@@ -1,12 +1,11 @@
 import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { allInto, renderAll, slot } from '../../shared.js'
+import { allInto, flow, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Chapter divider',
   category: 'Openers / closers',
   description:
-    'Book-style chapter page: prominent numbered kicker, oversized title, and room for an intro paragraph.',
+    'Filled chapter page: numbered kicker, oversized title on the left and an intro paragraph beside it.',
   whenToUse:
     'Separating two to four major parts of a long deck, where each part opens with its own summary.',
   avoidWhen: 'Dividers come every few slides. Use section, which is lighter.',
@@ -37,18 +36,16 @@ const meta: LayoutMeta = {
 export const chapter = defineLayout({
   name: 'chapter',
   meta,
+  frame: { surface: 'emphasis', footer: false },
   legacyContent: { toSlots: allInto('body') },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
-    // Book-style chapter divider, heavier than section. Big chapter number /
-    // kicker, oversized title, optional intro paragraph.
-    const body = html`<div class="verso-chapter-body">${renderAll(slot(ctx, 'body'), ctx)}</div>`
-    return html`
-      <div class="layout-chapter" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
+  render: (slide, ctx) =>
+    statement(
+      'chapter',
+      slide,
+      html`
         ${slide.header ? html`<div class="verso-chapter-kicker">${inline(slide.header)}</div>` : ''}
-        ${slide.title ? html`<h1 class="verso-chapter-title">${inline(slide.title)}</h1>` : ''}
-        ${body}
-      </div>
-    `
-  },
+        ${titleBlock(slide, 'verso-chapter-title')}
+        ${flow(slot(ctx, 'body'), ctx, 'verso-chapter-body')}
+      `,
+    ),
 })

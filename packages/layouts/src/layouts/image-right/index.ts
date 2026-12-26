@@ -1,14 +1,5 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  contentZone,
-  firstOfType,
-  headerBlock,
-  renderAll,
-  slot,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { column, firstOfType, frame, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Image right',
@@ -69,28 +60,11 @@ export const imageRight = defineLayout({
     minBlocks: 1,
     needsImage: true,
   },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'middle' })
-    const cols = html`
-      <div class="verso-cols">
-        <div class="verso-text-side"><div class="verso-side-content">${renderAll(slot(ctx, 'body'), ctx)}</div></div>
-        <div class="verso-image-side"><div class="verso-side-content">${renderAll(slot(ctx, 'image'), ctx)}</div></div>
-      </div>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-image-right has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(cols, z.content.horizontal, z.content.vertical)}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-image-right" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${cols}
-      </div>
-    `
-  },
+  render: (slide, ctx) =>
+    frame(
+      'image-right',
+      slide,
+      html`<div class="verso-cols">${column(slot(ctx, 'body'), ctx, 'verso-text-side')}${column(slot(ctx, 'image'), ctx, 'verso-image-side')}</div>`,
+      { vertical: 'middle' },
+    ),
 })

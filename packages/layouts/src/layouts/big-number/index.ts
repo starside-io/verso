@@ -1,19 +1,12 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { type HeadingBlock, resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  contentZone,
-  firstOfType,
-  headerBlock,
-  renderAll,
-  slot,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import type { HeadingBlock } from '@starside-io/verso-schema'
+import { firstOfType, flow, frame, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Big number',
   category: 'Structured',
-  description: 'One figure in very large type, centred, with a line or two of context under it.',
+  description:
+    'One figure in poster-size type on the left, with a line or two of context beside it.',
   whenToUse: 'A single number carries the point and deserves the whole slide.',
   avoidWhen: 'There are two or more figures. Use stats or kpi-band.',
   usesTitle: true,
@@ -55,26 +48,15 @@ export const bigNumber = defineLayout({
   meta,
   legacyContent: { toSlots: firstOfType('heading', 'number', 'body'), minBlocks: 1 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'center', vertical: 'middle' })
     const heading = slot(ctx, 'number')[0]?.block as HeadingBlock | undefined
-    const body = html`
-      ${heading ? html`<div class="verso-big-number">${heading.text}</div>` : ''}
-      <div class="verso-big-number-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-big-number has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(body, z.content.horizontal, z.content.vertical)}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-big-number" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${body}
-      </div>
-    `
+    return frame(
+      'big-number',
+      slide,
+      html`<div class="verso-big-number-row">
+        ${heading ? html`<div class="verso-big-number">${inline(heading.text)}</div>` : ''}
+        ${flow(slot(ctx, 'body'), ctx, 'verso-big-number-body')}
+      </div>`,
+      { vertical: 'middle', groupable: true },
+    )
   },
 })

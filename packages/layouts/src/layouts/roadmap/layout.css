@@ -1,0 +1,47 @@
+/* Periods as an arrow running left to right, deliverables beneath. */
+.verso-roadmap {
+  flex: 1 1 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(var(--tile-gap) * 0.7);
+  text-align: left;
+}
+.verso-roadmap-col {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tile-gap) * 0.7);
+  min-width: 0;
+  --row-max: calc(132px * var(--fit-scale));
+}
+.verso-roadmap-label {
+  flex: none;
+  padding: calc(20px * var(--_gap)) 48px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-heading);
+  line-height: 1.2;
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%, 26px 50%);
+}
+.verso-roadmap-col:first-child > .verso-roadmap-label {
+  padding-left: var(--space-4);
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%);
+}
+.verso-roadmap-body,
+.verso-roadmap-body > .verso-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.verso-roadmap-body > .verso-block > .verso-card {
+  flex: 1;
+  --row-max: calc(140px * var(--fit-scale));
+}
+.verso-roadmap-body > .verso-block:not(:has(> .verso-card, > .verso-panel)) {
+  padding: calc(var(--tile-pad) * 0.8);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}

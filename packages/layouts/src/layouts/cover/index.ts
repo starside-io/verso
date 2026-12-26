@@ -1,10 +1,11 @@
 import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { allInto, renderAll, resolveAlign, slot } from '../../shared.js'
+import { allInto, flow, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Cover',
   category: 'Openers / closers',
-  description: 'Deck title in the largest type, centred, with a kicker above and a byline below.',
+  description:
+    'Filled opening slide in the brand color: large title on the left, a kicker above, a byline under a short accent rule.',
   whenToUse: 'First slide of the deck: what this is, for whom, and when.',
   avoidWhen: 'You are opening a part inside the deck. Use section or chapter.',
   usesTitle: true,
@@ -30,15 +31,16 @@ const meta: LayoutMeta = {
 export const cover = defineLayout({
   name: 'cover',
   meta,
+  frame: { surface: 'emphasis', footer: false },
   legacyContent: { toSlots: allInto('body') },
-  render: (slide, ctx) => {
-    const { h, v } = resolveAlign(slide.align, { horizontal: 'center', vertical: 'middle' })
-    return html`
-      <div class="layout-cover" data-h="${h}" data-v="${v}">
+  render: (slide, ctx) =>
+    statement(
+      'cover',
+      slide,
+      html`
         ${slide.header ? html`<div class="verso-cover-kicker">${inline(slide.header)}</div>` : ''}
-        ${slide.title ? html`<h1 class="verso-cover-title">${inline(slide.title)}</h1>` : ''}
-        <div class="verso-cover-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
-      </div>
-    `
-  },
+        ${titleBlock(slide, 'verso-cover-title')}
+        ${flow(slot(ctx, 'body'), ctx, 'verso-cover-body')}
+      `,
+    ),
 })

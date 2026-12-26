@@ -1,0 +1,28 @@
+.verso-swot {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.verso-swot-cell {
+  border-top: 8px solid var(--swot);
+  border-radius: 0;
+  padding: var(--space-4) var(--tile-pad);
+}
+.verso-swot-cell:is([data-quadrant="strengths"], [data-quadrant="opportunities"]) {
+  --swot: var(--color-primary);
+  --swot-ink: var(--color-primary-text);
+}
+.verso-swot-cell:is([data-quadrant="weaknesses"], [data-quadrant="threats"]) {
+  --swot: var(--color-accent);
+  --swot-ink: var(--color-accent-text);
+}
+.verso-swot-label {
+  color: var(--swot-ink);
+  font-family: var(--font-heading);
+  font-size: calc(33px * var(--_text));
+  font-weight: var(--fw-heading);
+  line-height: 1.2;
+}
+/* The cell already is the box. */
+.verso-swot-cell .verso-card[data-variant="soft"] {
+  padding: 0;
+  background: none;
+}

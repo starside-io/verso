@@ -1,0 +1,4 @@
+/* One column. Everything it needs is in the shared frame. */
+.layout-content .verso-content > .verso-block[data-block="text"]:first-child .verso-text {
+  font-size: var(--fs-lead);
+}

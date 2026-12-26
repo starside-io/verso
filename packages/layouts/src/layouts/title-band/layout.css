@@ -1,0 +1,15 @@
+/* The title zone as a filled band. It bleeds to the slide edges while the title
+   itself keeps the position it has on every other slide. */
+.layout-title-band > .verso-title-zone {
+  margin: calc(-1 * var(--margin-top)) calc(-1 * var(--margin-x)) var(--title-gap);
+  padding: var(--margin-top) var(--margin-x) calc(48px * var(--fit-scale));
+  background: var(--color-emphasis);
+  color: var(--color-on-emphasis);
+}
+.layout-title-band > .verso-title-zone > * {
+  color: inherit;
+}
+.layout-title-band .verso-content > .verso-block[data-block="text"]:first-child .verso-text {
+  max-width: 1500px;
+  font-size: var(--fs-lead);
+}

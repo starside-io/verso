@@ -1,12 +1,12 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { type HeadingBlock, resolveZoneAlign } from '@starside-io/verso-schema'
-import { allInto, renderBlock, slot, withZones } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
+import type { HeadingBlock } from '@starside-io/verso-schema'
+import { allInto, frame, renderBlock, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Roadmap (quarters)',
   category: 'Structured',
   description:
-    'One column per quarter, labelled Q1, Q2, Q3 and so on, each holding a card of deliverables.',
+    'Arrow headers running left to right, labelled Q1, Q2, Q3 and so on, with a full-height card of deliverables under each.',
   whenToUse: 'A plan by quarter where every period contains several deliverables.',
   avoidWhen:
     'Periods are not quarters, since the labels are automatic. Use timeline, which takes any date.',
@@ -93,27 +93,23 @@ export const roadmap = defineLayout({
   meta,
   legacyContent: { toSlots: allInto('columns'), minBlocks: 2 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    // Quarterly milestone columns. Each top-level block becomes a column
-    // (Q1, Q2, Q3, Q4 ... or arbitrary count). Cards inside the column read
-    // as milestones for that quarter. Auto-labels each column Q1..Qn from
-    // index unless the block is a heading (then heading text wins).
+    // Every top-level block is one period. A heading names its own column,
+    // anything else is labelled Q1, Q2, ... by position.
     const entries = slot(ctx, 'columns')
     const columns = entries.map((entry, i) => {
-      const b = entry.block
-      const label = b.type === 'heading' ? (b as HeadingBlock).text : `Q${i + 1}`
+      const { block } = entry
+      const heading = block.type === 'heading' ? (block as HeadingBlock) : undefined
       return html`
-        <div class="verso-roadmap-col" data-quarter="${String(i + 1)}">
-          <div class="verso-roadmap-label">${label}</div>
-          <div class="verso-roadmap-body verso-side-content">${renderBlock(entry, ctx)}</div>
+        <div class="verso-roadmap-col">
+          <div class="verso-roadmap-label">${heading ? inline(heading.text) : `Q${i + 1}`}</div>
+          <div class="verso-roadmap-body">${heading ? '' : renderBlock(entry, ctx)}</div>
         </div>
       `
     })
-    return withZones(
-      'layout-roadmap',
+    return frame(
+      'roadmap',
       slide,
-      z,
-      html`<div class="verso-roadmap" data-count="${String(entries.length)}">${columns}</div>`,
+      html`<div class="verso-roadmap" data-count="${entries.length}">${columns}</div>`,
     )
   },
 })

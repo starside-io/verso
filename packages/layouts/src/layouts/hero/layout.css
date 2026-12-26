@@ -1,0 +1,22 @@
+.layout-hero {
+  gap: var(--space-4);
+}
+.layout-hero .verso-kicker {
+  margin: 0;
+}
+.verso-hero-title {
+  max-width: 1500px;
+  margin: 0;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: calc(124px * var(--_type));
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.verso-hero-body {
+  max-width: 1160px;
+  color: var(--color-subtle);
+  --fs-body: var(--fs-lead);
+}

@@ -1,18 +1,12 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
 import type { QuoteBlock } from '@starside-io/verso-schema'
-import {
-  firstOfType,
-  headerBlock,
-  renderAll,
-  resolveAlign,
-  slot,
-  titleBlock,
-} from '../../shared.js'
+import { firstOfType, flow, headerBlock, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Quote',
   category: 'Structured',
-  description: 'A pull quote in large type, centred, with its attribution below.',
+  description:
+    'A pull quote in large type, left aligned at mid height, with its attribution below.',
   whenToUse: 'A customer, employee or expert says it better than your own claim would.',
   avoidWhen:
     'The quote is one of several pieces of evidence. Put a quote block inside another layout.',
@@ -49,24 +43,25 @@ export const quote = defineLayout({
   meta,
   legacyContent: { toSlots: firstOfType('quote', 'quote', 'body') },
   render: (slide, ctx) => {
-    const { h, v } = resolveAlign(slide.align, { horizontal: 'center', vertical: 'middle' })
     const q = slot(ctx, 'quote')[0]?.block as QuoteBlock | undefined
-    return html`
-      <div class="layout-quote" data-h="${h}" data-v="${v}">
+    return statement(
+      'quote',
+      slide,
+      html`
         ${headerBlock(slide)}
         ${titleBlock(slide)}
         ${
           q
             ? html`
               <blockquote class="verso-pullquote">
-                <p>${q.text}</p>
-                ${q.attribution ? html`<cite>${q.attribution}</cite>` : ''}
+                <p>${inline(q.text)}</p>
+                ${q.attribution ? html`<cite>${inline(q.attribution)}</cite>` : ''}
               </blockquote>
             `
             : ''
         }
-        ${renderAll(slot(ctx, 'body'), ctx)}
-      </div>
-    `
+        ${flow(slot(ctx, 'body'), ctx)}
+      `,
+    )
   },
 })

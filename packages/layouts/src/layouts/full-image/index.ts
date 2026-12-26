@@ -1,11 +1,19 @@
-import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { firstOfType, headerBlock, renderAll, resolveAlign, slot, slotImage } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import {
+  firstOfType,
+  flow,
+  headerBlock,
+  slot,
+  slotImage,
+  statement,
+  titleBlock,
+} from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Full image',
   category: 'Core',
   description:
-    'Picture covers the whole slide; a normal-size title and body sit over a dark gradient, bottom left by default.',
+    'Picture covers the whole slide; the title and body sit on a solid panel in one corner, bottom left by default.',
   whenToUse:
     'A photo or screenshot sets the scene and still needs a sentence or two of explanation on top.',
   avoidWhen:
@@ -48,25 +56,24 @@ const meta: LayoutMeta = {
 export const fullImage = defineLayout({
   name: 'full-image',
   meta,
+  frame: { surface: 'image', bleed: true, footer: false },
   legacyContent: { toSlots: firstOfType('image', 'image', 'body') },
   render: (slide, ctx) => {
-    const { h, v } = resolveAlign(slide.align, { horizontal: 'left', vertical: 'bottom' })
     const image = slotImage(ctx, 'image')
-    return html`
-      <div class="layout-full-image" data-h="${h}" data-v="${v}">
-        ${
-          image
-            ? html`<img class="verso-full-image-bg" src="${image.src}" alt="${image.alt ?? ''}" />`
-            : ''
-        }
+    return statement(
+      'full-image',
+      slide,
+      html`
+        ${image ? html`<img class="verso-full-image-bg" src="${image.src}" alt="${image.alt ?? ''}" />` : ''}
         <div class="verso-full-image-overlay">
-          <div class="verso-stack">
+          <div class="verso-full-image-text">
             ${headerBlock(slide)}
-            ${slide.title ? html`<h1 class="verso-title">${inline(slide.title)}</h1>` : ''}
-            <div class="verso-content">${renderAll(slot(ctx, 'body'), ctx)}</div>
+            ${titleBlock(slide)}
+            ${flow(slot(ctx, 'body'), ctx)}
           </div>
         </div>
-      </div>
-    `
+      `,
+      { vertical: 'bottom' },
+    )
   },
 })

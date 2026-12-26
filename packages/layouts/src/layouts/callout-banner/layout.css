@@ -1,0 +1,35 @@
+.layout-callout-banner {
+  align-items: stretch;
+  gap: var(--space-5);
+}
+.verso-callout-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--h-align);
+  gap: var(--space-3);
+  padding: 88px 96px;
+  border-radius: var(--radius);
+  background: var(--color-emphasis);
+  color: var(--color-on-emphasis);
+  --color-primary-text: currentColor;
+  --color-secondary-text: color-mix(in srgb, currentColor 78%, transparent);
+}
+.verso-callout-banner .verso-kicker {
+  margin: 0;
+}
+.verso-callout-banner-title {
+  max-width: 1500px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-headline);
+  font-weight: var(--fw-heading);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.verso-callout-banner-body {
+  --fs-body: var(--fs-lead);
+}
+.verso-callout-banner-after {
+  padding-inline: 96px;
+}

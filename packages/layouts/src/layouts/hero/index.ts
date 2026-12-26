@@ -1,6 +1,5 @@
-import { type LayoutMeta, defineLayout, html, inline } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { allInto, contentZone, headerBlock, renderAll, slot, titleZone } from '../../shared.js'
+import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
+import { allInto, flow, headerBlock, slot, statement, titleBlock } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Hero',
@@ -38,28 +37,11 @@ export const hero = defineLayout({
   name: 'hero',
   meta,
   legacyContent: { toSlots: allInto('body') },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'center', vertical: 'middle' })
-    if (z.perZone) {
-      return html`
-        <div class="layout-hero has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical, 'verso-hero-title')}
-          ${contentZone(
-            html`<div class="verso-hero-body">${renderAll(slot(ctx, 'body'), ctx)}</div>`,
-            z.content.horizontal,
-            z.content.vertical,
-          )}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-hero" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        <div class="verso-stack">
-          ${headerBlock(slide)}
-          ${slide.title ? html`<h1 class="verso-hero-title">${inline(slide.title)}</h1>` : ''}
-          <div class="verso-hero-body">${renderAll(slot(ctx, 'body'), ctx)}</div>
-        </div>
-      </div>
-    `
-  },
+  render: (slide, ctx) =>
+    statement(
+      'hero',
+      slide,
+      html`${headerBlock(slide)}${titleBlock(slide, 'verso-hero-title')}${flow(slot(ctx, 'body'), ctx, 'verso-hero-body')}`,
+      { horizontal: 'center' },
+    ),
 })

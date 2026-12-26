@@ -1,0 +1,249 @@
+/* What all layouts share: the title zone, the content zone, and the rules that
+   make content use the height it is given. Per-layout rules live next to each
+   layout in layouts/<name>/layout.css. */
+.verso-slide > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.verso-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----- Alignment -----
+   Zones translate their data attributes into two inherited properties, and any
+   box inside that positions a group of blocks reads them. */
+:is([data-v="middle"], [data-v-content="middle"]) {
+  --v-align: center;
+}
+:is([data-v="bottom"], [data-v-content="bottom"]) {
+  --v-align: flex-end;
+}
+:is([data-v="top"], [data-v-content="top"]) {
+  --v-align: flex-start;
+}
+:is([data-h="center"], [data-h-content="center"], [data-h-title="center"]) {
+  --h-align: center;
+  text-align: center;
+}
+:is([data-h="right"], [data-h-content="right"], [data-h-title="right"]) {
+  --h-align: flex-end;
+  text-align: right;
+}
+:is([data-h="left"], [data-h-content="left"], [data-h-title="left"]) {
+  --h-align: flex-start;
+  text-align: left;
+}
+/* Lists stay left aligned inside, and move as a block. */
+:is(.verso-flow, .verso-fill) > .verso-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+:is([data-h="center"], [data-h-content="center"]) :is(.verso-text, .verso-bullets, .verso-quote) {
+  align-self: center;
+}
+:is([data-h="right"], [data-h-content="right"]) :is(.verso-text, .verso-bullets, .verso-quote) {
+  align-self: flex-end;
+}
+.verso-block > :is(.verso-icon, .verso-badge, .verso-accent-bar) {
+  align-self: var(--h-align, flex-start);
+}
+
+/* ----- Zones ----- */
+.verso-title-zone {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: var(--h-align, flex-start);
+  margin-bottom: var(--title-gap);
+}
+.verso-title-zone > .verso-title {
+  margin: 0;
+}
+.verso-title-zone > .verso-kicker:last-child {
+  margin: 0;
+}
+.verso-content-zone {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: var(--v-align, flex-start);
+  min-height: 0;
+}
+/* align.vertical middle/bottom: title and content travel together. */
+.verso-layout[data-group] {
+  justify-content: var(--v-align);
+}
+.verso-layout[data-group] > .verso-content-zone {
+  flex: 0 1 auto;
+}
+
+/* ----- Statement layouts (covers, dividers) place their own title ----- */
+.verso-statement {
+  justify-content: var(--v-align, center);
+  align-items: var(--h-align, flex-start);
+}
+
+/* ----- Filling the height -----
+   A .verso-fill flow takes the whole content area. Lists and tables in it claim
+   up to --row-max per row and split what they get evenly, with a rule between
+   rows, so three points read as three rows instead of a clump at the top. */
+.verso-fill {
+  flex: 1 1 auto;
+  justify-content: var(--v-align, flex-start);
+}
+.verso-content-zone > .verso-fill {
+  min-height: 0;
+}
+.verso-fill > .verso-block:is([data-block="bullets"], [data-block="table"]) {
+  flex: 0 1 calc(var(--items) * var(--row-max));
+}
+.verso-fill > .verso-block > .verso-bullets {
+  flex: 1;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+}
+.verso-fill > .verso-block > .verso-bullets > li {
+  flex: 1 1 auto;
+  padding-block: calc(14px * var(--_gap));
+}
+.verso-fill > .verso-block > .verso-bullets > li:not(.verso-bullet-with-icon) {
+  align-content: center;
+}
+.verso-fill > .verso-block > .verso-bullets > li + li {
+  border-top: var(--rule) solid var(--color-rule);
+}
+/* Not stretched when the author centers or sinks the content. */
+:is([data-v-content="middle"], [data-v-content="bottom"])
+  .verso-fill
+  > .verso-block:is([data-block="bullets"], [data-block="table"]) {
+  flex: 0 1 auto;
+}
+:is([data-h-content="center"], [data-h-content="right"])
+  .verso-fill
+  > .verso-block
+  > .verso-bullets {
+  width: auto;
+}
+.verso-fill > .verso-block > .verso-table {
+  flex: 1;
+}
+
+/* Charts, pictures and embeds take the space that is left, at least a third. */
+.verso-fill > .verso-block:is([data-block="chart"], [data-block="embed"]) {
+  flex: 1 1 0;
+  min-height: 300px;
+}
+.verso-fill > .verso-block > .verso-chart {
+  flex: 1;
+}
+.verso-fill > .verso-block > .verso-chart > .verso-chart-svg {
+  flex: 0 1 auto;
+}
+.verso-fill > .verso-block[data-block="embed"] {
+  container-type: size;
+}
+.verso-fill > .verso-block > .verso-embed {
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  margin-inline: auto;
+}
+.verso-fill > .verso-block[data-block="image"] {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* Cards that are alone in a column, or share it only with other cards, fill it.
+   Neighbouring columns therefore always end on the same line. */
+.verso-fill:not(:has(> .verso-block:not([data-block="card"], [data-block="panel"])))
+  > .verso-block {
+  flex: 1 1 0;
+  min-height: fit-content;
+}
+.verso-fill > .verso-block > :is(.verso-card, .verso-panel) {
+  flex: 1 1 auto;
+}
+/* One card with a whole column to itself speaks at full size. */
+.verso-col > .verso-fill > .verso-block:only-child > :is(.verso-card, .verso-panel) {
+  --fs-body: calc(30px * var(--_text));
+  --fs-h3: var(--fs-h2);
+}
+
+/* ----- Columns ----- */
+.verso-cols {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--grid-gap);
+  min-height: 0;
+}
+.verso-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* A heading that opens a column is its header: ruled, on one shared line. */
+.verso-col:not(.verso-text-side, .verso-caption-side)
+  > .verso-flow
+  > .verso-block[data-block="heading"]:first-child {
+  padding-bottom: calc(14px * var(--_gap));
+  border-bottom: var(--rule-strong) solid var(--color-primary);
+}
+.verso-col:not(.verso-text-side, .verso-caption-side)
+  > .verso-flow
+  > .verso-block[data-block="heading"]:first-child
+  + .verso-block[data-block="bullets"] {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+/* Pictures fill their column edge to edge. */
+.verso-image-side > .verso-fill > .verso-block[data-block="image"] {
+  flex: 1 1 0;
+}
+.verso-image-side .verso-image {
+  flex: 1 1 0;
+}
+.verso-image-side .verso-image img {
+  flex: 1 1 0;
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  object-fit: cover;
+}
+
+/* ----- Tiles -----
+   Equal cells that share the height. A card or panel inside becomes the tile
+   itself, so there is never a box in a box. */
+.verso-tiles {
+  flex: 1 1 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--tile-gap);
+}
+.verso-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--tile-pad);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  --row-max: calc(92px * var(--fit-scale));
+}
+.verso-tile:has(> .verso-block > :is(.verso-card, .verso-panel)) {
+  padding: 0;
+  background: none;
+}
+.verso-tile > .verso-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.verso-tile > .verso-block > :is(.verso-card, .verso-panel) {
+  flex: 1;
+}

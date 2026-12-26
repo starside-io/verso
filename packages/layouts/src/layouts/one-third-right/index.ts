@@ -59,5 +59,5 @@ export const oneThirdRight = defineLayout({
     minBlocks: 2,
     multipleOf: 2,
   },
-  render: (slide, ctx) => renderAsymmetric(slide, ctx, 'layout-one-third-right'),
+  render: (slide, ctx) => renderAsymmetric('one-third-right', slide, ctx),
 })

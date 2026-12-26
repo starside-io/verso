@@ -1,0 +1,111 @@
+/* Slide furniture: source line, footer, watermark. */
+.verso-source {
+  flex: none;
+  max-width: 1500px;
+  padding-top: var(--space-3);
+  color: var(--color-subtle);
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+}
+.verso-slide[data-bleed] > .verso-source {
+  position: absolute;
+  right: var(--margin-x);
+  bottom: 36px;
+  left: var(--margin-x);
+}
+.verso-slide[data-surface] > .verso-source {
+  color: inherit;
+}
+
+/* One row in the bottom margin, in three cells. The watermark sits in the cell
+   its position names, next to whatever the footer puts there. */
+.verso-footer {
+  position: absolute;
+  right: var(--margin-x);
+  bottom: 34px;
+  left: var(--margin-x);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  height: 32px;
+  color: var(--color-subtle);
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.verso-slide[data-surface] > .verso-footer {
+  color: inherit;
+}
+.verso-footer-start,
+.verso-footer-end {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+.verso-footer-end {
+  justify-content: flex-end;
+}
+.verso-footer-logo {
+  flex: none;
+  height: 32px;
+  max-width: 200px;
+  object-fit: contain;
+}
+.verso-footer-text,
+.verso-footer-section {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verso-footer-text + .verso-footer-section {
+  flex: none;
+  padding-left: 24px;
+  border-left: var(--rule) solid var(--color-rule);
+}
+.verso-footer-page {
+  font-variant-numeric: tabular-nums;
+}
+.verso-watermark {
+  overflow: hidden;
+  color: var(--color-foreground);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  opacity: var(--wm-opacity, 0.18);
+  pointer-events: none;
+  user-select: none;
+}
+.verso-slide[data-surface] .verso-watermark {
+  color: inherit;
+}
+
+/* Presentation progress, drawn over the window rather than on the slide. */
+.verso-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  height: 3px;
+  pointer-events: none;
+}
+.verso-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  opacity: 0.55;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+.verso-progress-count {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: var(--color-subtle);
+  font: 12px / 1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}

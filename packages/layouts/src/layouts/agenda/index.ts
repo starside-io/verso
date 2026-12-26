@@ -1,6 +1,12 @@
-import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { type BulletsBlock, type HeadingBlock, resolveZoneAlign } from '@starside-io/verso-schema'
-import { contentZone, headerBlock, slot, titleBlock, titleZone } from '../../shared.js'
+import {
+  type LayoutMeta,
+  type RawHtml,
+  defineLayout,
+  html,
+  inline,
+} from '@starside-io/verso-runtime'
+import type { BulletsBlock, HeadingBlock } from '@starside-io/verso-schema'
+import { frame, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Agenda',
@@ -53,8 +59,6 @@ export const agenda = defineLayout({
     },
   },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-
     // 1. Manual `bullets` block always wins (lets the author override the
     //    auto agenda for a specific slide).
     // 2. Else `heading` blocks on this slide (legacy behavior).
@@ -64,15 +68,15 @@ export const agenda = defineLayout({
     const bullets = blocks.find((b): b is BulletsBlock => b.type === 'bullets')
     const headingItems = blocks
       .filter((b): b is HeadingBlock => b.type === 'heading')
-      .map((b) => ({ text: b.text, isSection: false }))
+      .map((b) => ({ text: inline(b.text), isSection: false }))
 
-    let items: { text: string; isSection: boolean }[]
+    let items: { text: RawHtml | string; isSection: boolean }[]
     if (bullets) {
       // Items can be plain strings OR { text, icon? }; agenda only needs
       // the text part. Per-item icons aren't rendered in the agenda layout
       // (yet); they're ignored for now.
       items = bullets.items.map((t) => ({
-        text: typeof t === 'string' ? t : t.text,
+        text: inline(typeof t === 'string' ? t : t.text),
         isSection: false,
       }))
     } else if (headingItems.length > 0) {
@@ -88,34 +92,20 @@ export const agenda = defineLayout({
               .map((e) => ({ text: e.title, isSection: false }))
     }
 
-    // Density tier drives column count and font size via CSS attribute.
-    // Thresholds tuned for a 1920x1080 deck with the layout's default padding.
-    const density = items.length <= 8 ? 'sparse' : items.length <= 20 ? 'medium' : 'dense'
-
-    const list = html`
-      <ol class="verso-agenda">
-        ${items.map(
-          (it) =>
-            html`<li class="verso-agenda-item${it.isSection ? ' is-section' : ''}">${it.text}</li>`,
-        )}
-      </ol>
-    `
-
-    if (z.perZone) {
-      return html`
-        <div class="layout-agenda has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}" data-density="${density}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(list, z.content.horizontal, z.content.vertical)}
-        </div>
-      `
-    }
-
-    return html`
-      <div class="layout-agenda" data-h="${z.content.horizontal}" data-v="${z.content.vertical}" data-density="${density}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${list}
-      </div>
-    `
+    const cols = items.length <= 8 ? 1 : items.length <= 20 ? 2 : 3
+    const rows = Math.ceil(items.length / cols)
+    return frame(
+      'agenda',
+      slide,
+      html`
+        <ol class="verso-agenda" data-cols="${cols}" style="--rows:${rows}">
+          ${items.map(
+            (it) =>
+              html`<li class="verso-agenda-item${it.isSection ? ' is-section' : ''}">${it.text}</li>`,
+          )}
+        </ol>
+      `,
+      { groupable: true },
+    )
   },
 })

@@ -1,0 +1,39 @@
+/* Opening slide: the brand color edge to edge, title low on the left. */
+.layout-cover {
+  gap: var(--space-4);
+}
+.layout-cover[data-v="middle"] {
+  padding-bottom: 40px;
+}
+.verso-cover-kicker {
+  color: var(--color-secondary-text);
+  font-size: calc(26px * var(--_type));
+  font-weight: 500;
+  line-height: 1.3;
+}
+.verso-cover-title {
+  max-width: 1480px;
+  margin: 0;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: calc(116px * var(--_type));
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.verso-cover-body {
+  max-width: 1200px;
+  margin-top: var(--space-2);
+  color: var(--color-secondary-text);
+  --fs-body: calc(30px * var(--_type));
+}
+/* A short rule in the accent color marks the title off from the byline. */
+.layout-cover .verso-cover-body::before {
+  content: "";
+  align-self: var(--h-align);
+  width: 120px;
+  height: 6px;
+  margin-bottom: var(--space-3);
+  background: var(--color-accent);
+}

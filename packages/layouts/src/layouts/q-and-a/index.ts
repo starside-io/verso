@@ -1,11 +1,11 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import { oneEach, renderAll, slot, withZones } from '../../shared.js'
+import { flow, frame, oneEach, slot } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Q & A',
   category: 'Structured',
-  description: 'A question and its answer, each on its own row behind a round Q or A marker.',
+  description:
+    'The question in a filled band, its answer in a tinted one below, each led by a large Q or A.',
   whenToUse: 'Tackling one objection or frequent question head-on.',
   avoidWhen: 'You have a list of questions. Use two-col, or one slide per question.',
   usesTitle: true,
@@ -59,17 +59,22 @@ export const qAndA = defineLayout({
   meta,
   legacyContent: { toSlots: oneEach(['question', 'answer'], 'support'), minBlocks: 2 },
   render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    const question = slot(ctx, 'question')
-    const answer = slot(ctx, 'answer')
-    const support = slot(ctx, 'support')
-    const body = html`
-      <div class="verso-qa">
-        ${question.length > 0 ? html`<div class="verso-qa-row verso-qa-q"><span class="verso-qa-marker">Q</span><div class="verso-qa-body">${renderAll(question, ctx)}</div></div>` : ''}
-        ${answer.length > 0 ? html`<div class="verso-qa-row verso-qa-a"><span class="verso-qa-marker">A</span><div class="verso-qa-body">${renderAll(answer, ctx)}</div></div>` : ''}
-        ${support.length > 0 ? html`<div class="verso-qa-after">${renderAll(support, ctx)}</div>` : ''}
-      </div>
-    `
-    return withZones('layout-q-and-a', slide, z, body)
+    const row = (name: string, marker: string) => {
+      const entries = slot(ctx, name)
+      return entries.length > 0
+        ? html`<div class="verso-qa-row verso-qa-${name}"><span class="verso-qa-marker">${marker}</span>${flow(entries, ctx, 'verso-qa-body')}</div>`
+        : ''
+    }
+    return frame(
+      'q-and-a',
+      slide,
+      html`
+        <div class="verso-qa">
+          ${row('question', 'Q')}
+          ${row('answer', 'A')}
+          ${flow(slot(ctx, 'support'), ctx, 'verso-qa-support verso-fill')}
+        </div>
+      `,
+    )
   },
 })

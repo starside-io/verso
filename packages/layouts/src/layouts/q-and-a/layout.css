@@ -1,0 +1,43 @@
+.verso-qa {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.verso-qa-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: var(--tile-pad);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.verso-qa-question {
+  background: var(--color-emphasis);
+  color: var(--color-on-emphasis);
+  --fs-body: calc(40px * var(--_type));
+}
+.verso-qa-answer {
+  --fs-body: var(--fs-lead);
+}
+.verso-qa-marker {
+  font-family: var(--font-heading);
+  font-size: calc(76px * var(--_type));
+  font-weight: 650;
+  line-height: 1;
+}
+.verso-qa-answer > .verso-qa-marker {
+  color: var(--color-accent-text);
+}
+.verso-qa-body .verso-text {
+  max-width: 1400px;
+}
+.verso-qa-question .verso-text {
+  font-weight: 550;
+  line-height: 1.25;
+}
+.verso-qa-support {
+  padding-left: calc(128px + var(--tile-pad));
+  --row-max: calc(92px * var(--fit-scale));
+}

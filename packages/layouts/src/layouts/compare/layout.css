@@ -1,0 +1,32 @@
+/* Two framed panels with a filled header strip each. The right side is the one
+   being argued for by convention, so it carries the stronger color. */
+.layout-compare .verso-cols {
+  gap: calc(var(--tile-gap) * 1.4);
+}
+.verso-compare-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.verso-compare-header {
+  flex: none;
+  margin: 0;
+  padding: var(--space-3) var(--tile-pad);
+  background: color-mix(in srgb, var(--color-secondary) 24%, var(--color-background));
+  color: var(--color-foreground);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading);
+}
+.verso-compare-right > .verso-compare-header {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.verso-compare-side > .verso-flow {
+  flex: 1;
+  padding: var(--space-3) var(--tile-pad);
+}

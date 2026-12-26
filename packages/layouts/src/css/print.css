@@ -1,0 +1,37 @@
+/* PDF. Chromium does not reliably rasterize cross-origin frames, so embeds show
+   their fallback image or text instead. */
+@media print {
+  .verso-embed-iframe {
+    display: none;
+  }
+  .verso-embed-fallback {
+    display: block;
+  }
+  .verso-embed-fallback-text {
+    display: flex;
+  }
+  /* An exported deck printed from the browser: every slide on its own page. */
+  .verso-deck,
+  .verso-deck .verso-viewport,
+  .verso-deck .verso-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    transform: none;
+  }
+  .verso-deck .verso-slide {
+    display: flex;
+    position: relative;
+  }
+  .verso-progress {
+    display: none;
+  }
+  .verso-slide {
+    break-after: page;
+    break-inside: avoid;
+  }
+  .verso-slide:last-child {
+    break-after: auto;
+  }
+}

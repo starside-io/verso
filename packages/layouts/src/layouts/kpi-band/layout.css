@@ -1,0 +1,44 @@
+.verso-kpi-row {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--tile-gap);
+  margin-bottom: var(--space-5);
+}
+.verso-kpi-row > .verso-block {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.verso-kpi-row .verso-card {
+  flex: 1;
+  gap: calc(10px * var(--_gap));
+  padding: calc(var(--tile-pad) * 0.85) var(--tile-pad);
+}
+.verso-kpi-row .verso-card-header-text {
+  color: var(--color-subtle);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 550;
+  letter-spacing: 0;
+}
+/* The figure is the card's heading, or its first text when it has none. */
+.verso-kpi-row .verso-heading,
+.verso-kpi-row .verso-card:not(:has(.verso-heading)) > .verso-block:first-of-type > .verso-text,
+.verso-kpi-row
+  .verso-card:not(:has(.verso-heading))
+  > .verso-card-header
+  + .verso-block
+  > .verso-text {
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-headline);
+  font-weight: var(--fw-heading);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.verso-kpi-body {
+  --row-max: calc(96px * var(--fit-scale));
+}

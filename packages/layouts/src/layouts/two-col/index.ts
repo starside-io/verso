@@ -1,20 +1,11 @@
 import { type LayoutMeta, defineLayout, html } from '@starside-io/verso-runtime'
-import { resolveZoneAlign } from '@starside-io/verso-schema'
-import {
-  contentZone,
-  headerBlock,
-  renderAll,
-  slot,
-  splitEvenly,
-  titleBlock,
-  titleZone,
-} from '../../shared.js'
+import { column, frame, slot, splitEvenly } from '../../shared.js'
 
 const meta: LayoutMeta = {
   label: 'Two columns',
   category: 'Core',
   description:
-    'Title above two equal columns of free-form blocks, with no divider or column styling.',
+    'Title above two equal columns of free-form blocks, each headed by a ruled column title.',
   whenToUse:
     'Two related bodies of content with equal weight, such as findings and implications, or text beside a table.',
   avoidWhen:
@@ -70,28 +61,10 @@ export const twoCol = defineLayout({
     minBlocksHint: 'one per column',
     multipleOf: 2,
   },
-  render: (slide, ctx) => {
-    const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top' })
-    const cols = html`
-      <div class="verso-cols">
-        <div class="verso-col"><div class="verso-side-content">${renderAll(slot(ctx, 'left'), ctx)}</div></div>
-        <div class="verso-col"><div class="verso-side-content">${renderAll(slot(ctx, 'right'), ctx)}</div></div>
-      </div>
-    `
-    if (z.perZone) {
-      return html`
-        <div class="layout-two-col has-zones" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-          ${titleZone(slide, z.title.horizontal, z.title.vertical)}
-          ${contentZone(cols, z.content.horizontal, z.content.vertical)}
-        </div>
-      `
-    }
-    return html`
-      <div class="layout-two-col" data-h="${z.content.horizontal}" data-v="${z.content.vertical}">
-        ${headerBlock(slide)}
-        ${titleBlock(slide)}
-        ${cols}
-      </div>
-    `
-  },
+  render: (slide, ctx) =>
+    frame(
+      'two-col',
+      slide,
+      html`<div class="verso-cols">${column(slot(ctx, 'left'), ctx)}${column(slot(ctx, 'right'), ctx)}</div>`,
+    ),
 })

@@ -1,0 +1,43 @@
+.layout-quote {
+  align-items: stretch;
+}
+.layout-quote > .verso-kicker,
+.layout-quote > .verso-title {
+  align-self: var(--h-align);
+}
+.verso-pullquote {
+  align-self: var(--h-align);
+  max-width: 1560px;
+  margin: 0;
+}
+.verso-pullquote::before {
+  content: "\201C";
+  display: block;
+  height: 0.62em;
+  margin: var(--space-4) 0 0 -0.06em;
+  color: var(--color-accent);
+  font-family: var(--font-heading);
+  font-size: calc(200px * var(--_type));
+  font-weight: 700;
+  line-height: 1;
+}
+.verso-pullquote p {
+  margin: 0;
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: calc(68px * var(--_type));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+.verso-pullquote cite {
+  display: block;
+  margin-top: var(--space-5);
+  color: var(--color-subtle);
+  font-size: var(--fs-lead);
+  font-style: normal;
+}
+.layout-quote > .verso-flow {
+  margin-top: var(--space-4);
+}
