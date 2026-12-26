@@ -14,6 +14,12 @@ export {
   type DeckIssue,
   type ValidateDeckInput,
 } from './validate.js'
+export {
+  describeZodError,
+  parseSlideFiles,
+  unreadableFile,
+  type SlideFiles,
+} from './slide-files.js'
 export { mapContentToSlots } from './slots.js'
 export {
   type BlockPath,
@@ -42,7 +48,8 @@ export {
   type BlockCategory,
   type BlockField,
 } from './components/catalog.js'
-export { scaffoldSlide } from './scaffold.js'
+export { scaffoldSlide, type ScaffoldOptions } from './scaffold.js'
+export { placeholderFor } from './placeholders.js'
 export type {
   ComponentDef,
   LayoutDef,

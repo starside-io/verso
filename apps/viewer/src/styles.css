@@ -23,3 +23,34 @@ body {
   font: 500 24px / 1.2 ui-monospace, SFMono-Regular, monospace;
   pointer-events: none;
 }
+
+/* Shown in place of a slide that cannot be drawn. */
+.verso-problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-left: var(--space-5);
+  border-left: 6px solid #d1372c;
+  overflow-wrap: anywhere;
+}
+.verso-problem h1 {
+  margin: 0;
+  font: 600 var(--fs-title) / 1.2 var(--font-heading);
+}
+.verso-problem ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.verso-problem p {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+.verso-problem .verso-problem-hint {
+  color: var(--color-subtle);
+  font-size: var(--fs-small);
+}

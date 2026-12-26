@@ -97,7 +97,11 @@ export const slideGroups = computed<SlideGroup[]>(() => {
       groups.push({ section: entry, slides: [] })
       continue
     }
-    const slide = map.get(entry)
+    // A file that cannot be read is still listed, so its errors can be seen in
+    // the preview and the file can be deleted.
+    const slide =
+      map.get(entry) ??
+      (loadErrors.value.has(entry) ? Slide.parse({ id: entry, layout: 'cannot be read' }) : null)
     if (slide) groups[groups.length - 1]!.slides.push(slide)
   }
   // Drop the implicit leading group if it has no slides AND there are
@@ -108,8 +112,8 @@ export const slideGroups = computed<SlideGroup[]>(() => {
   return groups
 })
 
-// Slide files the schema rejected on load, with the reason.
-export const loadErrors = signal<Map<string, string>>(new Map())
+// Slide files that could not be read on load, with what is wrong with each.
+export const loadErrors = signal<Map<string, DeckIssue[]>>(new Map())
 
 // Live validation of the deck in memory, including edits not saved yet.
 export const issues = computed<DeckIssue[]>(() =>
@@ -246,7 +250,7 @@ export const selectSlide = (id: string, path: BlockPath | null = null): void => 
 /** Show the slide an issue is about and select the block or slot it points at. */
 export const goToIssue = (issue: DeckIssue): void => {
   const { slideId } = issue
-  if (!slideId || !slides.value.has(slideId)) return
+  if (!slideId || !takenSlideIds().has(slideId)) return
   const target = issueTarget(issue)
   viewMode.value = 'editor'
   rightTab.value = 'inspector'
@@ -686,7 +690,7 @@ export const bootstrap = async (): Promise<void> => {
     const [m, s, t] = await Promise.all([fetchManifest(), fetchSlides(), fetchThemes()])
     manifest.value = m
     slides.value = s.slides
-    loadErrors.value = s.errors
+    loadErrors.value = s.unreadable
     projectThemes.value = t
 
     // Pick a sensible default path: first manifest path, fall back to "full".

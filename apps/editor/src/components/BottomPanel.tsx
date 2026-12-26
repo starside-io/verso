@@ -1,6 +1,6 @@
 import type { DeckIssue } from '@starside-io/verso-runtime'
 import { groupIssues, shortMessage } from '../issues'
-import { bottomTab, goToIssue, issues, manifest, slides } from '../state'
+import { bottomTab, goToIssue, issues, manifest, slides, takenSlideIds } from '../state'
 import { Icon } from './Icon'
 import { JsonPanel } from './JsonPanel'
 
@@ -33,7 +33,7 @@ const BottomTabs = () => {
 }
 
 const IssueRow = ({ issue }: { issue: DeckIssue }) => {
-  const reachable = !!issue.slideId && slides.value.has(issue.slideId)
+  const reachable = !!issue.slideId && takenSlideIds().has(issue.slideId)
   return (
     <li>
       <button

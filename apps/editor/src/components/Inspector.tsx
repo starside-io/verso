@@ -6,7 +6,14 @@ import { getBlockAt, moveBlockAt, removeBlockAt, replaceBlockAt } from '../block
 import { SLIDE_FIELDS, SLIDE_MORE_FIELDS } from '../fields'
 import { issueTarget } from '../issues'
 import { layoutLabel, moveBlockToSlot, slotsFor } from '../slots'
-import { activeBlockPath, activeSlide, applySlide, issues, layoutPicker } from '../state'
+import {
+  activeBlockPath,
+  activeSlide,
+  activeSlideId,
+  applySlide,
+  issues,
+  layoutPicker,
+} from '../state'
 import { BlockForm } from './BlockForms'
 import { BlockTree } from './BlockTree'
 import { Fields } from './Fields'
@@ -137,6 +144,19 @@ export const Inspector = () => {
   const path = activeBlockPath.value
 
   if (!slide) {
+    const unreadable = issues.value.filter((i) => i.slideId === activeSlideId.value)
+    if (unreadable.length > 0) {
+      return (
+        <div class="inspector">
+          <div class="inspector-section">
+            <div class="inspector-section-label">Slide</div>
+            {unreadable.map((issue, i) => (
+              <IssueNote issue={issue} key={`${issue.code}-${i}`} />
+            ))}
+          </div>
+        </div>
+      )
+    }
     return (
       <div class="inspector">
         <p class="form-hint" style={{ padding: '1rem' }}>

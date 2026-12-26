@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { highlightJson } from '../json-highlight'
 import { slideProblem } from '../slots'
-import { activeSlide, persistActiveSlide } from '../state'
+import { activeSlide, activeSlideId, persistActiveSlide } from '../state'
 
 export const JsonPanel = ({ tabs }: { tabs: ComponentChildren }) => {
   const slide = activeSlide.value
@@ -99,7 +99,11 @@ export const JsonPanel = ({ tabs }: { tabs: ComponentChildren }) => {
           />
         </div>
       ) : (
-        <pre class="json-panel-stub">Select a slide to edit its JSON.</pre>
+        <pre class="json-panel-stub">
+          {activeSlideId.value
+            ? `slides/${activeSlideId.value}.json cannot be read. Fix it in a text editor.`
+            : 'Select a slide to edit its JSON.'}
+        </pre>
       )}
     </div>
   )

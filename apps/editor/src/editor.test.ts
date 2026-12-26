@@ -1,4 +1,5 @@
 import { layoutCatalog } from '@starside-io/verso-layouts'
+import { parseSlideFiles } from '@starside-io/verso-runtime'
 import { Manifest, Slide } from '@starside-io/verso-schema'
 import { describe, expect, it } from 'vitest'
 import { DECK_FIELDS, SLIDE_FIELDS, SLIDE_MORE_FIELDS, getField, setField } from './fields'
@@ -21,11 +22,12 @@ describe('issues', () => {
       }),
     ],
   ])
-  const issues = collectIssues({ manifest, slides, loadErrors: new Map([['broken', 'no id']]) })
+  const { unreadable } = parseSlideFiles({ broken: { title: 'no id' } })
+  const issues = collectIssues({ manifest, slides, loadErrors: unreadable })
 
   it('reports custom layouts as warnings and unreadable files once', () => {
     expect(issues.map((i) => [i.slideId, i.code, i.severity])).toEqual([
-      ['broken', 'invalid-slide', 'error'],
+      ['broken', 'slide-schema', 'error'],
       ['a', 'unknown-layout', 'warning'],
       ['b', 'slot-too-few-blocks', 'error'],
       ['b', 'unknown-path', 'warning'],

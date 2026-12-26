@@ -1,4 +1,5 @@
-import { Manifest, Slide, type SlideOrderEntry, Theme } from '@starside-io/verso-schema'
+import { type SlideFiles, parseSlideFiles } from '@starside-io/verso-runtime'
+import { Manifest, type Slide, type SlideOrderEntry, Theme } from '@starside-io/verso-schema'
 
 declare const __VERSO_VIEWER_URL__: string
 
@@ -13,24 +14,8 @@ export const fetchManifest = async (): Promise<Manifest> => {
   return Manifest.parse(raw)
 }
 
-/** Slides by id, plus the reason for every file the schema rejected. */
-export const fetchSlides = async (): Promise<{
-  slides: Map<string, Slide>
-  errors: Map<string, string>
-}> => {
-  const raw = (await fetchJson('/__verso/slides')) as Record<string, unknown>
-  const slides = new Map<string, Slide>()
-  const errors = new Map<string, string>()
-  for (const [id, value] of Object.entries(raw)) {
-    const parsed = Slide.safeParse(value)
-    if (parsed.success) slides.set(parsed.data.id, parsed.data)
-    else {
-      const [first] = parsed.error.issues
-      errors.set(id, `${first?.path.join('.') || 'slide'}: ${first?.message ?? 'invalid'}`)
-    }
-  }
-  return { slides, errors }
-}
+export const fetchSlides = async (): Promise<SlideFiles> =>
+  parseSlideFiles((await fetchJson('/__verso/slides')) as Record<string, unknown>)
 
 export const fetchThemes = async (): Promise<Theme[]> => {
   const raw = (await fetchJson('/__verso/themes')) as unknown[]

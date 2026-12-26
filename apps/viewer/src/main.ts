@@ -7,13 +7,11 @@ import {
   buildRegistry,
   formatBlockPath,
   formatIssues,
-  isBlockingIssue,
   mount,
   parseBlockPath,
-  validateDeck,
 } from '@starside-io/verso-runtime'
 import { builtInComponents } from '@starside-io/verso-runtime/components'
-import { Manifest, Slide, Theme } from '@starside-io/verso-schema'
+import { Manifest, Theme } from '@starside-io/verso-schema'
 import { builtInThemes } from '@starside-io/verso-themes'
 import userConfig from '@starside-io/verso-user-config'
 
@@ -21,6 +19,7 @@ import '@starside-io/verso-layouts/styles.css'
 import '@starside-io/verso-user-styles'
 
 import { installBrowserIconHydration } from './icons-browser.js'
+import { isolateBrokenSlides } from './problem-panel.js'
 
 // Wires Phosphor icon lazy loading + DOM hydration. Must run before any
 // mount call so the Icon component's `requestIconLoad` calls have a loader.
@@ -64,21 +63,10 @@ const bootstrap = async () => {
 
   const manifest = Manifest.parse(manifestRaw)
 
-  const slides = new Map<string, Slide>()
-  for (const [id, raw] of Object.entries(slidesRaw)) {
-    const slide = Slide.parse(raw)
-    if (slide.id !== id) {
-      console.warn(
-        `Slide file id "${slide.id}" does not match filename "${id}"; using ${slide.id}.`,
-      )
-    }
-    slides.set(slide.id, slide)
-  }
-
   const projectThemes = projectThemesRaw.map((t) => Theme.parse(t))
 
   const userCfg: VersoConfig = userConfig ?? {}
-  const registry = buildRegistry({
+  const baseRegistry = buildRegistry({
     builtIn: {
       themes: builtInThemes,
       layouts: builtInLayouts,
@@ -90,9 +78,9 @@ const bootstrap = async () => {
     },
   })
 
-  const issues = validateDeck({ manifest, slides, registry })
-  const blocking = issues.filter(isBlockingIssue)
-  if (blocking.length > 0) throw new Error(formatIssues(blocking))
+  // A slide that cannot be drawn shows its errors in place; the rest of the
+  // deck stays usable. Exports refuse such a deck.
+  const { slides, registry, issues } = isolateBrokenSlides(manifest, slidesRaw, baseRegistry)
   if (issues.length > 0) console.warn(formatIssues(issues))
 
   const pathIds = Object.keys(manifest.paths)

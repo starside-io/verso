@@ -17,6 +17,7 @@ import {
   formatIssues,
   isBlockingIssue,
   scaffoldSlide,
+  unreadableFile,
   validateSlide,
 } from '@starside-io/verso-runtime'
 import { builtInComponents } from '@starside-io/verso-runtime/components'
@@ -43,13 +44,21 @@ const readJsonSafe = (path: string): unknown => {
   return JSON.parse(text)
 }
 
-const collectJsonDir = (dir: string): Record<string, unknown> => {
+const collectJsonDir = (
+  dir: string,
+  onError?: (err: Error) => unknown,
+): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   if (!existsSync(dir) || !statSync(dir).isDirectory()) return out
   for (const file of readdirSync(dir)) {
     if (!file.endsWith('.json')) continue
     const id = file.replace(/\.json$/, '')
-    out[id] = readJsonSafe(join(dir, file))
+    try {
+      out[id] = readJsonSafe(join(dir, file))
+    } catch (err) {
+      if (!onError) throw err
+      out[id] = onError(err as Error)
+    }
   }
   return out
 }
@@ -207,7 +216,11 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
       server.middlewares.use('/__verso/slides', (req, res, next) => {
         if (req.method !== 'GET') return next()
         try {
-          sendJson(res, collectJsonDir(slidesDir))
+          // A file with a syntax error is marked, so the others still load.
+          sendJson(
+            res,
+            collectJsonDir(slidesDir, (err) => unreadableFile(err.message)),
+          )
         } catch (err) {
           sendError(res, 500, `Failed to read slides: ${(err as Error).message}`)
         }
@@ -262,7 +275,11 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
         if (isNew && req.method === 'POST') {
           ;(async () => {
             try {
-              const body = (await parseBody(req)) as { id?: string; layout?: string }
+              const body = (await parseBody(req)) as {
+                id?: string
+                title?: string
+                layout?: string
+              }
               if (!body?.id || typeof body.id !== 'string' || !safeId(body.id)) {
                 return sendError(res, 400, 'Missing or invalid id')
               }
@@ -270,10 +287,15 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
               if (existsSync(slidePath)) {
                 return sendError(res, 409, `Slide "${body.id}" already exists`)
               }
-              // Starts from the layout's catalog example, because a one-block
-              // stub is invalid for every layout that needs more than that.
+              // Every slot the layout needs, filled with placeholders: a
+              // one-block stub is invalid for most layouts.
               const layout = body.layout ?? 'content'
-              const slide = parseSlide(scaffoldSlide(body.id, layout, registry.layouts.get(layout)))
+              const slide = parseSlide(
+                scaffoldSlide(body.id, layout, registry.layouts.get(layout), {
+                  title: body.title,
+                  placeholders: true,
+                }),
+              )
               writeJsonAtomic(slidePath, slide)
               if (existsSync(manifestPath)) {
                 const m = Manifest.parse(readJsonSafe(manifestPath))

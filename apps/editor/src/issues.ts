@@ -19,18 +19,15 @@ const CUSTOMIZABLE: Record<string, string> = {
 export interface EditorIssuesInput {
   manifest: Manifest
   slides: Map<string, Slide>
-  /** Slide files that could not be read, with the reason. */
-  loadErrors: ReadonlyMap<string, string>
+  /** Slide files that could not be read, by slide id. */
+  loadErrors: ReadonlyMap<string, DeckIssue[]>
 }
 
 export const collectIssues = ({ manifest, slides, loadErrors }: EditorIssuesInput): DeckIssue[] => {
-  const unreadable = [...loadErrors].map(
-    ([id, reason]): DeckIssue => ({
-      severity: 'error',
-      code: 'invalid-slide',
-      slideId: id,
-      message: `The file slides/${id}.json could not be read: ${reason}`,
-      hint: 'Fix the file, then reload the editor.',
+  const unreadable = [...loadErrors.values()].flat().map(
+    (issue): DeckIssue => ({
+      ...issue,
+      hint: [issue.hint, 'Fix the file, then reload the editor.'].filter(Boolean).join(' '),
     }),
   )
   const found = validateDeck({ manifest, slides, registry })

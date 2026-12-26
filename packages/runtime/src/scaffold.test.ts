@@ -5,6 +5,7 @@ import { scaffoldSlide } from './scaffold.js'
 const example = {
   id: 'pair',
   title: 'Sample',
+  header: 'Example header',
   layout: 'pair',
   slots: { left: [{ type: 'text', text: 'L' }], right: [{ type: 'text', text: 'R' }] },
 }
@@ -28,6 +29,17 @@ describe('scaffoldSlide', () => {
     const slide = scaffoldSlide('next-steps', 'pair', pair)
     expect(slide).toEqual({ ...example, id: 'next-steps', title: 'Next Steps' })
     expect(slide.slots).not.toBe(example.slots)
+  })
+
+  it('keeps the structure and drops the example text with placeholders', () => {
+    const slide = scaffoldSlide('next-steps', 'pair', pair, { title: 'Mine', placeholders: true })
+    const text = { type: 'text', text: 'Add text here.' }
+    expect(slide).toEqual({
+      id: 'next-steps',
+      title: 'Mine',
+      layout: 'pair',
+      slots: { left: [text], right: [text] },
+    })
   })
 
   it('falls back to one text block without metadata', () => {
