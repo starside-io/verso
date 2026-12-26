@@ -13,10 +13,13 @@ const childrenOf = (b: ContentBlock): ContentBlock[] | null => {
 const rootBlocks = (slide: Slide, slot: string | undefined): ContentBlock[] =>
   slot === undefined ? slide.content : (slide.slots?.[slot] ?? [])
 
-const withRootBlocks = (slide: Slide, slot: string | undefined, blocks: ContentBlock[]): Slide =>
-  slot === undefined
-    ? { ...slide, content: blocks }
-    : { ...slide, slots: { ...slide.slots, [slot]: blocks } }
+const withRootBlocks = (slide: Slide, slot: string | undefined, blocks: ContentBlock[]): Slide => {
+  if (slot === undefined) return { ...slide, content: blocks }
+  if (blocks.length > 0) return { ...slide, slots: { ...slide.slots, [slot]: blocks } }
+  // An empty slot is the same as an absent one, and a misspelled one goes away.
+  const { [slot]: _emptied, ...slots } = slide.slots ?? {}
+  return { ...slide, slots }
+}
 
 /** Rewrite the sibling list that holds the addressed block, copying its ancestors. */
 const updateSiblings = (

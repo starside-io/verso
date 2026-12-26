@@ -29,7 +29,7 @@ export const collectIssues = ({ manifest, slides, loadErrors }: EditorIssuesInpu
       severity: 'error',
       code: 'invalid-slide',
       slideId: id,
-      message: `slides/${id}.json could not be read: ${reason}`,
+      message: `The file slides/${id}.json could not be read: ${reason}`,
       hint: 'Fix the file, then reload the editor.',
     }),
   )

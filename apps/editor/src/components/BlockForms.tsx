@@ -150,8 +150,8 @@ const TextRow = ({
   onInput: (v: string) => void
   multiline?: boolean
   rows?: number
-  /** Code or tabular data: fixed-width font, no wrapping, no spell check. */
-  mono?: boolean
+  /** Fixed-width font and no spell check. Data also keeps one row per line. */
+  mono?: 'code' | 'data'
 }) => (
   // biome-ignore lint/a11y/noLabelWithoutControl: label wraps a conditional input/textarea; Biome can't see through the ternary
   <label class="form-row">
@@ -163,7 +163,7 @@ const TextRow = ({
         onInput={(e) => onInput((e.currentTarget as HTMLTextAreaElement).value)}
         rows={rows}
         spellcheck={!mono}
-        wrap={mono ? 'off' : undefined}
+        wrap={mono === 'data' ? 'off' : undefined}
       />
     ) : (
       <input
@@ -225,7 +225,7 @@ const DraftArea = <T,>({
   parse: (text: string) => T
   onChange: (v: T) => void
   rows: number
-  mono?: boolean
+  mono?: 'data'
 }) => {
   const [draft, setDraft] = useState(() => format(value))
   const current = format(value)
@@ -234,7 +234,7 @@ const DraftArea = <T,>({
     <TextRow
       label={label}
       value={shown}
-      multiline
+      multiline={rows > 1}
       mono={mono}
       rows={rows}
       onInput={(text) => {
@@ -427,7 +427,7 @@ const ChartDataRow = ({
         label="Data"
         value={live?.text ?? grid}
         multiline
-        mono
+        mono="data"
         rows={Math.min(12, Math.max(5, grid.split('\n').length + 1))}
         onInput={(text) => {
           const next = applyGrid(block, text)
@@ -755,7 +755,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="Source"
             value={(block as any).source ?? ''}
             multiline
-            mono
+            mono="code"
             rows={8}
             onInput={(v) => onChange({ ...block, source: v } as ContentBlock)}
           />
@@ -1059,7 +1059,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             parse={(text) => parseColumns(text, columns)}
             onChange={(next) => set({ columns: next })}
             rows={2}
-            mono
+            mono="data"
           />
           <DraftArea
             label="Rows"
@@ -1068,7 +1068,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             parse={parseRows}
             onChange={(next) => set({ rows: next })}
             rows={8}
-            mono
+            mono="data"
           />
           <p class="form-hint">
             One row per line, cells separated by <code>|</code>. Write <code>\|</code> for a literal
@@ -1119,7 +1119,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="Source"
             value={b.source ?? ''}
             multiline
-            mono
+            mono="code"
             rows={12}
             onInput={(v) => set({ source: v })}
           />
@@ -1155,7 +1155,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="Source"
             value={b.source ?? ''}
             multiline
-            mono
+            mono="code"
             rows={12}
             onInput={(v) => set({ source: v })}
           />
@@ -1163,7 +1163,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="CSS (applies to this block only)"
             value={b.css ?? ''}
             multiline
-            mono
+            mono="code"
             rows={8}
             onInput={(v) => set({ css: v || undefined })}
           />

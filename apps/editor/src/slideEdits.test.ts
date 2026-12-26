@@ -47,6 +47,12 @@ describe('blockTree', () => {
     expect(removeBlockAt(legacy, [])).toBe(legacy)
   })
 
+  it('drops a slot with its last block, but stays a slot slide', () => {
+    expect(removeBlockAt(slotted, ['left', 0]).slots).toEqual({ right: slotted.slots?.right })
+    const only = Slide.parse({ id: 's', slots: { body: [text('a')] } })
+    expect(removeBlockAt(only, ['body', 0]).slots).toEqual({})
+  })
+
   it('lists every block with its address', () => {
     expect(flattenBlocks(legacy).map((e) => e.path)).toEqual([[0], [1], [1, 0], [1, 1]])
     expect(flattenBlocks(slotted).map((e) => [e.path, e.depth])).toEqual([
