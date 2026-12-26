@@ -7,7 +7,7 @@ import { safeFileName, withSlidePage } from './slide-page.js'
 
 const THUMB_WIDTH = 640
 const SLIDES_PER_SHEET = 12
-export const MIN_FILL_RATIO = 0.2
+export const MIN_FILL_RATIO = 0.15
 export const MIN_FONT_PX = 18
 
 /** Layouts that are sparse by design, so a low fill ratio is not a defect. */

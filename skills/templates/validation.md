@@ -34,9 +34,9 @@ Three more warnings come without a measure of their own:
 
 Statement layouts are sparse on purpose and never get the `fillRatio` warning: <!-- insert-inline: fill-exempt -->. On the others, a low value on a keynote slide can be what you want. Look at it and decide.
 
-A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled. The full result is also in `report.json` next to the images.
+A high `fillRatio` does not prove that a slide looks good. It counts ink only: the empty part of a card or a tile adds nothing, and a short body that sits near the middle of the slide is fine. The full result is also in `report.json` next to the images.
 
-The text adapts before anything shrinks. Slides with up to 65 words get larger type, slides with 130 words or 22 items and more get smaller type. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
+The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. What room is left then goes above and below the body, while the title stays in place. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
 
 ### What the numbers cannot see
 

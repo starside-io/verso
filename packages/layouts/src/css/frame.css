@@ -429,12 +429,12 @@
 .verso-level {
   display: grid;
   grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
-  /* The outer rows are the padding of the cells and take the slack. */
+  /* The outer rows are the padding of the cells. */
   --level-pad: calc(var(--tile-pad) * 0.8);
   /* The gap after the last part counts towards the lower one. */
-  grid-template-rows: minmax(var(--level-pad), 1fr) repeat(var(--parts), auto) minmax(
-      max(0px, calc(var(--level-pad) - var(--part-gap, 0px))),
-      1fr
+  grid-template-rows: var(--level-pad) repeat(var(--parts), auto) max(
+      0px,
+      calc(var(--level-pad) - var(--part-gap, 0px))
     );
   column-gap: var(--tile-gap);
   row-gap: 0;

@@ -163,7 +163,7 @@ Multi-zone layouts (`content`, `two-col`, `three-col`, `image-left`, `image-righ
 
 The flat form (`{"horizontal": ..., "vertical": ...}`) still works as a shortcut for both zones. Single-zone layouts (`cover`, `section`, `chapter`, `closing`, `author`, `quote`, `hero`, `callout-banner`, `full-image`, `picture-fill`, `title-only`) only have a content zone.
 
-The title sits at the same spot on every titled slide unless you align it yourself. By default content stretches to use the height; `vertical: "middle"` or `"bottom"` places it as a block instead. In `content`, `agenda` and `big-number` the flat form moves title and content together.
+The title sits at the same spot on every titled slide unless you align it yourself. By default a body that leaves room is set larger, then placed a little above the middle of what is left (see [Balance](./design-system.md#balance)). `vertical: "top"` holds it under the title, `"middle"` and `"bottom"` place it there. In `content`, `agenda` and `big-number` the flat form moves title and content together.
 
 ## Agenda auto-build
 

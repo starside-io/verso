@@ -19,8 +19,7 @@ const parts = (text: string): { value: string; unit: string } => {
 }
 
 // In a heading face an M is half again as wide as a digit, a point half as wide.
-const charWidth = (c: string): number =>
-  /[MWmw%@\u20ac]/.test(c) ? 1.4 : /[.,:'|il]/.test(c) ? 0.5 : 1
+const charWidth = (c: string): number => (/[MW%@]/.test(c) ? 1.4 : /[.,:']/.test(c) ? 0.5 : 1)
 const width = (text: string): number => Array.from(text).reduce((sum, c) => sum + charWidth(c), 0)
 
 /**
@@ -29,7 +28,7 @@ const width = (text: string): number => Array.from(text).reduce((sum, c) => sum 
  */
 export const figureChars = (text: string | undefined): number => {
   const { value, unit } = parts(text ?? '')
-  const units = unit ? (width(unit) + 1) * UNIT_SIZE : 0
+  const units = unit ? (unit.length + 1) * UNIT_SIZE : 0
   return Math.max(1, Math.round((width(inlineToPlainText(value)) + units) * 10) / 10)
 }
 

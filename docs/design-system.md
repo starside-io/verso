@@ -82,33 +82,61 @@ Themes declare up to eight roles (see [Themes](./themes.md)). These are derived 
 
 ## Density
 
-The renderer counts the words and items on a slide and stamps `data-density`:
+Body type and spacing come in four grades:
 
-| Value | When | Effect |
-|-------|------|--------|
-| `sparse` | up to 65 words and 10 items, no table, chart, code, svg, html or embed | body type 14% larger, spacing 15% wider |
-| `normal` | everything in between | |
-| `dense` | 130 words or more, or 22 items or more | body type 12% smaller, spacing 20% tighter |
+| `data-grade` | Body type | Spacing |
+|--------------|-----------|---------|
+| `small` | 0.88 | 0.8 |
+| `normal` | 1 | 1 |
+| `large` | 1.12 | 1.15 |
+| `larger` | 1.25 | 1.3 |
 
-Items are blocks, bullets and table rows. Titles, display type and figures ignore density, so they keep one size across a deck. There is nothing to set by hand.
+The renderer counts the words and items on a slide and stamps an estimate as `data-density`:
+
+| Value | When | Starts at |
+|-------|------|-----------|
+| `sparse` | up to 65 words and 10 items, no table, chart, code, svg, html or embed | `large` |
+| `normal` | everything in between | `normal` |
+| `dense` | 130 words or more, or 22 items or more | `small` |
+
+Items are blocks, bullets and table rows. The browser then measures the slide and stamps the final `data-grade` (see below). Titles ignore the grade, so they keep one size across a deck, and body type never exceeds 44px, so it stays below them. There is nothing to set by hand.
+
+The `typography.scale` of a theme multiplies titles and figures in full. Body type takes all of it on `large` and `larger` slides, half on `normal` ones and a quarter on `small` ones.
 
 ## Fit
 
-When content still does not fit, the runtime steps `--fit-scale` through 1, 0.94, 0.88, 0.82 and 0.76 until it does. All type and spacing tokens multiply by it. The slide carries the outcome:
+When content does not fit, the runtime takes back what made it larger, in this order, until it does:
+
+1. A `large` slide becomes `normal`.
+2. With a `typography.scale` above 1, body type and figures drop to scale 1, then the grade to `small`. Titles keep the scale of the theme, except on covers and dividers.
+3. `--fit-scale` steps through 0.94, 0.88, 0.82 and 0.76. All type and spacing tokens multiply by it, the title included.
+
+The slide carries the outcome:
 
 - `data-fit="0.88"`: the scale that was applied. `1` means untouched.
 - `data-overflow="34"`: pixels that still stick out at 0.76. That part is cut off. `data-overflow-block` holds the address of the block.
 
 It runs in the browser on every navigation and in the build before a PDF or PNG is captured. `verso snapshot` reports them as `fitScale` and `overflowPx`. Treat a shrunk slide as a mistake to fix by cutting words or splitting it: the title shrinks too, so it no longer matches its neighbours.
 
+## Balance
+
+A slide that fits may leave much of its height empty. The body is everything between the title and the source line or footer. The same pass that fits a slide then does two things to it:
+
+1. **Grow.** If more than 18% of the body height is free, the slide gets the largest grade that still leaves 14% free, fits, and breaks no word.
+2. **Place.** If more than 18% is still free, 45% of it goes above the body and 55% below. Less than that stays at the bottom, so slides with normal content all start on the same line. Bands (`process`, `timeline`, `roadmap`, `stats`, `agenda`, `quad`, `icon-grid`, `swot`, `bento`, `callout-banner`, a row of cards, and `kpi-band` with nothing below the figures) are one object and are always placed this way, from 6% on.
+
+The title, the source line and the footer never move. Columns move as a group and stay level with each other. Charts, embeds and pictures take the free height themselves, so slides built around one keep starting at the top. Rows and tiles are not stretched to look full.
+
+`align.vertical: "top"` turns the placing and growing off for a slide. In a custom layout, `data-band` on the direct child of the content zone marks it as a band.
+
 ## Filling the height
 
 Titled layouts share one frame: title zone at the top, content zone below. Inside the content zone:
 
-- Lists never stretch. A row is as tall as its text plus one even gap, so a list reads as one group. What is left over stays at the bottom. Slides with few words, and columns whose lists have at most four points, are set larger instead.
+- Lists never stretch. A row is as tall as its text plus one even gap, so a list reads as one group. Columns whose lists have at most four points are set a size larger.
 - Only a list over the full width (`content`, `title-band`) and the `agenda` have hairlines between their rows.
 - A table stretches only when it is content of the whole slide. In a column, a tile or with `density: "compact"` its rows keep the height of their text.
-- Cards and tiles in a row are as high as the fullest one needs, with their content set from the top. `process`, `quad`, `icon-grid`, `swot`, `bento` and short `timeline`s sit slightly above the middle of the space. `stats` and `kpi-band` start on the content line and line up label, figure and change part by part.
+- Cards and tiles in a row are as high as the fullest one needs, with their content set from the top. `stats` and `kpi-band` line up label, figure and change part by part.
 - Charts, embeds and pictures take the space that is left. A chart always spans its column: it is drawn at several heights and the drawing that fits is shown.
 - Headings in a column, and the title of a chart that opens one, are ruled column headers on a shared line.
 - In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar as tall as the other column. A few lines of text beside a chart without a title sit at its mid height.

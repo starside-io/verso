@@ -72,7 +72,7 @@ Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file
 | --- | --- | --- | --- |
 | `overflowPx`, `overflowBlock` | Pixels of content outside the content area even at the smallest scale, and the block that sticks out furthest: `{ "type": "table", "path": "left:1" }` is the second block of slot `left`. `null` with an overflow means the title. | above 0 | That content is cut off in every export. Shorten it, move a block to another slot, choose a roomier layout, or split the slide. |
 | `fitScale` | The scale the whole slide was shrunk to so that it fits, title included. `1` is untouched, 0.76 is the smallest. | below 1 | An error to fix, never to accept: the slide has smaller type than its neighbours. Cut words or split it until it says `1`. |
-| `fillRatio` | Share of the area inside the margins that is covered by ink, 0 to 1: lines of text, pictures, table cells with content and the marks of charts and drawings. Card backgrounds and the space in stretched rows do not count. A full slide of text and charts reaches 0.3 to 0.6. | below 0.2 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
+| `fillRatio` | Share of the area inside the margins that is covered by ink, 0 to 1: lines of text, pictures, table cells with content and the marks of charts and drawings. Card backgrounds and the space in stretched rows do not count. A full slide of text and charts reaches 0.3 to 0.6. | below 0.15 | The slide is nearly empty. Use a layout made for little content (`big-number`, `quote`, `callout-banner`), or merge it with its neighbour. Never pad it. |
 | `minFontPx` | Smallest visible text on the 1920x1080 canvas. `null` without text. | below 18 | Too small to read. Usually a chart with many categories, a wide table, or a custom drawing. |
 | `wordCount` | Words in the title and the blocks, chart labels included. The kicker, the source line and the footer do not count. | never | Above roughly 120 words the slide is a document. Move detail to `notes`. |
 
@@ -84,9 +84,9 @@ Three more warnings come without a measure of their own:
 
 Statement layouts are sparse on purpose and never get the `fillRatio` warning: `agenda`, `big-number`, `callout-banner`, `chapter`, `closing`, `cover`, `hero`, `quote`, `section`, `title-only`. On the others, a low value on a keynote slide can be what you want. Look at it and decide.
 
-A high `fillRatio` does not prove that a slide looks good: a stretched card counts as filled. The full result is also in `report.json` next to the images.
+A high `fillRatio` does not prove that a slide looks good. It counts ink only: the empty part of a card or a tile adds nothing, and a short body that sits near the middle of the slide is fine. The full result is also in `report.json` next to the images.
 
-The text adapts before anything shrinks. Slides with up to 65 words get larger type, slides with 130 words or 22 items and more get smaller type. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
+The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. What room is left then goes above and below the body, while the title stays in place. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
 
 ### What the numbers cannot see
 

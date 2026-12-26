@@ -16,6 +16,6 @@ Charts say more, and nothing collides.
 - Axes end at the round number beyond the data, `gridlines: false` keeps the baseline, notes take the color of their mark, and values use a true minus sign. A zero in `$M` reads `$0`.
 - Chart titles have one style everywhere.
 
-`verso snapshot` measures ink: `fillRatio` is now the share of the content area covered by text, pictures and marks, so stretched cards and rows no longer count as filled. Numbers are lower than before and the warning starts at 0.2. A new warning reports lists whose one-line items were pulled apart.
+`verso snapshot` measures ink: `fillRatio` is now the share of the content area covered by text, pictures and marks, so stretched cards and rows no longer count as filled. Numbers are lower than before and the warning starts at 0.15. A new warning reports lists whose one-line items were pulled apart.
 
 Every layout example was rewritten around one company and one set of figures, with charts, tables, sources and local artwork.

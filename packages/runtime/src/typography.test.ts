@@ -59,7 +59,9 @@ describe('figures', () => {
     expect(figure('8 months').value).toBe('8<span class="verso-unit">&nbsp;months</span>')
     expect(figure('1 in 5').value).not.toContain('verso-unit')
     expect(figureChars('8 months')).toBe(4.5)
-    expect(figureChars('$31M')).toBe(4)
+    // An M is wider than a digit, a point narrower.
+    expect(figureChars('$31M')).toBe(4.4)
+    expect(figureChars('4.5')).toBe(2.5)
   })
 })
 

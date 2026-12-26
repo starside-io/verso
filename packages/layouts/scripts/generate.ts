@@ -30,6 +30,8 @@ const FEATURE_SLIDES = [
   'feature-table',
   'feature-chart-pair-mix',
   'feature-svg-diagram',
+  'feature-compare-figures',
+  'feature-side-figure',
   'feature-inline-formatting',
   'feature-primitives',
   'feature-bullet-icons',
@@ -37,6 +39,7 @@ const FEATURE_SLIDES = [
   'feature-image-alignment',
   'feature-footer-source',
   'feature-agenda-auto',
+  'feature-agenda-current',
 ]
 
 const aliases = layoutCatalog.filter((l) => l.aliasOf)

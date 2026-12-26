@@ -47,13 +47,22 @@ beforeAll(() => {
   mkdirSync(join(airy, 'slides'))
   const write = (file: string, value: unknown) =>
     writeFileSync(join(airy, file), JSON.stringify(value))
-  write('deck.json', { title: 'Airy', theme: 'verso-slate', slide_order: ['card', 'list'] })
+  write('deck.json', { title: 'Airy', theme: 'verso-slate', slide_order: ['card', 'list', 'steps', 'pinned'] })
   const card = { type: 'card', header: 'A', content: [{ type: 'text', text: 'One line' }] }
   write('slides/card.json', { id: 'card', title: 'Cards', layout: 'two-col', content: [card, card] })
   write('slides/list.json', {
     id: 'list',
     title: 'List',
     content: [{ type: 'bullets', items: ['One', 'Two', 'Three'] }],
+  })
+  const steps = ['Plan', 'Build', 'Run'].map((header) => ({ ...card, header }))
+  write('slides/steps.json', { id: 'steps', title: 'Steps', layout: 'process', slots: { steps } })
+  write('slides/pinned.json', {
+    id: 'pinned',
+    title: 'Pinned',
+    layout: 'process',
+    align: { vertical: 'top' },
+    slots: { steps },
   })
   // Rows set apart whatever the layouts do.
   writeFileSync(join(airy, 'styles.css'), '.verso-bullets > li { margin-bottom: 130px; }')
@@ -118,9 +127,39 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
   it('counts ink, not boxes, and reports lists that were pulled apart', async () => {
     const { slides } = await snapshotDeck({ projectRoot: airy, outDir: join(airy, 'shots') })
     const [card, list] = slides
-    expect(card!.fillRatio).toBeLessThan(0.2)
+    expect(card!.fillRatio).toBeLessThan(0.15)
     expect(card!.warnings.join()).toMatch(/fills only/)
     expect(list!.warnings.join()).toMatch(/Stretched list \(bullets at 0\)/)
+  })
+  it('sets a sparse slide larger and moves its body, but not its title, towards the middle', async () => {
+    const { files } = await buildHtml({ projectRoot: airy, quiet: true })
+    const browser = await puppeteer.launch({ headless: true })
+    try {
+      const page = await browser.newPage()
+      await page.setViewport({ width: 1920, height: 1080 })
+      const measure = async (n: number) => {
+        await page.goto(`${pathToFileURL(files[0]!.file).href}#${n}`, { waitUntil: 'networkidle0' })
+        await page.reload({ waitUntil: 'networkidle0' })
+        return page.$eval('.verso-slide.is-current', (slide) => {
+          const top = (selector: string) =>
+            slide.querySelector(selector)!.getBoundingClientRect().top
+          const band = slide.querySelector('.verso-process')!.getBoundingClientRect()
+          const zone = slide.querySelector('.verso-content-zone')!.getBoundingClientRect()
+          return {
+            grade: (slide as HTMLElement).dataset.grade,
+            title: top('.verso-title'),
+            above: (band.top - zone.top) / (zone.height - band.height),
+          }
+        })
+      }
+      const steps = await measure(3)
+      const pinned = await measure(4)
+      expect(steps.grade).toBe('larger')
+      expect(steps.above).toBeCloseTo(0.45, 1)
+      expect(pinned).toMatchObject({ grade: 'large', above: 0, title: steps.title })
+    } finally {
+      await browser.close()
+    }
   })
   it('names blocks without a size, and keeps full sheets when rendering a few slides', async () => {
     const outDir = join(root, 'partial')
