@@ -42,6 +42,7 @@
     "@starside-io/verso-runtime": "workspace:*",
     "@starside-io/verso-schema": "workspace:*",
     "@starside-io/verso-themes": "workspace:*",
+    "jiti": "2.7.0",
     "puppeteer": "^24.42.0"
   },
   "devDependencies": {
