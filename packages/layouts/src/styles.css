@@ -2768,11 +2768,21 @@ section.verso-slide[data-layout="picture-fill"] {
   content: none;
 }
 
+/* Layouts with left, center or right alignment shrink their content wrapper to
+   the text inside it. These blocks are drawn at the full measure instead. */
+:is(.verso-stack, .verso-content, .verso-content-zone):has(
+    .verso-block > :is(.verso-table, .verso-svg, .verso-html)
+  ),
+.verso-block:has(> :is(.verso-table, .verso-svg, .verso-html)) {
+  align-self: stretch;
+}
+
 /* Table: thin rules, one strong rule under the header, no vertical grid. */
 .verso-table {
   --table-ink: var(--color-foreground, #1c1c1c);
   --table-rule: color-mix(in srgb, var(--table-ink) 16%, transparent);
   --table-pad-y: 0.72em;
+  --table-pad-x: 1.1rem;
   width: 100%;
   border-collapse: collapse;
   font-size: 1.35rem;
@@ -2782,6 +2792,7 @@ section.verso-slide[data-layout="picture-fill"] {
 }
 .verso-table[data-density="compact"] {
   --table-pad-y: 0.4em;
+  --table-pad-x: 0.9rem;
   font-size: 1.1rem;
 }
 .verso-table caption {
@@ -2792,7 +2803,7 @@ section.verso-slide[data-layout="picture-fill"] {
 }
 .verso-table th,
 .verso-table td {
-  padding: var(--table-pad-y) 0.9em;
+  padding: var(--table-pad-y) var(--table-pad-x);
   border-bottom: 1px solid var(--table-rule);
   vertical-align: baseline;
   font-weight: 400;
