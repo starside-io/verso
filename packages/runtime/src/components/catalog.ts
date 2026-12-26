@@ -1,0 +1,538 @@
+import {
+  AccentBarBlock,
+  BadgeBlock,
+  BulletsBlock,
+  CalloutBlock,
+  CardBlock,
+  ChartBlock,
+  CodeBlock,
+  DividerBlock,
+  EmbedBlock,
+  HeadingBlock,
+  HtmlBlock,
+  IconBlock,
+  ImageBlock,
+  PanelBlock,
+  QuoteBlock,
+  SvgBlock,
+  TableBlock,
+  TextBlock,
+  type z,
+} from '@starside-io/verso-schema'
+import { type BlockField, defaultOf, describeType, isOptional, shapeOf } from './schema-fields.js'
+
+export type { BlockField } from './schema-fields.js'
+
+export type BlockCategory =
+  | 'Text'
+  | 'Data'
+  | 'Media'
+  | 'Containers'
+  | 'Decoration'
+  | 'Custom markup'
+
+/**
+ * Everything a tool or an author needs to know about a block type. The CLI
+ * (`verso blocks`), docs/blocks.md and the AI skill are derived from this.
+ */
+export interface BlockCatalogEntry {
+  type: string
+  label: string
+  category: BlockCategory
+  /** One sentence: what it looks like on the slide. */
+  description: string
+  /** One sentence: the content it fits. */
+  whenToUse: string
+  avoidWhen: string
+  /** Fields specific to this block. See `commonBlockFields` for the shared ones. */
+  fields: BlockField[]
+  /** Complete, valid blocks. */
+  examples: Array<Record<string, unknown> & { type: string }>
+}
+
+type FieldNote = string | { description: string; default: unknown }
+
+interface BlockSpec extends Omit<BlockCatalogEntry, 'fields'> {
+  schema: z.ZodTypeAny
+  /** What the schema cannot say: the meaning, and defaults applied by the renderer. */
+  fields: Record<string, FieldNote>
+}
+
+const COMMON_NOTES: Record<string, string> = {
+  id: 'Stable id. Rarely needed.',
+  path_include: 'Show the block only in these paths.',
+  path_exclude: 'Hide the block in these paths. Wins over path_include.',
+  style_overrides: 'Color overrides for this block only.',
+  align: 'Alignment override. Most layouts ignore it, cards use it.',
+}
+
+const toField = (name: string, schema: z.ZodTypeAny, note: FieldNote | undefined): BlockField => {
+  // The catalog test fails when a schema field ships without a note.
+  if (note === undefined) throw new Error(`Block field "${name}" has no description.`)
+  const { description, default: rendered } =
+    typeof note === 'string' ? { description: note, default: undefined } : note
+  const fallback = defaultOf(schema) ?? rendered
+  return {
+    name,
+    type: describeType(schema),
+    required: !isOptional(schema),
+    ...(fallback === undefined ? {} : { default: fallback }),
+    description,
+  }
+}
+
+const TONE = { description: 'Color role, resolved by the theme.' }
+
+const specs = (): BlockSpec[] => [
+  {
+    schema: HeadingBlock,
+    type: 'heading',
+    label: 'Heading',
+    category: 'Text',
+    description: 'A line of display text in one of three sizes.',
+    whenToUse:
+      'Naming a column, group or step, or showing a figure at display size in a stat layout.',
+    avoidWhen: 'It would repeat the slide title. Put the message in the title field instead.',
+    fields: {
+      level: '1 is the largest and suits figures, 2 names columns, 3 names cells and steps.',
+      text: 'The heading. Takes inline formatting.',
+    },
+    examples: [
+      { type: 'heading', level: 3, text: 'What drove the result' },
+      { type: 'heading', level: 1, text: '$19M' },
+    ],
+  },
+  {
+    schema: TextBlock,
+    type: 'text',
+    label: 'Text',
+    category: 'Text',
+    description: 'A paragraph.',
+    whenToUse: 'One or two sentences that explain a figure, a picture or a heading.',
+    avoidWhen: 'It runs past three lines. Cut it, or move the detail to the speaker notes.',
+    fields: { text: 'The paragraph. Takes inline formatting and line breaks.' },
+    examples: [
+      {
+        type: 'text',
+        text: 'Three automated hubs reach **96% of customers** within one day.',
+      },
+    ],
+  },
+  {
+    schema: BulletsBlock,
+    type: 'bullets',
+    label: 'Bullets',
+    category: 'Text',
+    description: 'A bulleted list with up to two levels and optional icons as markers.',
+    whenToUse: 'Three to five parallel points that support the slide title.',
+    avoidWhen:
+      'The items are numbers (chart or stat layout), a sequence (process or timeline layout), or a comparison (table or compare layout).',
+    fields: {
+      items:
+        'Strings, or objects with a Phosphor icon and children. Children of children are not drawn.',
+    },
+    examples: [
+      {
+        type: 'bullets',
+        items: [
+          '**Fixed cost** falls 14% once four leases end',
+          'Overtime disappears with the morning queue',
+          'Mis-sorts drop below 0.5%',
+        ],
+      },
+      {
+        type: 'bullets',
+        items: [
+          {
+            text: '**Lyon** is ready to scale',
+            icon: 'check-circle',
+            children: ['Ten weeks above target', 'Crew trained on both lines'],
+          },
+          { text: '**Turin** needs a new lease', icon: 'warning', iconTone: 'accent' },
+        ],
+      },
+    ],
+  },
+  {
+    schema: QuoteBlock,
+    type: 'quote',
+    label: 'Quote',
+    category: 'Text',
+    description: 'A quotation with an optional attribution line.',
+    whenToUse: 'The words of a customer, employee or expert are the evidence.',
+    avoidWhen: 'Nobody said it. A claim of your own belongs in the title or a callout.',
+    fields: {
+      text: 'The quotation, without quotation marks.',
+      attribution: 'Name and role of the speaker.',
+    },
+    examples: [
+      {
+        type: 'quote',
+        text: 'I stopped checking the tracking page. The parcel is just there at nine.',
+        attribution: 'Pharmacy owner, Grenoble pilot region',
+      },
+    ],
+  },
+  {
+    schema: TableBlock,
+    type: 'table',
+    label: 'Table',
+    category: 'Data',
+    description: 'A data table that right-aligns numeric columns on its own.',
+    whenToUse: 'Several items compared on several criteria, or figures people will look up.',
+    avoidWhen: 'One series tells the story. A chart shows a trend or a ranking faster.',
+    fields: {
+      columns: 'Column labels, or objects with an explicit alignment and CSS width.',
+      rows: 'One array of strings per row. Write numbers the way they should read.',
+      caption: 'Shown above the table.',
+      density: {
+        description: 'compact uses smaller type and tighter rows.',
+        default: 'normal',
+      },
+      highlight_rows: 'Zero-based indexes of rows to emphasise. The header does not count.',
+      highlight_columns: 'Zero-based indexes of columns to emphasise.',
+      total_row: { description: 'Style the last row as a total.', default: false },
+      zebra: { description: 'Light banding on every second row.', default: false },
+    },
+    examples: [
+      {
+        type: 'table',
+        columns: [{ label: 'Option', width: '34%' }, 'Capex', 'Unit cost', 'Payback'],
+        rows: [
+          ['Upgrade all seven hubs', '$44M', '-4%', '9.1 years'],
+          ['Consolidate to three', '$19M', '-14%', '2.6 years'],
+          ['Outsource sorting', '$3M', '-6%', '1.2 years'],
+        ],
+        highlight_rows: [1],
+      },
+    ],
+  },
+  {
+    schema: ChartBlock,
+    type: 'chart',
+    label: 'Chart',
+    category: 'Data',
+    description: 'A chart drawn as inline SVG in the theme colors, identical in every export.',
+    whenToUse: 'The slide title makes a claim about numbers: a ranking, a trend, a mix, a bridge.',
+    avoidWhen: 'There are only one or two numbers. Use big-number, stats or kpi-band.',
+    fields: {
+      kind: 'Pick it from the verb in the slide title.',
+      title: 'Small heading above the plot. Leave it out when the slide title already says it.',
+      categories: 'One label per value. Required for every kind except scatter.',
+      series:
+        'One value per category, null for missing data. Required for every kind except scatter. "total" is for waterfall only.',
+      points: 'Scatter only, and required there. size turns points into bubbles.',
+      totals: 'Waterfall only: indexes of columns that are absolute totals instead of changes.',
+      unit: '"$M" gives $12M, "%" gives 12%, "users" gives 12 users. The object form is used verbatim.',
+      value_labels: { description: 'Print values on the marks.', default: true },
+      legend: {
+        description: 'auto names series next to their marks where possible.',
+        default: 'auto',
+      },
+      highlight:
+        'The one thing the title is about. Everything else turns grey. For scatter, category is a point label.',
+      annotations: 'Short notes attached to a category. Not available on donut.',
+      y_axis: 'The value axis (horizontal on bar charts). Bars and areas must start at zero.',
+      x_axis: 'Scatter only.',
+      sort: {
+        description: 'Order by value or stack total. Bars, columns and donuts only.',
+        default: 'none',
+      },
+      aspect: 'Leave it out and the chart picks a shape for the space it gets.',
+      source: 'Where the numbers come from, printed below the plot.',
+    },
+    examples: [
+      {
+        type: 'chart',
+        kind: 'bar',
+        categories: ['Onboarding', 'Integrations', 'Price', 'Support'],
+        series: [{ name: 'Share of churned accounts', values: [38, 21, 17, 12] }],
+        unit: '%',
+        sort: 'desc',
+        highlight: { category: 'Onboarding' },
+        source: 'Exit survey, 412 accounts, 2025',
+      },
+      {
+        type: 'chart',
+        kind: 'waterfall',
+        categories: ['Cost 2025', 'Leases', 'Labour', 'Line-haul', 'Cost 2028'],
+        series: [{ name: 'Cost per parcel', values: [5.57, -0.48, -0.36, 0.06, 'total'] }],
+        totals: [0],
+        unit: { prefix: '$', decimals: 2 },
+        source: 'Network model, base case',
+      },
+    ],
+  },
+  {
+    schema: ImageBlock,
+    type: 'image',
+    label: 'Image',
+    category: 'Media',
+    description: 'A picture with an optional caption.',
+    whenToUse: 'A photo, screenshot or map that is itself the evidence.',
+    avoidWhen: 'It only decorates. Stock photos next to bullets add nothing.',
+    fields: {
+      src: 'A file in assets/ ("assets/plant.jpg") or an http(s) URL.',
+      alt: 'Description for screen readers. Always set it.',
+      caption: 'Shown below the picture. Takes inline formatting.',
+    },
+    examples: [
+      {
+        type: 'image',
+        src: 'https://placehold.co/1200x800/1f3a5f/f4f6f8?text=Lyon+hub',
+        alt: 'Sorting line at the Lyon hub during the morning shift',
+        caption: 'Lyon hub, week ten of the pilot',
+      },
+    ],
+  },
+  {
+    schema: CodeBlock,
+    type: 'code',
+    label: 'Code',
+    category: 'Media',
+    description: 'Monospaced source code on its own surface, without syntax highlighting.',
+    whenToUse: 'A technical audience needs to read the exact snippet.',
+    avoidWhen: 'It is longer than about 15 lines. Show the part that matters.',
+    fields: {
+      language: 'Language tag, for custom highlighters.',
+      source: 'The code, with \\n for line breaks. No inline formatting.',
+    },
+    examples: [
+      {
+        type: 'code',
+        language: 'ts',
+        source: "const parcel = await scan(belt)\nawait route(parcel, { hub: 'lyon' })",
+      },
+    ],
+  },
+  {
+    schema: EmbedBlock,
+    type: 'embed',
+    label: 'Embed',
+    category: 'Media',
+    description: 'A live iframe that is replaced by a static fallback in PDF and PNG exports.',
+    whenToUse: 'A video or prototype is shown live, from the browser.',
+    avoidWhen: 'The deck is sent as a PDF. Use an image with a link instead.',
+    fields: {
+      src: 'The embed URL, not the share URL ("youtube.com/embed/...").',
+      title: { description: 'Accessible name and fallback heading.', default: 'Embedded content' },
+      aspect: { description: 'Shape of the frame.', default: '16:9' },
+      fallback_src: 'Image shown in exports.',
+      fallback_text: 'Text shown in exports when there is no fallback image. Default: the src.',
+      allow: 'iframe allow attribute. The default covers autoplay, clipboard and fullscreen.',
+    },
+    examples: [
+      {
+        type: 'embed',
+        src: 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+        title: 'Two minute tour of the sorting line',
+        fallback_text: 'Watch the tour in the online version of this deck.',
+      },
+    ],
+  },
+  {
+    schema: CardBlock,
+    type: 'card',
+    label: 'Card',
+    category: 'Containers',
+    description: 'A padded box with an optional header and icon that groups other blocks.',
+    whenToUse: 'One discrete, named unit in a grid layout: a metric, an option, a segment.',
+    avoidWhen: 'It would wrap ordinary text. Boxes around everything flatten the hierarchy.',
+    fields: {
+      tone: { ...TONE, default: 'surface' },
+      variant: {
+        description: 'soft tints the background, solid fills it, outline only draws a border.',
+        default: 'soft',
+      },
+      padding: { description: 'Inner spacing.', default: 'md' },
+      header: 'Label above the content. Replaces a heading block inside the card.',
+      icon: 'Phosphor icon next to the header.',
+      iconWeight: { description: 'Drawing style of the icon.', default: 'regular' },
+      iconTone: 'Color role of the icon. Default: the card tone.',
+      content: 'The blocks inside. Any type, nesting included.',
+    },
+    examples: [
+      {
+        type: 'card',
+        header: 'Cost per parcel',
+        content: [
+          { type: 'heading', level: 1, text: '$4.71' },
+          { type: 'text', text: 'down from $5.57' },
+        ],
+      },
+    ],
+  },
+  {
+    schema: PanelBlock,
+    type: 'panel',
+    label: 'Panel',
+    category: 'Containers',
+    description: 'A large tinted area that can bleed to the slide edge.',
+    whenToUse: 'Setting one side or band of a slide apart from the rest.',
+    avoidWhen: 'The content is a small unit. Use a card.',
+    fields: {
+      tone: { ...TONE, default: 'primary' },
+      variant: { description: 'Same options as on cards.', default: 'soft' },
+      bleed: { description: 'Sides that extend past the slide padding.', default: 'none' },
+      content: 'The blocks inside. Any type, nesting included.',
+    },
+    examples: [
+      {
+        type: 'panel',
+        tone: 'primary',
+        content: [
+          { type: 'heading', level: 3, text: 'Decision requested today' },
+          { type: 'text', text: 'Release $19M for three automated hubs.' },
+        ],
+      },
+    ],
+  },
+  {
+    schema: CalloutBlock,
+    type: 'callout',
+    label: 'Callout',
+    category: 'Decoration',
+    description: 'A single highlighted statement with a colored edge.',
+    whenToUse: 'The one caveat, condition or implication the audience must not miss.',
+    avoidWhen: 'There is already one on the slide. Two callouts cancel each other out.',
+    fields: {
+      tone: 'info for context, warn for risks, success for wins, danger for blockers.',
+      text: 'One sentence. Takes inline formatting.',
+    },
+    examples: [
+      {
+        type: 'callout',
+        tone: 'warn',
+        text: 'The saving depends on closing two sites **before** the 2027 peak.',
+      },
+    ],
+  },
+  {
+    schema: BadgeBlock,
+    type: 'badge',
+    label: 'Badge',
+    category: 'Decoration',
+    description: 'A small rounded label.',
+    whenToUse: 'Labelling a category that repeats across cards, such as a region or a phase.',
+    avoidWhen: 'It announces a status or decorates a title. It reads as clutter.',
+    fields: {
+      tone: { ...TONE, default: 'accent' },
+      variant: { description: 'Same options as on cards.', default: 'soft' },
+      text: 'One or two words.',
+    },
+    examples: [{ type: 'badge', tone: 'muted', text: 'Phase 1' }],
+  },
+  {
+    schema: IconBlock,
+    type: 'icon',
+    label: 'Icon',
+    category: 'Decoration',
+    description: 'One Phosphor icon in a theme color.',
+    whenToUse: 'A single large glyph that anchors a cell in icon-grid or quad.',
+    avoidWhen: 'It sits next to body text, or every item gets one without adding meaning.',
+    fields: {
+      name: 'Phosphor name in kebab-case, for example "truck" or "chart-line-up".',
+      weight: { description: 'Drawing style.', default: 'regular' },
+      size: { description: 'Pixels at 1920x1080.', default: 32 },
+      tone: { ...TONE, default: 'primary' },
+      label: 'Accessible name. Leave it out for decorative icons.',
+    },
+    examples: [{ type: 'icon', name: 'truck', weight: 'duotone', size: 64 }],
+  },
+  {
+    schema: AccentBarBlock,
+    type: 'accent-bar',
+    label: 'Accent bar',
+    category: 'Decoration',
+    description: 'A short colored bar.',
+    whenToUse: 'Marking the start of the key column or statement, once per slide.',
+    avoidWhen: 'The layout already draws a rule or band.',
+    fields: {
+      tone: { ...TONE, default: 'accent' },
+      size: { description: 'Thickness.', default: 'thick' },
+      orientation: { description: 'Direction.', default: 'horizontal' },
+    },
+    examples: [{ type: 'accent-bar', tone: 'accent' }],
+  },
+  {
+    schema: DividerBlock,
+    type: 'divider',
+    label: 'Divider',
+    category: 'Decoration',
+    description: 'A thin horizontal rule.',
+    whenToUse: 'Separating two groups of blocks that share a column.',
+    avoidWhen: 'White space or a heading already separates them.',
+    fields: { tone: { ...TONE, default: 'muted' } },
+    examples: [{ type: 'divider' }],
+  },
+  {
+    schema: SvgBlock,
+    type: 'svg',
+    label: 'SVG',
+    category: 'Custom markup',
+    description: 'A hand-written SVG drawing, sanitized when the slide renders.',
+    whenToUse: 'A diagram that no chart, table or layout can express, such as a system map.',
+    avoidWhen: 'A chart block or a layout such as process does the job.',
+    fields: {
+      source:
+        'One complete <svg> element with a viewBox. Color it with var(--color-primary) and currentColor.',
+      alt: 'Description for screen readers. Always set it.',
+      width: 'CSS length, for example "70%". Default: the full width available.',
+      height: 'CSS length, for example "420px".',
+    },
+    examples: [
+      {
+        type: 'svg',
+        alt: 'Parcels flow from pickup through one hub to delivery',
+        width: '80%',
+        source:
+          '<svg viewBox="0 0 600 120"><g fill="none" stroke="var(--color-primary)" stroke-width="3"><rect x="5" y="30" width="150" height="60"/><rect x="225" y="30" width="150" height="60"/><rect x="445" y="30" width="150" height="60"/></g><path d="M155 60H225M375 60H445" stroke="var(--color-secondary)" stroke-width="3"/><g fill="currentColor" font-size="24" text-anchor="middle"><text x="80" y="68">Pickup</text><text x="300" y="68">Hub</text><text x="520" y="68">Delivery</text></g></svg>',
+      },
+    ],
+  },
+  {
+    schema: HtmlBlock,
+    type: 'html',
+    label: 'HTML',
+    category: 'Custom markup',
+    description: 'Hand-written HTML with scoped CSS, sanitized when the slide renders.',
+    whenToUse: 'A one-off arrangement of text that no layout or block offers.',
+    avoidWhen: 'Anything else works. Custom markup does not follow later layout changes.',
+    fields: {
+      source: 'The markup. Scripts, forms, iframes and event handlers are removed.',
+      css: 'Styles for this block only. Use the theme variables for every color.',
+    },
+    examples: [
+      {
+        type: 'html',
+        source: '<div class="path"><b>7 hubs</b><span>becomes</span><b class="to">3 hubs</b></div>',
+        css: '.path { display: flex; gap: 2rem; align-items: baseline; } .path b { font-size: 4rem; } .path .to { color: var(--color-primary); }',
+      },
+    ],
+  },
+]
+
+const buildCatalog = (): BlockCatalogEntry[] =>
+  specs().map(({ schema, fields: notes, ...entry }) => {
+    const own = Object.entries(shapeOf(schema)).filter(
+      ([name]) => name !== 'type' && !Object.hasOwn(COMMON_NOTES, name),
+    )
+    return {
+      ...entry,
+      fields: own
+        .map(([name, field]) => toField(name, field, notes[name]))
+        .sort((a, b) => Number(b.required) - Number(a.required)),
+    }
+  })
+
+const buildCommonFields = (): BlockField[] => {
+  const shape = shapeOf(TextBlock)
+  return Object.entries(COMMON_NOTES).map(([name, note]) => toField(name, shape[name]!, note))
+}
+
+// Marked pure so browser bundles that never read the catalog can drop it.
+/** Metadata of every built-in block type. */
+export const blockCatalog: BlockCatalogEntry[] = /* @__PURE__ */ buildCatalog()
+
+/** Optional fields every block accepts. */
+export const commonBlockFields: BlockField[] = /* @__PURE__ */ buildCommonFields()

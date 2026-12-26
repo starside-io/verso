@@ -46,8 +46,8 @@ const editDistance = (a: string, b: string): number => {
   return row[b.length]!
 }
 
-// Names that contain the input (or the reverse) rank first, then edit distance.
-const closest = (input: string, names: Iterable<string>, count = 3): string[] => {
+/** Known names most like `input`: those containing it (or the reverse), then by edit distance. */
+export const closest = (input: string, names: Iterable<string>, count = 3): string[] => {
   const score = (name: string): number =>
     editDistance(input, name) - (name.includes(input) || input.includes(name) ? 100 : 0)
   return [...names].sort((a, b) => score(a) - score(b)).slice(0, count)

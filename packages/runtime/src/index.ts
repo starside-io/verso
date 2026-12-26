@@ -12,6 +12,7 @@ export {
   validateSlide,
   isBlockingIssue,
   formatIssues,
+  closest as closestNames,
   type DeckIssue,
   type ValidateDeckInput,
 } from './validate.js'
@@ -36,6 +37,14 @@ export {
   applyIconAttrs,
   type IconWeightName,
 } from './icons.js'
+export {
+  blockCatalog,
+  commonBlockFields,
+  type BlockCatalogEntry,
+  type BlockCategory,
+  type BlockField,
+} from './components/catalog.js'
+export { scaffoldSlide } from './scaffold.js'
 export type {
   ComponentDef,
   LayoutDef,

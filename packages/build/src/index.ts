@@ -46,6 +46,8 @@ export interface BuildPdfOptions {
   size?: keyof typeof SIZE_PRESETS | PageSize
   /** Skip the overflow lines normally printed to stdout. The data is still returned. */
   quiet?: boolean
+  /** Set to false to export even when slides do not fit their layouts. */
+  validate?: boolean
 }
 
 export interface BuildPdfResult {
@@ -61,6 +63,8 @@ export interface BuildPngOptions {
   size?: keyof typeof SIZE_PRESETS | PageSize
   /** Skip the overflow lines normally printed to stdout. The data is still returned. */
   quiet?: boolean
+  /** Set to false to export even when slides do not fit their layouts. */
+  validate?: boolean
 }
 
 export interface BuildPngResult {
@@ -84,7 +88,7 @@ export interface BuildPngsResult {
 
 /** Export slides of one path as PNG files, launching the browser once. */
 export const buildPngs = async (options: BuildPngsOptions): Promise<BuildPngsResult> => {
-  const project = await loadProject(options.projectRoot)
+  const project = await loadProject(options.projectRoot, { validate: options.validate })
   const { root, manifest } = project
   const size = resolveSize(options.size)
   const pathId = options.pathId ?? Object.keys(manifest.paths)[0] ?? 'full'
@@ -123,6 +127,8 @@ export interface BuildHtmlOptions {
   size?: keyof typeof SIZE_PRESETS | PageSize
   /** Skip the overflow lines normally printed to stdout. The data is still returned. */
   quiet?: boolean
+  /** Set to false to export even when slides do not fit their layouts. */
+  validate?: boolean
   inlineImages?: boolean
 }
 
@@ -318,7 +324,9 @@ const buildSelfContainedHtml = (
 }
 
 export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlResult> => {
-  const { root, manifest, slides, registry } = await loadProject(options.projectRoot)
+  const { root, manifest, slides, registry } = await loadProject(options.projectRoot, {
+    validate: options.validate,
+  })
   const outDir = resolve(options.outDir ? options.outDir : join(root, 'dist'))
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true })
 
@@ -364,12 +372,7 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
     measureHtmlByPath.set(pathId, printHtml)
   }
 
-  const overflows = await measureOverflowsForPaths(
-    root,
-    measureHtmlByPath,
-    pathIds,
-    size,
-  )
+  const overflows = await measureOverflowsForPaths(root, measureHtmlByPath, pathIds, size)
   if (!options.quiet) printOverflowWarnings(overflows, size.height)
   return { files: results, overflows: overflows.length ? overflows : undefined }
 }
@@ -407,7 +410,9 @@ const measureOverflowsForPaths = async (
 }
 
 export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult> => {
-  const { root, manifest, slides, registry } = await loadProject(options.projectRoot)
+  const { root, manifest, slides, registry } = await loadProject(options.projectRoot, {
+    validate: options.validate,
+  })
   const outDir = resolve(options.outDir ? options.outDir : join(root, 'dist'))
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true })
 
