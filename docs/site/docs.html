@@ -82,13 +82,16 @@
             <table>
               <thead><tr><th>Command</th><th>What it does</th></tr></thead>
               <tbody>
-                <tr><td><code>verso init &lt;dir&gt; [--template &lt;t&gt;]</code></td><td>Scaffold a deck. Templates: <code>minimal</code>, <code>layouts-gallery</code>, <code>multi-path</code>, <code>branded</code>, <code>inline-theme</code>, <code>extended</code>.</td></tr>
+                <tr><td><code>verso init &lt;dir&gt; [--template &lt;t&gt;]</code></td><td>Scaffold a deck. Templates: <code>blank</code>, <code>minimal</code>, <code>layouts-gallery</code>, <code>multi-path</code>, <code>branded</code>, <code>inline-theme</code>, <code>extended</code>.</td></tr>
                 <tr><td><code>verso dev</code></td><td>Start the viewer with file-watch. Default port 5173.</td></tr>
                 <tr><td><code>verso edit</code></td><td>Start the visual editor + viewer side by side. Default editor 5180, viewer 5173.</td></tr>
-                <tr><td><code>verso new slide &lt;id&gt;</code></td><td>Create a stub slide and append it to <code>slide_order</code>.</td></tr>
+                <tr><td><code>verso new slide &lt;id&gt;</code></td><td>Create a slide from the example of its layout (<code>--layout</code>) and append it to <code>slide_order</code>.</td></tr>
                 <tr><td><code>verso new slide --from &lt;file.md&gt;</code></td><td>Import a Markdown outline. Each <code>#</code> heading becomes a slide; nested lists become <code>bullets</code>; fenced code becomes <code>code</code> blocks.</td></tr>
                 <tr><td><code>verso new layout &lt;id&gt;</code></td><td>Scaffold a custom layout in <code>layouts/</code>.</td></tr>
-                <tr><td><code>verso theme &lt;name&gt;</code></td><td>Set the active theme in the manifest.</td></tr>
+                <tr><td><code>verso layouts</code>, <code>verso blocks</code>, <code>verso themes</code></td><td>List what is available. Add a name for details and examples.</td></tr>
+                <tr><td><code>verso theme add &lt;name|file&gt;</code></td><td>Copy a theme into <code>themes/</code>. Set <code>theme</code> in the manifest to use it.</td></tr>
+                <tr><td><code>verso validate</code>, <code>verso snapshot</code></td><td>Check the deck for errors, render contact sheets and measure every slide.</td></tr>
+                <tr><td><code>verso migrate</code></td><td>Convert older slides from positional <code>content</code> to named <code>slots</code>.</td></tr>
                 <tr><td><code>verso build [--format pdf|html|png] [--path &lt;id&gt;]</code></td><td>Render the deck to disk. Default <code>pdf</code>. <code>--no-inline-images</code> for HTML keeps URLs instead of base64-inlining.</td></tr>
               </tbody>
             </table>
@@ -139,7 +142,7 @@
           </article>
 
           <article class="docs-section" id="layouts">
-            <h2>Layouts (17 built-in)</h2>
+            <h2>Built-in layouts</h2>
             <p>The layout decides where blocks go on the slide. Pick one with <code>"layout": "..."</code>.</p>
             <h3>Core</h3>
             <ul>
@@ -166,17 +169,23 @@
               <li><code>quote</code> · pulled quote with attribution</li>
               <li><code>timeline</code> · ordered milestones</li>
             </ul>
+            <p>These are the most common ones. <code>verso layouts</code> lists all of them with their slots and an example slide, including grids, asymmetric splits, processes and roadmaps.</p>
           </article>
 
           <article class="docs-section" id="blocks">
             <h2>Content blocks</h2>
-            <p>Every entry in <code>content[]</code> is a tagged object. Blocks can carry <code>path_include</code>, <code>path_exclude</code>, and <code>style_overrides</code>.</p>
+            <p>A slide fills the slots of its layout with blocks, and every block is a tagged object. <code>verso blocks</code> lists all fields. Blocks can carry <code>path_include</code>, <code>path_exclude</code>, and <code>style_overrides</code>.</p>
             <h3>Text</h3>
             <ul>
-              <li><code>heading</code> · <code>{ text, level: 1-4 }</code></li>
+              <li><code>heading</code> · <code>{ text, level: 1-3 }</code></li>
               <li><code>text</code> · <code>{ text }</code> (paragraph)</li>
-              <li><code>bullets</code> · <code>{ items: string[] }</code></li>
+              <li><code>bullets</code> · <code>{ items }</code>, strings or objects with an icon and nested items</li>
               <li><code>quote</code> · <code>{ text, attribution? }</code></li>
+            </ul>
+            <h3>Data</h3>
+            <ul>
+              <li><code>table</code> · <code>{ columns, rows, highlight_rows?, total_row? }</code></li>
+              <li><code>chart</code> · <code>{ kind, categories, series, unit?, highlight?, source? }</code></li>
             </ul>
             <h3>Media</h3>
             <ul>
@@ -194,6 +203,8 @@
               <li><code>callout</code> · <code>{ text, tone? }</code></li>
               <li><code>badge</code> · <code>{ text, tone?, variant? }</code></li>
               <li><code>accent-bar</code> / <code>divider</code> · visual rules</li>
+              <li><code>icon</code> · <code>{ name, weight?, size?, tone? }</code>, from the Phosphor set</li>
+              <li><code>svg</code> / <code>html</code> · custom markup, sanitized when it renders</li>
               <li><code>custom</code> · for project-defined components, looked up via the runtime registry</li>
             </ul>
             <p><strong>Tones:</strong> <code>primary</code> · <code>secondary</code> · <code>accent</code> · <code>muted</code> · <code>surface</code>. <strong>Variants:</strong> <code>soft</code> · <code>solid</code> · <code>outline</code>.</p>
@@ -214,7 +225,7 @@
 <span class="tok-punct">}</span></pre>
             <h3>Built-in themes</h3>
             <ul>
-              <li><code>verso-slate</code> (default), <code>verso-warm</code>, <code>verso-mono</code>, <code>verso-neon</code>, <code>verso-mars</code>, <code>verso-forest</code>.</li>
+              <li><code>verso-slate</code> (default), <code>verso-warm</code>, <code>verso-mono</code>, <code>verso-neon</code>, <code>verso-mars</code>.</li>
             </ul>
             <h3>Override cascade</h3>
             <p>Theme defaults → deck <code>style_overrides</code> → slide <code>style_overrides</code> → block <code>style_overrides</code>. Each level emits CSS variables and only affects its own scope. <code>accent</code> falls back to <code>secondary</code>; <code>surface</code> and <code>muted</code> are derived from <code>primary</code>/<code>secondary</code> via <code>color-mix()</code> if not explicitly set.</p>
@@ -277,7 +288,7 @@
             <p><code>verso edit</code> opens a three-pane editor: slide list (left), live preview (center), inspector / transitions / themes (right). A JSON panel at the bottom shows the active slide with syntax highlighting.</p>
             <h3>Toolbar</h3>
             <ul>
-              <li><strong>+ Slide</strong>, <strong>+ Block ▾</strong> (categorized), <strong>Layout ▾</strong> (17 built-ins), <strong>Align ▾</strong></li>
+              <li><strong>+ Slide</strong>, <strong>+ Block ▾</strong> (categorized), <strong>Layout ▾</strong>, <strong>Align ▾</strong></li>
               <li><strong>⚙ Deck</strong> · edit deck title and custom variables</li>
               <li><strong>Watermark</strong> · text, position, opacity</li>
               <li><strong>⌕ Find</strong> · deck-wide find &amp; replace (<code>Cmd/Ctrl+Shift+F</code>); regex + case-sensitive flags</li>
@@ -339,7 +350,7 @@
               <li><code>packages/schema/</code> · Zod schemas (<code>Manifest</code>, <code>Slide</code>, <code>ContentBlock</code>, <code>Theme</code>)</li>
               <li><code>packages/core/</code> · pure helpers (color resolution, path filtering, content flattening)</li>
               <li><code>packages/runtime/</code> · <code>renderDeck</code>, <code>mount</code>, layout / component / theme registries</li>
-              <li><code>packages/layouts/</code> · the 17 built-in layouts plus <code>styles.css</code></li>
+              <li><code>packages/layouts/</code> · the built-in layouts plus <code>styles.css</code></li>
               <li><code>packages/themes/</code> · the six built-in themes</li>
               <li><code>packages/build/</code> · headless-Chromium PDF / HTML / PNG export</li>
             </ul>

@@ -68,7 +68,7 @@ When rendering fails, the output is:
 { "ok": false, "error": "...", "issues": [], "sheets": [], "slides": [] }
 ```
 
-`issues` lists the problems that stopped the deck from loading, in the shape described in [`verso validate`](./validate.md#json-output).
+`issues` lists the problems in the deck that stopped it from rendering, from broken files to slides that do not fit their layout, in the shape described in [`verso validate`](./validate.md#json-output).
 
 ## Examples
 

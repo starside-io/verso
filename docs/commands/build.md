@@ -20,7 +20,7 @@ verso build [options]
 | `-o, --out <path>` | Output directory. Default: `<project>/dist/`. |
 | `-s, --size <preset>` | Page size: `16:9` / `4:3` / `letter` / `a4`. Default: `16:9` (1920x1080). |
 | `--no-inline-images` | HTML only. Keep image `src` URLs as-is instead of inlining as base64. |
-| `--no-validate` | Build even if the deck has validation errors. |
+| `--no-validate` | Build even if the deck has validation errors. Slides that do not fit their layout render as well as they can. A deck that cannot be read still fails. |
 | `--json` | Print the result as JSON on stdout. |
 
 Exit code: `0` when every file was written, `1` otherwise. Overflowing slides are reported but do not fail the build.
