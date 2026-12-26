@@ -26,7 +26,7 @@
 }
 .verso-quad :is(.verso-card, .verso-panel) {
   gap: var(--space-2);
-  --fs-body: calc(34px * var(--_text));
+  --fs-body: min(calc(34px * var(--_text)), var(--fs-cap));
 }
 .verso-quad :is(.verso-card, .verso-panel)[data-variant="soft"] {
   padding: 0;
@@ -63,7 +63,7 @@
   height: 72px;
 }
 .verso-quad .verso-card-header-text {
-  font-size: calc(48px * var(--_text));
+  font-size: min(calc(48px * var(--_text)), calc(50px * var(--fit-scale)));
   line-height: 1.12;
 }
 /* Cells that carry more than a sentence. */
@@ -78,5 +78,5 @@
 }
 /* Plain text cells. */
 .verso-quad > .verso-tile > .verso-block[data-block="text"] {
-  --fs-body: calc(40px * var(--_text));
+  --fs-body: min(calc(40px * var(--_text)), var(--fs-cap));
 }

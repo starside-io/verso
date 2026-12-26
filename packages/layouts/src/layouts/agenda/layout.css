@@ -1,11 +1,10 @@
-/* Numbered rows that share the height; long lists wrap into columns, read down. */
+/* Numbered rows, as tall as their text and even padding; long lists wrap into
+   columns, read down. */
 .verso-agenda {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(var(--rows), minmax(min-content, calc(140px * var(--fit-scale))));
-  align-content: var(--v-align, start);
+  grid-template-rows: repeat(var(--rows), minmax(min-content, 1fr));
   margin: 0;
   padding: 0;
   border-top: var(--rule-strong) solid var(--color-primary);
@@ -13,20 +12,17 @@
   counter-reset: agenda;
   --fs-body: var(--fs-lead);
 }
-.layout-agenda[data-group] .verso-agenda {
-  flex: 0 1 auto;
-}
 .verso-agenda[data-cols="2"] {
   grid-auto-flow: column;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--grid-gap);
-  --fs-body: max(20px, calc(27px * var(--_type)));
+  --fs-body: max(20px, calc(27px * var(--_lane)));
 }
 .verso-agenda[data-cols="3"] {
   grid-auto-flow: column;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: calc(var(--grid-gap) * 0.75);
-  --fs-body: max(18px, calc(22px * var(--_type)));
+  --fs-body: max(18px, calc(22px * var(--_lane)));
 }
 .verso-agenda-item {
   counter-increment: agenda;
@@ -34,7 +30,7 @@
   grid-template-columns: 2.6em minmax(0, 1fr);
   align-items: center;
   min-height: min-content;
-  padding-block: calc(8px * var(--_gap));
+  padding-block: calc(26px * var(--_gap));
   border-bottom: var(--rule) solid var(--color-rule);
   font-size: var(--fs-body);
   line-height: 1.3;

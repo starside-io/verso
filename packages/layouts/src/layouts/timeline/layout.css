@@ -10,7 +10,7 @@
   padding: 0;
   list-style: none;
   text-align: left;
-  --fs-body: calc(32px * var(--_text));
+  --fs-body: min(calc(32px * var(--_text)), var(--fs-cap));
 }
 .verso-timeline::before {
   content: "";
@@ -45,14 +45,14 @@
   margin: 0;
   color: var(--color-title);
   font-family: var(--font-heading);
-  font-size: calc(38px * var(--_type));
+  font-size: min(calc(38px * var(--_lane)), calc(48px * var(--fit-scale)));
   font-weight: var(--fw-heading);
   line-height: 1.16;
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
 .verso-timeline[data-prose] {
-  --fs-body: calc(35px * var(--_text));
+  --fs-body: min(calc(35px * var(--_text)), var(--fs-cap));
 }
 .verso-timeline[data-count="5"] {
   --fs-body: calc(29px * var(--_text));

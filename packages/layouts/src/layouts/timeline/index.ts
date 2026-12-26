@@ -51,7 +51,7 @@ export const timeline = defineLayout({
       'timeline',
       slide,
       html`
-        <ol class="verso-timeline" data-count="${groups.length}"${groups.length > 5 ? raw(' data-alternate') : raw(' data-balance')}${isProse(blocks) ? raw(' data-prose') : ''} style="--steps:${groups.length}">
+        <ol class="verso-timeline" data-count="${groups.length}" data-band${groups.length > 5 ? raw(' data-alternate') : ''}${isProse(blocks) ? raw(' data-prose') : ''} style="--steps:${groups.length}">
           ${groups.map(
             (g, i) => html`
               <li class="verso-timeline-step" style="--at:${i + 1}">

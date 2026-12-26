@@ -107,7 +107,7 @@ export const swot = defineLayout({
     return frame(
       'swot',
       slide,
-      html`<div class="verso-tiles verso-swot" data-balance data-count="${count}">${cells}</div>`,
+      html`<div class="verso-tiles verso-swot" data-band data-count="${count}">${cells}</div>`,
     )
   },
 })

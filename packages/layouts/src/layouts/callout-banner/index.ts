@@ -71,7 +71,6 @@ export const calloutBanner = defineLayout({
         </div>
         ${flow(slot(ctx, 'body'), ctx, 'verso-callout-banner-after')}
       `,
-      // From the top, so that the title keeps its place whatever follows it.
-      { vertical: 'top' },
+      { vertical: 'top', balance: true },
     ),
 })

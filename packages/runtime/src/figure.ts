@@ -18,14 +18,19 @@ const parts = (text: string): { value: string; unit: string } => {
   return { value: match?.[1] ?? text, unit: match?.[2] ?? '' }
 }
 
+// In a heading face an M is half again as wide as a digit, a point half as wide.
+const charWidth = (c: string): number =>
+  /[MWmw%@\u20ac]/.test(c) ? 1.4 : /[.,:'|il]/.test(c) ? 0.5 : 1
+const width = (text: string): number => Array.from(text).reduce((sum, c) => sum + charWidth(c), 0)
+
 /**
- * Width of a figure in characters, with its unit counted at the size it is
+ * Width of a figure in digits, with its unit counted at the size it is
  * set in. Layouts divide the space they have by it to size the figure.
  */
 export const figureChars = (text: string | undefined): number => {
   const { value, unit } = parts(text ?? '')
-  const units = unit ? (unit.length + 1) * UNIT_SIZE : 0
-  return Math.max(1, Math.round((inlineToPlainText(value).length + units) * 10) / 10)
+  const units = unit ? (width(unit) + 1) * UNIT_SIZE : 0
+  return Math.max(1, Math.round((width(inlineToPlainText(value)) + units) * 10) / 10)
 }
 
 /** A figure with its trailing word marked up, so that "8 months" can read as 8. */

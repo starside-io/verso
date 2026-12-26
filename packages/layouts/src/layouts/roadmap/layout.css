@@ -6,7 +6,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   /* Labels share a height, then lanes do. */
-  grid-template-rows: auto minmax(calc(420px * var(--fit-scale)), auto);
+  grid-template-rows: auto auto;
   gap: calc(var(--tile-gap) * 0.5);
   text-align: left;
 }
@@ -26,7 +26,7 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-family: var(--font-heading);
-  font-size: calc(36px * var(--_type));
+  font-size: min(calc(36px * var(--_lane)), var(--fs-cap));
   font-weight: var(--fw-heading);
   line-height: 1.2;
   clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%, 28px 50%);
@@ -38,16 +38,16 @@
 .verso-roadmap-body {
   padding: calc(var(--tile-pad) * 0.8);
   background: var(--color-surface);
-  --fs-h3: calc(35px * var(--_type));
+  --fs-h3: calc(35px * var(--_lane));
   /* A lane holds few words however many the slide counts. */
-  --fs-body: calc(31px * var(--_type));
+  --fs-body: calc(31px * var(--_lane));
   min-height: 0;
   --row-gap: calc(24px * var(--_gap));
 }
 .verso-roadmap-body .verso-card,
 .verso-roadmap-body .verso-panel {
   gap: var(--space-3);
-  --fs-body: calc(31px * var(--_type));
+  --fs-body: calc(31px * var(--_lane));
   --row-gap: calc(24px * var(--_gap));
 }
 /* The lane already is the box. */
@@ -63,4 +63,9 @@
 .verso-roadmap[data-count="5"],
 .verso-roadmap[data-count="6"] {
   --tile-pad: calc(30px * var(--_gap));
+}
+/* Narrow arrows: one long word still fits before the head. */
+.verso-roadmap:is([data-count="5"], [data-count="6"]) .verso-roadmap-label {
+  padding-inline: 44px 30px;
+  font-size: calc(28px * var(--_lane));
 }

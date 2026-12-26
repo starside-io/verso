@@ -68,13 +68,17 @@
 /* The figure takes the width of the tile, down to a size that wraps. */
 .verso-bento > .verso-tile:first-child .verso-heading[data-figure] {
   font-size: clamp(
-    calc(100px * var(--_type)),
+    calc(100px * var(--_figure)),
     calc((100cqi - 2.6 * var(--tile-pad)) / (var(--chars) * 0.62)),
-    calc(190px * var(--_type))
+    calc(190px * var(--_figure))
   );
   line-height: 1;
 }
 /* Short cells read as tiles, not as strips. */
 .verso-bento > .verso-tile {
-  min-height: calc(250px * var(--fit-scale));
+  min-height: calc(200px * var(--fit-scale));
+}
+/* A chart needs height, but not all of it: the tiles around it hold words. */
+.verso-bento:has([data-block="chart"]) {
+  max-height: calc(620px * var(--fit-scale));
 }

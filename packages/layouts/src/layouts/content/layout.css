@@ -13,8 +13,7 @@
     :has(> .verso-block:is([data-block="table"], [data-block="chart"], [data-block="code"])),
     :has(> .verso-block:is([data-block="card"], [data-block="panel"], [data-block="image"]))
   ) {
-  /* Capped, so that a theme with larger type stays clear of the title size. */
-  --fs-body: min(calc(36px * var(--_text)), calc(44px * var(--fit-scale)));
+  --fs-body: min(calc(36px * var(--_text)), var(--fs-cap));
 }
 /* A list over the full width is ruled between its rows. */
 .verso-content > .verso-block > .verso-bullets {
@@ -34,6 +33,6 @@
 }
 /* A single paragraph is a statement. */
 .layout-content .verso-content.verso-fill > .verso-block[data-block="text"]:first-child:last-child {
-  --fs-body: calc(42px * var(--_text));
+  --fs-body: min(calc(42px * var(--_text)), calc(48px * var(--fit-scale)));
   --measure: 1500px;
 }

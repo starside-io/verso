@@ -7,13 +7,13 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   /* Numbers share a line, and so do the details under them. */
-  grid-template-rows: auto minmax(calc(230px * var(--fit-scale)), auto);
+  grid-template-rows: auto auto;
   gap: 0 var(--tile-gap);
   margin: 0;
   padding: 0;
-  --num: calc(60px * var(--_type));
-  --fs-h2: calc(46px * var(--_text));
-  --fs-h3: calc(40px * var(--_text));
+  --num: calc(60px * var(--_figure));
+  --fs-h2: min(calc(46px * var(--_text)), calc(50px * var(--fit-scale)));
+  --fs-h3: min(calc(40px * var(--_text)), calc(48px * var(--fit-scale)));
   --fs-small: max(20px, calc(31px * var(--_text)));
   list-style: none;
   text-align: left;
@@ -84,7 +84,7 @@
 .verso-process:is([data-count="5"], [data-count="6"], [data-count="7"]) {
   --tile-pad: calc(26px * var(--_gap));
   --tile-gap: calc(18px * var(--fit-scale));
-  --num: calc(56px * var(--_type));
+  --num: calc(56px * var(--_figure));
   --fs-h3: calc(32px * var(--_text));
   --fs-small: max(20px, calc(26px * var(--_text)));
 }

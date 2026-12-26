@@ -114,7 +114,7 @@ export const kpiBand = defineLayout({
       'kpi-band',
       slide,
       html`
-        <div class="verso-kpi-row verso-level" style="--cells:${kpis.length};--parts:${parts};--row-chars:${chars}"${hero ? raw(' data-hero') : ''}>${renderAll(kpis, ctx)}</div>
+        <div class="verso-kpi-row verso-level" style="--cells:${kpis.length};--parts:${parts};--row-chars:${chars}"${hero ? raw(body.length > 0 ? ' data-hero' : ' data-hero data-band') : ''}>${renderAll(kpis, ctx)}</div>
         ${flow(body, ctx, 'verso-kpi-body verso-fill')}
       `,
     )

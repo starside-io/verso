@@ -72,6 +72,8 @@
   flex-direction: column;
   justify-content: var(--v-align, flex-start);
   min-height: 0;
+  /* Set by the runtime (fit.ts) when the body leaves much of the height empty. */
+  padding-top: var(--body-shift, 0);
 }
 /* align.vertical middle/bottom: title and content travel together. */
 .verso-layout[data-group] {
@@ -114,7 +116,8 @@
 /* ----- Filling the height -----
    A .verso-fill flow takes the whole content area. Charts, embeds, pictures and
    tables grow into it. Lists do not: a row is as tall as its text plus one even
-   gap, so a list always reads as one group and what is left over stays below. */
+   gap, so a list always reads as one group. The runtime places what is left over
+   above and below the whole body. */
 .verso-fill {
   flex: 1 1 auto;
   justify-content: var(--v-align, flex-start);
@@ -171,6 +174,14 @@
   --table-pad-y: 0.8em;
 }
 
+/* While the runtime measures: natural heights, and no word broken to fit. */
+.verso-slide[data-measure] .verso-fill > .verso-block[data-block="table"] {
+  flex: none;
+}
+.verso-slide[data-measure] :is(h1, h2, h3, .verso-card-header-text) {
+  overflow-wrap: normal;
+}
+
 /* Pictures and embeds take the space that is left, at least a third (charts too,
    see chart.css). */
 .verso-fill > .verso-block[data-block="embed"] {
@@ -212,10 +223,6 @@
 .verso-col > .verso-fill > .verso-block:only-child > :is(.verso-card, .verso-panel) {
   --fs-body: calc(30px * var(--_text));
   --fs-h3: var(--fs-h2);
-}
-/* A row of cards holding a few lines each: a band, not towers. */
-.verso-cols[data-band] {
-  grid-template-rows: minmax(calc(340px * var(--fit-scale)), auto);
 }
 
 /* A card or callout alone next to a wider column is a sidebar: tinted from top
@@ -268,7 +275,7 @@
 .verso-aside > .verso-fill > .verso-block > h1.verso-heading[data-figure] {
   color: var(--color-primary-text);
   font-size: clamp(
-    calc(100px * var(--_type)),
+    calc(100px * var(--fit-scale)),
     calc(100cqi / (var(--chars) * 0.62)),
     calc(168px * var(--_type))
   );
@@ -328,7 +335,7 @@
 }
 .verso-cols:not(:has(.verso-chart, .verso-embed, .verso-image, .verso-svg, li:nth-child(5)))
   > .verso-col {
-  --fs-body: clamp(20px, calc(35px * var(--_text)), calc(44px * var(--fit-scale)));
+  --fs-body: clamp(20px, calc(35px * var(--_text)), var(--fs-cap));
 }
 .verso-col {
   display: flex;
@@ -378,8 +385,7 @@
 
 /* ----- Tiles -----
    Equal cells as tall as the fullest one needs, set from the top so that
-   neighbours line up. The block of tiles sits a little above the middle of the
-   space it has. A card or panel inside becomes the tile itself, so there is
+   neighbours line up. A card or panel inside becomes the tile itself, so there is
    never a box in a box. */
 .verso-tiles {
   flex: 0 1 auto;
@@ -393,14 +399,6 @@
     .verso-block:is([data-block="chart"], [data-block="embed"], [data-block="image"])
   ) {
   flex: 1 1 0;
-}
-.verso-content-zone:has(> [data-balance])::before,
-.verso-content-zone:has(> [data-balance])::after {
-  content: "";
-  flex: 2 1 0;
-}
-.verso-content-zone:has(> [data-balance])::after {
-  flex-grow: 3;
 }
 .verso-tile {
   display: flex;
@@ -433,8 +431,9 @@
   grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
   /* The outer rows are the padding of the cells and take the slack. */
   --level-pad: calc(var(--tile-pad) * 0.8);
+  /* The gap after the last part counts towards the lower one. */
   grid-template-rows: minmax(var(--level-pad), 1fr) repeat(var(--parts), auto) minmax(
-      var(--level-pad),
+      max(0px, calc(var(--level-pad) - var(--part-gap, 0px))),
       1fr
     );
   column-gap: var(--tile-gap);

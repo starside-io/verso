@@ -2,11 +2,14 @@
    the stage scales the finished slide, so nothing here depends on the window.
 
    Three multipliers feed them:
-     --type-scale     theme.typography.scale
-     --density-scale  set below from data-density, which the renderer stamps
+     --type-scale     theme.typography.scale. In full for titles and figures,
+                      softer for body type the more a slide holds (--body-type)
+     --density-scale  set below by grade. The renderer estimates it from the
+                      word count (data-density), the runtime measures the slide
+                      and stamps the final one (data-grade)
      --fit-scale      stepped down by the runtime when content does not fit
 
-   Titles ignore density, so they keep one size across a deck. */
+   Titles ignore the grade, so they keep one size across a deck. */
 .verso-slide {
   --canvas-width: var(--canvas-w, 1920px);
   --canvas-height: var(--canvas-h, 1080px);
@@ -14,8 +17,17 @@
   --fit-scale: 1;
   --density-scale: 1;
   --density-gap: 1;
-  --_type: calc(var(--fit-scale) * var(--type-scale, 1));
-  --_text: calc(var(--_type) * var(--density-scale));
+  --title-type: var(--type-scale, 1);
+  --figure-type: var(--type-scale, 1);
+  --_type: calc(var(--fit-scale) * var(--title-type));
+  --type-share: 0.5;
+  --body-type: min(var(--type-scale, 1), calc(1 + (var(--type-scale, 1) - 1) * var(--type-share)));
+  --_text: calc(var(--fit-scale) * var(--body-type) * var(--density-scale));
+  /* For type that is as large as it may be already: grows, never tightens. */
+  --_lane: calc(var(--fit-scale) * var(--body-type) * max(1, var(--density-scale)));
+  --_figure: calc(var(--fit-scale) * var(--figure-type) * max(1, var(--density-scale)));
+  /* Body type stays below the title, whatever the grade and the theme. */
+  --fs-cap: calc(44px * var(--fit-scale));
   --_gap: calc(var(--fit-scale) * var(--density-gap));
 
   /* Type */
@@ -23,9 +35,9 @@
   --fs-display: calc(108px * var(--_type));
   --fs-headline: calc(76px * var(--_type));
   --fs-title: max(40px, calc(52px * var(--_type)));
-  --fs-h2: calc(40px * var(--_text));
+  --fs-h2: min(calc(40px * var(--_text)), calc(48px * var(--fit-scale)));
   --fs-h3: calc(34px * var(--_text));
-  --fs-lead: calc(36px * var(--_text));
+  --fs-lead: min(calc(36px * var(--_text)), var(--fs-cap));
   --fs-body: max(20px, calc(30px * var(--_text)));
   --fs-small: max(18px, calc(26px * var(--_text)));
   --fs-caption: max(18px, calc(20px * var(--_type)));
@@ -66,7 +78,7 @@
   /* Between the items of a list. */
   --row-gap: calc(28px * var(--_gap));
   /* Tallest a table row may grow while filling the slide. */
-  --row-max: calc(118px * var(--fit-scale));
+  --row-max: calc(118px * var(--fit-scale) * max(1, var(--density-gap)));
   --measure: 1320px;
 
   /* Shape */
@@ -75,11 +87,19 @@
   --rule-strong: 3px;
   --shadow: 0 2px 4px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.08);
 }
-.verso-slide[data-density="sparse"] {
-  --density-scale: 1.14;
+/* The grades. What was measured (data-grade) beats the estimate. */
+.verso-slide:is([data-density="sparse"]:not([data-grade]), [data-grade="large"]) {
+  --density-scale: 1.12;
   --density-gap: 1.15;
+  --type-share: 1;
 }
-.verso-slide[data-density="dense"] {
+.verso-slide[data-grade="larger"] {
+  --density-scale: 1.25;
+  --density-gap: 1.3;
+  --type-share: 1;
+}
+.verso-slide:is([data-density="dense"]:not([data-grade]), [data-grade="small"]) {
   --density-scale: 0.88;
   --density-gap: 0.8;
+  --type-share: 0.25;
 }

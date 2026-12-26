@@ -1,8 +1,36 @@
-// Shrink-to-fit. A slide has a fixed height, so content that does not fit is
-// cut off. Before that happens the type and spacing tokens are stepped down
-// through `--fit-scale` until everything lands inside the content area.
+// Fits a slide to its fixed height, in both directions.
+//
+// 1. Fit. Content that does not fit first loses what was added to its size: the
+//    larger setting of a sparse slide, then the larger type of the theme (all but
+//    the title, which matches its neighbours). Then the whole slide is stepped
+//    down through `--fit-scale`.
+// 2. Grow. A slide that fits with room to spare is set in the largest type grade
+//    that still leaves some air.
+// 3. Balance. Room that is left even then is divided above and below the body.
+//
+// Growing starts only at `--fit-scale: 1` and accepts only grades that fit, so
+// the steps cannot undo each other and the result depends on the slide alone.
+import type { Density } from './density.js'
 
 export const FIT_STEPS = [1, 0.94, 0.88, 0.82, 0.76] as const
+
+/** Type and spacing sizes, small to large. The values are in tokens.css. */
+export const GRADES = ['small', 'normal', 'large', 'larger'] as const
+export type Grade = (typeof GRADES)[number]
+
+const GRADE_OF: Record<Density, Grade> = { dense: 'small', normal: 'normal', sparse: 'large' }
+
+/** What `typography.scale` of the theme multiplies. */
+const THEME_SCALES = ['--title-type', '--body-type', '--figure-type'] as const
+
+/** Share of the body height that may stay empty at the bottom. */
+export const MAX_SLACK = 0.18
+/** The same for a band, which is one object and sits best near the middle. */
+const MAX_BAND_SLACK = 0.06
+/** Share of the body height that growing leaves free. */
+const MIN_AIR = 0.14
+/** Share of the free height that goes above the body: a little above the middle. */
+const ABOVE = 0.45
 
 export interface FitResult {
   slideId: string
@@ -15,6 +43,12 @@ export interface FitResult {
 // Glyph boxes and rounding poke out a little without anything being cut.
 const TOLERANCE = 4
 const MEDIA = 'img, svg, video, iframe, table, pre'
+// Boxes whose text may fit while their padding runs into the source line.
+const BOXES =
+  '.verso-card, .verso-panel:not([data-bleed]), .verso-callout, .verso-tile, .verso-level > *, .verso-process-step, .verso-roadmap-body, .verso-compare-side'
+
+const hasFill = (el: Element): boolean =>
+  !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)
 
 const hasOwnText = (el: Element): boolean =>
   Array.from(el.childNodes).some((n) => n.nodeType === 3 && !!n.textContent?.trim())
@@ -50,7 +84,7 @@ const contentOverflow = (slide: HTMLElement): Overflow => {
     if (el.closest('.verso-footer, .verso-source, [data-verso-decor]')) continue
     // Text inside a drawing scales with it; only the drawing itself counts.
     if (el.parentElement?.closest('svg')) continue
-    if (!el.matches(MEDIA) && !hasOwnText(el)) continue
+    if (!el.matches(MEDIA) && !hasOwnText(el) && !(el.matches(BOXES) && hasFill(el))) continue
     const r = el.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) continue
     // Pictures may bleed off the canvas on purpose; text and tables may not.
@@ -92,19 +126,126 @@ const skipAnimations = (wrapper: HTMLElement | null): (() => void) => {
 }
 
 /**
- * Pick the largest `--fit-scale` at which the slide fits and stamp the outcome:
- * `data-fit` holds the scale, `data-overflow` what still sticks out at the
- * smallest one and `data-overflow-block` the address of the block it belongs to.
+ * The space under the title, unless the author placed the content in it. A
+ * statement layout whose body holds the title opts in with `data-balance`.
+ */
+const balanceZone = (slide: HTMLElement): HTMLElement | null =>
+  slide.querySelector<HTMLElement>(
+    ':scope > .verso-layout:not([data-group]) > .verso-content-zone[data-v-content="top"]:not([data-pinned]), :scope > .verso-layout[data-balance]:not([data-pinned])',
+  )
+
+const isPainted = (el: Element): boolean => {
+  if (el.matches(MEDIA) || hasOwnText(el)) return true
+  const cs = getComputedStyle(el)
+  return (
+    hasFill(el) ||
+    [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].some(
+      (w) => Number.parseFloat(w) > 0,
+    )
+  )
+}
+
+/** Free height in the zone, as a share of it, and in canvas pixels. */
+const freeHeight = (zone: HTMLElement): { share: number; px: number } => {
+  const box = zone.getBoundingClientRect()
+  if (box.height === 0) return { share: 0, px: 0 }
+  let top = Number.POSITIVE_INFINITY
+  let bottom = Number.NEGATIVE_INFINITY
+  for (const el of zone.querySelectorAll('*')) {
+    if (el.parentElement?.closest('svg') || !isPainted(el)) continue
+    const r = el.getBoundingClientRect()
+    if (r.width < 1 || r.height < 1) continue
+    top = Math.min(top, r.top)
+    bottom = Math.max(bottom, r.bottom)
+  }
+  const free = Math.max(0, box.height - (bottom - top))
+  return bottom > top
+    ? { share: free / box.height, px: (free / box.height) * zone.offsetHeight }
+    : { share: 0, px: 0 }
+}
+
+/** A word wider than its box. `data-measure` keeps headings from breaking it. */
+const hasBrokenWord = (zone: HTMLElement): boolean =>
+  Array.from(zone.querySelectorAll<HTMLElement>('*')).some(
+    (el) =>
+      !el.closest('svg, pre, code') &&
+      hasOwnText(el) &&
+      el.clientWidth > 0 &&
+      el.scrollWidth > el.clientWidth + 1,
+  )
+
+const grow = (slide: HTMLElement, zone: HTMLElement, base: Grade): void => {
+  if (freeHeight(zone).share <= MAX_SLACK) return
+  // While measuring, tables have the height of their text instead of a share
+  // of the slide.
+  slide.setAttribute('data-measure', '')
+  const larger = GRADES.slice(GRADES.indexOf(base) + 1).reverse()
+  const best = larger.find((grade) => {
+    slide.setAttribute('data-grade', grade)
+    return (
+      freeHeight(zone).share >= MIN_AIR && contentOverflow(slide).px === 0 && !hasBrokenWord(zone)
+    )
+  })
+  slide.setAttribute('data-grade', best ?? base)
+  slide.removeAttribute('data-measure')
+}
+
+const balance = (slide: HTMLElement, zone: HTMLElement): void => {
+  const { share, px } = freeHeight(zone)
+  const isBand = zone.matches('[data-balance]') || zone.querySelector(':scope > [data-band]')
+  const limit = isBand ? MAX_BAND_SLACK : MAX_SLACK
+  if (share <= limit) return
+  slide.style.setProperty('--body-shift', `${Math.round(px * ABOVE)}px`)
+  if (contentOverflow(slide).px > 0) slide.style.removeProperty('--body-shift')
+}
+
+/**
+ * Fit one slide and stamp the outcome: `data-fit` holds the `--fit-scale`,
+ * `data-grade` the type grade, `data-overflow` what still sticks out at the
+ * smallest scale and `data-overflow-block` the address of the block it belongs
+ * to. `--body-shift` is the distance the body was moved down.
  */
 export const fitSlide = (slide: HTMLElement): FitResult => {
   const resume = skipAnimations(slide.closest<HTMLElement>('.verso-slide-wrapper'))
+  slide.style.removeProperty('--body-shift')
+  for (const name of THEME_SCALES) slide.style.removeProperty(name)
+  let grade = GRADE_OF[slide.dataset.density as Density] ?? 'normal'
   let scale = 1
   let overflow: Overflow = { px: 0 }
-  for (const step of FIT_STEPS) {
-    scale = step
-    slide.style.setProperty('--fit-scale', String(step))
+  const fits = (): boolean => {
+    slide.setAttribute('data-grade', grade)
+    slide.style.setProperty('--fit-scale', String(scale))
     overflow = contentOverflow(slide)
-    if (overflow.px === 0) break
+    return overflow.px === 0
+  }
+
+  let done = fits()
+  const asPlanned = done
+  if (!done && grade === 'large') {
+    grade = 'normal'
+    done = fits()
+  }
+  if (!done && Number(getComputedStyle(slide).getPropertyValue('--type-scale')) > 1) {
+    const [title, ...rest] = THEME_SCALES
+    for (const name of rest) slide.style.setProperty(name, '1')
+    done = fits()
+    if (!done) {
+      grade = 'small'
+      // A cover or divider has no neighbour whose title it has to match.
+      if (!slide.querySelector('.verso-content-zone')) slide.style.setProperty(title, '1')
+      done = fits()
+    }
+  }
+  for (const step of FIT_STEPS.slice(1)) {
+    if (done) break
+    scale = step
+    done = fits()
+  }
+
+  const zone = done && scale === 1 ? balanceZone(slide) : null
+  if (zone) {
+    if (asPlanned) grow(slide, zone, grade)
+    balance(slide, zone)
   }
   resume()
   slide.setAttribute('data-fit', String(scale))

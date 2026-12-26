@@ -80,7 +80,7 @@ export const processFlow = defineLayout({
     return frame(
       'process',
       slide,
-      html`<ol class="verso-process" data-balance data-count="${steps.length}">${steps.map(
+      html`<ol class="verso-process" data-band data-count="${steps.length}">${steps.map(
         (entry, i) => html`
           <li class="verso-process-step">
             <div class="verso-process-num">${i + 1}</div>

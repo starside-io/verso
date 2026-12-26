@@ -9,13 +9,23 @@ export interface ChartDrawing {
   height: number
 }
 
-/** `from` is the container width in px at which a width takes over. */
+/**
+ * `from` is the container width in px at which a width takes over, `middle` the
+ * height to show where only the width is known. The lowest height of the wide
+ * drawings still spans the flattest space a chart is given (240px).
+ */
 export const CHART_WIDTHS = [
-  { name: 'xs', width: 340, from: 0, heights: [210, 290, 390] },
-  { name: 'sm', width: 480, from: 440, heights: [270, 370, 470, 560, 620] },
-  { name: 'md', width: 640, from: 640, heights: [270, 360, 430, 490, 550] },
-  { name: 'lg', width: 1000, from: 940, heights: [230, 320, 420, 510, 580, 640] },
-  { name: 'xl', width: 1600, from: 1300, heights: [270, 350, 440, 540, 600, 655, 700] },
+  { name: 'xs', width: 340, from: 0, middle: 210, heights: [210, 290, 390] },
+  { name: 'sm', width: 480, from: 440, middle: 370, heights: [270, 370, 470, 560, 620] },
+  { name: 'md', width: 640, from: 640, middle: 360, heights: [200, 270, 360, 430, 490, 550] },
+  { name: 'lg', width: 1000, from: 940, middle: 320, heights: [185, 230, 320, 420, 510, 580, 640] },
+  {
+    name: 'xl',
+    width: 1600,
+    from: 1300,
+    middle: 440,
+    heights: [215, 270, 350, 440, 540, 600, 655, 700],
+  },
 ] as const
 
 export const CHART_DRAWINGS: ChartDrawing[] = CHART_WIDTHS.flatMap(({ name, width, heights }) =>
@@ -27,7 +37,7 @@ export const CHART_DRAWINGS: ChartDrawing[] = CHART_WIDTHS.flatMap(({ name, widt
 
 /** The container query rules that go with the drawings. Part of styles.css. */
 export const chartDrawingRules = (): string =>
-  CHART_WIDTHS.map(({ name, width, from, heights }, w) => {
+  CHART_WIDTHS.map(({ name, width, from, middle: middleHeight, heights }, w) => {
     const next = CHART_WIDTHS[w + 1]
     const band = [
       from ? `(min-width: ${from}px)` : '',
@@ -39,7 +49,7 @@ export const chartDrawingRules = (): string =>
       `@container chart ${query} {\n${names.map((d) => `  .verso-chart-svg[data-drawing="${d}"]`).join(',\n')} {\n    display: block;\n  }\n}`
     // Only the width is known in a box that grows with its content: a low
     // height it is. Boxes with a height replace it with the one that fits.
-    const middle = `${name}-${heights[Math.floor(heights.length * 0.3)]}`
+    const middle = `${name}-${middleHeight}`
     const ratio = (i: number) => `${width} / ${heights[i]}`
     return [
       show(band, [middle, `${name}-fixed`]),

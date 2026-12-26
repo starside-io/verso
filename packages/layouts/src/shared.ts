@@ -66,6 +66,8 @@ export const frame = (
   const z = resolveZoneAlign(slide.align, { horizontal: 'left', vertical: 'top', ...defaults })
   const titleH = slide.align?.title?.horizontal ?? slide.align?.horizontal ?? 'left'
   const flat = z.perZone ? undefined : slide.align?.vertical
+  // An explicit "top" holds the content there however little there is of it.
+  const pinned = (slide.align?.content?.vertical ?? slide.align?.vertical) === 'top'
   const grouped = groupable && (flat === 'middle' || flat === 'bottom')
   return html`
     <div class="verso-layout layout-${name}" data-h="${z.content.horizontal}" data-v="${z.content.vertical}"${grouped ? raw(' data-group') : ''}>
@@ -74,24 +76,28 @@ export const frame = (
           ? html`<header class="verso-title-zone" data-h-title="${titleH}">${headerBlock(slide)}${titleBlock(slide)}</header>`
           : ''
       }
-      <div class="verso-content-zone" data-h-content="${z.content.horizontal}" data-v-content="${z.content.vertical}">${body}</div>
+      <div class="verso-content-zone" data-h-content="${z.content.horizontal}" data-v-content="${z.content.vertical}"${pinned ? raw(' data-pinned') : ''}>${body}</div>
     </div>
   `
 }
 
-/** Root of a layout that places its own title (covers, dividers, pictures). */
+/**
+ * Root of a layout that places its own title (covers, dividers, pictures). With
+ * `balance` the runtime moves a short body towards the middle.
+ */
 export const statement = (
   name: string,
   slide: Slide,
   body: unknown,
-  defaults: Partial<AlignDefaults> = {},
+  { balance, ...defaults }: Partial<AlignDefaults> & { balance?: boolean } = {},
 ): RenderResult => {
+  const balanced = balance && !slide.align?.vertical && !slide.align?.content?.vertical
   const { h, v } = resolveAlign(slide.align, {
     horizontal: 'left',
     vertical: 'middle',
     ...defaults,
   })
-  return html`<div class="verso-layout verso-statement layout-${name}" data-h="${h}" data-v="${v}">${body}</div>`
+  return html`<div class="verso-layout verso-statement layout-${name}" data-h="${h}" data-v="${v}"${balanced ? raw(' data-balance') : ''}>${body}</div>`
 }
 
 /** Ornament for a flooded opening or closing slide: two bands and a rule. */
@@ -137,7 +143,7 @@ const isProseCard = (entries: readonly SlotBlock[]): boolean => {
 
 /**
  * Equal columns, one per slot. Where each holds one card of prose the row is a
- * band at mid height (`data-band`) instead of a row of tall, empty boxes.
+ * band (`data-band`): one object, which the runtime places near mid height.
  */
 export const columns = (names: readonly string[], ctx: LayoutContext) =>
   html`<div class="verso-cols"${names.every((n) => isProseCard(slot(ctx, n))) ? raw(' data-band') : ''}>${names.map(

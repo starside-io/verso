@@ -1,8 +1,8 @@
 .verso-kpi-row {
   flex: none;
-  min-height: calc(230px * var(--fit-scale));
   margin-bottom: var(--space-4);
   --part-gap: calc(5px * var(--_gap));
+  --fs-headline: calc(76px * var(--_figure));
 }
 .verso-kpi-row .verso-card-header-text {
   color: var(--color-subtle);
@@ -39,21 +39,17 @@
   font-size: var(--fs-small);
 }
 .verso-kpi-body {
-  --fs-body: min(calc(32px * var(--_text)), calc(36px * var(--fit-scale)));
+  --fs-body: min(calc(32px * var(--_text)), calc(40px * var(--fit-scale)));
 }
 /* Nothing below but a sentence or two: the figures carry the slide. */
-.verso-content-zone:has(> .verso-kpi-row[data-hero]) {
-  justify-content: center;
-}
 .verso-kpi-row[data-hero] {
   margin-bottom: var(--space-5);
-  flex: 0 1 calc(440px * var(--fit-scale));
+  --level-pad: calc(var(--tile-pad) * 1.5);
   --part-gap: calc(18px * var(--_gap));
-  --fs-headline: calc(116px * var(--_type));
+  --fs-headline: calc(116px * var(--_figure));
   --fs-small: calc(30px * var(--_text));
 }
 .verso-kpi-row[data-hero]:last-child {
-  flex-basis: calc(520px * var(--fit-scale));
   margin: 0;
 }
 .verso-kpi-row[data-hero] + .verso-kpi-body {

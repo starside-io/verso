@@ -28,7 +28,7 @@
   gap: calc(64px * var(--fit-scale));
   min-height: 0;
   padding-top: var(--space-3);
-  --fs-body: min(calc(35px * var(--_text)), calc(44px * var(--fit-scale)));
+  --fs-body: min(calc(35px * var(--_text)), var(--fs-cap));
   border-top: var(--rule-strong) solid var(--color-primary);
 }
 /* A chart needs more of the height than words do. */

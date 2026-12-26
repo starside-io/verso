@@ -24,7 +24,7 @@
 }
 .verso-qa-answer {
   padding-block: calc(48px * var(--_gap)) calc(40px * var(--_gap));
-  --fs-body: calc(40px * var(--_text));
+  --fs-body: min(calc(40px * var(--_text)), var(--fs-cap));
 }
 .verso-qa-marker {
   font-family: var(--font-heading);

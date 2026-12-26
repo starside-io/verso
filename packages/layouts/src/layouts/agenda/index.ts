@@ -105,7 +105,7 @@ export const agenda = defineLayout({
       'agenda',
       slide,
       html`
-        <ol class="verso-agenda" data-cols="${cols}"${tracking ? raw(' data-tracking') : ''} style="--rows:${rows}">
+        <ol class="verso-agenda" data-band data-cols="${cols}"${tracking ? raw(' data-tracking') : ''} style="--rows:${rows}">
           ${items.map(
             (it, i) =>
               html`<li class="verso-agenda-item${it.isSection ? ' is-section' : ''}${i === active ? ' is-current' : ''}"${i === active ? raw(' aria-current="step"') : ''}><span>${it.text}</span></li>`,

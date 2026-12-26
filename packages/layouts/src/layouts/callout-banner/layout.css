@@ -2,8 +2,8 @@
   align-items: stretch;
   gap: var(--space-5);
 }
-.layout-callout-banner[data-v="top"] {
-  padding-top: 56px;
+.layout-callout-banner[data-balance] {
+  padding-top: var(--body-shift, 0);
 }
 .verso-callout-banner {
   display: flex;
