@@ -1,20 +1,49 @@
 # Blocks
 
-Every entry in a slide's `content` array is a **block**. Each block has a `type` field and type-specific props. The runtime looks up a component by `type` in its registry and calls its `render()` function.
+A slide fills the slots of its layout with **blocks**. Each block has a `type` and fields specific to that type. Older slides list the same blocks in a flat `content` array, see [layouts.md](./layouts.md).
 
-This page documents every built-in block. To register your own, see [Custom blocks](#custom-blocks) at the bottom.
+The reference below is generated from the block catalog in `@starside-io/verso-runtime`. `verso blocks` prints the same data in the terminal, see [verso blocks](./commands/blocks.md). To register your own block, see [Custom blocks](#custom-blocks).
+
+<!-- generated:block-index:start -->
+
+| Block | Category | Use it for |
+| --- | --- | --- |
+| [`heading`](#heading) | Text | Naming a column, group or step, or showing a figure at display size in a stat layout. |
+| [`text`](#text) | Text | One or two sentences that explain a figure, a picture or a heading. |
+| [`bullets`](#bullets) | Text | Three to five parallel points that support the slide title. |
+| [`quote`](#quote) | Text | The words of a customer, employee or expert are the evidence. |
+| [`table`](#table) | Data | Several items compared on several criteria, or figures people will look up. |
+| [`chart`](#chart) | Data | The slide title makes a claim about numbers: a ranking, a trend, a mix, a bridge. |
+| [`image`](#image) | Media | A photo, screenshot or map that is itself the evidence. |
+| [`code`](#code) | Media | A technical audience needs to read the exact snippet. |
+| [`embed`](#embed) | Media | A video or prototype is shown live, from the browser. |
+| [`card`](#card) | Containers | One discrete, named unit in a grid layout: a metric, an option, a segment. |
+| [`panel`](#panel) | Containers | Setting one side or band of a slide apart from the rest. |
+| [`callout`](#callout) | Decoration | The one caveat, condition or implication the audience must not miss. |
+| [`badge`](#badge) | Decoration | Labelling a category that repeats across cards, such as a region or a phase. |
+| [`icon`](#icon) | Decoration | A single large glyph that anchors a cell in icon-grid or quad. |
+| [`accent-bar`](#accent-bar) | Decoration | Marking the start of the key column or statement, once per slide. |
+| [`divider`](#divider) | Decoration | Separating two groups of blocks that share a column. |
+| [`svg`](#svg) | Custom markup | A diagram that no chart, table or layout can express, such as a system map. |
+| [`html`](#html) | Custom markup | A one-off arrangement of text that no layout or block offers. |
+
+<!-- generated:block-index:end -->
 
 ## Common fields
 
-Every block shares these optional fields:
+Every block accepts these optional fields. Colors are described in [themes.md](./themes.md), paths in [path-branching.md](./path-branching.md).
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `id` | `string` | Stable id. Optional. The editor doesn't require it. |
-| `path_include` | `string[]` | Only render in these paths. |
-| `path_exclude` | `string[]` | Skip in these paths. |
-| `style_overrides` | object | Block-level color overrides. See [themes.md](./themes.md). |
-| `align` | `{ horizontal, vertical }` | Per-block alignment override. Most layouts ignore it; some (cards) use it. |
+<!-- generated:common-fields:start -->
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `id` | `string` |  | Stable id. Rarely needed. |
+| `path_include` | `string[]` |  | Show the block only in these paths. |
+| `path_exclude` | `string[]` |  | Hide the block in these paths. Wins over path_include. |
+| `style_overrides` | `{ primary?: string, secondary?: string, classic?: string, accent?: string, surface?: string, muted?: string, background?: string, foreground?: string }` |  | Color overrides for this block only. |
+| `align` | `{ horizontal?: "left" \| "center" \| "right", vertical?: "top" \| "middle" \| "bottom", title?: { horizontal?: "left" \| "center" \| "right", vertical?: "top" \| "middle" \| "bottom" }, content?: { horizontal?: "left" \| "center" \| "right", vertical?: "top" \| "middle" \| "bottom" } }` |  | Alignment override. Most layouts ignore it, cards use it. |
+
+<!-- generated:common-fields:end -->
 
 ## Inline formatting
 
@@ -44,220 +73,454 @@ Notes:
 - Markers need text right next to them, so `2 * 3 * 4` and `snake_case_name` stay as they are.
 - `{{variables}}` work inside markers. As the first part of a link target they need a fixed prefix: `[site](https://{{host}})` works, `[site]({{url}})` does not. Write `\\{{key}}` in JSON to show the braces literally.
 
-## Text blocks
+## Reference
+
+<!-- generated:blocks:start -->
 
 ### `heading`
 
+A line of display text in one of three sizes.
+
+**Use it for:** Naming a column, group or step, or showing a figure at display size in a stat layout.  
+**Avoid when:** It would repeat the slide title. Put the message in the title field instead.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `text` | `string` | required | The heading. Takes inline formatting. |
+| `level` | `1 \| 2 \| 3` | `2` | 1 is the largest and suits figures, 2 names columns, 3 names cells and steps. |
+
 ```json
-{ "type": "heading", "level": 2, "text": "Section title" }
+{ "type": "heading", "level": 3, "text": "What drove the result" }
 ```
 
-| Prop | Default | Notes |
-|------|---------|-------|
-| `level` | `2` | `1`, `2`, or `3`. Renders as `<h1>`/`<h2>`/`<h3>`. |
-| `text` | required | The heading text. |
+```json
+{ "type": "heading", "level": 1, "text": "$19M" }
+```
 
 ### `text`
 
+A paragraph.
+
+**Use it for:** One or two sentences that explain a figure, a picture or a heading.  
+**Avoid when:** It runs past three lines. Cut it, or move the detail to the speaker notes.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `text` | `string` | required | The paragraph. Takes inline formatting and line breaks. |
+
 ```json
-{ "type": "text", "text": "Plain paragraph." }
+{ "type": "text", "text": "Three automated hubs reach **96% of customers** within one day." }
 ```
 
 ### `bullets`
 
-```json
-{ "type": "bullets", "items": ["First", "Second", "Third"] }
-```
+A bulleted list with up to two levels and optional icons as markers.
 
-An item can also be an object with an icon, children, or both. Two levels are drawn: the item and its `children`. Deeper levels are ignored.
+**Use it for:** Three to five parallel points that support the slide title.  
+**Avoid when:** The items are numbers (chart or stat layout), a sequence (process or timeline layout), or a comparison (table or compare layout).
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `items` | `(string \| { text: string, icon?: string, iconWeight?: "thin" \| "light" \| "regular" \| "bold" \| "fill" \| "duotone", iconTone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", children?: same shape[] })[]` | required | Strings, or objects with a Phosphor icon and children. Children of children are not drawn. |
 
 ```json
 {
   "type": "bullets",
   "items": [
-    "Plain item",
-    {
-      "text": "**Cost** falls in year two",
-      "icon": "trend-down",
-      "children": ["Licences: $1.2M less", "Support moves in house"]
-    }
+    "**Fixed cost** falls 14% once four leases end",
+    "Overtime disappears with the morning queue",
+    "Mis-sorts drop below 0.5%"
   ]
 }
 ```
 
-| Item prop | Notes |
-|-----------|-------|
-| `text` | Required. |
-| `icon` / `iconWeight` / `iconTone` | Phosphor icon that replaces the default marker. |
-| `children` | Nested items, strings or objects. |
+```json
+{
+  "type": "bullets",
+  "items": [
+    {
+      "text": "**Lyon** is ready to scale",
+      "icon": "check-circle",
+      "children": ["Ten weeks above target", "Crew trained on both lines"]
+    },
+    { "text": "**Turin** needs a new lease", "icon": "warning", "iconTone": "accent" }
+  ]
+}
+```
 
 ### `quote`
+
+A quotation with an optional attribution line.
+
+**Use it for:** The words of a customer, employee or expert are the evidence.  
+**Avoid when:** Nobody said it. A claim of your own belongs in the title or a callout.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `text` | `string` | required | The quotation, without quotation marks. |
+| `attribution` | `string` |  | Name and role of the speaker. |
 
 ```json
 {
   "type": "quote",
-  "text": "A short, punchy quote.",
-  "attribution": "Author Name"
+  "text": "I stopped checking the tracking page. The parcel is just there at nine.",
+  "attribution": "Pharmacy owner, Grenoble pilot region"
 }
 ```
 
-`attribution` is optional.
-
-## Data
-
 ### `table`
+
+A data table that right-aligns numeric columns on its own.
+
+**Use it for:** Several items compared on several criteria, or figures people will look up.  
+**Avoid when:** One series tells the story. A chart shows a trend or a ranking faster.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `columns` | `(string \| { label: string, align?: "left" \| "center" \| "right", width?: string })[]` | required | Column labels, or objects with an explicit alignment and CSS width. |
+| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. |
+| `caption` | `string` |  | Shown above the table. |
+| `density` | `"compact" \| "normal"` | `"normal"` | compact uses smaller type and tighter rows. |
+| `highlight_rows` | `integer[]` |  | Zero-based indexes of rows to emphasise. The header does not count. |
+| `highlight_columns` | `integer[]` |  | Zero-based indexes of columns to emphasise. |
+| `total_row` | `boolean` | `false` | Style the last row as a total. |
+| `zebra` | `boolean` | `false` | Light banding on every second row. |
 
 ```json
 {
   "type": "table",
-  "caption": "Revenue by region, USD m",
-  "columns": [{ "label": "Region", "width": "30%" }, "FY24", "FY25", "Growth"],
+  "columns": [{ "label": "Option", "width": "34%" }, "Capex", "Unit cost", "Payback"],
   "rows": [
-    ["Europe", "431", "448", "+3.9%"],
-    ["Asia Pacific", "351", "407", "==+16.0%=="],
-    ["Total", "782", "855", "+9.3%"]
+    ["Upgrade all seven hubs", "$44M", "-4%", "9.1 years"],
+    ["Consolidate to three", "$19M", "-14%", "2.6 years"],
+    ["Outsource sorting", "$3M", "-6%", "1.2 years"]
   ],
-  "highlight_rows": [1],
-  "total_row": true
+  "highlight_rows": [1]
 }
 ```
 
-| Prop | Default | Notes |
-|------|---------|-------|
-| `columns` | required | A label, or `{ label, align, width }`. `align`: `left` / `center` / `right`. `width`: a CSS length such as `30%` or `240px`. |
-| `rows` | required | Arrays of strings, one per row. Write numbers as strings, formatted the way they should read. Short rows are padded. |
-| `caption` | undefined | Shown above the table. |
-| `density` | `normal` | `compact` for smaller type and tighter rows. |
-| `highlight_rows` / `highlight_columns` | undefined | Zero-based indexes. Rows are counted without the header. |
-| `total_row` | `false` | Styles the last row as a total. |
-| `zebra` | `false` | Light banding on every second row. |
+### `chart`
 
-Alignment is automatic: a column that holds mostly numbers is right-aligned, header included, and digits line up. The first column names the rows and stays left. Set `align` to override either.
+A chart drawn as inline SVG in the theme colors, identical in every export.
 
-A slide fits about 12 single-line rows at normal density and 20 at compact. Past that, split the table or cut rows.
+**Use it for:** The slide title makes a claim about numbers: a ranking, a trend, a mix, a bridge.  
+**Avoid when:** There are only one or two numbers. Use big-number, stats or kpi-band.
 
-## Media blocks
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `kind` | `"bar" \| "column" \| "stacked-bar" \| "stacked-column" \| "line" \| "area" \| "donut" \| "waterfall" \| "scatter"` | required | Pick it from the verb in the slide title. |
+| `title` | `string` |  | Small heading above the plot. Leave it out when the slide title already says it. |
+| `categories` | `string[]` |  | One label per value. Required for every kind except scatter. |
+| `series` | `({ name?: string, values: (number \| null \| "total")[], tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" })[]` |  | One value per category, null for missing data. Required for every kind except scatter. "total" is for waterfall only. |
+| `points` | `{ x: number, y: number, label?: string, size?: number }[]` |  | Scatter only, and required there. size turns points into bubbles. |
+| `totals` | `integer[]` |  | Waterfall only: indexes of columns that are absolute totals instead of changes. |
+| `unit` | `string \| { prefix?: string, suffix?: string, decimals?: integer }` |  | "$M" gives $12M, "%" gives 12%, "users" gives 12 users. The object form is used verbatim. |
+| `value_labels` | `boolean` | `true` | Print values on the marks. |
+| `legend` | `"auto" \| "none" \| "top" \| "right"` | `"auto"` | auto names series next to their marks where possible. |
+| `highlight` | `{ category?: string[] \| string, series?: string[] \| string }` |  | The one thing the title is about. Everything else turns grey. For scatter, category is a point label. |
+| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category. Not available on donut. |
+| `y_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | The value axis (horizontal on bar charts). Bars and areas must start at zero. |
+| `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | Scatter only. |
+| `sort` | `"none" \| "asc" \| "desc"` | `"none"` | Order by value or stack total. Bars, columns and donuts only. |
+| `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | Leave it out and the chart picks a shape for the space it gets. |
+| `source` | `string` |  | Where the numbers come from, printed below the plot. |
+
+```json
+{
+  "type": "chart",
+  "kind": "bar",
+  "categories": ["Onboarding", "Integrations", "Price", "Support"],
+  "series": [{ "name": "Share of churned accounts", "values": [38, 21, 17, 12] }],
+  "unit": "%",
+  "sort": "desc",
+  "highlight": { "category": "Onboarding" },
+  "source": "Exit survey, 412 accounts, 2025"
+}
+```
+
+```json
+{
+  "type": "chart",
+  "kind": "waterfall",
+  "categories": ["Cost 2025", "Leases", "Labour", "Line-haul", "Cost 2028"],
+  "series": [{ "name": "Cost per parcel", "values": [5.57, -0.48, -0.36, 0.06, "total"] }],
+  "totals": [0],
+  "unit": { "prefix": "$", "decimals": 2 },
+  "source": "Network model, base case"
+}
+```
 
 ### `image`
+
+A picture with an optional caption.
+
+**Use it for:** A photo, screenshot or map that is itself the evidence.  
+**Avoid when:** It only decorates. Stock photos next to bullets add nothing.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `src` | `string` | required | A file in assets/ ("assets/plant.jpg") or an http(s) URL. |
+| `alt` | `string` |  | Description for screen readers. Always set it. |
+| `caption` | `string` |  | Shown below the picture. Takes inline formatting. |
 
 ```json
 {
   "type": "image",
-  "src": "assets/hero.png",
-  "alt": "Hero illustration",
-  "caption": "Optional caption"
+  "src": "https://placehold.co/1200x800/1f3a5f/f4f6f8?text=Lyon+hub",
+  "alt": "Sorting line at the Lyon hub during the morning shift",
+  "caption": "Lyon hub, week ten of the pilot"
 }
 ```
 
-| Prop | Default | Notes |
-|------|---------|-------|
-| `src` | required | URL or project-relative path. Editor uploads land in `assets/`. |
-| `alt` | `""` | Accessibility text. The editor's lint warns when missing. |
-| `caption` | undefined | Rendered as `<figcaption>` below the image. |
-
 ### `code`
+
+Monospaced source code on its own surface, without syntax highlighting.
+
+**Use it for:** A technical audience needs to read the exact snippet.  
+**Avoid when:** It is longer than about 15 lines. Show the part that matters.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `source` | `string` | required | The code, with \n for line breaks. No inline formatting. |
+| `language` | `string` |  | Language tag, for custom highlighters. |
 
 ```json
 {
   "type": "code",
   "language": "ts",
-  "source": "const verso = 'hello'"
+  "source": "const parcel = await scan(belt)\nawait route(parcel, { hub: 'lyon' })"
 }
 ```
 
-`language` populates `data-language` on the `<pre>`; the built-in components don't ship a syntax highlighter (drop in Shiki or Prism via a `verso.config.ts` custom component if you need one).
-
 ### `embed`
 
-Iframe (YouTube, CodeSandbox, Figma, etc) with a PDF-safe fallback. See [embed.md](./features/embed.md).
+A live iframe that is replaced by a static fallback in PDF and PNG exports.
+
+**Use it for:** A video or prototype is shown live, from the browser.  
+**Avoid when:** The deck is sent as a PDF. Use an image with a link instead.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `src` | `string` | required | The embed URL, not the share URL ("youtube.com/embed/..."). |
+| `title` | `string` | `"Embedded content"` | Accessible name and fallback heading. |
+| `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9" \| "auto"` | `"16:9"` | Shape of the frame. |
+| `fallback_src` | `string` |  | Image shown in exports. |
+| `fallback_text` | `string` |  | Text shown in exports when there is no fallback image. Default: the src. |
+| `allow` | `string` |  | iframe allow attribute. The default covers autoplay, clipboard and fullscreen. |
 
 ```json
 {
   "type": "embed",
-  "src": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-  "title": "Demo video",
-  "aspect": "16:9",
-  "fallback_text": "Open the deck online to play this video."
+  "src": "https://www.youtube.com/embed/aqz-KE-bpKQ",
+  "title": "Two minute tour of the sorting line",
+  "fallback_text": "Watch the tour in the online version of this deck."
 }
 ```
 
-## Custom markup
+### `card`
 
-For visuals no built-in block covers. Reach for `table`, `card` and the layouts first: they follow theme and layout changes on their own, custom markup only does what you write.
+A padded box with an optional header and icon that groups other blocks.
 
-**Use the theme CSS variables for every color.** Hard-coded colors break as soon as the deck switches theme or a slide overrides a color.
+**Use it for:** One discrete, named unit in a grid layout: a metric, an option, a segment.  
+**Avoid when:** It would wrap ordinary text. Boxes around everything flatten the hierarchy.
 
-| Variable | Use |
-|----------|-----|
-| `var(--color-primary)` | Main brand color, headings, key marks. |
-| `var(--color-secondary)` | Supporting color, connectors. |
-| `var(--color-accent)` | The one thing to look at. |
-| `var(--color-surface)` / `var(--color-muted)` | Quiet fills and lines. |
-| `currentColor` | Text and neutral lines. Prefer it to `var(--color-foreground)`, which light themes leave undefined. |
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `content` | `ContentBlock[]` | required | The blocks inside. Any type, nesting included. |
+| `tone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` | `"surface"` | Color role, resolved by the theme. |
+| `variant` | `"soft" \| "solid" \| "outline"` | `"soft"` | soft tints the background, solid fills it, outline only draws a border. |
+| `padding` | `"none" \| "sm" \| "md" \| "lg"` | `"md"` | Inner spacing. |
+| `header` | `string` |  | Label above the content. Replaces a heading block inside the card. |
+| `icon` | `string` |  | Phosphor icon next to the header. |
+| `iconWeight` | `"thin" \| "light" \| "regular" \| "bold" \| "fill" \| "duotone"` | `"regular"` | Drawing style of the icon. |
+| `iconTone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` |  | Color role of the icon. Default: the card tone. |
 
-Tints: `color-mix(in srgb, var(--color-primary) 12%, transparent)`.
+```json
+{
+  "type": "card",
+  "header": "Cost per parcel",
+  "content": [
+    { "type": "heading", "level": 1, "text": "$4.71" },
+    { "type": "text", "text": "down from $5.57" }
+  ]
+}
+```
+
+### `panel`
+
+A large tinted area that can bleed to the slide edge.
+
+**Use it for:** Setting one side or band of a slide apart from the rest.  
+**Avoid when:** The content is a small unit. Use a card.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `content` | `ContentBlock[]` | required | The blocks inside. Any type, nesting included. |
+| `tone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` | `"primary"` | Color role, resolved by the theme. |
+| `variant` | `"soft" \| "solid" \| "outline"` | `"soft"` | Same options as on cards. |
+| `bleed` | `"left" \| "right" \| "top" \| "bottom" \| "all" \| "none"` | `"none"` | Sides that extend past the slide padding. |
+
+```json
+{
+  "type": "panel",
+  "tone": "primary",
+  "content": [
+    { "type": "heading", "level": 3, "text": "Decision requested today" },
+    { "type": "text", "text": "Release $19M for three automated hubs." }
+  ]
+}
+```
+
+### `callout`
+
+A single highlighted statement with a colored edge.
+
+**Use it for:** The one caveat, condition or implication the audience must not miss.  
+**Avoid when:** There is already one on the slide. Two callouts cancel each other out.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `text` | `string` | required | One sentence. Takes inline formatting. |
+| `tone` | `"info" \| "warn" \| "success" \| "danger"` | `"info"` | info for context, warn for risks, success for wins, danger for blockers. |
+
+```json
+{
+  "type": "callout",
+  "tone": "warn",
+  "text": "The saving depends on closing two sites **before** the 2027 peak."
+}
+```
+
+### `badge`
+
+A small rounded label.
+
+**Use it for:** Labelling a category that repeats across cards, such as a region or a phase.  
+**Avoid when:** It announces a status or decorates a title. It reads as clutter.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `text` | `string` | required | One or two words. |
+| `tone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` | `"accent"` | Color role, resolved by the theme. |
+| `variant` | `"soft" \| "solid" \| "outline"` | `"soft"` | Same options as on cards. |
+
+```json
+{ "type": "badge", "tone": "muted", "text": "Phase 1" }
+```
+
+### `icon`
+
+One Phosphor icon in a theme color.
+
+**Use it for:** A single large glyph that anchors a cell in icon-grid or quad.  
+**Avoid when:** It sits next to body text, or every item gets one without adding meaning.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `name` | `string` | required | Phosphor name in kebab-case, for example "truck" or "chart-line-up". |
+| `weight` | `"thin" \| "light" \| "regular" \| "bold" \| "fill" \| "duotone"` | `"regular"` | Drawing style. |
+| `size` | `integer` | `32` | Pixels at 1920x1080. |
+| `tone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` | `"primary"` | Color role, resolved by the theme. |
+| `label` | `string` |  | Accessible name. Leave it out for decorative icons. |
+
+```json
+{ "type": "icon", "name": "truck", "weight": "duotone", "size": 64 }
+```
+
+### `accent-bar`
+
+A short colored bar.
+
+**Use it for:** Marking the start of the key column or statement, once per slide.  
+**Avoid when:** The layout already draws a rule or band.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `tone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` | `"accent"` | Color role, resolved by the theme. |
+| `size` | `"thin" \| "thick"` | `"thick"` | Thickness. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction. |
+
+```json
+{ "type": "accent-bar", "tone": "accent" }
+```
+
+### `divider`
+
+A thin horizontal rule.
+
+**Use it for:** Separating two groups of blocks that share a column.  
+**Avoid when:** White space or a heading already separates them.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `tone` | `"primary" \| "secondary" \| "accent" \| "muted" \| "surface"` | `"muted"` | Color role, resolved by the theme. |
+
+```json
+{ "type": "divider" }
+```
 
 ### `svg`
+
+A hand-written SVG drawing, sanitized when the slide renders.
+
+**Use it for:** A diagram that no chart, table or layout can express, such as a system map.  
+**Avoid when:** A chart block or a layout such as process does the job.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `source` | `string` | required | One complete <svg> element with a viewBox. Color it with var(--color-primary) and currentColor. |
+| `alt` | `string` |  | Description for screen readers. Always set it. |
+| `width` | `string` |  | CSS length, for example "70%". Default: the full width available. |
+| `height` | `string` |  | CSS length, for example "420px". |
 
 ```json
 {
   "type": "svg",
-  "alt": "Draft flows to review",
-  "width": "70%",
-  "source": "<svg viewBox=\"0 0 400 100\"><rect x=\"5\" y=\"20\" width=\"130\" height=\"60\" fill=\"none\" stroke=\"var(--color-primary)\"/><path d=\"M135 50H265\" stroke=\"var(--color-secondary)\"/><text x=\"70\" y=\"56\" text-anchor=\"middle\" fill=\"currentColor\">Draft</text></svg>"
+  "alt": "Parcels flow from pickup through one hub to delivery",
+  "width": "80%",
+  "source": "<svg viewBox=\"0 0 600 120\"><g fill=\"none\" stroke=\"var(--color-primary)\" stroke-width=\"3\"><rect x=\"5\" y=\"30\" width=\"150\" height=\"60\"/><rect x=\"225\" y=\"30\" width=\"150\" height=\"60\"/><rect x=\"445\" y=\"30\" width=\"150\" height=\"60\"/></g><path d=\"M155 60H225M375 60H445\" stroke=\"var(--color-secondary)\" stroke-width=\"3\"/><g fill=\"currentColor\" font-size=\"24\" text-anchor=\"middle\"><text x=\"80\" y=\"68\">Pickup</text><text x=\"300\" y=\"68\">Hub</text><text x=\"520\" y=\"68\">Delivery</text></g></svg>"
 }
 ```
 
-| Prop | Notes |
-|------|-------|
-| `source` | Required. One complete `<svg>` element. Give it a `viewBox` so it scales. |
-| `alt` | Description for screen readers. |
-| `width` / `height` | CSS lengths, for example `70%` or `420px`. Default: the full width available. |
-
 ### `html`
+
+Hand-written HTML with scoped CSS, sanitized when the slide renders.
+
+**Use it for:** A one-off arrangement of text that no layout or block offers.  
+**Avoid when:** Anything else works. Custom markup does not follow later layout changes.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `source` | `string` | required | The markup. Scripts, forms, iframes and event handlers are removed. |
+| `css` | `string` |  | Styles for this block only. Use the theme variables for every color. |
 
 ```json
 {
   "type": "html",
-  "source": "<div class=\"kpi\"><b>+2.1 pts</b><span>price realisation</span></div>",
-  "css": ".kpi { border-top: 3px solid var(--color-primary); padding-top: 1rem; } .kpi b { display: block; font-size: 4rem; color: var(--color-primary); }"
+  "source": "<div class=\"path\"><b>7 hubs</b><span>becomes</span><b class=\"to\">3 hubs</b></div>",
+  "css": ".path { display: flex; gap: 2rem; align-items: baseline; } .path b { font-size: 4rem; } .path .to { color: var(--color-primary); }"
 }
 ```
 
-`css` applies to this block only. Every selector is prefixed with a class unique to the block, so short names such as `.kpi` are safe. `:root`, `html` and `body` refer to the block itself. `@media`, `@container` and `@keyframes` work, other at-rules and nested rules are dropped, and so are `{{variables}}`.
+<!-- generated:blocks:end -->
 
-### What is removed
+## Notes on tables
 
-`svg` and `html` sources go through an allowlist when the slide renders:
+Alignment is automatic: a column that holds mostly numbers is right-aligned, header included, and digits line up. The first column names the rows and stays left. Set `align` to override either. Short rows are padded.
 
-- Scripts, iframes, objects, embeds, `<link>`, `<meta>`, `<base>`, forms and form controls, media players, and SVG animation elements.
-- Every `on*` handler, `data-*` attributes, and anything else not on the list.
-- URLs that are not `http(s)`, `mailto:` (links only), relative, or `data:image` (images only). `<use>` and gradients can only point inside the same document.
-- `@import`, `expression()`, script URLs, and any CSS value with unbalanced quotes or brackets.
+A slide fits about 12 single-line rows at normal density and 20 at compact. Past that, split the table or cut rows.
 
-A `<style>` element inside the source is kept and scoped the same way as `css`. Ids are prefixed per block, so two drawings can both use `id="arrow"`. Unknown tags are removed but their text stays.
+## Notes on images, code and embeds
 
-The filter stops code from running. It does not judge the content: markup can still load remote images, link anywhere, or cover the slide with `position: fixed`. Review blocks from people you do not trust.
+- The editor stores uploads in `assets/` and writes the path into `src`. Its lint warns when `alt` is missing.
+- `code` fills `data-language` on the `<pre>`. There is no built-in highlighter; register a custom component if you need one.
+- `embed` is described in [embed.md](./features/embed.md).
+
 ## Charts
 
-### `chart`
+Charts are drawn as inline SVG at render time. There is no client JavaScript and no dependency, so a chart looks the same in the viewer, PDF, HTML and PNG exports. All colors come from the theme, including any `style_overrides`. The fields are listed under [`chart`](#chart).
 
-Consulting-style charts drawn as inline SVG at render time. There is no client JavaScript and no dependency, so a chart looks the same in the viewer, PDF, HTML and PNG exports. All colors come from the theme, including any `style_overrides`.
-
-```json
-{
-  "type": "chart",
-  "kind": "column",
-  "categories": ["2023", "2024", "2025"],
-  "series": [{ "name": "Revenue", "values": [58, 79, 121] }],
-  "unit": "$M",
-  "highlight": { "category": "2025" },
-  "annotations": [{ "category": "2025", "text": "+53% in one year" }],
-  "source": "Company filings, 2025"
-}
-```
-
-#### Which chart for which message
+### Which chart for which message
 
 Write the slide title first, as a full sentence that states the conclusion. The verb usually picks the chart.
 
@@ -280,29 +543,9 @@ Four habits make the difference:
 - **Keep direct labels on.** The value axis disappears when every mark is labelled, because it would say the same thing twice.
 - **Always give a `source`.**
 
-#### Fields
-
-| Field | Default | Notes |
-|-------|---------|-------|
-| `kind` | required | `bar`, `column`, `stacked-bar`, `stacked-column`, `line`, `area`, `donut`, `waterfall`, `scatter`. |
-| `categories` | required | One label per value. Not used by `scatter`. |
-| `series` | required | `{ name, values, tone? }`. One value per category, `null` for missing data. `tone` pins a color: `primary`, `secondary`, `accent`, `muted`, `surface`. |
-| `points` | | `scatter` only: `{ x, y, label?, size? }`. `size` turns points into bubbles. |
-| `totals` | | `waterfall` only: indexes of columns that are absolute totals. |
-| `unit` | | `"$M"`, `"%"`, `"users"`, or `{ "prefix": "$", "suffix": "M", "decimals": 1 }`. |
-| `value_labels` | `true` | Labels on the marks. They shrink, move or drop out rather than overlap. |
-| `highlight` | | `{ "category": "2025" }` or `{ "series": "Cloud" }`. Both accept a list. For `scatter`, `category` is a point label. |
-| `annotations` | | `[{ "category": "2025", "text": "+53%" }]`. Not available on `donut`. |
-| `legend` | `auto` | `auto` names series next to their marks where possible. Also `none`, `top`, `right`. |
-| `sort` | `none` | `asc` or `desc`, by value or stack total. Bars, columns and donuts only. |
-| `y_axis` | | `{ min, max, show, gridlines, label, unit }`. The value axis, horizontal on `bar` charts. `label` is drawn on `scatter` only. |
-| `x_axis` | | Same shape, `scatter` only. |
-| `aspect` | | `16:9`, `4:3`, `1:1`, `21:9`. Leave it out and the chart picks a shape for the space it gets. `4:3` works well for two charts side by side. |
-| `title`, `source` | | Small heading above, source line below. |
-
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, a bar chart that does not start at zero, a waterfall that does not add up.
 
-#### Examples
+### Examples
 
 Comparison with long labels:
 
@@ -419,92 +662,36 @@ Relationship:
 
 The `examples/charts` deck shows every kind on a full slide.
 
-## Containers (recursive)
+## Custom markup
 
-Containers wrap other blocks. Their `content` array follows the same shape as `slide.content`, so blocks can nest arbitrarily deep.
+`svg` and `html` are for visuals no built-in block covers. Reach for `table`, `chart`, `card` and the layouts first: they follow theme and layout changes on their own, custom markup only does what you write.
 
-### `card`
+**Use the theme CSS variables for every color.** Hard-coded colors break as soon as the deck switches theme or a slide overrides a color.
 
-```json
-{
-  "type": "card",
-  "tone": "surface",
-  "variant": "soft",
-  "padding": "md",
-  "content": [
-    { "type": "heading", "level": 3, "text": "Card title" },
-    { "type": "text", "text": "Card body." }
-  ]
-}
-```
+| Variable | Use |
+|----------|-----|
+| `var(--color-primary)` | Main brand color, headings, key marks. |
+| `var(--color-secondary)` | Supporting color, connectors. |
+| `var(--color-accent)` | The one thing to look at. |
+| `var(--color-surface)` / `var(--color-muted)` | Quiet fills and lines. |
+| `currentColor` | Text and neutral lines. Prefer it to `var(--color-foreground)`, which light themes leave undefined. |
 
-| Prop | Values | Notes |
-|------|--------|-------|
-| `tone` | `primary` / `secondary` / `accent` / `muted` / `surface` | Color role. Default: `surface`. |
-| `variant` | `soft` / `solid` / `outline` | Default: `soft`. |
-| `padding` | `none` / `sm` / `md` / `lg` | Default: `md`. |
+Tints: `color-mix(in srgb, var(--color-primary) 12%, transparent)`.
 
-### `panel`
+The `css` of an `html` block applies to this block only. Every selector is prefixed with a class unique to the block, so short names such as `.kpi` are safe. `:root`, `html` and `body` refer to the block itself. `@media`, `@container` and `@keyframes` work, other at-rules and nested rules are dropped, and so are `{{variables}}`.
 
-Same shape as `card`, but a different visual: typically wider, can `bleed` past the slide's content area.
+### What the sanitizer removes
 
-```json
-{
-  "type": "panel",
-  "tone": "primary",
-  "bleed": "all",
-  "content": [
-    { "type": "text", "text": "Panel content extends edge-to-edge." }
-  ]
-}
-```
+`svg` and `html` sources go through an allowlist when the slide renders:
 
-| Prop | Values | Notes |
-|------|--------|-------|
-| `tone` / `variant` | Same as `card` | |
-| `bleed` | `left` / `right` / `top` / `bottom` / `all` / `none` | Which sides escape the slide padding. Default: `none`. |
+- Scripts, iframes, objects, embeds, `<link>`, `<meta>`, `<base>`, forms and form controls, media players, and SVG animation elements.
+- Every `on*` handler, `data-*` attributes, and anything else not on the list.
+- URLs that are not `http(s)`, `mailto:` (links only), relative, or `data:image` (images only). `<use>` and gradients can only point inside the same document.
+- `@import`, `expression()`, script URLs, and any CSS value with unbalanced quotes or brackets.
 
-## Decoration
+A `<style>` element inside the source is kept and scoped the same way as `css`. Ids are prefixed per block, so two drawings can both use `id="arrow"`. Unknown tags are removed but their text stays.
 
-Small visual elements. They have a `tone` for color but no `content`.
-
-### `callout`
-
-```json
-{ "type": "callout", "tone": "info", "text": "Heads up." }
-```
-
-`tone`: `info` / `warn` / `success` / `danger`. Default: `info`.
-
-### `badge`
-
-```json
-{ "type": "badge", "tone": "accent", "variant": "soft", "text": "New" }
-```
-
-Same `tone` + `variant` as cards. Renders inline-ish.
-
-### `accent-bar`
-
-Small colored bar. Often used as a visual divider above a heading.
-
-```json
-{ "type": "accent-bar", "tone": "accent", "size": "thick", "orientation": "horizontal" }
-```
-
-| Prop | Values |
-|------|--------|
-| `tone` | Same as cards. |
-| `size` | `thin` / `thick`. |
-| `orientation` | `horizontal` / `vertical`. |
-
-### `divider`
-
-```json
-{ "type": "divider", "tone": "muted" }
-```
-
-A thin horizontal rule.
+The filter stops code from running. It does not judge the content: markup can still load remote images, link anywhere, or cover the slide with `position: fixed`. Review blocks from people you do not trust.
 
 ## Custom blocks
 

@@ -1,0 +1,50 @@
+{
+  "id": "new-journey",
+  "header": "How it works",
+  "title": "Customers go live in four guided steps instead of eleven handovers",
+  "layout": "process",
+  "slots": {
+    "steps": [
+      {
+        "type": "card",
+        "header": "Import",
+        "content": [
+          {
+            "type": "text",
+            "text": "Ledger and contacts load from the old system in one session"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Connect",
+        "content": [
+          {
+            "type": "text",
+            "text": "Bank and payroll links use ready-made templates"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Rehearse",
+        "content": [
+          {
+            "type": "text",
+            "text": "A specialist closes one past month with the customer"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Go live",
+        "content": [
+          {
+            "type": "text",
+            "text": "The first real month closes by day 21"
+          }
+        ]
+      }
+    ]
+  }
+}

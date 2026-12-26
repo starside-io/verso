@@ -1,6 +1,18 @@
 {
   "title": "Welcome to Verso",
   "theme": "verso-slate",
-  "paths": { "full": { "label": "Full Deck" } },
-  "slide_order": ["cover", "what-you-get", "features", "metrics", "how-it-works", "make-it-yours"]
+  "paths": {
+    "full": {
+      "label": "Full Deck"
+    }
+  },
+  "slide_order": [
+    "cover",
+    "what-you-get",
+    "features",
+    "metrics",
+    "how-it-works",
+    "make-it-yours"
+  ],
+  "schema_version": 2
 }

@@ -1,0 +1,46 @@
+{
+  "id": "rollout",
+  "header": "How it works",
+  "title": "Savings start in July because the pilot uses existing staff",
+  "layout": "timeline",
+  "slots": {
+    "steps": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "April 2026"
+      },
+      {
+        "type": "text",
+        "text": "Pilot with 60 new accounts, run by the current team"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "July 2026"
+      },
+      {
+        "type": "text",
+        "text": "Guided setup for every new account, 5 specialists join"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "October 2026"
+      },
+      {
+        "type": "text",
+        "text": "Templates for the ten most used integrations, check-in at day 45"
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "January 2027"
+      },
+      {
+        "type": "text",
+        "text": "Stalled older accounts move to guided setup"
+      }
+    ]
+  }
+}

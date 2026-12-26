@@ -16,6 +16,7 @@ import {
   buildRegistry,
   formatIssues,
   isBlockingIssue,
+  scaffoldSlide,
   validateSlide,
 } from '@starside-io/verso-runtime'
 import { builtInComponents } from '@starside-io/verso-runtime/components'
@@ -269,12 +270,10 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
               if (existsSync(slidePath)) {
                 return sendError(res, 409, `Slide "${body.id}" already exists`)
               }
-              const slide = parseSlide({
-                id: body.id,
-                title: body.id.replace(/-/g, ' '),
-                layout: body.layout ?? 'content',
-                content: [{ type: 'text', text: 'Edit this slide.' }],
-              })
+              // Starts from the layout's catalog example, because a one-block
+              // stub is invalid for every layout that needs more than that.
+              const layout = body.layout ?? 'content'
+              const slide = parseSlide(scaffoldSlide(body.id, layout, registry.layouts.get(layout)))
               writeJsonAtomic(slidePath, slide)
               if (existsSync(manifestPath)) {
                 const m = Manifest.parse(readJsonSafe(manifestPath))

@@ -1,15 +1,17 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { builtInLayouts } from '@starside-io/verso-layouts'
 import {
-  buildRegistry,
+  type ResolvedRegistry,
+  closestNames,
   formatIssues,
   isBlockingIssue,
+  scaffoldSlide,
   validateSlide,
 } from '@starside-io/verso-runtime'
-import { builtInComponents } from '@starside-io/verso-runtime/components'
-import { Manifest, Slide } from '@starside-io/verso-schema'
+import { Manifest, Slide, slideIdsOf } from '@starside-io/verso-schema'
 import { isMarkdownSource, parseMarkdownDeck } from '../markdownImport.js'
+import { printJson, reportFailure, reserveStdout } from '../output.js'
+import { type LoadedProject, loadProject } from '../project.js'
 import { schemaRefs, writeProjectSchemas } from '../schema-files.js'
 import { log, readJson, requireProjectRoot, writeFileSafe, writeJson } from '../utils.js'
 
@@ -20,19 +22,16 @@ export interface NewSlideOptions {
   paths?: string
   dir?: string
   from?: string
+  json?: boolean
 }
 
 const SLIDE_ID_RE = /^[a-z0-9][a-z0-9-]*$/i
 
 const isUrl = (s: string): boolean => /^https?:\/\//i.test(s)
 
-// Parse a slide and check it against its layout. Project layouts are not loaded
-// here; a layout name the built-in registry does not know is let through.
-const parseSlide = (raw: unknown): Slide => {
+/** Parse a slide and refuse one that its layout cannot lay out. */
+const parseSlide = (raw: unknown, registry: ResolvedRegistry): Slide => {
   const slide = Slide.parse(raw)
-  const registry = buildRegistry({
-    builtIn: { layouts: builtInLayouts, components: builtInComponents },
-  })
   const blocking = validateSlide(slide, registry).filter(isBlockingIssue)
   if (blocking.length > 0) throw new Error(formatIssues(blocking))
   return slide
@@ -74,158 +73,161 @@ const loadRawText = async (
   return { text: readFileSync(abs, 'utf-8'), origin: abs }
 }
 
-/** Write a slide that points at the project's local JSON Schema. */
-const writeSlide = (slidePath: string, slide: Slide): boolean => {
-  // An imported slide may carry a reference that is only valid in its old home.
-  const { $schema: _, ...rest } = slide
-  return writeJson(slidePath, { $schema: schemaRefs.slide, ...rest })
+interface NewSlides {
+  slides: Slide[]
+  warnings: string[]
+  /** Where imported slides came from. */
+  origin?: string
 }
 
-export const runNewSlide = async (id: string | undefined, opts: NewSlideOptions): Promise<void> => {
-  const projectRoot = requireProjectRoot(cwdFromOpts(opts.dir))
-
-  if (!opts.from && !id) {
-    log.err('Slide id is required when --from is not used.')
-    process.exit(1)
+const assertSlideId = (id: string, what = 'Slide id'): void => {
+  if (!SLIDE_ID_RE.test(id)) {
+    throw new Error(`${what} must be alphanumeric with hyphens, got "${id}".`)
   }
+}
 
-  const pathsOverride = opts.paths
+/**
+ * One slide per top-level heading. The positional `id` is a prefix here, since
+ * several slides are produced. Undefined when the source is not Markdown.
+ */
+const importMarkdown = async (
+  source: string,
+  id: string | undefined,
+  opts: NewSlideOptions,
+  project: LoadedProject,
+  pathInclude: string[] | undefined,
+): Promise<NewSlides | undefined> => {
+  const { text, origin } = await loadRawText(source, project.root)
+  if (!/\.(md|markdown|mdx)$/i.test(source) && !isMarkdownSource(source, text)) return undefined
+  const idPrefix = id?.trim() || undefined
+  if (idPrefix) assertSlideId(idPrefix, 'Slide id prefix')
+  const { slides, warnings } = parseMarkdownDeck(text, {
+    layout: opts.layout,
+    pathInclude,
+    idPrefix,
+    takenIds: new Set([...project.knownIds, ...slideIdsOf(project.manifest?.slide_order ?? [])]),
+  })
+  if (slides.length === 0) throw new Error('No slides parsed from markdown.')
+  return { slides: slides.map((s) => parseSlide(s, project.registry)), warnings, origin }
+}
+
+const importJson = async (
+  source: string,
+  id: string | undefined,
+  opts: NewSlideOptions,
+  project: LoadedProject,
+  pathInclude: string[] | undefined,
+): Promise<NewSlides> => {
+  const { data, origin } = await loadSlideSource(source, project.root)
+  let slide: Slide
+  try {
+    const parsed = Slide.parse(data)
+    slide = parseSlide(
+      {
+        ...parsed,
+        id: id ?? parsed.id,
+        ...(opts.layout ? { layout: opts.layout } : {}),
+        ...(pathInclude ? { path_include: pathInclude } : {}),
+      },
+      project.registry,
+    )
+  } catch (err) {
+    throw new Error(`Source is not a valid Verso slide: ${(err as Error).message}`)
+  }
+  assertSlideId(slide.id)
+  return { slides: [slide], warnings: [], origin }
+}
+
+const scaffold = (
+  id: string,
+  layoutName: string,
+  project: LoadedProject,
+  pathInclude: string[] | undefined,
+): NewSlides => {
+  assertSlideId(id)
+  const { layouts } = project.registry
+  const layout = layouts.get(layoutName)
+  // When verso.config failed to load, the name may well be a custom layout.
+  if (!layout && project.configLoaded) {
+    const names = closestNames(layoutName, layouts.keys()).join(', ')
+    throw new Error(`Unknown layout "${layoutName}". Closest: ${names}.`)
+  }
+  const slide = parseSlide(
+    {
+      ...scaffoldSlide(id, layoutName, layout),
+      ...(pathInclude ? { path_include: pathInclude } : {}),
+    },
+    project.registry,
+  )
+  const warnings = layout?.meta ? ['The text is sample content. Replace all of it.'] : []
+  return { slides: [slide], warnings }
+}
+
+/** Leave out an empty `content`, which is the default anyway. */
+const toFile = ({ $schema: _, content, ...slide }: Slide): object => ({
+  // An imported slide may carry a reference that is only valid in its old home.
+  $schema: schemaRefs.slide,
+  ...slide,
+  ...(content.length > 0 ? { content } : {}),
+})
+
+export const runNewSlide = async (
+  id: string | undefined,
+  opts: NewSlideOptions = {},
+): Promise<void> => {
+  if (opts.json) reserveStdout()
+  const root = cwdFromOpts(opts.dir)
+  const manifestPath = join(root, 'deck.json')
+  const pathIds = opts.paths
     ?.split(',')
     .map((s) => s.trim())
     .filter(Boolean)
-  const manifestPath = join(projectRoot, 'deck.json')
+  const pathInclude = pathIds?.length ? pathIds : undefined
 
-  // ---------- Markdown outline import ----------
-  // `--from foo.md` (or any `--from` whose contents start with a `# heading`)
-  // creates one slide per top-level heading in a single pass and appends them
-  // all to slide_order. The positional `id` is treated as a prefix when given,
-  // since multiple slides are produced.
-  if (opts.from) {
-    let raw: { text: string; origin: string } | null = null
-    if (/\.(md|markdown|mdx)$/i.test(opts.from)) {
-      try {
-        raw = await loadRawText(opts.from, projectRoot)
-      } catch (err) {
-        log.err((err as Error).message)
-        process.exit(1)
-      }
+  const files: string[] = []
+  let result: NewSlides
+  try {
+    if (!existsSync(manifestPath)) {
+      throw new Error(`No deck.json found in ${root}. Run "verso init" first.`)
+    }
+    const project = await loadProject(root)
+    if (!project.manifest) throw new Error(project.issues[0]!.message)
+
+    if (opts.from) {
+      result =
+        (await importMarkdown(opts.from, id, opts, project, pathInclude)) ??
+        (await importJson(opts.from, id, opts, project, pathInclude))
     } else {
-      // Probe text first, fall back to JSON if it's not markdown.
-      try {
-        const probe = await loadRawText(opts.from, projectRoot)
-        if (isMarkdownSource(opts.from, probe.text)) {
-          raw = probe
-        }
-      } catch {
-        // fall through to JSON path
-      }
+      if (!id) throw new Error('Slide id is required when --from is not used.')
+      result = scaffold(id, opts.layout ?? 'title-only', project, pathInclude)
     }
 
-    if (raw) {
-      const manifestRaw = readJson<unknown>(manifestPath)
-      const manifest = Manifest.parse(manifestRaw)
-      const taken = new Set<string>(
-        manifest.slide_order.flatMap((e) => (typeof e === 'string' ? [e] : [])),
-      )
-      const idPrefix = id?.trim() || undefined
-      if (idPrefix && !SLIDE_ID_RE.test(idPrefix)) {
-        log.err(`Slide id prefix must be alphanumeric with hyphens, got "${idPrefix}".`)
-        process.exit(1)
-      }
-      const { slides, warnings } = parseMarkdownDeck(raw.text, {
-        layout: opts.layout,
-        pathInclude: pathsOverride?.length ? pathsOverride : undefined,
-        idPrefix,
-        takenIds: taken,
-      })
-      for (const w of warnings) log.info(w)
-      if (slides.length === 0) {
-        log.err('No slides parsed from markdown.')
-        process.exit(1)
-      }
+    const targets = result.slides.map((s) => join(root, 'slides', `${s.id}.json`))
+    const taken = targets.find((t) => existsSync(t))
+    if (taken) throw new Error(`Slide already exists: ${taken}`)
 
-      writeProjectSchemas(projectRoot)
-      let createdCount = 0
-      for (const draft of slides) {
-        const slide = parseSlide(draft)
-        const slidePath = join(projectRoot, 'slides', `${slide.id}.json`)
-        const wrote = writeSlide(slidePath, slide)
-        if (!wrote) {
-          log.err(`Stopped after ${createdCount} slide(s).`)
-          process.exit(1)
-        }
-        manifest.slide_order.push(slide.id)
-        log.ok(`Created ${slidePath}`)
-        createdCount++
-      }
-      writeJson(manifestPath, manifest, { overwrite: true })
-      log.ok(`Imported ${createdCount} slide(s) from ${raw.origin}`)
-      return
-    }
-  }
-
-  // ---------- Single-slide path (JSON --from or stub) ----------
-  let slide: Slide
-  if (opts.from) {
-    let loaded: { data: unknown; origin: string }
-    try {
-      loaded = await loadSlideSource(opts.from, projectRoot)
-    } catch (err) {
-      log.err((err as Error).message)
-      process.exit(1)
-    }
-
-    let parsed: Slide
-    try {
-      parsed = parseSlide(loaded.data)
-    } catch (err) {
-      log.err(`Source is not a valid Verso slide: ${(err as Error).message}`)
-      process.exit(1)
-    }
-
-    const newId = id ?? parsed.id
-    if (!SLIDE_ID_RE.test(newId)) {
-      log.err(`Slide id must be alphanumeric with hyphens, got "${newId}".`)
-      process.exit(1)
-    }
-    if (id && id !== parsed.id) {
-      log.info(`Renaming slide id "${parsed.id}" → "${newId}"`)
-    }
-
-    slide = parseSlide({
-      ...parsed,
-      id: newId,
-      ...(opts.layout ? { layout: opts.layout } : {}),
-      ...(pathsOverride?.length ? { path_include: pathsOverride } : {}),
+    writeProjectSchemas(root)
+    result.slides.forEach((slide, i) => {
+      writeJson(targets[i]!, toFile(slide))
+      files.push(targets[i]!)
     })
-    log.info(`Imported from ${loaded.origin}`)
-  } else {
-    if (!SLIDE_ID_RE.test(id!)) {
-      log.err(`Slide id must be alphanumeric with hyphens, got "${id}".`)
-      process.exit(1)
+    const manifest = Manifest.parse(readJson<unknown>(manifestPath))
+    for (const slide of result.slides) {
+      if (!manifest.slide_order.includes(slide.id)) manifest.slide_order.push(slide.id)
     }
-    slide = parseSlide({
-      id: id!,
-      title: id!.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()),
-      layout: opts.layout ?? 'title-only',
-      path_include: pathsOverride?.length ? pathsOverride : undefined,
-      content: [{ type: 'text', text: 'Edit this slide.' }],
-    })
-  }
-
-  writeProjectSchemas(projectRoot)
-  const slidePath = join(projectRoot, 'slides', `${slide.id}.json`)
-  const wrote = writeSlide(slidePath, slide)
-  if (!wrote) process.exit(1)
-  log.ok(`Created ${slidePath}`)
-
-  const manifestRaw = readJson<unknown>(manifestPath)
-  const manifest = Manifest.parse(manifestRaw)
-  if (!manifest.slide_order.includes(slide.id)) {
-    manifest.slide_order.push(slide.id)
     writeJson(manifestPath, manifest, { overwrite: true })
-    log.ok(`Appended "${slide.id}" to slide_order in deck.json`)
+  } catch (err) {
+    return reportFailure(opts.json, (err as Error).message)
   }
+
+  if (opts.json) {
+    const slides = result.slides.map((s, i) => ({ id: s.id, layout: s.layout, file: files[i] }))
+    printJson({ ok: true, slides, warnings: result.warnings })
+    return
+  }
+  for (const file of files) log.ok(`Created ${file}`)
+  for (const w of result.warnings) log.info(w)
+  if (result.origin) log.ok(`Imported ${files.length} slide(s) from ${result.origin}`)
 }
 
 const layoutTemplate = (name: string): string =>

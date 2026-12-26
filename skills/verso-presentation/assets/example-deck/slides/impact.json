@@ -1,0 +1,54 @@
+{
+  "id": "impact",
+  "header": "What it brings",
+  "title": "Three changes take churn from 18% to 9%",
+  "layout": "one-third-left",
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "How to read this"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Faster go-live does most of the work",
+          "Integration templates remove the second reason for leaving",
+          "A check-in at day 45 catches stalled accounts"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "chart",
+        "kind": "waterfall",
+        "categories": [
+          "Churn 2025",
+          "Faster go-live",
+          "Integration templates",
+          "Day 45 check-in",
+          "Churn 2027"
+        ],
+        "series": [
+          {
+            "name": "Annual churn",
+            "values": [
+              18,
+              -5,
+              -2.5,
+              -1.5,
+              "total"
+            ]
+          }
+        ],
+        "totals": [
+          0
+        ],
+        "unit": "%",
+        "source": "Internal cost model, base case (illustrative)"
+      }
+    ]
+  },
+  "notes": "18 minus 5, 2.5 and 1.5 gives 9."
+}

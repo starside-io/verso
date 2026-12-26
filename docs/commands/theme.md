@@ -21,46 +21,18 @@ verso theme add <target> [options]
 ### Examples
 
 ```bash
-# Switch the deck to a built-in theme
+# Copy a built-in theme into the project to customise it
 verso theme add verso-warm
 
 # Add a custom theme by copying a JSON file into themes/
 verso theme add ./brand.json
 ```
 
-The first form just sets `manifest.theme` to the built-in name.
-
-The second form copies the file into `<project>/themes/<theme-name>.json` (the filename is taken from the JSON's `name` field, sanitized) and sets `manifest.theme` to that name. Project-local themes win on name collision with built-ins.
+Both forms write the theme to `<project>/themes/<theme-name>.json`, where you can edit it. An existing file is left alone. Then set `theme` in `deck.json` to that name. A project theme replaces a built-in one of the same name.
 
 ## `verso theme list`
 
-Lists every theme available to the current project.
-
-### Synopsis
-
-```
-verso theme list [options]
-```
-
-### Output
-
-Two columns:
-
-```
-Built-in:
-  verso-slate    (default)
-  verso-warm
-  verso-mono
-  verso-neon
-  verso-mars
-  verso-forest
-
-Project:
-  brand          (active)
-  brand-dark
-```
-
-The `(active)` marker shows whichever theme is set in `deck.json`'s `theme` field.
+Lists the themes of the project. Same as [`verso themes`](./themes.md).
 
 ## Theme file shape
 

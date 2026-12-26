@@ -1,0 +1,43 @@
+{
+  "id": "time-to-live",
+  "header": "Why customers leave",
+  "title": "The longer setup takes, the more customers we lose",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "Up to 30 days",
+          "31 to 60 days",
+          "61 to 90 days",
+          "Over 90 days"
+        ],
+        "series": [
+          {
+            "name": "Churn within 12 months",
+            "values": [
+              8,
+              17,
+              24,
+              31
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "category": "Over 90 days"
+        },
+        "annotations": [
+          {
+            "category": "Up to 30 days",
+            "text": "Only 1 account in 4 today"
+          }
+        ],
+        "source": "Product usage data, accounts opened in 2024 (illustrative)"
+      }
+    ]
+  },
+  "notes": "Horizontal axis: days from contract to first closed month in the product."
+}

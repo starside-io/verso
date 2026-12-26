@@ -24,6 +24,7 @@ type IconName =
   | 'file-html'
   | 'file-image'
   | 'watermark'
+  | 'alert'
 
 const PATHS: Record<IconName, JSX.Element> = {
   'slide-plus': (
@@ -139,6 +140,12 @@ const PATHS: Record<IconName, JSX.Element> = {
       <path d="M14 3v5h5" />
       <circle cx="9.5" cy="13.5" r="1" />
       <path d="m6 19 4-4 3 3 2-2 4 4" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 3.5 2.5 20h19z" />
+      <path d="M12 10v4.5M12 17.2v.1" />
     </>
   ),
   watermark: (

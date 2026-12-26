@@ -1,5 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+import { layoutCatalog } from '@starside-io/verso-layouts'
 import {
   type ResolvedRegistry,
   parseBlockPath,
@@ -230,6 +232,28 @@ const checkText = (project: LoadedProject): DeckIssue[] => {
   return issues
 }
 
+const exampleSlots = new Map(
+  layoutCatalog.map((l) => [l.name, (l.example as { slots?: unknown }).slots]),
+)
+
+/** Slides scaffolded with `verso new slide` whose sample blocks nobody replaced. */
+const checkSampleContent = (project: LoadedProject): DeckIssue[] =>
+  [...project.slides.values()].flatMap((slide): DeckIssue[] => {
+    const sample = exampleSlots.get(slide.layout)
+    // A gallery shows the examples on purpose, under their own ids.
+    if (!sample || slide.id === slide.layout || !isDeepStrictEqual(slide.slots, sample)) return []
+    return [
+      {
+        severity: 'warning',
+        code: 'sample-content',
+        slideId: slide.id,
+        path: 'slots',
+        message: `Slide "${slide.id}" still shows the sample content of layout "${slide.layout}".`,
+        hint: 'Replace every block with your own content.',
+      },
+    ]
+  })
+
 const checkLayoutVariety = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
   const issues: DeckIssue[] = []
   const deck = [...new Set(slideIdsOf(manifest.slide_order))].flatMap(
@@ -317,6 +341,7 @@ export const validateProject = (project: LoadedProject): DeckIssue[] => {
     ...project.issues,
     ...checkBlockSchemas(project),
     ...checkAssets(project),
+    ...checkSampleContent(project),
     ...checkText(project).filter((i) => i.code !== 'slide-empty' || !tooFew.has(i.slideId)),
     ...(manifest
       ? [

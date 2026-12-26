@@ -1,10 +1,11 @@
 import { Slide } from '@starside-io/verso-schema'
+import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { highlightJson } from '../json-highlight'
 import { slideProblem } from '../slots'
 import { activeSlide, persistActiveSlide } from '../state'
 
-export const JsonPanel = () => {
+export const JsonPanel = ({ tabs }: { tabs: ComponentChildren }) => {
   const slide = activeSlide.value
   const text = slide ? JSON.stringify(slide, null, 2) : ''
   const [draft, setDraft] = useState(text)
@@ -58,9 +59,13 @@ export const JsonPanel = () => {
   return (
     <div class="json-panel">
       <header class="pane-header pane-header-tight">
-        <h2>JSON (active slide)</h2>
+        {tabs}
         <span class="pane-hint">Cmd+S to save</span>
-        {parseError && <span class="pane-error">{parseError}</span>}
+        {parseError && (
+          <span class="pane-error" title={parseError}>
+            {parseError}
+          </span>
+        )}
         <button
           type="button"
           class="toolbar-btn"
@@ -83,7 +88,10 @@ export const JsonPanel = () => {
             ref={taRef}
             class="json-edit-input"
             value={draft}
-            onInput={(e) => setDraft((e.currentTarget as HTMLTextAreaElement).value)}
+            onInput={(e) => {
+              setDraft(e.currentTarget.value)
+              setParseError(null)
+            }}
             onScroll={onScroll}
             onKeyDown={onKeyDown}
             spellcheck={false}

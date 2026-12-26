@@ -5,6 +5,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 export const templatesDir = resolve(here, '..', 'templates')
 
 export type TemplateName =
+  | 'blank'
   | 'minimal'
   | 'branded'
   | 'inline-theme'
@@ -13,6 +14,7 @@ export type TemplateName =
   | 'extended'
 
 export const knownTemplates: TemplateName[] = [
+  'blank',
   'minimal',
   'branded',
   'inline-theme',

@@ -26,15 +26,19 @@ verso build --format html         # single self-contained HTML file
 
 | Command | Description |
 |---|---|
-| `verso init [name]` | Scaffold a new project. Templates: `minimal`, `branded`, `layouts-gallery`, `multi-path`, `extended`. |
+| `verso init [name]` | Scaffold a new project. Templates: `blank`, `minimal`, `branded`, `inline-theme`, `layouts-gallery`, `multi-path`, `extended`. |
 | `verso dev` | Start the slide viewer with live JSON reload. |
 | `verso edit` | Launch the full visual editor (viewer + editor UI + browser). |
-| `verso new slide [id]` | Add a slide. Use `-f/--from outline.md` to import from a Markdown outline. |
+| `verso layouts [name]` | List the layouts, or describe one with slots and an example. `--category`, `--all`, `--json`. |
+| `verso blocks [type]` | List the content blocks, or describe one with fields and examples. `--json`. |
+| `verso themes` | List built-in and project themes. `--json`. |
+| `verso new slide [id]` | Add a slide from the example of its layout (`-l <name>`). Use `-f/--from outline.md` to import from a Markdown outline. |
 | `verso new layout <name>` | Scaffold a custom layout and register it in `verso.config.ts`. |
 | `verso theme add <name>` | Add a built-in or local theme. |
 | `verso validate` | Check the deck for errors and design problems. `--strict`, `--json`. |
 | `verso schema [name]` | Print the JSON Schema for `manifest`, `slide` or `theme`. `-o <file>`. |
 | `verso snapshot` | Render contact sheets and per-slide measurements. `-p <pathId>`, `-s <ids>`, `-c <cols>`, `--json`. |
+| `verso migrate` | Convert positional `content` slides to named `slots`. `--dry-run`, `--json`. |
 | `verso build` | Validate, then export paths as PDF, self-contained HTML or PNG. `--no-validate`, `--json`, `-f pdf\|html\|png`, `-p <pathId>`, `-s 16:9\|4:3\|letter\|a4`. |
 
 ## Docs

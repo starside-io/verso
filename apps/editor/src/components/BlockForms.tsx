@@ -143,22 +143,27 @@ const TextRow = ({
   onInput,
   multiline,
   rows = 3,
+  mono,
 }: {
   label: string
   value: string
   onInput: (v: string) => void
   multiline?: boolean
   rows?: number
+  /** Fixed-width font and no spell check. Data also keeps one row per line. */
+  mono?: 'code' | 'data'
 }) => (
   // biome-ignore lint/a11y/noLabelWithoutControl: label wraps a conditional input/textarea; Biome can't see through the ternary
   <label class="form-row">
     <span class="form-label">{label}</span>
     {multiline ? (
       <textarea
-        class="form-input form-textarea"
+        class={`form-input form-textarea${mono ? ' form-mono' : ''}`}
         value={value}
         onInput={(e) => onInput((e.currentTarget as HTMLTextAreaElement).value)}
         rows={rows}
+        spellcheck={!mono}
+        wrap={mono === 'data' ? 'off' : undefined}
       />
     ) : (
       <input
@@ -176,11 +181,14 @@ const SelectRow = <T extends string>({
   value,
   options,
   onInput,
+  required,
 }: {
   label: string
   value: T | undefined
   options: readonly T[]
   onInput: (v: T) => void
+  /** Leave out the "(default)" choice, for fields that always have a value. */
+  required?: boolean
 }) => (
   <label class="form-row">
     <span class="form-label">{label}</span>
@@ -189,7 +197,7 @@ const SelectRow = <T extends string>({
       value={value ?? ''}
       onChange={(e) => onInput((e.currentTarget as HTMLSelectElement).value as T)}
     >
-      <option value="">(default)</option>
+      {!required && <option value="">(default)</option>}
       {options.map((o) => (
         <option key={o} value={o}>
           {o}
@@ -209,6 +217,7 @@ const DraftArea = <T,>({
   parse,
   onChange,
   rows,
+  mono,
 }: {
   label: string
   value: T
@@ -216,6 +225,7 @@ const DraftArea = <T,>({
   parse: (text: string) => T
   onChange: (v: T) => void
   rows: number
+  mono?: 'data'
 }) => {
   const [draft, setDraft] = useState(() => format(value))
   const current = format(value)
@@ -224,7 +234,8 @@ const DraftArea = <T,>({
     <TextRow
       label={label}
       value={shown}
-      multiline
+      multiline={rows > 1}
+      mono={mono}
       rows={rows}
       onInput={(text) => {
         setDraft(text)
@@ -243,13 +254,13 @@ const CheckRow = ({
   value: boolean
   onInput: (v: boolean) => void
 }) => (
-  <label class="form-row">
-    <span class="form-label">{label}</span>
+  <label class="form-check">
     <input
       type="checkbox"
       checked={value}
       onChange={(e) => onInput((e.currentTarget as HTMLInputElement).checked)}
     />
+    {label}
   </label>
 )
 
@@ -359,98 +370,176 @@ const CHART_KIND_OPTIONS = [
 ] as const
 const CHART_ASPECT_OPTIONS = ['16:9', '4:3', '1:1', '21:9'] as const
 
+const SORTABLE_KINDS = ['column', 'bar', 'stacked-column', 'stacked-bar', 'donut']
+
+const toList = (v: string | string[] | undefined): string[] =>
+  v === undefined ? [] : Array.isArray(v) ? v : [v]
+
+/** Tick any of the names; the rest of the chart turns grey. */
+const NameChecks = ({
+  label,
+  names,
+  value,
+  onChange,
+}: {
+  label: string
+  names: string[]
+  value: string | string[] | undefined
+  onChange: (next: string | string[] | undefined) => void
+}) => {
+  const ticked = toList(value)
+  return (
+    <div class="form-row">
+      <span class="form-label">{label}</span>
+      <div class="form-checks">
+        {names.map((name) => (
+          <label key={name} class="form-check">
+            <input
+              type="checkbox"
+              checked={ticked.includes(name)}
+              onChange={(e) => {
+                const on = e.currentTarget.checked
+                const next = names.filter((n) => (n === name ? on : ticked.includes(n)))
+                onChange(next.length > 1 ? next : next[0])
+              }}
+            />
+            {name}
+          </label>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// The grid keeps its own draft: half-typed rows are not valid data yet, and
+// re-serializing them on every keystroke would fight the cursor. The draft is
+// dropped when the chart's data changes from elsewhere (undo, JSON panel).
+const ChartDataRow = ({
+  block,
+  onChange,
+}: { block: ChartBlock; onChange: Patch<ContentBlock> }) => {
+  const [draft, setDraft] = useState<{ text: string; grid: string; error?: string } | null>(null)
+  const grid = chartToGrid(block)
+  const live = draft?.grid === grid ? draft : null
+  return (
+    <>
+      <TextRow
+        label="Data"
+        value={live?.text ?? grid}
+        multiline
+        mono="data"
+        rows={Math.min(12, Math.max(5, grid.split('\n').length + 1))}
+        onInput={(text) => {
+          const next = applyGrid(block, text)
+          if ('error' in next) {
+            setDraft({ text, grid, error: next.error })
+            return
+          }
+          setDraft({ text, grid: chartToGrid(next.block) })
+          onChange(next.block as ContentBlock)
+        }}
+      />
+      {live?.error ? (
+        <p class="form-error">Not applied. {live.error}</p>
+      ) : (
+        <p class="form-note">
+          {block.kind === 'scatter'
+            ? 'One point per line: label, x, y, size (size is optional).'
+            : 'First line: categories. Then one line per series: name, value, value. Leave a value empty when it is missing. Cells pasted from a spreadsheet work too.'}
+        </p>
+      )}
+    </>
+  )
+}
+
 const ChartForm = ({ block, onChange }: { block: ChartBlock; onChange: Patch<ContentBlock> }) => {
-  // The grid keeps its own draft: half-typed rows are not valid data yet, and
-  // re-serializing them on every keystroke would fight the cursor.
-  const [draft, setDraft] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
-  const patch = (next: Record<string, unknown>) => {
+  const patch = (next: Partial<ChartBlock>) => {
     const merged: Record<string, unknown> = { ...block, ...next }
     for (const key of Object.keys(next)) if (merged[key] === undefined) delete merged[key]
     onChange(merged as ContentBlock)
   }
   const scatter = block.kind === 'scatter'
-  const highlighted = block.highlight?.category
+  const names = scatter
+    ? (block.points ?? []).flatMap((p) => (p.label ? [p.label] : []))
+    : (block.categories ?? [])
+  const seriesNames = (block.series ?? []).map((s) => s.name).filter(Boolean)
+  const setHighlight = (next: NonNullable<ChartBlock['highlight']>) => {
+    const { category, series } = { ...block.highlight, ...next }
+    patch({
+      highlight:
+        category || series
+          ? { ...(category ? { category } : {}), ...(series ? { series } : {}) }
+          : undefined,
+    })
+  }
   return (
     <>
       <SelectRow
         label="Kind"
+        required
         value={block.kind}
         options={CHART_KIND_OPTIONS}
-        onInput={(v) => {
-          setDraft(null)
-          setProblem(null)
-          onChange(switchKind(block, v || 'column') as ContentBlock)
-        }}
+        onInput={(v) => onChange(switchKind(block, v) as ContentBlock)}
       />
-      <label class="form-row">
-        <span class="form-label">Data</span>
-        <textarea
-          class="form-input form-textarea"
-          rows={6}
-          spellcheck={false}
-          value={draft ?? chartToGrid(block)}
-          onInput={(e) => {
-            const text = (e.currentTarget as HTMLTextAreaElement).value
-            setDraft(text)
-            const next = applyGrid(block, text)
-            setProblem('error' in next ? next.error : null)
-            if ('block' in next) onChange(next.block as ContentBlock)
-          }}
-          onBlur={() => {
-            if (!problem) setDraft(null)
-          }}
-        />
-      </label>
-      <p class="form-hint">
-        {problem ??
-          (scatter
-            ? 'One point per line: label, x, y, size (size is optional).'
-            : 'First line: categories. Then one line per series: name, value, value. Leave a value empty when it is missing.')}
-      </p>
+      <ChartDataRow block={block} onChange={onChange} />
       <TextRow
-        label="Unit"
-        value={typeof block.unit === 'string' ? block.unit : ''}
-        onInput={(v) => patch({ unit: v || undefined })}
+        label="Title (optional)"
+        value={block.title ?? ''}
+        onInput={(v) => patch({ title: v || undefined })}
       />
-      {!scatter && (
+      {typeof block.unit === 'object' ? (
+        <p class="form-note">The unit has a custom prefix or suffix. Edit it in the JSON panel.</p>
+      ) : (
         <TextRow
-          label="Highlight category"
-          value={Array.isArray(highlighted) ? highlighted.join(', ') : (highlighted ?? '')}
-          onInput={(v) => {
-            const names = v.split(',').map((s) => s.trim())
-            const known = names.filter((name) => block.categories?.includes(name))
-            const series = block.highlight?.series
-            const highlight = {
-              ...(series ? { series } : {}),
-              ...(known.length ? { category: known.length === 1 ? known[0] : known } : {}),
-            }
-            patch({ highlight: Object.keys(highlight).length ? highlight : undefined })
-          }}
+          label="Unit, such as %, $M or users"
+          value={block.unit ?? ''}
+          onInput={(v) => patch({ unit: v || undefined })}
         />
       )}
-      <CheckRow
-        label="Value labels"
-        value={block.value_labels !== false}
-        onInput={(v) => patch({ value_labels: v ? undefined : false })}
-      />
-      <CheckRow
-        label="Value axis"
-        value={scatter ? block.y_axis?.show !== false : block.y_axis?.show === true}
-        onInput={(v) => patch({ y_axis: { ...block.y_axis, show: v } })}
-      />
+      {names.length > 0 && (
+        <NameChecks
+          label={scatter ? 'Highlight points' : 'Highlight categories'}
+          names={names}
+          value={block.highlight?.category}
+          onChange={(category) => setHighlight({ category })}
+        />
+      )}
+      {!scatter && seriesNames.length > 1 && (
+        <NameChecks
+          label="Highlight series"
+          names={seriesNames}
+          value={block.highlight?.series}
+          onChange={(series) => setHighlight({ series })}
+        />
+      )}
+      <div class="form-checks">
+        <CheckRow
+          label="Value labels"
+          value={block.value_labels !== false}
+          onInput={(v) => patch({ value_labels: v ? undefined : false })}
+        />
+        {block.kind !== 'donut' && (
+          <CheckRow
+            label="Value axis"
+            value={scatter ? block.y_axis?.show !== false : block.y_axis?.show === true}
+            onInput={(v) => patch({ y_axis: { ...block.y_axis, show: v } })}
+          />
+        )}
+      </div>
       <SelectRow
         label="Legend"
         value={block.legend}
         options={['auto', 'none', 'top', 'right'] as const}
         onInput={(v) => patch({ legend: v || undefined })}
       />
-      <SelectRow
-        label="Sort"
-        value={block.sort}
-        options={['none', 'asc', 'desc'] as const}
-        onInput={(v) => patch({ sort: v || undefined })}
-      />
+      {SORTABLE_KINDS.includes(block.kind) && (
+        <SelectRow
+          label="Sort"
+          value={block.sort}
+          options={['none', 'asc', 'desc'] as const}
+          onInput={(v) => patch({ sort: v || undefined })}
+        />
+      )}
       <SelectRow
         label="Aspect"
         value={block.aspect}
@@ -458,16 +547,11 @@ const ChartForm = ({ block, onChange }: { block: ChartBlock; onChange: Patch<Con
         onInput={(v) => patch({ aspect: v || undefined })}
       />
       <TextRow
-        label="Title (optional)"
-        value={block.title ?? ''}
-        onInput={(v) => patch({ title: v || undefined })}
-      />
-      <TextRow
         label="Source"
         value={block.source ?? ''}
         onInput={(v) => patch({ source: v || undefined })}
       />
-      <p class="form-hint">Annotations, tones and axis limits are edited via the JSON panel.</p>
+      <p class="form-note">Edit annotations, series tones and axis limits in the JSON panel.</p>
     </>
   )
 }
@@ -508,7 +592,13 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
       // metadata when the user edits the text so it isn't lost.
       type BulletItem =
         | string
-        | { text: string; icon?: string; iconWeight?: string; iconTone?: string }
+        | {
+            text: string
+            icon?: string
+            iconWeight?: string
+            iconTone?: string
+            children?: unknown[]
+          }
       const items = ((block as any).items as BulletItem[]) ?? []
       const textOf = (it?: BulletItem): string =>
         typeof it === 'object' ? (it.text ?? '') : (it ?? '')
@@ -553,7 +643,8 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             const itemIcon = iconOf(it)
             const itemWeight = weightOf(it)
             return (
-              <div class="form-list-row form-bullet-row" key={`${i}-${textOf(it)}`}>
+              // biome-ignore lint/suspicious/noArrayIndexKey: bullets have no id, and a key made of the text would drop focus on every keystroke
+              <div class="form-list-row form-bullet-row" key={i}>
                 <input
                   class="form-input"
                   type="text"
@@ -608,6 +699,9 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
           >
             + Add bullet
           </button>
+          {items.some((it) => typeof it === 'object' && it.children?.length) && (
+            <p class="form-note">Nested bullets are kept. Edit them in the JSON panel.</p>
+          )}
         </div>
       )
     }
@@ -661,6 +755,8 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="Source"
             value={(block as any).source ?? ''}
             multiline
+            mono="code"
+            rows={8}
             onInput={(v) => onChange({ ...block, source: v } as ContentBlock)}
           />
         </>
@@ -939,7 +1035,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             </>
           )}
           <p class="form-hint">
-            Inner blocks of a {block.type} are edited via the JSON panel for now.
+            Pick a block inside this {block.type} in the tree above to edit it.
           </p>
         </>
       )
@@ -963,6 +1059,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             parse={(text) => parseColumns(text, columns)}
             onChange={(next) => set({ columns: next })}
             rows={2}
+            mono="data"
           />
           <DraftArea
             label="Rows"
@@ -971,6 +1068,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             parse={parseRows}
             onChange={(next) => set({ rows: next })}
             rows={8}
+            mono="data"
           />
           <p class="form-hint">
             One row per line, cells separated by <code>|</code>. Write <code>\|</code> for a literal
@@ -1021,10 +1119,15 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="Source"
             value={b.source ?? ''}
             multiline
+            mono="code"
             rows={12}
             onInput={(v) => set({ source: v })}
           />
-          <TextRow label="alt" value={b.alt ?? ''} onInput={(v) => set({ alt: v || undefined })} />
+          <TextRow
+            label="Description (alt text)"
+            value={b.alt ?? ''}
+            onInput={(v) => set({ alt: v || undefined })}
+          />
           <TextRow
             label="Width"
             value={b.width ?? ''}
@@ -1052,6 +1155,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="Source"
             value={b.source ?? ''}
             multiline
+            mono="code"
             rows={12}
             onInput={(v) => set({ source: v })}
           />
@@ -1059,6 +1163,7 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
             label="CSS (applies to this block only)"
             value={b.css ?? ''}
             multiline
+            mono="code"
             rows={8}
             onInput={(v) => set({ css: v || undefined })}
           />

@@ -151,7 +151,15 @@ export const createProjectRegistry = (
     },
   })
 
-export const loadProject = async (projectRoot: string) => {
+export interface LoadProjectOptions {
+  /**
+   * Set to false to load a deck whose slides do not fit their layouts. They
+   * render as well as they can instead of stopping the export.
+   */
+  validate?: boolean
+}
+
+export const loadProject = async (projectRoot: string, options: LoadProjectOptions = {}) => {
   // Install the Phosphor sync resolver before any renderDeck call. Idempotent.
   ensureIconResolver()
 
@@ -186,8 +194,10 @@ export const loadProject = async (projectRoot: string) => {
 
   const registry = createProjectRegistry(userConfig, projectThemes)
 
-  const blocking = validateDeck({ manifest, slides, registry }).filter(isBlockingIssue)
-  if (blocking.length > 0) throw new Error(`Could not build the deck.\n${formatIssues(blocking)}`)
+  if (options.validate !== false) {
+    const blocking = validateDeck({ manifest, slides, registry }).filter(isBlockingIssue)
+    if (blocking.length > 0) throw new Error(`Could not build the deck.\n${formatIssues(blocking)}`)
+  }
 
   return { root, manifest, slides, registry }
 }
@@ -452,4 +462,3 @@ export const startStaticServer = async (
     close: () => server.close(),
   }
 }
-

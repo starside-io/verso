@@ -6,22 +6,23 @@ import {
 } from '@starside-io/verso-schema'
 import { buildHtml, buildPdf, buildPng, presentUrl } from '../api'
 import { BLOCK_CATEGORIES, BLOCK_MENU } from '../blocks'
-import { BUILT_IN_LAYOUTS } from '../layouts'
-import { appendBlock, switchLayout } from '../slots'
+import { appendBlock, layoutLabel } from '../slots'
 import {
   activeBlockPath,
   activePathId,
   activeSlide,
   activeSlideId,
-  addSlide,
+  applySlide,
   canRedo,
   canUndo,
   deckPropertiesOpen,
   editorTheme,
   findReplaceOpen,
+  flashError,
   flashOk,
   htmlExportOpen,
   htmlExportRunner,
+  layoutPicker,
   manifest,
   pdfBuilding,
   redo,
@@ -38,20 +39,8 @@ import { Dropdown } from './Dropdown'
 import { Icon } from './Icon'
 import { SplitButton } from './SplitButton'
 
-const promptForId = (): string | null => {
-  const raw = window.prompt('New slide id (alphanumeric and hyphens):')?.trim()
-  if (!raw) return null
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(raw)) {
-    alert(`Invalid id "${raw}". Use letters, numbers, hyphens.`)
-    return null
-  }
-  return raw
-}
-
 const HORIZONTAL: HorizontalAlign[] = ['left', 'center', 'right']
 const VERTICAL: VerticalAlign[] = ['top', 'middle', 'bottom']
-
-const layoutCategories = Array.from(new Set(BUILT_IN_LAYOUTS.map((l) => l.category)))
 
 // Collapse `align` to its smallest equivalent shape.
 //   - drop empty per-zone wrappers ({} is noise on disk)
@@ -122,8 +111,7 @@ export const Toolbar = () => {
   const presentPathId = multiPath ? null : activePathId.value
 
   const onAddSlide = () => {
-    const id = promptForId()
-    if (id) void addSlide(id)
+    layoutPicker.value = 'new'
   }
 
   // After an export the build returns an `overflows` list (slides that get
@@ -184,11 +172,6 @@ export const Toolbar = () => {
     }
   }
 
-  const onPickLayout = (name: string, close: () => void) => {
-    close()
-    void updateActiveSlide((s) => Slide.parse(switchLayout(s, name)))
-  }
-
   // Per-zone alignment writes go into align.title.* or align.content.*.
   // After every write we run normalizeAlign which collapses to the flat
   // shape when both zones agree (keeps the JSON clean for the common case)
@@ -214,7 +197,11 @@ export const Toolbar = () => {
     close()
     if (!slide) return
     const added = appendBlock(slide, entry.stub(), activeBlockPath.value)
-    void updateActiveSlide(() => Slide.parse(added.slide))
+    if (!added) {
+      flashError(`${layoutLabel(slide.layout)} has no slot free for this block`)
+      return
+    }
+    applySlide(added.slide)
     activeBlockPath.value = added.path
     rightTab.value = 'inspector'
   }
@@ -264,36 +251,18 @@ export const Toolbar = () => {
         )}
       </Dropdown>
 
-      <Dropdown
-        label={
-          <>
-            <Icon name="layout" />
-            <span>{slide?.layout ?? 'Layout'}</span>
-          </>
-        }
+      <button
+        type="button"
+        class="toolbar-btn toolbar-btn-layout"
+        title="Change the layout of this slide"
         disabled={disabled}
+        onClick={() => {
+          layoutPicker.value = 'switch'
+        }}
       >
-        {(close) => (
-          <div class="dropdown-grouped">
-            {layoutCategories.map((cat) => (
-              <div class="dropdown-group" key={cat}>
-                <div class="dropdown-group-label">{cat}</div>
-                {BUILT_IN_LAYOUTS.filter((l) => l.category === cat).map((l) => (
-                  <button
-                    type="button"
-                    key={l.name}
-                    class={`dropdown-item${slide?.layout === l.name ? ' is-active' : ''}`}
-                    onClick={() => onPickLayout(l.name, close)}
-                  >
-                    <span class="dropdown-item-label">{l.label}</span>
-                    <span class="dropdown-item-aside">{l.name}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-      </Dropdown>
+        <Icon name="layout" />
+        <span>{slide ? layoutLabel(slide.layout) : 'Layout'}</span>
+      </button>
 
       <Dropdown
         label={
@@ -529,25 +498,27 @@ export const Toolbar = () => {
         )}
       </SplitButton>
 
-      {s.kind !== 'idle' && (
-        <span class={`status-pill status-${s.kind}`}>
-          {s.message ?? (s.kind === 'saving' ? 'Saving…' : '')}
-        </span>
-      )}
-
-      {(() => {
-        const id = activeSlideId.value
-        const overshoot = id ? (slideOverflows.value.get(id) ?? 0) : 0
-        if (overshoot <= 0) return null
-        return (
-          <span
-            class="status-pill status-overflow"
-            title="The active slide overflows the 1080px design height. Content past the bound is clipped in PDF and HTML export."
-          >
-            ⚠ active slide overflows by {overshoot}px
+      <div class="toolbar-status">
+        {s.kind !== 'idle' && (
+          <span class={`status-pill status-${s.kind}`} title={s.message}>
+            {s.message ?? (s.kind === 'saving' ? 'Saving…' : '')}
           </span>
-        )
-      })()}
+        )}
+
+        {(() => {
+          const id = activeSlideId.value
+          const overshoot = id ? (slideOverflows.value.get(id) ?? 0) : 0
+          if (overshoot <= 0) return null
+          return (
+            <span
+              class="status-pill status-overflow"
+              title="Content runs past the bottom of the slide and may be cut in PDF and HTML export."
+            >
+              Overflows by {overshoot}px
+            </span>
+          )
+        })()}
+      </div>
 
       <button
         type="button"

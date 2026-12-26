@@ -1,9 +1,10 @@
 import { execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
+import { printJson, reportFailure, reserveStdout } from '../output.js'
 import { linkProjectSchemas } from '../schema-files.js'
 import { type TemplateName, knownTemplates, templatesDir } from '../templates.js'
-import { log, writeJson } from '../utils.js'
+import { log, writeFileSafe, writeJson } from '../utils.js'
 
 /**
  * True if `verso` is already on PATH (typically via a global install). When
@@ -27,7 +28,16 @@ const hasGlobalVerso = (): boolean => {
 export interface InitOptions {
   template?: string
   withConfig?: boolean
+  json?: boolean
 }
+
+const STARTER_CONFIG = `import { defineConfig } from '@starside-io/verso-runtime'
+
+export default defineConfig({
+  layouts: [],
+  components: [],
+})
+`
 
 const copyDir = (src: string, dest: string) => {
   if (!existsSync(src)) throw new Error(`Template source missing: ${src}`)
@@ -44,30 +54,34 @@ const copyDir = (src: string, dest: string) => {
 }
 
 export const runInit = async (rawName: string | undefined, opts: InitOptions): Promise<void> => {
+  if (opts.json) reserveStdout()
   const template = (opts.template ?? 'minimal') as TemplateName
   if (!knownTemplates.includes(template)) {
-    log.err(`Unknown template "${template}". Available: ${knownTemplates.join(', ')}`)
-    process.exit(1)
+    const error = `Unknown template "${template}". Available: ${knownTemplates.join(', ')}`
+    return reportFailure(opts.json, error)
   }
 
   const targetName = rawName ?? 'my-verso-deck'
   const target = resolve(process.cwd(), targetName)
 
   if (existsSync(target) && readdirSync(target).length > 0) {
-    log.err(`Target directory is not empty: ${target}`)
-    process.exit(1)
+    return reportFailure(opts.json, `Target directory is not empty: ${target}`)
   }
 
-  const src = join(templatesDir, template)
-  copyDir(src, target)
+  copyDir(join(templatesDir, template), target)
+  // Tells any AI agent how to work on the deck, with or without the Verso skill.
+  cpSync(join(templatesDir, '_shared', 'AGENTS.md'), join(target, 'AGENTS.md'))
   linkProjectSchemas(target)
+  if (opts.withConfig && !existsSync(join(target, 'verso.config.ts'))) {
+    writeFileSafe(join(target, 'verso.config.ts'), STARTER_CONFIG)
+  }
 
   const globalCli = hasGlobalVerso()
 
   writeJson(
     join(target, 'package.json'),
     {
-      name: targetName,
+      name: basename(target),
       version: '0.0.0',
       private: true,
       type: 'module',
@@ -83,6 +97,10 @@ export const runInit = async (rawName: string | undefined, opts: InitOptions): P
     { overwrite: true },
   )
 
+  if (opts.json) {
+    printJson({ ok: true, dir: target, template, needsInstall: !globalCli })
+    return
+  }
   log.ok(`Created ${target} from template "${template}".`)
   log.info('Next steps:')
   console.log(`  cd ${targetName}`)

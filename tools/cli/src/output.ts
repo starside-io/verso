@@ -23,6 +23,17 @@ export const failProcess = (): void => {
   process.exitCode = 1
 }
 
+/** Report that the command could not do its job, in the format asked for. */
+export const reportFailure = (
+  json: boolean | undefined,
+  error: string,
+  extra: object = {},
+): void => {
+  failProcess()
+  if (json) printJson({ ok: false, error, ...extra })
+  else console.error(pc.red('✗'), error)
+}
+
 /** Print issues grouped by slide, deck-level ones first. */
 export const printIssues = (issues: DeckIssue[]): void => {
   const groups = new Map<string, DeckIssue[]>()
