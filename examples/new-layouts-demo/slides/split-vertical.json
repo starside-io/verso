@@ -1,0 +1,22 @@
+{
+  "id": "split-vertical",
+  "header": "Asymmetric splits",
+  "title": "Split top + bottom",
+  "layout": "split-vertical",
+  "content": [
+    {
+      "type": "card",
+      "tone": "primary",
+      "variant": "soft",
+      "header": "Today",
+      "content": [{ "type": "text", "text": "Where we are. Constraints, current state, the baseline everyone agrees on." }]
+    },
+    {
+      "type": "card",
+      "tone": "accent",
+      "variant": "soft",
+      "header": "Tomorrow",
+      "content": [{ "type": "text", "text": "Where we want to be. Vision, target state, the change this work introduces." }]
+    }
+  ]
+}

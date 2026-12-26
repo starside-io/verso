@@ -1,0 +1,56 @@
+{
+  "id": "roadmap",
+  "header": "Plan",
+  "title": "2026 product roadmap",
+  "layout": "roadmap",
+  "content": [
+    {
+      "type": "card",
+      "tone": "primary",
+      "variant": "soft",
+      "content": [
+        { "type": "heading", "level": 3, "text": "Foundation" },
+        {
+          "type": "bullets",
+          "items": ["Audit log v1", "Single sign-on", "Migration tooling"]
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "secondary",
+      "variant": "soft",
+      "content": [
+        { "type": "heading", "level": 3, "text": "Expansion" },
+        {
+          "type": "bullets",
+          "items": ["EU region", "Partner API", "Mobile beta"]
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "accent",
+      "variant": "soft",
+      "content": [
+        { "type": "heading", "level": 3, "text": "Acceleration" },
+        {
+          "type": "bullets",
+          "items": ["AI-assisted setup", "Custom dashboards", "Public API GA"]
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "muted",
+      "variant": "soft",
+      "content": [
+        { "type": "heading", "level": 3, "text": "Polish" },
+        {
+          "type": "bullets",
+          "items": ["Reliability targets", "Audit log v2", "Roadmap retro"]
+        }
+      ]
+    }
+  ]
+}

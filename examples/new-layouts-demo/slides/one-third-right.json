@@ -1,0 +1,27 @@
+{
+  "id": "one-third-right",
+  "header": "Asymmetric splits",
+  "title": "2/3 left + 1/3 right",
+  "layout": "one-third-right",
+  "content": [
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Main content",
+      "content": [
+        { "type": "text", "text": "The wider column on the left holds the primary content while the right column carries a smaller summary or call-out." },
+        { "type": "bullets", "items": ["First supporting point", "Second supporting point", "Third supporting point"] }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "accent",
+      "variant": "soft",
+      "header": "Key takeaway",
+      "content": [
+        { "type": "text", "text": "One short sentence pulled out as a sidebar." }
+      ]
+    }
+  ]
+}

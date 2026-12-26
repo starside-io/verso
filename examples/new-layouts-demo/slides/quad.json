@@ -1,0 +1,44 @@
+{
+  "id": "quad",
+  "header": "Grids",
+  "title": "Four pillars (quad 2x2)",
+  "layout": "quad",
+  "content": [
+    {
+      "type": "card",
+      "tone": "primary",
+      "variant": "soft",
+      "header": "Speed",
+      "icon": "lightning",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Ship the smallest viable thing first, then iterate." }]
+    },
+    {
+      "type": "card",
+      "tone": "secondary",
+      "variant": "soft",
+      "header": "Quality",
+      "icon": "check-circle",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Test the surfaces users actually touch. Not the ones you wish they would." }]
+    },
+    {
+      "type": "card",
+      "tone": "accent",
+      "variant": "soft",
+      "header": "Clarity",
+      "icon": "eye",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "If a teammate needs five minutes to read a function, refactor it." }]
+    },
+    {
+      "type": "card",
+      "tone": "muted",
+      "variant": "soft",
+      "header": "Trust",
+      "icon": "handshake",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Promise less than you can deliver. Keep every promise you make." }]
+    }
+  ]
+}

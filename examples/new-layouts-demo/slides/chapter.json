@@ -1,0 +1,9 @@
+{
+  "id": "chapter",
+  "header": "Chapter 2",
+  "title": "How the system works under load",
+  "layout": "chapter",
+  "content": [
+    { "type": "text", "text": "A book-style divider for the start of a new major section. Heavier than `section`, with a kicker (chapter number / part name), an oversized title, and an optional intro paragraph for context." }
+  ]
+}

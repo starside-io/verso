@@ -1,0 +1,11 @@
+{
+  "id": "q-and-a",
+  "header": "FAQ",
+  "title": "Q & A pattern",
+  "layout": "q-and-a",
+  "content": [
+    { "type": "text", "text": "How do paths work when a slide isn't tagged?" },
+    { "type": "text", "text": "If a slide has no path_include and no path_exclude, it shows in every path. Tag only the slides where the audience changes the content; everything else stays shared." },
+    { "type": "callout", "tone": "info", "text": "There can be multiple Q&A rows; the first two top-level blocks are the marked Q and A, the rest render below as supporting context." }
+  ]
+}

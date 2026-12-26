@@ -1,0 +1,40 @@
+{
+  "id": "bento",
+  "header": "Grids",
+  "title": "Bento (magazine grid)",
+  "layout": "bento",
+  "content": [
+    {
+      "type": "card",
+      "tone": "primary",
+      "variant": "soft",
+      "header": "The headline cell",
+      "icon": "sparkle",
+      "iconWeight": "fill",
+      "content": [
+        { "type": "text", "text": "First block is the hero cell. Takes the larger area in the bento grid. Use for the highest-priority message on the slide." }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "secondary",
+      "variant": "soft",
+      "header": "Smaller cell 1",
+      "content": [{ "type": "text", "text": "A supporting point." }]
+    },
+    {
+      "type": "card",
+      "tone": "accent",
+      "variant": "soft",
+      "header": "Smaller cell 2",
+      "content": [{ "type": "text", "text": "Another supporting point." }]
+    },
+    {
+      "type": "card",
+      "tone": "muted",
+      "variant": "soft",
+      "header": "Smaller cell 3",
+      "content": [{ "type": "text", "text": "And one more." }]
+    }
+  ]
+}

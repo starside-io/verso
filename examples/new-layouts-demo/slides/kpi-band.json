@@ -1,0 +1,57 @@
+{
+  "id": "kpi-band",
+  "header": "Grids",
+  "title": "KPIs at a glance",
+  "layout": "kpi-band",
+  "content": [
+    {
+      "type": "card",
+      "tone": "primary",
+      "variant": "soft",
+      "header": "MRR",
+      "content": [
+        { "type": "heading", "level": 1, "text": "$1.2M" },
+        { "type": "text", "text": "+18% MoM" }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "secondary",
+      "variant": "soft",
+      "header": "Active users",
+      "content": [
+        { "type": "heading", "level": 1, "text": "42K" },
+        { "type": "text", "text": "+12% MoM" }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "accent",
+      "variant": "soft",
+      "header": "NPS",
+      "content": [
+        { "type": "heading", "level": 1, "text": "57" },
+        { "type": "text", "text": "+8 vs last quarter" }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "muted",
+      "variant": "soft",
+      "header": "Churn",
+      "content": [
+        { "type": "heading", "level": 1, "text": "1.4%" },
+        { "type": "text", "text": "Annualised, down from 2.1%" }
+      ]
+    },
+    { "type": "heading", "level": 2, "text": "What changed this quarter" },
+    {
+      "type": "bullets",
+      "items": [
+        "Onboarding flow rebuilt; activation jumped from 41% to 58%.",
+        "Enterprise tier launched; first three contracts closed in October.",
+        "Self-serve docs rewrite cut support tickets by a third."
+      ]
+    }
+  ]
+}

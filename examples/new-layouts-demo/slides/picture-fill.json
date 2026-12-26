@@ -1,0 +1,14 @@
+{
+  "id": "picture-fill",
+  "header": "Image-driven",
+  "title": "Background image with overlay",
+  "layout": "picture-fill",
+  "content": [
+    {
+      "type": "image",
+      "src": "https://placehold.co/1920x1080/1A3C6E/F4F4F4?text=Hero+image",
+      "alt": "Hero background"
+    },
+    { "type": "text", "text": "Title sits at the bottom over a dark gradient for legibility." }
+  ]
+}

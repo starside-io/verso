@@ -1,0 +1,62 @@
+{
+  "id": "icon-grid",
+  "header": "Grids",
+  "title": "Icon grid (features)",
+  "layout": "icon-grid",
+  "content": [
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Real-time",
+      "icon": "broadcast",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Live data, no refresh." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Secure",
+      "icon": "shield-check",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "SOC2 Type 2, GDPR." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Open",
+      "icon": "globe-hemisphere-west",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "REST + GraphQL, no lock-in." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Audited",
+      "icon": "list-checks",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Every change is logged." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Fast",
+      "icon": "rocket-launch",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "p99 under 200ms." }]
+    },
+    {
+      "type": "card",
+      "tone": "surface",
+      "variant": "soft",
+      "header": "Scalable",
+      "icon": "stack",
+      "iconWeight": "fill",
+      "content": [{ "type": "text", "text": "Horizontal by default." }]
+    }
+  ]
+}
