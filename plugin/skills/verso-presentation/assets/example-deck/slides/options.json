@@ -1,0 +1,55 @@
+{
+  "id": "options",
+  "header": "What we could do",
+  "title": "Guided setup beats hiring and discounts on cost and speed",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "label": "Option",
+            "width": "34%"
+          },
+          "Cost",
+          "Median days to go live",
+          "Churn after one year",
+          "First effect"
+        ],
+        "rows": [
+          [
+            "Hire 14 onboarding specialists",
+            "$2.9M",
+            "38",
+            "13%",
+            "9 months"
+          ],
+          [
+            "**Guided setup with 5 specialists**",
+            "$1.9M",
+            "21",
+            "9%",
+            "4 months"
+          ],
+          [
+            "Cut renewal prices by 10%",
+            "$4.8M",
+            "64",
+            "16%",
+            "Immediate"
+          ]
+        ],
+        "highlight_rows": [
+          1
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "text": "A price cut costs more than twice as much and leaves setup time unchanged."
+      }
+    ]
+  },
+  "notes": "Source: internal cost model, February 2026 (illustrative)."
+}

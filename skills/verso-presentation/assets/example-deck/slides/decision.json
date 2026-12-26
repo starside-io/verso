@@ -1,0 +1,20 @@
+{
+  "id": "decision",
+  "header": "Decision",
+  "title": "We ask the committee to release $1.9M today",
+  "layout": "callout-banner",
+  "slots": {
+    "message": [
+      {
+        "type": "text",
+        "text": "Approve guided setup so the pilot can start on **1 April 2026**."
+      }
+    ],
+    "body": [
+      {
+        "type": "text",
+        "text": "The first checkpoint is 30 June. If the pilot accounts need more than 30 days to go live, we stop after spending $0.4M."
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "customer-voice",
+  "header": "Why customers leave",
+  "title": "Customers give up during setup, not after a bad experience",
+  "layout": "quote",
+  "slots": {
+    "quote": [
+      {
+        "type": "quote",
+        "text": "We paid for four months before we closed our first books in Harbor. By then I had already asked for a refund.",
+        "attribution": "Finance manager, retail chain with 40 employees"
+      }
+    ]
+  },
+  "notes": "Illustrative quote."
+}

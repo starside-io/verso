@@ -58,38 +58,54 @@ A missing project is reported the same way (`manifest-missing`), so the output a
 
 ## Errors
 
-| Code | Cause |
-|------|-------|
-| `manifest-missing` | No `deck.json` in the project directory. |
-| `json-invalid` | Syntax error. The message gives the line and column. |
-| `manifest-schema`, `slide-schema`, `theme-schema` | A file does not match its schema. |
-| `block-schema` | A built-in block has a missing or mistyped field, for example `bullets` without `items`. |
-| `slide-id-mismatch` | The slide's `id` differs from its filename. |
-| `slide-id-duplicate` | Two files share one slide id. |
-| `missing-slide` | `slide_order` lists a slide that does not exist. |
-| `theme-not-found` | `theme` names neither a built-in nor a project theme. |
-| `asset-missing` | A local `src` or `fallback_src` points to a file that does not exist. |
-| `asset-outside-project` | A local `src` or `fallback_src` leaves the project folder. |
-| `config-load-failed` | `verso.config.*` threw while loading. |
-| `unknown-layout`, `unknown-block-type` | Not built in, and not registered in `verso.config.*`. |
-| `unknown-slot` | The layout has no slot with that name. |
-| `slot-too-few-blocks`, `slot-too-many-blocks`, `slot-wrong-block-type` | A slot does not hold what the layout needs. |
-| `content-too-few-blocks`, `content-uneven-blocks`, `content-missing-image`, `content-missing-headings` | A flat `content` array does not fit the layout. |
+<!-- generated:errors:start -->
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| `manifest-missing` | There is no `deck.json` in the project directory. | Run the command from the deck folder, pass `--dir`, or scaffold with `verso init`. |
+| `json-invalid` | Syntax error. The message gives the file, line and column. | Fix the JSON. Usual causes: a trailing comma, an unescaped quote, a raw line break in a string. |
+| `manifest-schema` | `deck.json` does not match its schema. | Correct the field in `path`. `verso schema manifest` prints the schema. |
+| `slide-schema` | A slide file does not match its schema. Invalid charts are reported here too. | Correct the field in `path`. `verso blocks <type>` lists the fields of a block. |
+| `theme-schema` | A file in `themes/` does not match the theme schema. | Give the theme a `name` and the colors `primary`, `secondary` and `classic`. |
+| `config-load-failed` | `verso.config.*` threw while loading, so custom layouts and blocks are unknown. | Fix the error in the message. Layout checks run again once the file loads. |
+| `theme-not-found` | `theme` names neither a built-in nor a project theme. | Use a name from `verso themes`. |
+| `block-schema` | A built-in block has a missing or mistyped field, for example `bullets` without `items`. | Compare the block with `verso blocks <type>`. |
+| `slide-id-mismatch` | The slide's `id` differs from its filename. | Make them equal: `slides/<id>.json`. |
+| `slide-id-duplicate` | Two files share one slide id. | Rename one of them, in the file and in `slide_order`. |
+| `missing-slide` | `slide_order` lists a slide that does not exist. | Create the file or remove the entry. |
+| `asset-missing` | A local `src` or `fallback_src` points to a file that does not exist. | Put the file in `assets/` and reference it as `assets/<file>`. |
+| `asset-outside-project` | A local `src` or `fallback_src` leaves the project folder. | Copy the file into `assets/`. |
+| `unknown-layout` | The layout is neither built in nor registered in `verso.config.*`. | Pick a name from `verso layouts`. The hint lists the closest ones. |
+| `unknown-block-type` | The block type is neither built in nor registered in `verso.config.*`. | Pick a type from `verso blocks`. |
+| `unknown-slot` | The layout has no slot with that name. | Use the slot names from `verso layouts <name>`. |
+| `slot-too-few-blocks` | A slot has fewer blocks than the layout needs. | Add blocks, or pick a layout that fits the content you have. |
+| `slot-too-many-blocks` | A slot has more blocks than the layout can show. | Merge blocks, move some to another slot, or split the slide. |
+| `slot-wrong-block-type` | A slot holds a block type it does not accept. | Use a type listed under `accepts`, or move the block to another slot. |
+| `content-too-few-blocks` | A flat `content` array has fewer blocks than the layout needs. | Add blocks, or better, write the slide with `slots`. |
+| `content-uneven-blocks` | A flat `content` array cannot be split evenly into the columns. | Write the slide with `slots`, which allow columns of different length. |
+| `content-missing-image` | The layout needs an `image` block and `content` has none. | Add the image, or pick a layout without one. |
+| `content-missing-headings` | The layout splits `content` at headings and there are too few. | Write the slide with `slots`, or add one heading per side. |
+
+<!-- generated:errors:end -->
 
 ## Warnings
 
-| Code | Cause |
-|------|-------|
-| `orphan-slide` | A slide file is not in `slide_order`, so it never appears. |
-| `slide-order-duplicate` | A slide is listed more than once. |
-| `unknown-path` | `path_include` or `path_exclude` names an undefined path. |
-| `content-not-rendered` | Blocks are in the file but the layout does not show them. |
-| `slide-empty` | No content blocks, on a layout that needs them. |
-| `title-too-long` | Title over 90 characters. |
-| `bullets-too-many` | More than 6 items in one `bullets` block. |
-| `bullet-too-long` | A bullet over 140 characters. |
-| `layout-overused` | One layout on more than half of the slides (decks of 6 or more). |
-| `layout-repeated` | 3 or more slides in a row with the same layout, judged per path. |
+<!-- generated:warnings:start -->
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| `orphan-slide` | A slide file is not in `slide_order`, so it never appears. | Add the id to `slide_order` or delete the file. |
+| `slide-order-duplicate` | A slide is listed more than once in `slide_order`. | Remove the extra entry. |
+| `unknown-path` | `path_include` or `path_exclude` names an undefined path. | Correct the id or declare the path in `deck.json`. |
+| `content-not-rendered` | Blocks are in the file but the layout does not show them. | Move them into a slot or delete them. |
+| `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
+| `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
+| `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
+| `bullet-too-long` | A bullet is over 140 characters. | Cut it to a fragment. Move the explanation to `notes`. |
+| `layout-overused` | One layout is on more than half of the slides (decks of 6 or more). | Match each slide to the layout that fits its content shape. |
+| `layout-repeated` | 3 or more slides in a row use the same layout, judged per path. | Change the middle one. |
+
+<!-- generated:warnings:end -->
 
 ## For AI agents
 

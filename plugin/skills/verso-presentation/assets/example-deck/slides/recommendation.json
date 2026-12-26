@@ -1,0 +1,71 @@
+{
+  "id": "recommendation",
+  "header": "Recommendation",
+  "title": "Investing $1.9M in guided setup would protect $4.3M of revenue a year",
+  "layout": "kpi-band",
+  "slots": {
+    "kpis": [
+      {
+        "type": "card",
+        "header": "Revenue lost to churn",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "$8.6M"
+          },
+          {
+            "type": "text",
+            "text": "18% of $48M in 2025"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Investment",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "$1.9M"
+          },
+          {
+            "type": "text",
+            "text": "one-off, over nine months"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Revenue protected",
+        "content": [
+          {
+            "type": "heading",
+            "level": 1,
+            "text": "$4.3M"
+          },
+          {
+            "type": "text",
+            "text": "a year, from 2027"
+          }
+        ]
+      }
+    ],
+    "body": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Why we are confident"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Onboarding is the largest single reason customers leave",
+          "Accounts that go live within 30 days rarely leave",
+          "The pilot needs no new hires"
+        ]
+      }
+    ]
+  },
+  "notes": "Illustrative company and data. 18% of $48M is $8.6M; 9 points of $48M is $4.3M."
+}

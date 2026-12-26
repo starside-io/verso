@@ -1,0 +1,22 @@
+{
+  "title": "Fixing onboarding would halve our churn",
+  "schema_version": 2,
+  "theme": "verso-slate",
+  "paths": {
+    "full": {
+      "label": "Full deck"
+    }
+  },
+  "slide_order": [
+    "cover",
+    "recommendation",
+    "churn-drivers",
+    "time-to-live",
+    "customer-voice",
+    "options",
+    "impact",
+    "new-journey",
+    "rollout",
+    "decision"
+  ]
+}

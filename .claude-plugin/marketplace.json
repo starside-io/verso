@@ -1,0 +1,12 @@
+{
+  "name": "verso",
+  "description": "Presentations as JSON, written by people and AI agents",
+  "owner": { "name": "starside.io", "url": "https://starside.io" },
+  "plugins": [
+    {
+      "name": "verso",
+      "source": "./plugin",
+      "description": "Write, review and export presentations with Verso"
+    }
+  ]
+}

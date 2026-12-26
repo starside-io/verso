@@ -1,0 +1,10 @@
+{
+  "name": "verso",
+  "displayName": "Verso",
+  "description": "Write, review and export presentations with Verso: a skill, a deck author and a deck reviewer.",
+  "author": { "name": "starside.io", "url": "https://starside.io" },
+  "homepage": "https://github.com/starside-io/verso#readme",
+  "repository": "https://github.com/starside-io/verso",
+  "license": "Apache-2.0",
+  "keywords": ["presentation", "slides", "deck", "pdf"]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "churn-drivers",
+  "header": "Why customers leave",
+  "title": "Onboarding drives more churn than price and support combined",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "bar",
+        "categories": [
+          "Slow or confusing onboarding",
+          "Missing integrations",
+          "Price at renewal",
+          "Support quality",
+          "Other"
+        ],
+        "series": [
+          {
+            "name": "Share of churned accounts",
+            "values": [
+              38,
+              21,
+              17,
+              12,
+              12
+            ]
+          }
+        ],
+        "unit": "%",
+        "highlight": {
+          "category": "Slow or confusing onboarding"
+        },
+        "source": "Exit survey, 412 churned accounts, 2025 (illustrative)"
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What it means"
+      },
+      {
+        "type": "text",
+        "text": "A discount would address **one reason in six**. The larger problem starts in the first weeks, before price is ever discussed."
+      }
+    ]
+  },
+  "notes": "Price and support add up to 29%, against 38% for onboarding."
+}

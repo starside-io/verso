@@ -1,0 +1,15 @@
+{
+  "id": "cover",
+  "header": "Executive committee",
+  "title": "Fixing onboarding would halve our churn",
+  "layout": "cover",
+  "omit_from_agenda": true,
+  "slots": {
+    "body": [
+      {
+        "type": "text",
+        "text": "Harbor Accounting, 12 March 2026"
+      }
+    ]
+  }
+}
