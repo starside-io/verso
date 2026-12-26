@@ -1,6 +1,8 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import puppeteer from 'puppeteer'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildHtml, isBrowserAvailable, snapshotDeck } from './index.js'
 
@@ -47,6 +49,29 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
     // The italic is dropped from a deck that never uses it.
     expect(html.match(/font-style: italic/g)).toBeNull()
     expect(overflows?.map((o) => o.slideId)).toEqual(['hopeless'])
+  })
+
+  it('fits every slide of an exported file before the browser prints it', async () => {
+    const { files } = await buildHtml({ projectRoot: root, quiet: true })
+    const browser = await puppeteer.launch({ headless: true })
+    try {
+      const page = await browser.newPage()
+      await page.goto(pathToFileURL(files[0]!.file).href, { waitUntil: 'networkidle0' })
+      const fits = () =>
+        page.$$eval('.verso-slide', (els) => els.map((el) => (el as HTMLElement).dataset.fit))
+      expect((await fits()).slice(1)).toEqual([null, null])
+      await page.pdf()
+      const [, tight, hopeless] = await fits()
+      expect(Number(tight)).toBeLessThan(1)
+      expect(Number(hopeless)).toBeLessThan(0.8)
+      const shown = await page.$$eval(
+        '.verso-slide',
+        (els) => els.filter((el) => getComputedStyle(el).display !== 'none').length,
+      )
+      expect(shown).toBe(1)
+    } finally {
+      await browser.close()
+    }
   })
 
   it('shrinks slides that need it and reports the ones that still do not fit', async () => {

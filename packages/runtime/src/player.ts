@@ -1,7 +1,7 @@
 // Browser script for the self-contained HTML export and for the pages the build
 // pipeline captures. Bundled on its own as dist/player.global.js, which exposes
 // `VersoPlayer`. The live viewer uses the same stage and fit code through mount.
-import { fitSlides } from './fit.js'
+import { fitSlide, fitSlides } from './fit.js'
 import { fitStages } from './stage.js'
 
 const settled = async (): Promise<void> => {
@@ -16,6 +16,18 @@ const settled = async (): Promise<void> => {
 export const fitAll = async () => {
   await settled()
   return fitSlides(document)
+}
+
+/**
+ * Printing puts every slide on paper, but only slides that were on screen have
+ * been fitted. Lay the others out for a moment and fit them too. The browser
+ * holds the print until this returns, so nothing in here may be async.
+ */
+const fitForPrint = (slides: readonly HTMLElement[]): void => {
+  const pending = slides.filter((s) => !s.dataset.fit)
+  for (const s of pending) s.style.setProperty('display', 'flex', 'important')
+  for (const s of pending) fitSlide(s)
+  for (const s of pending) s.style.removeProperty('display')
 }
 
 /** Drive a page that holds all slides and shows one at a time. */
@@ -50,6 +62,7 @@ export const start = (): void => {
   })
   window.addEventListener('hashchange', () => show(fromHash()))
   window.addEventListener('resize', () => fitStages(document))
+  window.addEventListener('beforeprint', () => fitForPrint(slides))
   fitStages(document)
   show(fromHash())
   // Fonts and images change what fits, so measure again once they are in.
