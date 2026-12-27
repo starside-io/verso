@@ -1,6 +1,8 @@
+import { safeCssColor } from '@starside-io/verso-core'
 import type { Manifest, Slide } from '@starside-io/verso-schema'
 import { escapeHtml } from './html.js'
 
+/** For text content only. Attribute values need `escapeHtml`. */
 export const escapeText = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -35,8 +37,9 @@ export const renderPathPicker = (target: HTMLElement, manifest: Manifest, themeV
   const items = entries.length
     ? entries
         .map(([id, def]) => {
-          const accent = def.color ? `style="--path-accent:${escapeText(def.color)}"` : ''
-          return `<li><a href="${escapeText(buildPathHref(id))}" data-path="${escapeText(id)}" ${accent}>${escapeText(def.label)}</a></li>`
+          const color = safeCssColor(def.color)
+          const accent = color ? `style="--path-accent:${escapeHtml(color)}"` : ''
+          return `<li><a href="${escapeHtml(buildPathHref(id))}" data-path="${escapeHtml(id)}" ${accent}>${escapeText(def.label)}</a></li>`
         })
         .join('')
     : '<li><em>No paths defined in manifest.</em></li>'

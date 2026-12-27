@@ -21,7 +21,13 @@
  * a sized placeholder span that never hydrates (safe noop).
  */
 
+import { escapeHtml } from './html.js'
+
 export type IconWeightName = 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
+
+// Names come from deck files and turn into file paths and URLs.
+const isIconName = (name: string, weight: string): boolean =>
+  /^[\w-]+(?:\/[\w-]+)*$/.test(name) && /^[\w-]+$/.test(weight)
 
 const cacheKey = (name: string, weight: string): string => `${weight}/${name}`
 
@@ -69,6 +75,7 @@ export const setIconLoader = (fn: AsyncLoader): void => {
  * resolver hit so subsequent calls are O(1).
  */
 export const resolveIcon = (name: string, weight: IconWeightName = 'regular'): string | null => {
+  if (!isIconName(name, weight)) return null
   const key = cacheKey(name, weight)
   const cached = state.cache.get(key)
   if (cached) return cached
@@ -86,7 +93,7 @@ export const resolveIcon = (name: string, weight: IconWeightName = 'regular'): s
  * No-op if the icon is already cached or in flight, or if no loader.
  */
 export const requestIconLoad = (name: string, weight: IconWeightName = 'regular'): void => {
-  if (!state.loader) return
+  if (!state.loader || !isIconName(name, weight)) return
   const key = cacheKey(name, weight)
   if (state.cache.has(key) || state.inflight.has(key)) return
   const p = state.loader(name, weight).then((svg) => {
@@ -137,7 +144,8 @@ export const applyIconAttrs = (svg: string, size: number, label?: string): strin
   }
   if (label) {
     if (!/role="/.test(out)) out = out.replace('<svg', `<svg role="img"`)
-    out = out.replace('<svg', `<svg aria-label="${label.replace(/"/g, '&quot;')}"`)
+    // A function, because "$" has a meaning in a replacement string.
+    out = out.replace('<svg', () => `<svg aria-label="${escapeHtml(label)}"`)
   } else if (!/aria-hidden/.test(out)) {
     out = out.replace('<svg', `<svg aria-hidden="true" focusable="false"`)
   }
