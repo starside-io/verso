@@ -52,6 +52,9 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 | `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
 | `unknown-icon` | An icon name is not in the Phosphor set. A blank square is drawn. | Use one of the names in the hint, or remove the icon. |
 | `source-missing` | The slide has a chart, table or driver tree, and neither the slide nor one of its charts has a `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
+| `driver-tree-mismatch` | The children of a `driver-tree` node with the operator `+` or `-` do not add up to its value, beyond what rounding explains. | Correct the figures, or leave out `operator` when the children are not all of its parts. |
+| `table-total-mismatch` | A table with `total_row` has a last row called "Total", and an amount of money in it is not the sum of the rows above. | Correct the figures, or name the row for what it is ("Average", "Net"). |
+| `donut-not-whole` | The slices of a `donut` in percent do not add up to 100. | Add the missing slice. Use a `bar` chart when people could give several answers. |
 | `footer-missing` | A deck of 6 or more slides has no `footer`, so there are no page numbers. | Add `"footer": {}` to `deck.json`. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |
@@ -88,6 +91,8 @@ A high `fillRatio` does not prove that a slide looks good. It counts ink only: t
 
 The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. What room is left then goes above and below the body, while the title stays in place. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
 
+If `verso snapshot` or `verso build` stops with "Navigation timeout" on slides with charts, the bundled browser is at fault, not the deck: Chrome up to version 147 can hang on a chart that shares its column with another block. Set `PUPPETEER_EXECUTABLE_PATH` to a Chrome of version 148 or later and run it again.
+
 ### What the numbers cannot see
 
 Open every sheet and ask:
@@ -99,5 +104,7 @@ Open every sheet and ask:
 5. On each chart, is the highlighted mark the one the title talks about?
 6. Do icons, images and drawings show up?
 7. Is any sample text left from an example?
+8. Do table cells and chart labels break well? A single short word on the last line, or a unit cut off from its number, is not reported by either command.
+9. Do colors say what the title says, or does good news appear in red?
 
 After a fix, render only what changed: `verso snapshot --slides cost-gap,options --json`. This writes `sheet-partial-1.png` and `report-partial.json`, and leaves the sheets of the last full run alone. Those are then out of date, so finish with a full run.

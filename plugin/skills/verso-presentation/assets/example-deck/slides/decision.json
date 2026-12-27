@@ -13,7 +13,7 @@
             "width": "32%"
           },
           "Amount",
-          "Date",
+          "Start",
           "Condition",
           "Owner"
         ],
@@ -21,33 +21,41 @@
           [
             "**Pilot with 60 new accounts**",
             "$0.4M",
-            "1 April",
-            "None, released today",
+            "1 Apr 2026",
+            "None, current team",
             "Customer Success"
           ],
           [
-            "Guided setup for every new account",
+            "Setup for every new account",
             "$0.9M",
-            "1 July",
-            "Pilot goes live within 30 days",
+            "1 Oct 2026",
+            "Pilot live in 30 days, 15 July",
             "Customer Success"
           ],
           [
             "Templates and older accounts",
             "$0.6M",
-            "1 October",
-            "Still 30 days at full volume",
+            "15 Jan 2027",
+            "Still 30 days, 15 December",
             "Product"
+          ],
+          [
+            "Total commitment",
+            "$1.9M",
+            "",
+            "",
+            ""
           ]
         ],
         "highlight_rows": [
           0
-        ]
+        ],
+        "total_row": true
       },
       {
         "type": "callout",
         "tone": "info",
-        "text": "The first checkpoint is 30 June. If the pilot misses 30 days we stop, and $1.5M stays unspent."
+        "text": "It takes 64 days today. If the pilot misses 30, we stop on 15 July and $1.5M stays unspent."
       }
     ]
   },

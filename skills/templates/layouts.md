@@ -42,6 +42,39 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 
 A phase with a gate, a budget or a list belongs in `roadmap`, not in `timeline`. For that slide and for tables of risks, gates and decisions, see [patterns.md](patterns.md).
 
+## How much fits
+
+Measured with `verso snapshot` as the most that keeps `fitScale` at 1 under a **two-line title**, with a source and a footer, in the built-in themes. Under a one-line title there is room for about one row more. Longer words or narrower columns wrap sooner, so the snapshot has the last word. Count lines, not rows: one cell that wraps makes its whole row taller.
+
+| Slide | Fits | With a line of text or a `callout` below |
+| --- | --- | --- |
+| `table`, one line per row | 8 rows | 6 rows |
+| `table`, two lines per row | 5 rows | 4 rows |
+| `table`, three lines per row | 4 rows | 3 rows |
+| `table` with `"density": "compact"` | 11 rows | 9 rows |
+| `table` in the wide column of a one-third layout | | 4 rows |
+| `driver-tree`, three levels, values only | 7 end nodes | 6 end nodes |
+| `driver-tree`, three levels, a `delta` on every box | 5 end nodes | 4 end nodes |
+| `driver-tree`, four levels, values only | 5 end nodes | 4 end nodes |
+| `driver-tree`, four levels, a short `delta` ("+$2M") on every box | 5 end nodes | 4 end nodes |
+| `gantt` | 10 rows | 7 rows, or 8 without a `legend` |
+| `matrix` in a one-third layout | 8 items | 8 items |
+| `chart` | 12 categories | 12 categories: the chart gives way, the text does not |
+| `chart` with a `table` below it, in `content` | 4 table rows | 3 table rows |
+| `compare`, a table on each side | 4 rows | 3 rows and a sentence |
+| `compare`, bullets on each side | 5 bullets of two lines | |
+| `executive-summary` | 4 findings with one line each, or 3 with two lines | |
+| `kpi-band` with a heading and bullets in `body` | 4 bullets | 2 bullets |
+| Narrow column of a one-third layout, after its heading | 3 short paragraphs, or 2 and 4 bullets, or 1 and 5 bullets | |
+| `roadmap`, a gate line and bullets per column | 7 bullets of one line, or 4 of two lines | |
+| `quad` | a header with three lines of text, or with 2 bullets, not both | |
+| `swot` | 3 bullets of one line in each box | |
+| `icon-grid` | 8 cells with one sentence | |
+| `bento` | 4 supporting tiles | |
+| `agenda` | 6 items, or 9 to 12 in two columns | |
+
+In a four-level tree a delta that wraps ("+$2M against plan") costs another row. Put a delta on the marked path only and explain it in the title.
+
 ## Index
 
 <!-- insert: layout-index -->

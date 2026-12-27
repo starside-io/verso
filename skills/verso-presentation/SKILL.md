@@ -30,7 +30,7 @@ Then pick the register from the brief, because it decides most of what follows. 
 
 A requested slide count includes the cover, the dividers and the closing slide. Plan for them.
 
-Also ask for the data. Do not invent figures, quotes, customers or sources on your own. When the user asks for invented or sample numbers, build a small model first: one table of base numbers (customers, price, cost, growth) from which every figure in the deck is computed. Then totals agree from slide to slide. Label every source "Illustrative data".
+Also ask for the data. Do not invent figures, quotes, customers or sources on your own. When the user asks for invented or sample numbers, build a small model first: one table of base numbers (customers, price, cost, growth) from which every figure in the deck is computed. Then totals agree from slide to slide. Keep it in `model/` beside the deck. Label every source "Illustrative data".
 
 ### 2. Storyline
 
@@ -39,13 +39,15 @@ Write the deck as a list of action titles before you touch any JSON. An action t
 | Topic title (no) | Action title (yes) |
 | --- | --- |
 | Churn analysis | Onboarding drives more churn than price and support combined |
-| Our options | Guided setup costs least and cuts churn the most |
+| Our options | Guided setup cuts churn the most, for $0.8M more than self-service |
 | Timeline | Savings start in the third quarter because the pilot uses existing staff |
 
 - Answer first. The slide after the cover is the executive summary: the recommendation, what it returns, what has to be true. Then come the reasons, the evidence for each, and what happens next. A keynote opens with its message instead and earns it beat by beat.
 - One message per slide. A title with "and" in the middle is often two slides.
 - Read only the titles, in order. They must tell the whole story to someone who sees nothing else. Rewrite until they do.
 - End with the decision or the next steps, not with "Thank you".
+
+If the deck argues with numbers, read [references/logic.md](references/logic.md) now. Baselines, gates, payback and dates are decided in the storyline, and a wrong one costs a rebuild later.
 
 For more than about eight slides, show the user this list before you build. If you cannot ask, proceed and put the list in your final message.
 
@@ -65,18 +67,18 @@ A content slide in a board deck has three parts: the claim (the title), the evid
 | --- | --- |
 | Executive summary, right after the cover | `executive-summary`: the answer, three or four findings, the ask. `kpi-band` when ask, return and payback say it all |
 | Market or problem | `one-third-right`: chart left, "What it means" right |
-| Options | `content`: `table` with the criteria as columns and the chosen row in `highlight_rows`, `callout` below |
-| Options scored by judgement | `content`: `table` with a Harvey ball per criterion (`:harvey-75:`) and a line that explains the scale |
+| Options | `content`: `table` with figures, Harvey balls (`:harvey-75:`) for what is judged, and the chosen row in `highlight_rows`. Rows: doing nothing with its cost, the proposal, its strongest challenger |
 | Priorities on two criteria | `one-third-right`: `matrix` with one highlighted item, "So what" right |
 | Root cause, or where a target comes from | `content`: `driver-tree` with a tone on the one path that matters |
 | Unit economics, bridge | `one-third-left`: how to read it left, `waterfall` right |
-| Sensitivity | `one-third-right`: `bar` chart, largest swing first, the break-even point beside it |
+| Sensitivity | `one-third-right`: `bar` chart of what each miss costs, largest first. Beside it what is left under plan, worst miss and all misses |
+| Cash and payback | `content`: `column` chart of cumulative cash, a line on what payback includes |
 | Target met or missed | `one-third-right`: chart with `reference_lines` for the target or break-even |
 | Plan by phase | `roadmap`: a column per phase with its gate and a short list. `timeline` only for dated milestones with one line each |
 | Plan with overlapping workstreams | `content`: `gantt`, up to ten rows, `primary` on the rows the title is about |
-| Money in tranches | `content`: `table` with plan and gate side by side, and what happens if the gate is missed |
+| Money in tranches | `content`: `table` with today, plan and gate side by side, and what happens if the gate is missed |
 | Risks | `content`: `table` with risk, value at stake, trigger, response and owner. Never `quad` |
-| Decision | `content`: `table` with what is approved, amount, date, condition and owner. `callout-banner` for a single yes or no |
+| Decision | `content`: `table` with what is approved, amount, date, condition and owner, and the total commitment. `callout-banner` for a single yes or no |
 
 A **keynote** is built from beats. Pictures, theme scale and rhythm are in [references/patterns.md](references/patterns.md#keynote):
 
@@ -147,11 +149,11 @@ Write one file per slide and list the ids in `slide_order`. Start each slide fro
 ```
 
 - `source` goes on every slide that shows data. Use the field, not a text block and not `notes`. A chart's own `source` is for two charts from different places on one slide. An invented quote says "(illustrative)" in its `attribution`.
-- `header` is the kicker and the section tracker: three to five parts per deck, the same words on all slides of one part, on every content slide or on none.
+- `header` is the kicker and the section tracker: three to five parts per deck, the same words on all slides of one part, on every content slide or on none. The summary and the decision may carry their own word ([details](references/features.md#kicker)).
 
 Read the description of every slot before you fill it. In grid and flow layouts (`quad`, `icon-grid`, `bento`, `kpi-band`, `process`, `roadmap`) **one block is one cell**, so a cell with a heading and a sentence is one `card`. In `stats` and `timeline` every heading starts a new cell, and the blocks after it belong to it. Give every cell of a row the same structure and the same number of lines.
 
-A slide is a fixed 1920x1080 canvas with 30px body text. It holds far less than a page:
+A slide is a fixed 1920x1080 canvas with 30px body text. It holds far less than a page. [How much fits](references/layouts.md#how-much-fits) has measured limits per layout and block. In short:
 
 - Titles take at most two lines of about 65 characters. Aim for one line, stop at 90 characters. `\n` breaks a title where you want it.
 - At most 5 bullets per list. Bullets are parallel fragments, not sentences with a full stop.
@@ -175,8 +177,8 @@ Check, in this order:
 2. `fitScale` below 1: Verso shrank the whole slide, title included. Treat it as an error. Cut words or split the slide until it is 1.
 3. Near-empty slides (`fillRatio` below 0.35, statement layouts exempt), and one-line bullets with wide gaps between them. Change the layout or merge the slide. Do not pad.
 4. Monotony: neighbours that look alike.
-5. Columns that are misaligned or unbalanced, cells with different line counts.
-6. Charts: does the kind match the message, and is the highlighted mark the one in the title?
+5. Columns that are misaligned or unbalanced, cells with different line counts, a single word left on the last line of a cell or label.
+6. Charts: does the kind match the message, is the highlighted mark the one in the title, and does any color call good news bad?
 7. The titles once more, against what the slides now show.
 
 Fix, validate, and render the changed slides again with `--slides a,b` (this writes `sheet-partial-1.png`). Finish with one full snapshot. Repeat until nothing is left to fix. **Never report a deck as done without having looked at it.**
@@ -185,14 +187,15 @@ Fix, validate, and render the changed slides again with `--slides a,b` (this wri
 
 Go through [references/review.md](references/review.md), or hand the deck to the `verso-deck-reviewer` agent if you can start one. Fix every "must fix" and "should fix", then repeat steps 5 and 6. The costly mistakes are in the logic, not in the pixels:
 
-- Recompute every headline number from the deck's own data.
-- Hold each gate, target and recommendation against the sensitivity, options and risk slides. A gate below break-even is wrong.
+- Recompute every headline number from the deck's own data, and name the baseline of every percentage.
+- Hold each gate, target and recommendation against today's figures and the sensitivity, options and risk slides. A gate below break-even is wrong, and so is one that passes when the phase achieves nothing.
+- Compare the dates and conditions of plan, gates, risks and decision.
 - Every title is the conclusion its own slide proves. If the table argues otherwise, change the title or the analysis.
 - Read all `notes`, and move what decides something onto the slide.
 
 ### 8. Deliver
 
-`verso build` writes one PDF per audience path to `dist/`. Use `--format html` for self-contained files, also one per path, and `--format png` for images. Tell the user where the files are, list your assumptions and any illustrative data, and offer `verso edit` for changes by hand. List every date, guarantee or commitment you made up on their behalf ("no jobs are cut") under **Confirm before presenting**.
+`verso build` writes one PDF per audience path to `dist/`. Use `--format html` for self-contained files, also one per path, and `--format png` for images. Tell the user where the files are, list your assumptions and any illustrative data, and offer `verso edit` for changes by hand. If a script generated the slides, warn that running it again overwrites those changes. List every date, guarantee or commitment you made up on their behalf ("no jobs are cut") under **Confirm before presenting**.
 
 ## Starting from a Markdown outline
 
@@ -215,6 +218,7 @@ The `svg` and `html` blocks are for a diagram that no chart, table or layout can
 | `content-*` errors in an older deck | Run `verso migrate`, then adjust the slots. |
 | Columns of unequal height | Give both sides the same structure, or use a one-third layout. |
 | A table is too dense | Keep the rows and columns the title needs. The rest goes to an appendix. |
+| `Navigation timeout` from `snapshot` or `build` | A browser fault, see [validation.md](references/validation.md#verso-snapshot---json). |
 | A chart says nothing | Add `highlight`, sort it, or rewrite the title until the chart proves it. |
 
 ## Do not
@@ -231,8 +235,9 @@ The `svg` and `html` blocks are for a diagram that no chart, table or layout can
 
 | File | Read it when |
 | --- | --- |
-| [references/layouts.md](references/layouts.md) | Choosing a layout, filling its slots |
-| [references/patterns.md](references/patterns.md) | Building a summary, options, plan, risk or decision slide, or a keynote |
+| [references/layouts.md](references/layouts.md) | Choosing a layout, filling its slots, how much fits |
+| [references/patterns.md](references/patterns.md) | Building a summary, options, sensitivity, cash, plan, gate, risk or decision slide, or a keynote |
+| [references/logic.md](references/logic.md) | The deck argues with numbers or asks for a decision |
 | [references/blocks.md](references/blocks.md) | Writing any block |
 | [references/charts.md](references/charts.md) | Showing numbers |
 | [references/validation.md](references/validation.md) | Fixing issues, reviewing images |

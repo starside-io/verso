@@ -31,7 +31,13 @@ Every slide that shows data says where the data comes from, in `source`:
 
 ### Kicker
 
-`header` is the section tracker: all slides of one part carry the same words ("Why customers leave"), and the words change when the part changes. Three to five parts are enough for most decks. Use it on every content slide or on none. `verso validate` warns when nearly every slide has its own words.
+`header` is the section tracker: all slides of one part carry the same words ("Why customers leave"), and the words change when the part changes. Three to five parts are enough for most decks. Use it on every content slide or on none.
+
+- The cover's `header` names the occasion ("Board meeting, 12 March"). An agenda and dividers need none.
+- The executive summary and the decision stand outside the argument, so they may carry their own word, "Recommendation" and "Decision". These two do not count toward the three to five parts.
+- Everything between them belongs to a part. A plan, its gates and its risks are one part ("Plan and control"), not three.
+
+`verso validate` warns when nearly every slide has its own words.
 
 ## Footer
 
@@ -66,7 +72,9 @@ Covers, dividers, closings and full-bleed pictures leave it out by themselves. `
 }
 ```
 
-An `agenda` slide without slots lists the sections, or the slide titles when there are none. Markers group slides in the editor and feed the agenda and the footer's `section`. They draw nothing themselves and do not count as slides. For a visible divider add a slide with the `section` or `chapter` layout.
+An `agenda` slide without slots lists the sections, or the slide titles when there are none. Markers group slides in the editor and feed the agenda and the footer's `section`. They draw nothing themselves and do not count as slides. Rely on markers by default: the agenda then follows every change of `slide_order`, and `agenda_current` can name a section by its id. Give the markers the same words as the `header` of their slides, and leave out a marker for the summary. Write the items by hand (one `bullets` block in `items`) only when the agenda says something the deck does not know, such as a speaker or a time, or groups the parts differently. A hand-written list goes stale, so compare it with the final order. Up to six items fit in one column, from nine on they take two. Seven or eight shrink the slide: merge parts.
+
+For a visible divider add a slide with the `section` or `chapter` layout.
 
 ## Variables
 

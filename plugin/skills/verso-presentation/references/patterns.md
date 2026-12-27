@@ -6,6 +6,8 @@ Worked slides for the two registers, board deck and keynote. Copy the structure 
 
 ## Board deck
 
+These slides belong to one deck and share one set of base figures, so they can be checked against each other. The rules behind them are in [logic.md](logic.md).
+
 ### Executive summary
 
 The slide right after the cover, answer first. Someone who reads only this one can decide. `executive-summary` holds an argument: the title is the claim, `statement` adds the how and the how much, each finding is a bold lead with one supporting line, and `ask` says what you want from the room. The leads, read alone, are the storyline of the deck.
@@ -14,11 +16,11 @@ The slide right after the cover, answer first. Someone who reads only this one c
 {
   "id": "summary",
   "header": "Recommendation",
-  "title": "Guided setup would halve our churn within two years",
+  "title": "Guided setup would halve our churn by 2028",
   "layout": "executive-summary",
   "slots": {
     "statement": [
-      { "type": "text", "text": "Investing **$1.9M** in the first 60 days of every account protects **$4.3M** of revenue a year from 2027." }
+      { "type": "text", "text": "Investing **$1.9M** in the first 60 days of every account protects **$4.3M** of revenue a year from 2028, against losing 18% of customers every year as today." }
     ],
     "findings": [
       {
@@ -28,13 +30,13 @@ The slide right after the cover, answer first. Someone who reads only this one c
       },
       {
         "type": "card",
-        "header": "Guided setup beats hiring and price cuts",
-        "content": [{ "type": "text", "text": "Both alternatives cost more and keep fewer customers." }]
+        "header": "The specialists earn their cost",
+        "content": [{ "type": "text", "text": "Setup without them is $0.8M cheaper, but leaves $0.8M less cash by 2029." }]
       },
       {
         "type": "card",
         "header": "The case has room for error",
-        "content": [{ "type": "text", "text": "It pays back as long as churn falls below 14%. The plan is 9%." }]
+        "content": [{ "type": "text", "text": "The full $1.9M is back by the end of 2029 if churn falls below 13.6%. The plan is 9%." }]
       }
     ],
     "ask": [
@@ -42,7 +44,7 @@ The slide right after the cover, answer first. Someone who reads only this one c
         "type": "card",
         "tone": "accent",
         "header": "What we ask for today",
-        "content": [{ "type": "text", "text": "Release **$0.4M** for the pilot. The rest needs a passed gate." }]
+        "content": [{ "type": "text", "text": "Approve $1.9M and release **$0.4M** for the pilot. The rest needs two passed gates." }]
       }
     ]
   },
@@ -56,7 +58,7 @@ When three figures carry the decision, use `kpi-band` instead: ask, return and w
 {
   "id": "summary",
   "header": "Recommendation",
-  "title": "Approve $1.9M for guided setup, which halves churn within two years",
+  "title": "Approve $1.9M for guided setup, which halves churn by 2028",
   "layout": "kpi-band",
   "slots": {
     "kpis": [
@@ -65,7 +67,7 @@ When three figures carry the decision, use `kpi-band` instead: ask, return and w
         "header": "Investment",
         "content": [
           { "type": "heading", "level": 1, "text": "$1.9M" },
-          { "type": "text", "text": "cash, over nine months" }
+          { "type": "text", "text": "cash, in three tranches" }
         ]
       },
       {
@@ -73,7 +75,7 @@ When three figures carry the decision, use `kpi-band` instead: ask, return and w
         "header": "Revenue protected",
         "content": [
           { "type": "heading", "level": 1, "text": "$4.3M" },
-          { "type": "text", "text": "a year from 2027, not cash" }
+          { "type": "text", "text": "a year from 2028, against churn of 18%" }
         ]
       },
       {
@@ -91,8 +93,8 @@ When three figures carry the decision, use `kpi-band` instead: ask, return and w
         "type": "bullets",
         "items": [
           "Slow onboarding is the largest single reason customers leave",
-          "Hiring and price cuts cost more and keep fewer customers",
-          "The plan holds as long as churn falls below **14%**"
+          "Setup without specialists is cheaper, but keeps fewer customers",
+          "The money is back by the end of 2029 if churn falls below **13.6%**"
         ]
       }
     ]
@@ -103,74 +105,192 @@ When three figures carry the decision, use `kpi-band` instead: ask, return and w
 
 ### Options scored against criteria
 
-Harvey balls show a judgement at a glance: `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:`. Word every criterion so that fuller is better ("Low investment", not "Investment"), highlight the chosen row, explain the scale in a line below, and say in `source` who scored. Where you have the figures, print the figures instead.
+Print figures where you have them and use Harvey balls for what is judged: `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:`. Word every judged criterion so that fuller is better ("Ease of delivery", not "Difficulty"), highlight the chosen row, explain the scale in a line below, and say in `source` who scored.
+
+The rows are doing nothing (costed), the proposal without its most expensive part, the proposal, and a real alternative. The title compares the proposal with the strongest of the others.
 
 ```json
 {
   "id": "options",
   "header": "Options",
-  "title": "Guided setup is the only option without a weak spot",
+  "title": "The specialists cost $0.8M more and leave $0.8M more by 2029",
   "layout": "content",
   "slots": {
     "body": [
       {
         "type": "table",
-        "columns": [{ "label": "Option", "width": "34%" }, "Effect on churn", "Low cost", "Speed", "Ease of delivery"],
-        "rows": [
-          ["**Guided setup**", ":harvey-100:", ":harvey-50:", ":harvey-75:", ":harvey-50:"],
-          ["Hire more support staff", ":harvey-50:", ":harvey-0:", ":harvey-50:", ":harvey-75:"],
-          ["Cut prices", ":harvey-25:", ":harvey-0:", ":harvey-100:", ":harvey-100:"]
+        "columns": [
+          { "label": "Option", "width": "30%" },
+          "One-off cost",
+          "Revenue lost a year",
+          "Net cash by 2029",
+          "Ease of delivery",
+          "Easy to reverse"
         ],
-        "highlight_rows": [0]
+        "rows": [
+          ["Do nothing", "$0", "$8.6M", "Baseline", ":harvey-100:", ":harvey-100:"],
+          ["Guided setup, self-service", "$1.1M", "$6.2M", "+$3.3M", ":harvey-75:", ":harvey-75:"],
+          ["**Guided setup with specialists**", "$1.9M", "$4.3M", "+$4.1M", ":harvey-50:", ":harvey-50:"],
+          ["Cut prices by 10%", "$0", "$7.7M", "-$12.6M", ":harvey-100:", ":harvey-0:"]
+        ],
+        "highlight_rows": [2]
       },
-      { "type": "text", "text": "Score: :harvey-0: not met, :harvey-50: met in part, :harvey-100: met in full" }
+      {
+        "type": "text",
+        "text": "Net cash is against doing nothing, undiscounted. Score: :harvey-0: not met, :harvey-50: in part, :harvey-100: in full"
+      }
     ]
   },
-  "source": "Assessment by the project team (illustrative)"
+  "source": "Internal cost model; scores by the project team (illustrative)"
 }
 ```
 
 ### Priorities on two criteria
 
-A `matrix` block goes into the wide column of `one-third-right`, with the "so what" beside it. Place items by judgement and name the axes so that the top right is the best place. Highlight one or two items, the ones the title is about. Measured values belong in a `scatter` chart.
+A `matrix` block goes into the wide column of `one-third-right`, with the "so what" beside it. Place items by judgement and name the axes so that the top right is the best place. Highlight one or two items, the ones the title is about. The order it shows has to be the order of the plan, see [logic.md](logic.md#one-story-about-priorities). Measured values belong in a `scatter` chart.
 
 ### What drives a result
 
-A `driver-tree` block alone in `content` breaks a metric down from left to right. Check the arithmetic: with an `operator` the children have to combine into the value of their parent. Give `tone` only to the path from the metric to the driver in the title. Three levels read well, four fill the slide. If the deltas need explaining, add one line of text below.
+A `driver-tree` block alone in `content` breaks a metric down from left to right. Check the arithmetic: with an `operator` the children have to combine into the value of their parent. Give `tone` only to the path from the metric to the driver in the title. Three levels read well. A tree with a delta on every box holds four to five end nodes, and a line of text below takes the place of one: [layouts.md](layouts.md#how-much-fits) has the numbers. So give deltas to the marked path only.
 
 ### Plan with overlapping workstreams
 
 A `gantt` block alone in `content`, up to ten rows. Bars are grey by default: give `primary` to the rows of the title and add a `legend`. Milestones are gates and hand-overs, not every date. Keep their labels to three words. For phases with a budget or a list each, use `roadmap`.
 
+### Sensitivity
+
+Show what each assumption costs when it fails, largest first, and beside it what is left: under the plan, after the worst single miss, and with everything missed at once. Test cost overrun and delay as well as a smaller benefit. Compute the combined case in the model. It is not the sum of the bars, because the misses overlap.
+
+```json
+{
+  "id": "sensitivity",
+  "header": "The case",
+  "title": "The case survives any single miss, but not all four at once",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "bar",
+        "title": "Net cash lost by the end of 2029",
+        "categories": [
+          "Churn falls to 12%, not 9%",
+          "Rollout six months late",
+          "Eight specialists, not five",
+          "One-off cost 30% higher"
+        ],
+        "series": [{ "name": "Net cash lost", "values": [2.7, 1.6, 1, 0.6] }],
+        "unit": "$M",
+        "highlight": { "category": "Churn falls to 12%, not 9%" }
+      }
+    ],
+    "right": [
+      { "type": "heading", "level": 3, "text": "What is left by 2029" },
+      {
+        "type": "table",
+        "columns": ["Case", "Net cash"],
+        "rows": [["Plan", "$4.1M"], ["Worst single miss", "$1.4M"], ["**All four missed**", "**-$1.2M**"]]
+      },
+      { "type": "text", "text": "Break-even is churn of **13.6%**: one-off and running cost are both back by the end of 2029." }
+    ]
+  },
+  "source": "Internal cost model, undiscounted (illustrative)"
+}
+```
+
+### Cash and payback
+
+Cumulative cash, not yearly cash, shows when the money is back. The row of figures below lines up with the columns because it has no label column: see [charts.md](charts.md#a-table-under-a-chart).
+
+```json
+{
+  "id": "cash",
+  "header": "The case",
+  "title": "The $1.9M is back by June 2028, 26 months after the start",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "title": "Cumulative net cash",
+        "categories": ["2026", "2027", "2028", "2029", "2030"],
+        "series": [{ "name": "Cumulative net cash", "values": [-1.5, -1.1, 1.5, 4.1, 6.7] }],
+        "unit": "$M",
+        "highlight": { "category": "2028" }
+      },
+      {
+        "type": "table",
+        "caption": "Net cash in the year, $M",
+        "columns": [
+          { "label": "2026", "width": "20%", "align": "center" },
+          { "label": "2027", "width": "20%", "align": "center" },
+          { "label": "2028", "width": "20%", "align": "center" },
+          { "label": "2029", "width": "20%", "align": "center" },
+          { "label": "2030", "width": "20%", "align": "center" }
+        ],
+        "rows": [["-1.5", "+0.4", "+2.6", "+2.6", "+2.6"]]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "text": "At full effect $1.9M comes back in nine months ($1.9M / $2.6M a year). The ramp-up makes it 26."
+      }
+    ]
+  },
+  "source": "Internal cost model, undiscounted, after running cost (illustrative)"
+}
+```
+
 ### Tranches and gates
 
-Money that is released in steps needs the plan and the gate side by side, so that the board sees how much room there is between them. The gate is never below the break-even on the sensitivity slide.
+Money that is released in steps needs today's value, the plan and the gate side by side, so that the board sees that the gate can fail and how much room it leaves. With several measures per gate, put each on its own line of the cell: `\n` in a cell breaks the line. The lines only stay level while no line wraps on its own, so keep every one short and give the column with the longest text a `width`.
 
 ```json
 {
   "id": "gates",
   "header": "Plan and control",
-  "title": "Each tranche is released only while the case still pays back",
+  "title": "Each tranche is released only if the phase before it worked",
   "layout": "content",
   "slots": {
     "body": [
       {
         "type": "table",
-        "columns": ["Tranche", "Release", "Amount", "Plan by then", "Gate", "If missed"],
+        "columns": [
+          { "label": "Decision point", "width": "18%" },
+          { "label": "Measure", "width": "33%" },
+          { "label": "Today", "align": "right" },
+          { "label": "Plan", "align": "right" },
+          { "label": "Gate", "align": "right" },
+          { "label": "Releases", "width": "20%" }
+        ],
         "rows": [
-          ["**Pilot**", "April", "$0.4M", "21 days to go live", "30 days", "Stop"],
-          ["**All new accounts**", "July", "$0.9M", "Churn at 11%", "13%", "Fix or stop, board decides"],
-          ["**Stalled accounts**", "October", "$0.6M", "Churn at 9%", "11%", "Close the programme"]
+          [
+            "**1: Pilot**\n15 Jul 2026",
+            "Median days to go live\nLive within 60 days",
+            "64\n45%",
+            "21\n90%",
+            "**30**\n**80%**",
+            "$0.9M for all new accounts"
+          ],
+          [
+            "**2: Scale**\n15 Dec 2026",
+            "Days, at full volume\nPilot accounts lost by month 6",
+            "64\n9%",
+            "21\n4%",
+            "**30**\n**6%**",
+            "$0.6M for stalled accounts"
+          ]
         ]
       },
       {
         "type": "callout",
         "tone": "info",
-        "text": "The case breaks even at 14% churn, so every gate leaves at least one point of room."
+        "text": "Losing 6% in six months is about 12% a year, below the full break-even of 13.6%. A missed gate 1 stops us at $0.4M."
       }
     ]
   },
-  "source": "Programme plan (illustrative)"
+  "source": "Programme plan and internal cost model (illustrative)"
 }
 ```
 
@@ -186,26 +306,30 @@ A phase with a budget, a gate or several deliverables goes into `roadmap`. A hea
   "layout": "roadmap",
   "slots": {
     "columns": [
-      { "type": "heading", "level": 3, "text": "Q2: Pilot" },
-      { "type": "text", "text": "**Gate:** go-live in 30 days" },
+      { "type": "heading", "level": 3, "text": "April 2026: Pilot" },
+      { "type": "text", "text": "**Gate, 15 July:** go-live in 30 days" },
       {
         "type": "bullets",
         "items": ["60 new accounts", "Run by the current team", "Bank links for 6 of 10 banks", "Budget: $0.4M"]
       },
-      { "type": "heading", "level": 3, "text": "Q3: Scale" },
-      { "type": "text", "text": "**Gate:** churn below 13%" },
-      { "type": "bullets", "items": ["All new accounts", "Five specialists join", "Bank links for all 10 banks", "Budget: $0.9M"] },
-      { "type": "heading", "level": 3, "text": "Q4: Extend" },
-      { "type": "text", "text": "**Gate:** churn below 11%" },
+      { "type": "heading", "level": 3, "text": "September 2026: Scale" },
+      { "type": "text", "text": "**Gate, 15 December:** 6% lost at most" },
+      {
+        "type": "bullets",
+        "items": ["All new accounts", "Five specialists, hired after gate 1", "Bank links for all 10 banks", "Budget: $0.9M"]
+      },
+      { "type": "heading", "level": 3, "text": "February 2027: Extend" },
+      { "type": "text", "text": "**Review, 30 June:** churn on plan" },
       { "type": "bullets", "items": ["Stalled accounts", "Same team, no new hires", "Check-in at day 45", "Budget: $0.6M"] }
     ]
-  }
+  },
+  "source": "Programme plan (illustrative)"
 }
 ```
 
 ### Risks
 
-One table, most serious first. The value at stake comes from the sensitivity slide, the trigger is something that can be measured.
+One table, most serious first. The value at stake comes from the model, the trigger is something that can be measured and that today's figures do not already meet. For a regulated or labour-heavy programme cover the regulator, labour, delivery and reputation, one row each.
 
 ```json
 {
@@ -217,11 +341,11 @@ One table, most serious first. The value at stake comes from the sensitivity sli
     "body": [
       {
         "type": "table",
-        "columns": ["Risk", "Value at stake", "Trigger", "Response", "Owner"],
+        "columns": ["Risk", "Revenue at stake a year", "Trigger", "Response", "Owner"],
         "rows": [
-          ["**Bank links slip**", "$2.4M a year", "Fewer than 6 of 10 live by June", "Manual import, delay phase two", "Product"],
-          ["**Specialists hired late**", "$0.7M a year", "Fewer than 3 signed by May", "Borrow from support", "People"],
-          ["**Old accounts refuse**", "$0.5M a year", "Under 40% accept by October", "Offer setup at renewal", "Sales"]
+          ["**Bank links slip**", "$2.4M", "Fewer than 6 of 10 live by June", "Manual import, delay phase two", "Product"],
+          ["**Specialists hired late**", "$0.7M", "Fewer than 3 signed by 15 August", "Borrow from support", "People"],
+          ["**Old accounts refuse**", "$0.5M", "Under 40% accept by April 2027", "Offer setup at renewal", "Sales"]
         ],
         "highlight_rows": [0]
       }
@@ -233,7 +357,7 @@ One table, most serious first. The value at stake comes from the sensitivity sli
 
 ### Decision
 
-The last slide lists what is being approved. Use `callout-banner` instead when there is a single yes or no.
+The last slide lists what is being approved, later tranches included, with the total commitment as its last row. Every condition the plan depends on stands here. Use `callout-banner` instead when there is a single yes or no.
 
 ```json
 {
@@ -245,18 +369,20 @@ The last slide lists what is being approved. Use `callout-banner` instead when t
     "body": [
       {
         "type": "table",
-        "columns": ["We ask you to approve", "Amount", "Date", "Condition", "Owner"],
+        "columns": ["We ask you to approve", "Amount", "Start", "Condition", "Owner"],
         "rows": [
-          ["**Pilot with 60 accounts**", "$0.4M", "1 April", "None", "Customer Success"],
-          ["Guided setup for new accounts", "$0.9M", "1 July", "Go-live within 30 days", "Customer Success"],
-          ["Setup for stalled accounts", "$0.6M", "1 October", "Churn below 13%", "Product"]
+          ["**Pilot with 60 accounts**", "$0.4M", "1 Apr 2026", "Data protection sign-off", "Customer Success"],
+          ["Setup for new accounts", "$0.9M", "1 Sep 2026", "Gate 1 passed on 15 July", "Customer Success"],
+          ["Setup for stalled accounts", "$0.6M", "1 Feb 2027", "Gate 2 passed on 15 December", "Product"],
+          ["Total commitment", "$1.9M", "", "", ""]
         ],
-        "highlight_rows": [0]
+        "highlight_rows": [0],
+        "total_row": true
       },
       {
         "type": "callout",
         "tone": "info",
-        "text": "With a yes today the pilot starts on 1 April. The first gate comes back to you on 30 June."
+        "text": "Offers to the five specialists go out after gate 1. If the pilot misses it, $1.5M stays unspent."
       }
     ]
   },

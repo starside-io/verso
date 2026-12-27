@@ -31,7 +31,7 @@
           },
           {
             "type": "text",
-            "text": "cash, over nine months"
+            "text": "cash, in three tranches"
           }
         ]
       },
@@ -46,7 +46,7 @@
           },
           {
             "type": "text",
-            "text": "a year from 2027, not cash"
+            "text": "a year from 2028, not cash"
           }
         ]
       }
@@ -62,11 +62,11 @@
         "items": [
           "Onboarding is the largest single reason customers leave",
           "Accounts that go live within 30 days rarely leave",
-          "The pilot needs no new hires"
+          "The pilot needs no new hires and risks $0.4M"
         ]
       }
     ]
   },
   "source": "Finance, 2025 accounts; internal cost model (illustrative)",
-  "notes": "18% of $48M is $8.6M; 9 points of $48M is $4.3M."
+  "notes": "18% of $48M is $8.6M; 9 points of $48M is $4.3M. The baseline is churn staying at 18%."
 }
