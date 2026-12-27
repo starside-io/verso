@@ -59,4 +59,24 @@ export {
 } from './chart.js'
 export type { ChartKind, ChartValue, ChartAspect } from './chart.js'
 
+export { HARVEY_LEVELS, TableCell, invalidHarveyBalls } from './harvey.js'
+export type { HarveyLevel } from './harvey.js'
+export { MatrixBlock, MatrixAxis, MatrixItem } from './matrix.js'
+export {
+  GanttBlock,
+  GanttMilestone,
+  GanttPosition,
+  GanttRow,
+  GanttWorkstream,
+  ganttPosition,
+} from './gantt.js'
+export {
+  DriverTreeBlock,
+  TreeNode,
+  TREE_MAX_LEVELS,
+  TREE_OPERATORS,
+  treeLevels,
+} from './driver-tree.js'
+export type { TreeOperator } from './driver-tree.js'
+
 export { z } from 'zod'

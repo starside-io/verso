@@ -1,14 +1,11 @@
 import { z } from 'zod'
-import { ChartBlock, reportChartIssues } from './chart.js'
-import { Align, StyleOverrides, Tone, Variant } from './style.js'
-
-const BaseBlock = z.object({
-  id: z.string().optional(),
-  path_include: z.array(z.string()).optional(),
-  path_exclude: z.array(z.string()).optional(),
-  style_overrides: StyleOverrides.optional(),
-  align: Align.optional(),
-})
+import { BaseBlock } from './base.js'
+import { ChartBlock } from './chart.js'
+import { DriverTreeBlock } from './driver-tree.js'
+import { GanttBlock } from './gantt.js'
+import { TableCell } from './harvey.js'
+import { MatrixBlock } from './matrix.js'
+import { Tone, Variant } from './style.js'
 
 // Phosphor icon weights. Declared up here because both IconBlock (below) and
 // BulletItem (below) reference it.
@@ -149,7 +146,7 @@ export const TableColumn = z.union([
 export const TableBlock = BaseBlock.extend({
   type: z.literal('table'),
   columns: z.array(TableColumn),
-  rows: z.array(z.array(z.string())),
+  rows: z.array(z.array(TableCell)),
   caption: z.string().optional(),
   density: z.enum(['compact', 'normal']).optional(),
   highlight_rows: z.array(z.number().int().nonnegative()).optional(),
@@ -245,7 +242,41 @@ export type ContentBlock =
   | SvgBlock
   | HtmlBlock
   | ChartBlock
+  | MatrixBlock
+  | GanttBlock
+  | DriverTreeBlock
   | CustomBlock
+
+// Blocks with rules across fields. The CLI cannot check these against a plain
+// object schema, so their problems surface while the slide is parsed.
+const CHECKED_BLOCKS = new Map<unknown, z.ZodTypeAny>([
+  ['chart', ChartBlock],
+  ['gantt', GanttBlock],
+])
+
+/**
+ * Report problems of a checked block that was already accepted by a looser
+ * schema. The ContentBlock union ends in a passthrough custom block, so without
+ * this an invalid chart (or a card holding one) would silently parse as an
+ * unknown custom block.
+ */
+const reportCheckedBlocks = (block: { type: string }, ctx: z.RefinementCtx): void => {
+  const visit = (value: unknown, path: (string | number)[]): void => {
+    if (typeof value !== 'object' || value === null) return
+    const { type, content } = value as { type?: unknown; content?: unknown }
+    const schema = CHECKED_BLOCKS.get(type)
+    if (schema) {
+      const parsed = schema.safeParse(value)
+      if (parsed.success) return
+      for (const issue of parsed.error.issues) {
+        ctx.addIssue({ ...issue, path: [...path, ...issue.path] })
+      }
+    } else if ((type === 'card' || type === 'panel') && Array.isArray(content)) {
+      content.forEach((child, i) => visit(child, [...path, 'content', i]))
+    }
+  }
+  visit(block, [])
+}
 
 export const ContentBlock: z.ZodType<ContentBlock> = z.lazy(() =>
   z
@@ -268,9 +299,12 @@ export const ContentBlock: z.ZodType<ContentBlock> = z.lazy(() =>
       SvgBlock,
       HtmlBlock,
       ChartBlock,
+      MatrixBlock,
+      GanttBlock,
+      DriverTreeBlock,
       CustomBlock,
     ])
-    .superRefine(reportChartIssues),
+    .superRefine(reportCheckedBlocks),
 )
 
 export const CardBlock: z.ZodType<CardBlock> = z.lazy(() =>
