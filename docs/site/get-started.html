@@ -51,9 +51,9 @@
 <pre>npm install -g @starside-io/verso-cli
 verso init my-deck --template layouts-gallery
 cd my-deck
-verso edit</pre>
+verso edit         <span style="color: var(--muted)">&#35; editor at http://localhost:5180</span></pre>
           <p style="color: var(--muted); font-size: 0.85rem; margin: 0;">
-            The editor opens in your browser at <code>http://localhost:5180</code>. Save changes and the preview reloads.
+            The editor opens in your browser. Changes are saved to your files and the preview reloads.
           </p>
         </div>
 
@@ -66,9 +66,27 @@ verso init my-deck --template minimal
 cd my-deck
 verso dev          <span style="color: var(--muted)">&#35; viewer at http://localhost:5173</span></pre>
           <p style="color: var(--muted); font-size: 0.85rem; margin: 0;">
-            Open <code>slides/</code> in VS Code or any text editor. Saves auto-reload the viewer.
+            Open <code>slides/</code> in VS Code or any text editor. Saves auto-reload the viewer, and every file points at a JSON Schema, so your editor can autocomplete it.
           </p>
         </div>
+      </div>
+    </section>
+
+    <!-- AI agents -->
+    <section class="container">
+      <div class="section-head center">
+        <div class="section-eyebrow">With an AI agent</div>
+        <h2 class="section-title">Or have an agent write the first draft.</h2>
+        <p class="section-lead" style="margin-left:auto; margin-right:auto;">
+          <code>verso init</code> puts an <code>AGENTS.md</code> into every project, so an agent knows how to work on the deck. For Claude Code there is a plugin with the full skill, an author and a reviewer.
+        </p>
+      </div>
+
+      <div class="quickstart">
+        <p>In Claude Code</p>
+<pre>/plugin marketplace add starside-io/verso
+/plugin install verso@verso</pre>
+        <p>Then describe the audience, the message and the length. The result is the same set of files, so you can finish it in the editor.</p>
       </div>
     </section>
 
@@ -78,7 +96,7 @@ verso dev          <span style="color: var(--muted)">&#35; viewer at http://loca
         <div class="section-eyebrow">Templates</div>
         <h2 class="section-title">Don't start from a blank file.</h2>
         <p class="section-lead" style="margin-left:auto; margin-right:auto;">
-          <code>verso init</code> ships with seed decks. Pass <code>--template &lt;name&gt;</code> to pick one.
+          <code>verso init</code> ships with seed decks. Pass <code>--template &lt;name&gt;</code> to pick one. Besides these four there are <code>blank</code>, <code>inline-theme</code> and <code>extended</code>.
         </p>
       </div>
 
@@ -96,12 +114,12 @@ verso dev          <span style="color: var(--muted)">&#35; viewer at http://loca
         <div class="simple-card">
           <div class="icon-bubble">●</div>
           <h3>multi-path</h3>
-          <p>Demonstrates path branching with sales / engineering / exec audiences. The best starting point if branching is why you're here.</p>
+          <p>Demonstrates path branching with one deck for business analysts, project managers and a full version. The best starting point if branching is why you're here.</p>
         </div>
         <div class="simple-card">
           <div class="icon-bubble">✓</div>
           <h3>branded</h3>
-          <p>Custom theme + watermark + variables wired up. Strip and replace with your brand.</p>
+          <p>A short deck on the warm theme with a slide that sets its own colors. Replace them with your brand.</p>
         </div>
       </div>
     </section>
@@ -115,26 +133,34 @@ verso dev          <span style="color: var(--muted)">&#35; viewer at http://loca
 
       <div class="quickstart">
         <p><strong>1.</strong> Add a slide</p>
-<pre>verso new slide my-first <span style="color: var(--muted)">&#35; or hit "+ Slide" in the editor</span></pre>
+<pre>verso new slide my-first --layout two-col <span style="color: var(--muted)">&#35; or hit "+ Slide" in the editor</span></pre>
 
         <p><strong>2.</strong> Tag it for an audience</p>
-<pre><span class="tok-com">// in slides/my-first.json</span>
+<pre><span class="tok-com">// slides/my-first.json, with "sales" declared under "paths" in deck.json</span>
 <span class="tok-punct">{</span>
   <span class="tok-key">"id"</span><span class="tok-punct">:</span> <span class="tok-str">"my-first"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"title"</span><span class="tok-punct">:</span> <span class="tok-str">"Setup takes an afternoon, not a quarter"</span><span class="tok-punct">,</span>
   <span class="tok-key">"layout"</span><span class="tok-punct">:</span> <span class="tok-str">"two-col"</span><span class="tok-punct">,</span>
   <span class="tok-key">"path_include"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"sales"</span><span class="tok-punct">],</span>
-  <span class="tok-key">"content"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span> <span class="tok-com">/* heading, bullets, etc. */</span> <span class="tok-punct">]</span>
+  <span class="tok-key">"slots"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">"left"</span><span class="tok-punct">:</span> <span class="tok-punct">[{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"heading"</span><span class="tok-punct">,</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"4 hours"</span> <span class="tok-punct">}],</span>
+    <span class="tok-key">"right"</span><span class="tok-punct">:</span> <span class="tok-punct">[{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"bullets"</span><span class="tok-punct">,</span> <span class="tok-key">"items"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"Connect your data"</span><span class="tok-punct">,</span> <span class="tok-str">"Invite the team"</span><span class="tok-punct">]</span> <span class="tok-punct">}]</span>
+  <span class="tok-punct">}</span>
 <span class="tok-punct">}</span></pre>
 
         <p><strong>3.</strong> Preview a path</p>
 <pre>open <span style="color: var(--info)">'http://localhost:5173/?path=sales'</span></pre>
 
-        <p><strong>4.</strong> Export</p>
+        <p><strong>4.</strong> Check it</p>
+<pre>verso validate              <span style="color: var(--muted)">&#35; errors and common design problems</span>
+verso snapshot              <span style="color: var(--muted)">&#35; every slide on a contact sheet</span></pre>
+
+        <p><strong>5.</strong> Export</p>
 <pre>verso build --format pdf
 verso build --format html   <span style="color: var(--muted)">&#35; single self-contained file</span>
 verso build --format png    <span style="color: var(--muted)">&#35; per-slide images</span></pre>
 
-        <p><strong>5.</strong> Want something specific? Read the <a href="./docs.html">full docs</a> or jump to <a href="./technical.html">how the schema works</a>.</p>
+        <p><strong>6.</strong> Want something specific? Read the <a href="./docs.html">full docs</a> or jump to <a href="./technical.html">how the schema works</a>.</p>
       </div>
     </section>
 
@@ -148,13 +174,13 @@ verso build --format png    <span style="color: var(--muted)">&#35; per-slide im
       <div class="simple-grid is-2x2">
         <div class="simple-card">
           <div class="icon-bubble">⌨</div>
-          <h3>Node 18+</h3>
-          <p>Verso uses pnpm-style modern tooling. Any recent Node release works. Check with <code>node -v</code>.</p>
+          <h3>Node 20+</h3>
+          <p>Verso needs Node 20 or later. Check with <code>node -v</code>.</p>
         </div>
         <div class="simple-card">
           <div class="icon-bubble">✦</div>
           <h3>Browser</h3>
-          <p>The editor and viewer run in any current Chrome, Firefox, Safari, or Edge. PDF export uses bundled headless Chromium.</p>
+          <p>The editor and viewer run in any current Chrome, Firefox, Safari, or Edge. Exports use a headless Chromium that is downloaded when you install (about 170 MB).</p>
         </div>
         <div class="simple-card">
           <div class="icon-bubble">●</div>
@@ -185,8 +211,8 @@ verso build --format png    <span style="color: var(--muted)">&#35; per-slide im
       <span>© 2026 starside.io · Apache 2.0</span>
       <div class="footer-links">
         <a href="./docs.html">Docs</a>
-        <a href="../../CONTRIBUTING.md">Contribute</a>
-        <a href="../../SECURITY.md">Security</a>
+        <a href="https://github.com/starside-io/verso/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://github.com/starside-io/verso/blob/main/SECURITY.md">Security</a>
         <a href="https://github.com/starside-io/verso">GitHub</a>
       </div>
     </div>

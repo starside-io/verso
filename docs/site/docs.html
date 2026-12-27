@@ -54,8 +54,10 @@
             <li><a href="#variables">Variables</a></li>
             <li><a href="#transitions">Transitions</a></li>
             <li><a href="#editor">Visual editor</a></li>
+            <li><a href="#checks">Validate &amp; snapshot</a></li>
             <li><a href="#export">Exports</a></li>
             <li><a href="#speaker">Speaker mode</a></li>
+            <li><a href="#agents">AI agents</a></li>
             <li><a href="#extending">Extending Verso</a></li>
           </ul>
         </aside>
@@ -65,14 +67,16 @@
           <article class="docs-section" id="overview">
             <h2>Overview</h2>
             <p>A Verso project is a folder. The folder holds a <code>deck.json</code> manifest, a <code>slides/</code> directory of one JSON file per slide, an optional <code>themes/</code> directory of project themes, and any assets you reference (images, fonts).</p>
-            <p>The CLI runs three roles against that folder: a viewer (<code>verso dev</code>), a visual editor (<code>verso edit</code>), and a static builder (<code>verso build</code>). All three read the same JSON. None of them stores hidden state.</p>
+            <p>The CLI serves that folder three ways: a viewer (<code>verso dev</code>), a visual editor (<code>verso edit</code>), and a static builder (<code>verso build</code>). All three read the same JSON. None of them stores hidden state.</p>
 <pre>my-deck/
 ├── deck.json
+├── AGENTS.md             <span style="color: var(--muted)">&#35; how AI agents should work on the deck</span>
 ├── slides/
 │   ├── 01-cover.json
 │   └── 02-pricing.json
 ├── themes/
 │   └── my-brand.json     <span style="color: var(--muted)">&#35; optional</span>
+├── verso.config.ts       <span style="color: var(--muted)">&#35; optional, custom layouts and blocks</span>
 └── assets/
     └── logo.svg</pre>
           </article>
@@ -85,22 +89,26 @@
                 <tr><td><code>verso init &lt;dir&gt; [--template &lt;t&gt;]</code></td><td>Scaffold a deck. Templates: <code>blank</code>, <code>minimal</code>, <code>layouts-gallery</code>, <code>multi-path</code>, <code>branded</code>, <code>inline-theme</code>, <code>extended</code>.</td></tr>
                 <tr><td><code>verso dev</code></td><td>Start the viewer with file-watch. Default port 5173.</td></tr>
                 <tr><td><code>verso edit</code></td><td>Start the visual editor + viewer side by side. Default editor 5180, viewer 5173.</td></tr>
-                <tr><td><code>verso new slide &lt;id&gt;</code></td><td>Create a slide from the example of its layout (<code>--layout</code>) and append it to <code>slide_order</code>.</td></tr>
-                <tr><td><code>verso new slide --from &lt;file.md&gt;</code></td><td>Import a Markdown outline. Each <code>#</code> heading becomes a slide; nested lists become <code>bullets</code>; fenced code becomes <code>code</code> blocks.</td></tr>
-                <tr><td><code>verso new layout &lt;id&gt;</code></td><td>Scaffold a custom layout in <code>layouts/</code>.</td></tr>
-                <tr><td><code>verso layouts</code>, <code>verso blocks</code>, <code>verso themes</code></td><td>List what is available. Add a name for details and examples.</td></tr>
+                <tr><td><code>verso new slide &lt;id&gt; [--layout &lt;name&gt;]</code></td><td>Create a slide from the example of its layout and append it to <code>slide_order</code>.</td></tr>
+                <tr><td><code>verso new slide --from &lt;file.md&gt;</code></td><td>Import a Markdown outline. Each <code>#</code> heading becomes a slide; lists become <code>bullets</code>, pipe tables become <code>table</code>, and fenced code becomes <code>code</code> blocks.</td></tr>
+                <tr><td><code>verso new layout &lt;name&gt;</code></td><td>Scaffold a custom layout in <code>layouts/</code> and register it in <code>verso.config.ts</code>.</td></tr>
+                <tr><td><code>verso layouts [name]</code></td><td>List the layouts, or describe one with its slots and an example slide.</td></tr>
+                <tr><td><code>verso blocks [type]</code></td><td>List the content blocks, or describe one with its fields and examples.</td></tr>
+                <tr><td><code>verso themes</code></td><td>List built-in and project themes with their colors.</td></tr>
                 <tr><td><code>verso theme add &lt;name|file&gt;</code></td><td>Copy a theme into <code>themes/</code>. Set <code>theme</code> in the manifest to use it.</td></tr>
-                <tr><td><code>verso validate</code>, <code>verso snapshot</code></td><td>Check the deck for errors, render contact sheets and measure every slide.</td></tr>
+                <tr><td><code>verso validate [--strict]</code></td><td>Check the deck for errors and common slide design problems.</td></tr>
+                <tr><td><code>verso snapshot [--path &lt;id&gt;] [--slides &lt;ids&gt;]</code></td><td>Render contact sheets and measure every slide.</td></tr>
+                <tr><td><code>verso schema [manifest|slide|theme]</code></td><td>Print the JSON Schema of the deck files.</td></tr>
                 <tr><td><code>verso migrate</code></td><td>Convert older slides from positional <code>content</code> to named <code>slots</code>.</td></tr>
                 <tr><td><code>verso build [--format pdf|html|png] [--path &lt;id&gt;]</code></td><td>Render the deck to disk. Default <code>pdf</code>. <code>--no-inline-images</code> for HTML keeps URLs instead of base64-inlining.</td></tr>
               </tbody>
             </table>
-            <p>Run any command with <code>--help</code> for full flags.</p>
+            <p>Run any command with <code>--help</code> for full flags. Every command except <code>dev</code>, <code>edit</code>, <code>theme add</code> and <code>new layout</code> takes <code>--json</code>.</p>
           </article>
 
           <article class="docs-section" id="manifest">
             <h2>Deck manifest</h2>
-            <p><code>deck.json</code> is the spine. It declares the deck title, the active theme, every audience path, the slide order, and any deck-wide variables, watermark, or style overrides.</p>
+            <p><code>deck.json</code> is the spine. It declares the deck title, the active theme, every audience path, the slide order, and any deck-wide variables, footer, watermark, or style overrides.</p>
 <pre><span class="tok-punct">{</span>
   <span class="tok-key">"title"</span><span class="tok-punct">:</span> <span class="tok-str">"Q4 2026 readout"</span><span class="tok-punct">,</span>
   <span class="tok-key">"theme"</span><span class="tok-punct">:</span> <span class="tok-str">"verso-slate"</span><span class="tok-punct">,</span>
@@ -108,85 +116,137 @@
     <span class="tok-key">"sales"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"label"</span><span class="tok-punct">:</span> <span class="tok-str">"Sales"</span><span class="tok-punct">,</span> <span class="tok-key">"color"</span><span class="tok-punct">:</span> <span class="tok-str">"#5eead4"</span> <span class="tok-punct">},</span>
     <span class="tok-key">"engineering"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"label"</span><span class="tok-punct">:</span> <span class="tok-str">"Engineering"</span><span class="tok-punct">,</span> <span class="tok-key">"color"</span><span class="tok-punct">:</span> <span class="tok-str">"#a78bfa"</span> <span class="tok-punct">}</span>
   <span class="tok-punct">},</span>
-  <span class="tok-key">"slide_order"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"01-cover"</span><span class="tok-punct">,</span> <span class="tok-str">"02-context"</span><span class="tok-punct">,</span> <span class="tok-str">"03-arch"</span><span class="tok-punct">,</span> <span class="tok-str">"04-closing"</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
-  <span class="tok-key">"variables"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"author"</span><span class="tok-punct">:</span> <span class="tok-str">"J. Lee"</span> <span class="tok-punct">},</span>
+  <span class="tok-key">"slide_order"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"01-cover"</span><span class="tok-punct">,</span> <span class="tok-str">"02-context"</span><span class="tok-punct">,</span> <span class="tok-str">"03-arch"</span><span class="tok-punct">,</span> <span class="tok-str">"04-closing"</span><span class="tok-punct">],</span>
+  <span class="tok-key">"variables"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"author"</span><span class="tok-punct">:</span> <span class="tok-str">"the platform team"</span> <span class="tok-punct">},</span>
+  <span class="tok-key">"footer"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"page_format"</span><span class="tok-punct">:</span> <span class="tok-str">"n / total"</span><span class="tok-punct">,</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"{{deckTitle}}"</span> <span class="tok-punct">},</span>
   <span class="tok-key">"watermark"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"DRAFT"</span><span class="tok-punct">,</span> <span class="tok-key">"position"</span><span class="tok-punct">:</span> <span class="tok-str">"bottom-right"</span><span class="tok-punct">,</span> <span class="tok-key">"opacity"</span><span class="tok-punct">:</span> <span class="tok-num">0.18</span> <span class="tok-punct">},</span>
   <span class="tok-key">"style_overrides"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"primary"</span><span class="tok-punct">:</span> <span class="tok-str">"#1A3C6E"</span> <span class="tok-punct">}</span>
 <span class="tok-punct">}</span></pre>
+            <h3>Footer</h3>
+            <p><code>"footer": {}</code> draws a page number on every slide. It also takes <code>page_format</code> (<code>n</code> or <code>n / total</code>), <code>text</code>, <code>logo</code>, and <code>section</code>, which prints the title of the current section. Covers, dividers and full-bleed pictures leave it out.</p>
             <h3>Section markers</h3>
-            <p><code>slide_order</code> can also include section objects: <code>{ "id": "part-2", "title": "Part 2: Architecture" }</code>. Sections appear in the auto-built agenda and as dividers in the editor's slide list.</p>
+            <p><code>slide_order</code> can also include section objects: <code>{ "type": "section", "id": "part-2", "title": "Part 2: Architecture" }</code>. Sections appear in the auto-built agenda and as dividers in the editor's slide list.</p>
           </article>
 
           <article class="docs-section" id="slides">
             <h2>Slide schema</h2>
-            <p>One file per slide in <code>slides/</code>. Filename is up to you; <code>id</code> in the JSON is the canonical handle.</p>
+            <p>One file per slide in <code>slides/</code>. The filename has to match the <code>id</code>: <code>slides/&lt;id&gt;.json</code>. Pick a layout and put blocks into its named slots.</p>
 <pre><span class="tok-punct">{</span>
   <span class="tok-key">"id"</span><span class="tok-punct">:</span> <span class="tok-str">"04-pricing"</span><span class="tok-punct">,</span>
-  <span class="tok-key">"title"</span><span class="tok-punct">:</span> <span class="tok-str">"Pricing"</span><span class="tok-punct">,</span>
-  <span class="tok-key">"header"</span><span class="tok-punct">:</span> <span class="tok-str">"Q4 2026"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"header"</span><span class="tok-punct">:</span> <span class="tok-str">"Offer"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"title"</span><span class="tok-punct">:</span> <span class="tok-str">"One price covers the whole team"</span><span class="tok-punct">,</span>
   <span class="tok-key">"layout"</span><span class="tok-punct">:</span> <span class="tok-str">"two-col"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"slots"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">"left"</span><span class="tok-punct">:</span> <span class="tok-punct">[{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"heading"</span><span class="tok-punct">,</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"$49 / month, per seat"</span> <span class="tok-punct">}],</span>
+    <span class="tok-key">"right"</span><span class="tok-punct">:</span> <span class="tok-punct">[{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"bullets"</span><span class="tok-punct">,</span> <span class="tok-key">"items"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"Unlimited decks"</span><span class="tok-punct">,</span> <span class="tok-str">"Every export format"</span><span class="tok-punct">]</span> <span class="tok-punct">}]</span>
+  <span class="tok-punct">},</span>
+  <span class="tok-key">"source"</span><span class="tok-punct">:</span> <span class="tok-str">"Price list, January 2026"</span><span class="tok-punct">,</span>
   <span class="tok-key">"transition"</span><span class="tok-punct">:</span> <span class="tok-str">"slide-left"</span><span class="tok-punct">,</span>
-  <span class="tok-key">"align"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"horizontal"</span><span class="tok-punct">:</span> <span class="tok-str">"center"</span><span class="tok-punct">,</span> <span class="tok-key">"vertical"</span><span class="tok-punct">:</span> <span class="tok-str">"middle"</span> <span class="tok-punct">},</span>
+  <span class="tok-key">"align"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"horizontal"</span><span class="tok-punct">:</span> <span class="tok-str">"left"</span><span class="tok-punct">,</span> <span class="tok-key">"vertical"</span><span class="tok-punct">:</span> <span class="tok-str">"middle"</span> <span class="tok-punct">},</span>
   <span class="tok-key">"path_include"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"sales"</span><span class="tok-punct">,</span> <span class="tok-str">"exec"</span><span class="tok-punct">],</span>
   <span class="tok-key">"omit_from_agenda"</span><span class="tok-punct">:</span> <span class="tok-lit">false</span><span class="tok-punct">,</span>
+  <span class="tok-key">"hide_footer"</span><span class="tok-punct">:</span> <span class="tok-lit">false</span><span class="tok-punct">,</span>
   <span class="tok-key">"notes"</span><span class="tok-punct">:</span> <span class="tok-str">"Hammer the cost-of-ownership story."</span><span class="tok-punct">,</span>
   <span class="tok-key">"annotation"</span><span class="tok-punct">:</span> <span class="tok-str">"Internal review v3"</span><span class="tok-punct">,</span>
-  <span class="tok-key">"style_overrides"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"accent"</span><span class="tok-punct">:</span> <span class="tok-str">"#fb923c"</span> <span class="tok-punct">},</span>
-  <span class="tok-key">"content"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span> <span class="tok-com">/* blocks */</span> <span class="tok-punct">]</span>
+  <span class="tok-key">"style_overrides"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"accent"</span><span class="tok-punct">:</span> <span class="tok-str">"#fb923c"</span> <span class="tok-punct">}</span>
 <span class="tok-punct">}</span></pre>
             <h3>Required vs optional</h3>
             <ul>
-              <li><strong>Required:</strong> <code>id</code>, <code>layout</code>.</li>
-              <li><strong>Optional:</strong> everything else. Most slides will at least set <code>title</code> and <code>content[]</code>.</li>
+              <li><strong>Required:</strong> <code>id</code>. <code>layout</code> defaults to <code>content</code>.</li>
+              <li><strong>Optional:</strong> everything else. Most slides will at least set <code>title</code>, <code>layout</code> and <code>slots</code>.</li>
             </ul>
+            <h3>Slots and the older <code>content</code> form</h3>
+            <p>Every layout names its slots: <code>two-col</code> has <code>left</code> and <code>right</code>, <code>image-left</code> has <code>image</code> and <code>body</code>. Slides can also use a flat <code>content</code> array, which the layout splits by position. Existing decks keep working that way. <code>verso migrate</code> converts them to slots.</p>
+            <h3>Source line</h3>
+            <p><code>source</code> prints a small "Source: ..." line at the bottom of the content area. <code>verso validate</code> reminds you when a chart or table has none.</p>
           </article>
 
           <article class="docs-section" id="layouts">
-            <h2>Built-in layouts</h2>
-            <p>The layout decides where blocks go on the slide. Pick one with <code>"layout": "..."</code>.</p>
+            <h2>Built-in layouts (37)</h2>
+            <p>The layout decides where blocks go on the slide. Pick one with <code>"layout": "..."</code> and fill its slots.</p>
             <h3>Core</h3>
             <ul>
-              <li><code>content</code> · single column, centered</li>
-              <li><code>two-col</code> · splits content evenly into two columns</li>
-              <li><code>three-col</code> · three even columns</li>
+              <li><code>content</code> · one column that reads top to bottom</li>
+              <li><code>two-col</code> · two columns of equal weight</li>
+              <li><code>three-col</code> · three parallel columns</li>
               <li><code>image-left</code> / <code>image-right</code> · image on one side, blocks on the other</li>
-              <li><code>hero</code> · oversized title and subtitle</li>
-              <li><code>full-image</code> · edge-to-edge image with optional caption</li>
+              <li><code>hero</code> · one oversized claim in the middle of the slide</li>
+              <li><code>full-image</code> · picture edge to edge, with the text on a panel</li>
             </ul>
             <h3>Openers &amp; closers</h3>
             <ul>
-              <li><code>cover</code> · title slide, kicker line, footer</li>
-              <li><code>section</code> · large section divider</li>
-              <li><code>closing</code> · "thank you" / next-steps</li>
-              <li><code>author</code> · presenter card with avatar and bio</li>
+              <li><code>cover</code> · title slide with a kicker, a byline and an optional picture</li>
+              <li><code>section</code> / <code>chapter</code> · a light divider, and a full one with its own summary</li>
+              <li><code>closing</code> · last slide, mirrors the cover</li>
+              <li><code>author</code> · portrait, role and a short biography</li>
+              <li><code>title-only</code> · a pause: one question or statement</li>
             </ul>
             <h3>Structured</h3>
             <ul>
-              <li><code>agenda</code> · auto-built from the deck outline (or manual <code>bullets</code>). <code>omit_from_agenda: true</code> hides the slide from its own table of contents.</li>
-              <li><code>compare</code> · side-by-side comparison columns</li>
-              <li><code>stats</code> · row of metric cards</li>
-              <li><code>big-number</code> · single oversized stat with a label</li>
+              <li><code>agenda</code> · auto-built from the deck outline, or from your own <code>bullets</code>. <code>omit_from_agenda: true</code> hides a slide from it, <code>agenda_current</code> marks where the talk is.</li>
+              <li><code>executive-summary</code> · the answer, three or four findings, and what you ask for</li>
+              <li><code>compare</code> · two alternatives on the same points</li>
+              <li><code>stats</code> · two to four headline numbers</li>
+              <li><code>big-number</code> · one number that deserves the whole slide</li>
               <li><code>quote</code> · pulled quote with attribution</li>
-              <li><code>timeline</code> · ordered milestones</li>
+              <li><code>timeline</code> · dated milestones in order</li>
+              <li><code>roadmap</code> · phases or quarters with several deliverables each</li>
+              <li><code>q-and-a</code> · one question or objection, answered</li>
             </ul>
-            <p>These are the most common ones. <code>verso layouts</code> lists all of them with their slots and an example slide, including grids, asymmetric splits, processes and roadmaps.</p>
+            <h3>Asymmetric splits</h3>
+            <ul>
+              <li><code>one-third-left</code> / <code>one-third-right</code> · a narrow column beside the main content</li>
+              <li><code>two-thirds-left</code> / <code>two-thirds-right</code> · other names for the same two splits</li>
+              <li><code>split-vertical</code> · two wide ideas, one above the other</li>
+            </ul>
+            <h3>Grids</h3>
+            <ul>
+              <li><code>quad</code> · four items of equal importance</li>
+              <li><code>swot</code> · strengths, weaknesses, opportunities, threats</li>
+              <li><code>icon-grid</code> · three to eight short items</li>
+              <li><code>kpi-band</code> · key figures with a reading of what moved them</li>
+              <li><code>bento</code> · one headline item plus supporting ones</li>
+            </ul>
+            <h3>Images, flow, emphasis</h3>
+            <ul>
+              <li><code>picture-fill</code> · a photograph and a few words</li>
+              <li><code>picture-with-caption</code> · a picture to study beside a paragraph</li>
+              <li><code>process</code> · steps that lead to each other</li>
+              <li><code>title-band</code> · a content slide that stands out in the run</li>
+              <li><code>callout-banner</code> · a decision or deadline nobody may miss</li>
+            </ul>
+            <p><code>verso layouts &lt;name&gt;</code> prints the slots of a layout, when to use it, and an example slide you can start from.</p>
           </article>
 
           <article class="docs-section" id="blocks">
             <h2>Content blocks</h2>
-            <p>A slide fills the slots of its layout with blocks, and every block is a tagged object. <code>verso blocks</code> lists all fields. Blocks can carry <code>path_include</code>, <code>path_exclude</code>, and <code>style_overrides</code>.</p>
+            <p>A slide fills the slots of its layout with blocks, and every block is a tagged object. <code>verso blocks</code> lists all fields. Blocks can carry <code>path_include</code>, <code>path_exclude</code>, and <code>style_overrides</code>. Text takes a little Markdown: bold, italic, code, links, <code>==highlight==</code> and strikethrough.</p>
             <h3>Text</h3>
             <ul>
               <li><code>heading</code> · <code>{ text, level: 1-3 }</code></li>
               <li><code>text</code> · <code>{ text }</code> (paragraph)</li>
-              <li><code>bullets</code> · <code>{ items }</code>, strings or objects with an icon and nested items</li>
+              <li><code>bullets</code> · <code>{ items }</code>, strings or objects with an <code>icon</code> and nested <code>children</code></li>
               <li><code>quote</code> · <code>{ text, attribution? }</code></li>
             </ul>
             <h3>Data</h3>
             <ul>
-              <li><code>table</code> · <code>{ columns, rows, highlight_rows?, total_row? }</code></li>
-              <li><code>chart</code> · <code>{ kind, categories, series, unit?, highlight?, source? }</code></li>
+              <li><code>table</code> · <code>{ columns, rows, highlight_rows?, highlight_columns?, total_row? }</code>. <code>:harvey-0:</code>, <code>:harvey-25:</code>, <code>:harvey-50:</code>, <code>:harvey-75:</code> and <code>:harvey-100:</code> in a cell draw Harvey balls.</li>
+              <li><code>chart</code> · <code>{ kind, categories, series, unit?, highlight?, source? }</code>. Nine kinds: <code>bar</code>, <code>column</code>, <code>stacked-bar</code>, <code>stacked-column</code>, <code>line</code>, <code>area</code>, <code>donut</code>, <code>waterfall</code>, <code>scatter</code> (which takes <code>points</code>).</li>
+              <li><code>matrix</code> · <code>{ x_axis, y_axis, quadrants?, items }</code>, a 2x2 with items placed from 0 to 1 on each axis</li>
+              <li><code>gantt</code> · <code>{ columns, workstreams, today?, legend? }</code>, bars and milestones over periods</li>
+              <li><code>driver-tree</code> · <code>{ root }</code>, a figure broken down into its drivers</li>
             </ul>
+            <p>Charts are drawn as SVG in the theme colors, and can show a forecast, growth brackets and reference lines:</p>
+<pre><span class="tok-punct">{</span>
+  <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"chart"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"kind"</span><span class="tok-punct">:</span> <span class="tok-str">"column"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"categories"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"2024"</span><span class="tok-punct">,</span> <span class="tok-str">"2025"</span><span class="tok-punct">,</span> <span class="tok-str">"2026"</span><span class="tok-punct">,</span> <span class="tok-str">"2027"</span><span class="tok-punct">],</span>
+  <span class="tok-key">"series"</span><span class="tok-punct">:</span> <span class="tok-punct">[{</span> <span class="tok-key">"name"</span><span class="tok-punct">:</span> <span class="tok-str">"Revenue"</span><span class="tok-punct">,</span> <span class="tok-key">"values"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-num">79</span><span class="tok-punct">,</span> <span class="tok-num">121</span><span class="tok-punct">,</span> <span class="tok-num">152</span><span class="tok-punct">,</span> <span class="tok-num">181</span><span class="tok-punct">]</span> <span class="tok-punct">}],</span>
+  <span class="tok-key">"unit"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"prefix"</span><span class="tok-punct">:</span> <span class="tok-str">"$"</span><span class="tok-punct">,</span> <span class="tok-key">"suffix"</span><span class="tok-punct">:</span> <span class="tok-str">"M"</span> <span class="tok-punct">},</span>
+  <span class="tok-key">"forecast_from"</span><span class="tok-punct">:</span> <span class="tok-str">"2026"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"growth"</span><span class="tok-punct">:</span> <span class="tok-punct">[{</span> <span class="tok-key">"from"</span><span class="tok-punct">:</span> <span class="tok-str">"2025"</span><span class="tok-punct">,</span> <span class="tok-key">"to"</span><span class="tok-punct">:</span> <span class="tok-str">"2027"</span> <span class="tok-punct">}],</span>
+  <span class="tok-key">"highlight"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"category"</span><span class="tok-punct">:</span> <span class="tok-str">"2027"</span> <span class="tok-punct">}</span>
+<span class="tok-punct">}</span></pre>
             <h3>Media</h3>
             <ul>
               <li><code>image</code> · <code>{ src, alt?, caption? }</code></li>
@@ -195,62 +255,74 @@
             </ul>
             <h3>Containers (recursive)</h3>
             <ul>
-              <li><code>card</code> · <code>{ tone?, variant?, content: ContentBlock[] }</code></li>
-              <li><code>panel</code> · <code>{ tone?, variant?, content: ContentBlock[] }</code></li>
+              <li><code>card</code> · <code>{ header?, icon?, tone?, variant?, content: ContentBlock[] }</code></li>
+              <li><code>panel</code> · <code>{ tone?, variant?, bleed?, content: ContentBlock[] }</code></li>
             </ul>
             <h3>Decoration</h3>
             <ul>
-              <li><code>callout</code> · <code>{ text, tone? }</code></li>
+              <li><code>callout</code> · <code>{ text, tone? }</code>, with its own tones: <code>info</code>, <code>success</code>, <code>warn</code>, <code>danger</code></li>
               <li><code>badge</code> · <code>{ text, tone?, variant? }</code></li>
               <li><code>accent-bar</code> / <code>divider</code> · visual rules</li>
               <li><code>icon</code> · <code>{ name, weight?, size?, tone? }</code>, from the Phosphor set</li>
               <li><code>svg</code> / <code>html</code> · custom markup, sanitized when it renders</li>
-              <li><code>custom</code> · for project-defined components, looked up via the runtime registry</li>
             </ul>
+            <p>Any other <code>type</code> is looked up among the components you register in <a href="#extending"><code>verso.config.ts</code></a>.</p>
             <p><strong>Tones:</strong> <code>primary</code> · <code>secondary</code> · <code>accent</code> · <code>muted</code> · <code>surface</code>. <strong>Variants:</strong> <code>soft</code> · <code>solid</code> · <code>outline</code>.</p>
           </article>
 
           <article class="docs-section" id="themes">
             <h2>Themes &amp; the color cascade</h2>
-            <p>A theme is a small JSON file (built-in or in <code>themes/</code>) that names three semantic color roles. Layouts only ever reference CSS variables, never hex.</p>
+            <p>A theme is a small JSON file (built-in or in <code>themes/</code>) that names three semantic color roles: <code>primary</code>, <code>secondary</code> and <code>classic</code>. <code>accent</code>, <code>surface</code>, <code>muted</code>, <code>background</code>, <code>foreground</code>, <code>typography</code>, <code>radius</code> and <code>fonts</code> are optional. Layouts only ever reference CSS variables, never hex.</p>
 <pre><span class="tok-punct">{</span>
   <span class="tok-key">"name"</span><span class="tok-punct">:</span> <span class="tok-str">"my-brand"</span><span class="tok-punct">,</span>
   <span class="tok-key">"colors"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
-    <span class="tok-key">"primary"</span><span class="tok-punct">:</span> <span class="tok-str">"#1A3C6E"</span><span class="tok-punct">,</span>
-    <span class="tok-key">"secondary"</span><span class="tok-punct">:</span> <span class="tok-str">"#4A90D9"</span><span class="tok-punct">,</span>
-    <span class="tok-key">"classic"</span><span class="tok-punct">:</span> <span class="tok-str">"#F4F4F4"</span><span class="tok-punct">,</span>
-    <span class="tok-key">"background"</span><span class="tok-punct">:</span> <span class="tok-str">"#0a0a14"</span><span class="tok-punct">,</span>
-    <span class="tok-key">"foreground"</span><span class="tok-punct">:</span> <span class="tok-str">"#edeef5"</span>
-  <span class="tok-punct">}</span>
+    <span class="tok-key">"primary"</span><span class="tok-punct">:</span> <span class="tok-str">"#0B2545"</span><span class="tok-punct">,</span>
+    <span class="tok-key">"secondary"</span><span class="tok-punct">:</span> <span class="tok-str">"#5B7C99"</span><span class="tok-punct">,</span>
+    <span class="tok-key">"classic"</span><span class="tok-punct">:</span> <span class="tok-str">"#FFFFFF"</span><span class="tok-punct">,</span>
+    <span class="tok-key">"accent"</span><span class="tok-punct">:</span> <span class="tok-str">"#0F8B8D"</span>
+  <span class="tok-punct">},</span>
+  <span class="tok-key">"typography"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">"heading"</span><span class="tok-punct">:</span> <span class="tok-str">"Georgia"</span><span class="tok-punct">,</span> <span class="tok-key">"body"</span><span class="tok-punct">:</span> <span class="tok-str">"Inter"</span><span class="tok-punct">,</span> <span class="tok-key">"scale"</span><span class="tok-punct">:</span> <span class="tok-num">1</span> <span class="tok-punct">},</span>
+  <span class="tok-key">"radius"</span><span class="tok-punct">:</span> <span class="tok-num">0</span>
 <span class="tok-punct">}</span></pre>
             <h3>Built-in themes</h3>
             <ul>
-              <li><code>verso-slate</code> (default), <code>verso-warm</code>, <code>verso-mono</code>, <code>verso-neon</code>, <code>verso-mars</code>.</li>
+              <li><code>verso-slate</code> · the default, neutral blue</li>
+              <li><code>verso-executive</code> · sober navy, for board decks and slides full of numbers</li>
+              <li><code>verso-warm</code> · terracotta on paper</li>
+              <li><code>verso-mono</code> · black and white with a red accent</li>
+              <li><code>verso-forest</code> · green on cream</li>
+              <li><code>verso-neon</code> · dark, magenta and cyan, for the stage</li>
+              <li><code>verso-mars</code> · dark and rust, for keynotes</li>
             </ul>
+            <p>Inter ships with Verso and is embedded in every export, so a deck looks the same on every machine.</p>
             <h3>Override cascade</h3>
             <p>Theme defaults → deck <code>style_overrides</code> → slide <code>style_overrides</code> → block <code>style_overrides</code>. Each level emits CSS variables and only affects its own scope. <code>accent</code> falls back to <code>secondary</code>; <code>surface</code> and <code>muted</code> are derived from <code>primary</code>/<code>secondary</code> via <code>color-mix()</code> if not explicitly set.</p>
           </article>
 
           <article class="docs-section" id="paths">
             <h2>Path branching</h2>
-            <p>The headline feature. Paths are declared in the manifest and referenced per slide and per block.</p>
+            <p>The headline feature. Paths are declared in the manifest and referenced per slide and per block. Here everyone sees the left column, and the right one depends on the audience.</p>
 <pre><span class="tok-punct">{</span>
+  <span class="tok-key">"id"</span><span class="tok-punct">:</span> <span class="tok-str">"pricing"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"title"</span><span class="tok-punct">:</span> <span class="tok-str">"Pricing follows the value you get"</span><span class="tok-punct">,</span>
   <span class="tok-key">"layout"</span><span class="tok-punct">:</span> <span class="tok-str">"two-col"</span><span class="tok-punct">,</span>
-  <span class="tok-key">"content"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
-    <span class="tok-com">/* shared block, no path filter */</span>
-    <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"heading"</span><span class="tok-punct">,</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"Pricing"</span> <span class="tok-punct">},</span>
-    <span class="tok-com">/* sales-only block */</span>
-    <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"bullets"</span><span class="tok-punct">,</span> <span class="tok-key">"path_include"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"sales"</span><span class="tok-punct">],</span> <span class="tok-key">"items"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span> <span class="tok-com">/* … */</span> <span class="tok-punct">]</span> <span class="tok-punct">},</span>
-    <span class="tok-com">/* exec-only block */</span>
-    <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"bullets"</span><span class="tok-punct">,</span> <span class="tok-key">"path_include"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"exec"</span><span class="tok-punct">],</span> <span class="tok-key">"items"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span> <span class="tok-com">/* … */</span> <span class="tok-punct">]</span> <span class="tok-punct">}</span>
-  <span class="tok-punct">]</span>
+  <span class="tok-key">"slots"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">"left"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+      <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"heading"</span><span class="tok-punct">,</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"Included for everyone"</span> <span class="tok-punct">},</span>
+      <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"text"</span><span class="tok-punct">,</span> <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"Unlimited decks, paths and exports."</span> <span class="tok-punct">}</span>
+    <span class="tok-punct">],</span>
+    <span class="tok-key">"right"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+      <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"bullets"</span><span class="tok-punct">,</span> <span class="tok-key">"path_include"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"sales"</span><span class="tok-punct">],</span> <span class="tok-key">"items"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"Volume discounts"</span><span class="tok-punct">,</span> <span class="tok-str">"Client portals"</span><span class="tok-punct">]</span> <span class="tok-punct">},</span>
+      <span class="tok-punct">{</span> <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"bullets"</span><span class="tok-punct">,</span> <span class="tok-key">"path_include"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"exec"</span><span class="tok-punct">],</span> <span class="tok-key">"items"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"One invoice"</span><span class="tok-punct">,</span> <span class="tok-str">"Predictable cost"</span><span class="tok-punct">]</span> <span class="tok-punct">}</span>
+    <span class="tok-punct">]</span>
+  <span class="tok-punct">}</span>
 <span class="tok-punct">}</span></pre>
             <h3>Resolution rules</h3>
             <ul>
               <li>If <code>path_include</code> is set, the slide/block only renders for paths in that list.</li>
               <li>If <code>path_exclude</code> is set, those paths are removed from the inclusion set.</li>
               <li>If neither is set, the slide/block renders in every path.</li>
-              <li>The active path is read from <code>?path=&lt;id&gt;</code>. With no <code>?path=</code> the viewer shows a path picker.</li>
+              <li>The active path is read from <code>?path=&lt;id&gt;</code>. With no <code>?path=</code> the viewer shows a path picker, or the deck itself if there is only one path.</li>
             </ul>
           </article>
 
@@ -265,7 +337,7 @@
               <li><code>{{pathId}}</code> · the active path id</li>
             </ul>
             <h3>Custom keys</h3>
-            <p>Declare in <code>manifest.variables</code> (or via the editor's <strong>⚙ Deck</strong> dialog). Custom keys win on collision with built-ins.</p>
+            <p>Declare in <code>manifest.variables</code> (or via the editor's <strong>Deck</strong> dialog). Custom keys win on collision with built-ins.</p>
             <p>Caveat: substitution runs on the rendered HTML, so <code>{{key}}</code> inside a <code>code</code> block also gets substituted. Escape with a different sigil if you need literal braces in code samples.</p>
           </article>
 
@@ -285,17 +357,20 @@
 
           <article class="docs-section" id="editor">
             <h2>Visual editor</h2>
-            <p><code>verso edit</code> opens a three-pane editor: slide list (left), live preview (center), inspector / transitions / themes (right). A JSON panel at the bottom shows the active slide with syntax highlighting.</p>
+            <p><code>verso edit</code> opens a three-pane editor: slide list (left), live preview (center), inspector / transitions / themes (right). Below the preview, the JSON tab shows the active slide with syntax highlighting, and the Issues tab lists what <code>verso validate</code> would find.</p>
             <h3>Toolbar</h3>
             <ul>
-              <li><strong>+ Slide</strong>, <strong>+ Block ▾</strong> (categorized), <strong>Layout ▾</strong>, <strong>Align ▾</strong></li>
-              <li><strong>⚙ Deck</strong> · edit deck title and custom variables</li>
+              <li><strong>Slide</strong>, <strong>Block ▾</strong> (categorized), the layout button (opens a searchable picker), <strong>Align ▾</strong></li>
+              <li><strong>Deck</strong> · title, deck colors, footer and custom variables</li>
               <li><strong>Watermark</strong> · text, position, opacity</li>
-              <li><strong>⌕ Find</strong> · deck-wide find &amp; replace (<code>Cmd/Ctrl+Shift+F</code>); regex + case-sensitive flags</li>
-              <li><strong>↶ ↷</strong> · per-slide undo/redo, 50-step cap</li>
-              <li><strong>▶ Present</strong> · opens the active path in present mode</li>
-              <li><strong>⤓ Export ▾</strong> · PDF (default), HTML, PNG (per slide)</li>
+              <li><strong>Find</strong> · deck-wide find &amp; replace (<code>Cmd/Ctrl+Shift+F</code>); regex + case-sensitive flags</li>
+              <li><strong>Undo</strong>, <strong>Redo</strong> · per-slide undo/redo, 50-step cap</li>
+              <li><strong>Present ▾</strong> · opens the active path in present mode or speaker view</li>
+              <li><strong>Export ▾</strong> · PDF (default), HTML, PNG (the active slide)</li>
+              <li><strong>Paths</strong> · switches to the timeline of all paths</li>
             </ul>
+            <h3>Inspector</h3>
+            <p>Blocks are listed by slot. Drag them to reorder, or to move them to another slot or into a card. Every block has a form, and charts get a small data grid.</p>
             <h3>Hotkeys</h3>
             <ul>
               <li><code>Cmd/Ctrl+K</code> · slide search palette</li>
@@ -306,6 +381,15 @@
             <p>Drag a file onto an image-block input to upload to <code>&lt;project&gt;/assets/</code>. Filenames are sanitized server-side; collisions get a numeric suffix. PNG, JPEG, GIF, SVG, WebP, AVIF up to 25 MB.</p>
           </article>
 
+          <article class="docs-section" id="checks">
+            <h2>Validate &amp; snapshot</h2>
+            <p><code>verso validate</code> checks the deck without rendering it. Errors, such as an unknown slot or a missing image, exit with <code>1</code> and stop a build. Warnings flag slides that are likely to read badly: titles that are too long, lists with too many points, a chart without a source.</p>
+            <p><code>verso snapshot</code> renders a path to images: contact sheets with up to 12 slides each, every slide at 1920x1080, and a <code>report.json</code> with measurements. It tells you when content overflows, when text was shrunk to fit, and when a slide is nearly empty.</p>
+<pre>verso validate --json
+verso snapshot --path sales --cols 3
+verso snapshot --slides roadmap,team   <span style="color: var(--muted)">&#35; only the slides you changed</span></pre>
+          </article>
+
           <article class="docs-section" id="export">
             <h2>Exports</h2>
             <p>One renderer, three targets.</p>
@@ -313,12 +397,12 @@
               <thead><tr><th>Format</th><th>Command</th><th>Notes</th></tr></thead>
               <tbody>
                 <tr><td>PDF</td><td><code>verso build --format pdf [--path &lt;id&gt;]</code></td><td>Headless Chromium. Default action of the editor's Export button.</td></tr>
-                <tr><td>HTML</td><td><code>verso build --format html [--no-inline-images]</code></td><td>Single self-contained <code>.html</code> per path. Layout CSS, every slide, scale-to-fit stage, keyboard nav, hash sync. Images base64-inlined by default.</td></tr>
-                <tr><td>PNG</td><td><code>verso build --format png</code></td><td>Per-slide screenshots at 1920x1080.</td></tr>
+                <tr><td>HTML</td><td><code>verso build --format html [--no-inline-images]</code></td><td>Single self-contained <code>.html</code> per path. Layout CSS, fonts, every slide, scale-to-fit stage, keyboard nav, hash sync. Images base64-inlined by default.</td></tr>
+                <tr><td>PNG</td><td><code>verso build --format png</code></td><td>One image per slide at 1920x1080. Without <code>--path</code>, the first path.</td></tr>
               </tbody>
             </table>
             <h3>Per-path export</h3>
-            <p>Pass <code>--path &lt;id&gt;</code> to render a single audience. Without it, every path is exported as its own file.</p>
+            <p>Pass <code>--path &lt;id&gt;</code> to render a single audience. Without it, PDF and HTML export every path as its own file.</p>
           </article>
 
           <article class="docs-section" id="speaker">
@@ -330,19 +414,36 @@
             <p>Arrows, PageUp / PageDown, Space, Home, End. Hash in the URL stays in sync so a refresh keeps you on the current slide.</p>
           </article>
 
+          <article class="docs-section" id="agents">
+            <h2>AI agents</h2>
+            <p>An agent writes the same files you do, and the CLI tells it everything it needs. The loop: write the slide titles as takeaways, choose layouts with <code>verso layouts --json</code>, fill their slots, run <code>verso validate --json</code> and <code>verso snapshot --json</code>, look at the images, fix, export.</p>
+            <ul>
+              <li><code>verso init</code> writes an <code>AGENTS.md</code> with these steps into every project.</li>
+              <li><a href="https://github.com/starside-io/verso/tree/main/skills/verso-presentation"><code>skills/verso-presentation</code></a> is the full skill, with design rules and references generated from the code.</li>
+              <li><a href="https://github.com/starside-io/verso/tree/main/plugin"><code>plugin</code></a> packages the skill for Claude Code, with an agent that writes decks and one that reviews them.</li>
+            </ul>
+<pre>/plugin marketplace add starside-io/verso
+/plugin install verso@verso</pre>
+          </article>
+
           <article class="docs-section" id="extending">
             <h2>Extending Verso</h2>
             <p>Drop a <code>verso.config.ts</code> at the project root to register custom layouts and components.</p>
 <pre><span class="tok-com">// verso.config.ts</span>
-<span class="tok-key">import</span> <span class="tok-punct">{</span> defineConfig <span class="tok-punct">}</span> <span class="tok-key">from</span> <span class="tok-str">'@starside-io/verso-runtime'</span>
-<span class="tok-key">import</span> myCardWall <span class="tok-key">from</span> <span class="tok-str">'./layouts/card-wall'</span>
-<span class="tok-key">import</span> myMermaid <span class="tok-key">from</span> <span class="tok-str">'./components/mermaid'</span>
+<span class="tok-key">import</span> { defineComponent, defineConfig, html } <span class="tok-key">from</span> <span class="tok-str">'@starside-io/verso-runtime'</span>
+<span class="tok-key">import</span> { cardWall } <span class="tok-key">from</span> <span class="tok-str">'./layouts/card-wall.ts'</span>
 
-<span class="tok-key">export default</span> <span class="tok-key">defineConfig</span><span class="tok-punct">({</span>
-  <span class="tok-key">layouts</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">'card-wall'</span><span class="tok-punct">:</span> myCardWall <span class="tok-punct">},</span>
-  <span class="tok-key">components</span><span class="tok-punct">:</span> <span class="tok-punct">{</span> <span class="tok-key">mermaid</span><span class="tok-punct">:</span> myMermaid <span class="tok-punct">}</span>
-<span class="tok-punct">})</span></pre>
-            <p>A layout receives a <code>LayoutContext</code> (resolved colors, the slide, the deck outline, the active path). A component is a function that takes a block and returns HTML.</p>
+<span class="tok-key">const</span> metric = defineComponent({
+  name: <span class="tok-str">'metric'</span>,
+  render: (props: { label: string; value: string }) =>
+    html<span class="tok-str">`&lt;div class="metric"&gt;&lt;b&gt;${props.value}&lt;/b&gt; ${props.label}&lt;/div&gt;`</span>,
+})
+
+<span class="tok-key">export default</span> defineConfig({
+  layouts: [cardWall],
+  components: [metric],
+})</pre>
+            <p>A layout is a <code>name</code> and a <code>render(slide, ctx)</code> function. <code>ctx</code> holds the blocks by slot, the resolved colors, the deck outline and the active path. A component's <code>name</code> is the block <code>type</code> it draws: <code>{ "type": "metric", "label": "Customers", "value": "12,431" }</code>. <code>verso new layout</code> scaffolds the first one for you.</p>
             <h3>Project styles</h3>
             <p>Drop a <code>styles.css</code> or <code>verso.css</code> at the project root and the viewer loads it automatically. Useful for new <code>.verso-transition-&lt;name&gt;</code> keyframes or theme tweaks.</p>
             <h3>Where the code lives</h3>
@@ -351,8 +452,9 @@
               <li><code>packages/core/</code> · pure helpers (color resolution, path filtering, content flattening)</li>
               <li><code>packages/runtime/</code> · <code>renderDeck</code>, <code>mount</code>, layout / component / theme registries</li>
               <li><code>packages/layouts/</code> · the built-in layouts plus <code>styles.css</code></li>
-              <li><code>packages/themes/</code> · the six built-in themes</li>
-              <li><code>packages/build/</code> · headless-Chromium PDF / HTML / PNG export</li>
+              <li><code>packages/themes/</code> · the seven built-in themes</li>
+              <li><code>packages/build/</code> · PDF / HTML / PNG export and snapshots</li>
+              <li><code>skills/</code>, <code>plugin/</code> · the AI skill and the Claude Code plugin</li>
             </ul>
           </article>
 
@@ -371,8 +473,8 @@
       <span>© 2026 starside.io · Apache 2.0</span>
       <div class="footer-links">
         <a href="./">Home</a>
-        <a href="../../CONTRIBUTING.md">Contribute</a>
-        <a href="../../SECURITY.md">Security</a>
+        <a href="https://github.com/starside-io/verso/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://github.com/starside-io/verso/blob/main/SECURITY.md">Security</a>
         <a href="https://github.com/starside-io/verso">GitHub</a>
       </div>
     </div>

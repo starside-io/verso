@@ -187,7 +187,7 @@ footer {
 /* Hero */
 
 .hero {
-  padding: 6rem 0 4rem;
+  padding: 6rem 1.5rem 4rem;
   text-align: center;
 }
 .hero-eyebrow {
@@ -517,6 +517,9 @@ section {
 .example.flip .example-meta {
   order: 2;
 }
+.example > * {
+  min-width: 0;
+}
 .example-meta {
   display: flex;
   flex-direction: column;
@@ -582,10 +585,10 @@ section {
 }
 
 /* Path branching showcase. Composed of:
-   1. `.paths-canvas` — a hero panel that mimics the editor's Paths view
+   1. `.paths-canvas`: a hero panel that mimics the editor's Paths view
       (slide cards arranged on lanes, with curved colored lines threading
       through them per audience path).
-   2. `.paths-grid` — three rendered slides showing what each path actually
+   2. `.paths-grid`: three rendered slides showing what each path actually
       ships when the same source is filtered.
 */
 
@@ -758,12 +761,16 @@ section {
 
 /* Themes showcase: same slide across every built-in theme, in a 3-up grid. */
 
+/* Flex instead of grid, so an incomplete last row is centered. */
 .themes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.5rem;
 }
 .theme-card {
+  flex: 0 1 calc((100% - 3rem) / 3);
+  min-width: min(320px, 100%);
   display: flex;
   flex-direction: column;
   background: var(--pane);
@@ -855,7 +862,7 @@ section {
 
 .cta {
   text-align: center;
-  padding: 5rem 0 6rem;
+  padding: 5rem 1.5rem 6rem;
 }
 .cta h2 {
   font-size: clamp(1.8rem, 4vw, 2.8rem);
@@ -1000,6 +1007,11 @@ section {
     display: none;
   }
 }
+@media (max-width: 480px) {
+  .try-paths-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .try-paths-card {
   background: linear-gradient(180deg, #22222f, #1a1a25);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1119,7 +1131,7 @@ section {
 
 /* ----- Page hero variants (lighter, no code panel) ----- */
 .hero-soft {
-  padding: 5rem 0 3rem;
+  padding: 5rem 1.5rem 3rem;
   text-align: center;
 }
 .hero-soft h1 {
@@ -1232,6 +1244,8 @@ section {
   }
 }
 .install-card {
+  /* Lets long code lines scroll inside the card instead of widening the page. */
+  min-width: 0;
   background: var(--pane);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
