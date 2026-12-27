@@ -72,6 +72,7 @@
   --margin-top: 72px;
   --margin-bottom: 100px;
   --title-gap: calc(48px * var(--fit-scale));
+  --source-gap: calc(40px * var(--fit-scale));
   --grid-gap: calc(64px * var(--fit-scale));
   --tile-gap: calc(28px * var(--fit-scale));
   --tile-pad: calc(40px * var(--_gap));

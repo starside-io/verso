@@ -79,7 +79,7 @@ export const stats = defineLayout({
       'stats',
       slide,
       html`
-        <div class="verso-stats verso-level" data-band${wide ? raw(' data-wide') : ''} style="--cells:${wide ? 3 : cells.length};--parts:${parts};--row-chars:${chars}">
+        <div class="verso-stats verso-level"${wide ? raw(' data-wide') : ''} style="--cells:${wide ? 3 : cells.length};--parts:${parts};--row-chars:${chars}">
           ${cells.map((g, i) =>
             hasContainers
               ? renderBlock(entries[i] as SlotBlock, ctx)

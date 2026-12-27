@@ -98,7 +98,7 @@ export const roadmap = defineLayout({
     return frame(
       'roadmap',
       slide,
-      html`<div class="verso-roadmap" data-band data-count="${columns.length}">${columns}</div>`,
+      html`<div class="verso-roadmap" data-count="${columns.length}">${columns}</div>`,
     )
   },
 })

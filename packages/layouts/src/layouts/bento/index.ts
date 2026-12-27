@@ -94,7 +94,7 @@ export const bento = defineLayout({
     return frame(
       'bento',
       slide,
-      html`<div class="verso-tiles verso-bento" data-band data-count="${entries.length}">${entries.map(
+      html`<div class="verso-tiles verso-bento" data-count="${entries.length}">${entries.map(
         (entry) => html`<div class="verso-tile">${renderBlock(entry, ctx)}</div>`,
       )}</div>`,
     )
