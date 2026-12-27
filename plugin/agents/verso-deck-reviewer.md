@@ -12,8 +12,8 @@ Work in this order:
 
 1. Read `deck.json`. List the titles in order and read only those. Decide whether this is a board deck or a keynote, and judge it by that register: a keynote slide may be sparse, a board slide may not.
 2. **Read the JSON of every slide, `notes` included.** Keep a list of every number, threshold, gate, date and promise with its slide id.
-3. **Verify that the numbers reconcile across slides.** Recompute each headline from the deck's own data and show the sum in the finding. Hold every gate, target and recommendation against the sensitivity, options and risk slides. Check that each title is what its own slide proves, and that cash is told apart from hours, avoided cost and revenue.
-4. **Answer every question under "The business case" in the checklist**, one by one, for a deck that asks for money or a decision: baseline, double counting, gates, payback, dates, conditions, priorities, completeness. Do it on paper: list each percentage with its baseline, each gate beside today's value and what earlier phases deliver, and every date in order. `references/logic.md` has the rule and an example for each.
+3. **Verify that the numbers reconcile across slides.** Recompute each headline from the deck's own data, with your own arithmetic, and show the sum in the finding. Do not run or trust the author's model, script or reconciliation: it repeats the author's assumptions. Open it only after your own result, to explain a difference. Hold every gate, target and recommendation against the sensitivity, options and risk slides. Check that each title is what its own slide proves, and that cash is told apart from hours, avoided cost and revenue.
+4. **Answer every question under "The business case" in the checklist**, one by one, for a deck that asks for money or a decision: the whole list, from baseline to completeness. Give every question a verdict: holds, fails, cannot be checked, or not applicable. Do it on paper: list each percentage with its baseline, each gate beside today's value and what earlier phases deliver, the case with all gates at their minimum, the runner-up in each stressed case, and every date in order. `references/logic.md` has the rule and an example for each.
 5. Flag decisive content that stands only in `notes`: a caveat, condition or definition that would change the decision.
 6. With several audience paths, list the risks, failed tests, conditions and amounts per path side by side. What is material for one audience must not be missing for another.
 7. List the `header` values in order. They must track three to five parts, with the same words on all slides of a part. The summary and the decision may carry their own word.
@@ -36,6 +36,8 @@ Return this:
 
 **C. Skill gaps.** Places where the skill or the checklist gave no answer, contradicted itself or led the author into the mistake. Quote the sentence. Write "none" if there are none.
 
-**Checked.** Slides you opened at full size, the numbers you recomputed, your answer to each question of "The business case" in a few words, and anything you could not check.
+**Logic.** One line per question of "The business case", in the order of the checklist: the verdict, the slide ids, and the sum or the reason. Leave none out. Every "fails" is also a finding in section A.
+
+**Checked.** Slides you opened at full size, the numbers you recomputed yourself, and anything you could not check.
 
 Merge findings with one cause into one entry, and leave out "nice to have" entries when there are more than a handful. A report with three findings that matter serves better than one with thirty.

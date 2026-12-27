@@ -34,7 +34,7 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 - **A reference line has a short name.** Write only the name in `reference_lines[].label` ("Break-even"). The value is added for you.
 - **The chart measures what the title claims.** A title about pace ("losses are speeding up") needs the change per year, not the level. A title about size needs the level, not the growth rate.
 - **Color must not judge wrongly.** A waterfall is neutral until you say which direction is good news. See [Colors of a waterfall](#colors-of-a-waterfall).
-- **Say the unit** with `unit` and leave it out of the labels.
+- **Say the unit** with `unit` and leave it out of the labels. For currencies other than the dollar see [Currencies and units](#currencies-and-units).
 - Keep direct value labels on. Do not repeat the numbers in bullets next to the chart: use that space for what they mean.
 - Match the chart to the space. A chart with few bars is short and leaves room below it. Pair it with a takeaway column in a one-third layout, or with a `callout` under it, or use the column form.
 - Never invent data. If a number is missing, ask, or label the chart as illustrative.
@@ -48,9 +48,10 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 - set `label_width` on the chart and `width` on the first column of the table to the same value, such as `"25%"`
 - give the other columns the rest in equal parts with `"align": "center"`, one per category in the same order: 15% each for five
 - set no `y_axis` on the chart, because its labels would take room on the left. The `legend` of a stacked chart is `"top"`
-- keep to four rows, or two with a `callout` below. A `title` on the chart costs one row, `"density": "compact"` gains one
+- keep the table to one or two rows with `"density": "compact"`, and write a line of `text` below it instead of a `callout`. Every row, the chart's `title` and a second title line are taken from the height of the bars
+- look at the bars in the image. They should span about a fifth of the slide's height (200px) or more. Negative values, small differences and seven or more periods need more than that. If they are flat, drop a row, the line of text or the chart's `title`, or give the chart its own slide
 
-Too many rows leave the plot too low to span its column. The bars then drift away from their figures while `fitScale` stays at 1, so check in the image that every bar stands over its column.
+A chart gives way before the text does, so `fitScale` can stay at 1 while the plot is too flat to read, or too low to span its column with its bars beside their figures. Check both in the image.
 
 ```json
 [
@@ -92,6 +93,25 @@ Totals carry the brand color. Steps are neutral, dark for a rise and light for a
 Set `favorable` whenever the chart mixes good and bad steps. Leave it out when a direction is neither, such as jobs moved between sites. All three are for the waterfall only, apart from `highlight`. In other charts set `tone` on a series.
 
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, bars that do not start at zero, a waterfall that does not add up.
+
+## Currencies and units
+
+`unit` is a short string, or an object when the string does not come out right.
+
+| `unit` | 12.5 becomes | Notes |
+| --- | --- | --- |
+| `"$M"`, `"€M"`, `"£M"`, `"€bn"` | €12.5M | A currency symbol at the start goes before the number. These work: $ € £ ¥ ₹ ₩ ₽ ₺ ₫ ₪ |
+| `"US$M"`, `"R$M"`, `"HK$M"` | US$12.5M | One or two capital letters and a dollar sign count as a symbol |
+| `"M€"` | 12.5M€ | Anything else goes after the number. Three letters or more get a space: `"CHF"` gives 12.5 CHF |
+| `"%"`, `"days"`, `"€/kg"` | 12.5%, 12.5 days, €12.5/kg | |
+| `{ "prefix": "CHF ", "suffix": "M" }` | CHF 12.5M | For letter codes before the number. Spaces are kept, so write them |
+| `{ "suffix": " M€" }` | 12.5 M€ | Number, space, unit, as many European readers expect |
+| `{ "prefix": "€", "suffix": "M", "decimals": 1 }` | €12.5M | `decimals` (0 to 4) fixes the places, so that 12 shows as 12.0 |
+
+- Do not write `"CHF M"` or `"EUR M"`: the chart prints "12.5 CHF M".
+- State the scale once. With `"€M"` the value is 12.5, not 12500000. With `"€"` alone, values from 10,000 on are shortened by themselves (€25K).
+- Numbers keep the English format (1,250.5) in every currency. `y_axis` and `x_axis` take their own `unit` in the same forms.
+- Cells of a `table`, and figures in cards and driver trees, are text. Write "€12.5M" there in full, in the same form as the charts, or put the unit in the column label ("€M") and plain numbers in the cells.
 
 ## Fields
 

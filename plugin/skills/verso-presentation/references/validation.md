@@ -8,6 +8,8 @@ Two checks, in this order. `verso validate` reads the files, `verso snapshot` re
 
 Each issue has a `severity`, a stable `code`, the `slideId` (the file is `slides/<slideId>.json`), a `path` inside that file such as `slots.left[0].text`, a `message` and often a `hint`.
 
+The command exits with 0 when there are only warnings. `verso validate --strict` exits with 1 on warnings too. It runs the same checks and prints the same issues: only the exit code differs. Make it the last run before you deliver, and use it in scripts and CI.
+
 ### Errors
 
 The deck is broken or will lose content. Always fix them.
@@ -62,6 +64,7 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 | `title-not-sentence` | The title is one or two words, such as "Risks". Covers, dividers, agendas and statement layouts are exempt. | Write what the slide proves: "Three risks could delay the launch". |
 | `numbers-as-bullets` | More than half of a list of three or more bullets are figures with a label ("Rent: $1.42 against $0.78"). | Use a `chart`, a `table`, or the `stats` or `kpi-band` layout. Beside a chart, say what the numbers mean. |
 | `kicker-inconsistent` | More than 70% of the `header` texts are different, on 8 or more content slides, so the kicker does not track the parts of the deck. | Name three to five parts. Use the same words on every slide of a part. |
+| `agenda-count-mismatch` | The title of an `agenda` slide promises a number of questions, topics or items ("Four questions for today") and the list has another number. | Correct the number, or add or merge items. |
 | `layout-overused` | One layout is on more than half of the slides (decks of 6 or more). | Match each slide to the layout that fits its content shape. |
 | `layout-repeated` | 3 or more slides in a row use the same layout, judged per path. | Change the middle one. |
 
@@ -89,7 +92,7 @@ Statement layouts are sparse on purpose and never get the `fillRatio` warning: `
 
 A high `fillRatio` does not prove that a slide looks good. It counts ink only: the empty part of a card or a tile adds nothing, and a short body that sits near the middle of the slide is fine. The full result is also in `report.json` next to the images.
 
-The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. The title stays in place and the body starts on the same line under it. Only a body that leaves more than a third of its height free moves down. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
+The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. The title stays in place and the body starts on the same line under it. Only a body that leaves more than a third of its height free moves down. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 60 characters.
 
 ### What the numbers cannot see
 
@@ -104,5 +107,6 @@ Open every sheet and ask:
 7. Is any sample text left from an example?
 8. Do table cells and chart labels break well? A single short word on the last line, or a unit cut off from its number, is not reported by either command.
 9. Do colors say what the title says, or does good news appear in red? In a `waterfall` set `favorable`.
+10. Is each plot tall enough to compare its bars, above all a chart that shares the slide with a table?
 
 After a fix, render only what changed: `verso snapshot --slides cost-gap,options --json`. This writes `sheet-partial-1.png` and `report-partial.json`, and leaves the sheets of the last full run alone. Those are then out of date, so finish with a full run.

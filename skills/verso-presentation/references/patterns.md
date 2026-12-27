@@ -12,6 +12,8 @@ These slides belong to one deck and share one set of base figures, so they can b
 
 The slide right after the cover, answer first. Someone who reads only this one can decide. `executive-summary` holds an argument: the title is the claim, `statement` adds the how and the how much, each finding is a bold lead with one supporting line, and `ask` says what you want from the room. The leads, read alone, are the storyline of the deck.
 
+The ask panel is as tall as the findings, so a single short sentence leaves half of it empty. Fill it with what the room needs to decide: what is released today, the total commitment, and the conditions, in two short texts of one or two sentences.
+
 ```json
 {
   "id": "summary",
@@ -44,7 +46,10 @@ The slide right after the cover, answer first. Someone who reads only this one c
         "type": "card",
         "tone": "accent",
         "header": "What we ask for today",
-        "content": [{ "type": "text", "text": "Approve $1.9M and release **$0.4M** for the pilot. The rest needs two passed gates." }]
+        "content": [
+          { "type": "text", "text": "Release **$0.4M** for a pilot with 60 accounts." },
+          { "type": "text", "text": "Approve **$1.9M** in total. The other $1.5M needs two passed gates and the data protection sign-off." }
+        ]
       }
     ]
   },
@@ -155,17 +160,23 @@ A `driver-tree` block alone in `content` breaks a metric down from left to right
 
 ### Plan with overlapping workstreams
 
-A `gantt` block alone in `content`, up to ten rows, or nine with a `legend`. Bars are grey by default: give `primary` to the rows of the title and add a `legend`. A legend entry without a `tone` explains the grey bars: `[{ "tone": "primary", "label": "Decides the end date" }, { "label": "Other work" }]`. Milestones are gates and hand-overs, not every date. Keep their labels to three words. For phases with a budget or a list each, use `roadmap`.
+A `gantt` block alone in `content`, up to ten rows, or nine with a `legend`. Bars are grey by default: give `primary` to the rows of the title and add a `legend`. A legend entry without a `tone` explains the grey bars: `[{ "tone": "primary", "label": "Decides the end date" }, { "label": "Other work" }]`. Milestones are gates and hand-overs, not every date. Keep their labels to three words.
+
+Positions given as numbers count columns from the left edge: 0 is the start of the first column, 1 is its end and the start of the second, and with N columns N is the end of the last. For a date, count the full columns before it and add the part of its own column that has passed. With monthly columns from April on, 15 July is April, May and June (3) plus 14 of 31 days (0.45): `"at": 3.45`. Writing `"Jul"` instead puts the milestone in the middle of July, starts a bar on 1 July and ends one on 31 July.
+
+For phases with a budget or a list each, use `roadmap`.
 
 ### Sensitivity
 
 Show what each assumption costs when it fails, largest first, and beside it what is left: under the plan, after the worst single miss, and with everything missed at once. Test cost overrun and delay as well as a smaller benefit. Compute the combined case in the model. It is not the sum of the bars, because the misses overlap.
 
+Put the runner-up through the same cases. Here it wins in both stressed cases, so the slide says so, and says why the recommendation stands. The title names what was tested, no more.
+
 ```json
 {
   "id": "sensitivity",
   "header": "The case",
-  "title": "The case survives any single miss, but not all four at once",
+  "title": "The case holds if any one of four tested misses occurs, not all",
   "layout": "one-third-right",
   "slots": {
     "left": [
@@ -188,19 +199,23 @@ Show what each assumption costs when it fails, largest first, and beside it what
       { "type": "heading", "level": 3, "text": "What is left by 2029" },
       {
         "type": "table",
-        "columns": ["Case", "Net cash"],
-        "rows": [["Plan", "$4.1M"], ["Worst single miss", "$1.4M"], ["**All four missed**", "**-$1.2M**"]]
+        "columns": ["$M", { "label": "Specialists", "align": "right" }, { "label": "Self-service", "align": "right" }],
+        "rows": [["Plan", "4.1", "3.3"], ["Worst miss", "1.4", "1.8"], ["All missed", "-1.2", "0.9"]]
       },
-      { "type": "text", "text": "Break-even is churn of **13.6%**: one-off and running cost are both back by the end of 2029." }
+      { "type": "text", "text": "The plan breaks even at churn of **13.6%**." },
+      { "type": "text", "text": "Self-service is better if churn stays above **11%**. The pilot costs the same for both and tells us before we hire." }
     ]
   },
-  "source": "Internal cost model, undiscounted (illustrative)"
+  "source": "Internal cost model, undiscounted, against doing nothing (illustrative)",
+  "notes": "Worst miss: a third of the effect is lost, so churn is 12% with specialists and 14.7% with self-service."
 }
 ```
 
 ### Cash and payback
 
-Cumulative cash, not yearly cash, shows when the money is back. The figures below stand under their columns because `label_width` on the chart equals the `width` of the first column of the table: see [charts.md](charts.md#a-table-under-a-chart).
+Cumulative cash, not yearly cash, shows when the money is back. The figures below stand under their columns because `label_width` on the chart equals the `width` of the first column of the table: see [charts.md](charts.md#a-table-under-a-chart). A compact table and a line of text instead of a callout leave the bars the height they need: check in the image that they are tall enough to compare.
+
+The chart names its baseline. Here new customers replace those who leave, so doing nothing keeps today's cash and one payback is enough. Where doing nothing gets worse, add a row with the actual cash of each year, and compare a credit line with that row only ([logic.md](logic.md#payback)).
 
 ```json
 {
@@ -213,7 +228,7 @@ Cumulative cash, not yearly cash, shows when the money is back. The figures belo
       {
         "type": "chart",
         "kind": "column",
-        "title": "Cumulative net cash",
+        "title": "Cumulative net cash against doing nothing",
         "categories": ["2026", "2027", "2028", "2029", "2030"],
         "series": [{ "name": "Cumulative net cash", "values": [-1.5, -1.1, 1.5, 4.1, 6.7] }],
         "unit": "$M",
@@ -222,6 +237,7 @@ Cumulative cash, not yearly cash, shows when the money is back. The figures belo
       },
       {
         "type": "table",
+        "density": "compact",
         "columns": [
           { "label": "$M", "width": "25%" },
           { "label": "2026", "width": "15%", "align": "center" },
@@ -233,9 +249,8 @@ Cumulative cash, not yearly cash, shows when the money is back. The figures belo
         "rows": [["Net cash in the year", "-1.5", "+0.4", "+2.6", "+2.6", "+2.6"]]
       },
       {
-        "type": "callout",
-        "tone": "info",
-        "text": "At full effect $1.9M comes back in nine months ($1.9M / $2.6M a year). The ramp-up makes it 26."
+        "type": "text",
+        "text": "New sales replace lost customers, so doing nothing keeps cash at **today's level**. At full effect from the first day, payback would take nine months ($1.9M / $2.6M a year)."
       }
     ]
   },
@@ -246,6 +261,10 @@ Cumulative cash, not yearly cash, shows when the money is back. The figures belo
 ### Tranches and gates
 
 Money that is released in steps needs today's value, the plan and the gate side by side, so that the board sees that the gate can fail and how much room it leaves. With several measures per gate, put each on its own line of the cell: `\n` in a cell breaks the line. The lines only stay level while no line wraps on its own, so keep every one short and give the column with the longest text a `width`.
+
+- **When doing nothing gets worse**, add a "No action" column after "Today". Without it a gate that only slows the decline looks like progress.
+- **Beware of measures that existing volume can meet.** Visits moved from the old site to the new one pass a gate on visits at the new one. Measure the total, or what is new.
+- **Test the gates together.** The line below the table gives the case with every gate at its minimum, and what is lost if the first one fails. See [logic.md](logic.md#gates-that-can-fail).
 
 ```json
 {
@@ -271,7 +290,7 @@ Money that is released in steps needs today's value, the plan and the gate side 
             "Median days to go live\nLive within 60 days",
             "64\n45%",
             "21\n90%",
-            "**30**\n**80%**",
+            "**25**\n**80%**",
             "$0.9M for all new accounts"
           ],
           [
@@ -279,7 +298,7 @@ Money that is released in steps needs today's value, the plan and the gate side 
             "Days, at full volume\nPilot accounts lost by month 6",
             "64\n9%",
             "21\n4%",
-            "**30**\n**6%**",
+            "**25**\n**5%**",
             "$0.6M for stalled accounts"
           ]
         ]
@@ -287,11 +306,11 @@ Money that is released in steps needs today's value, the plan and the gate side 
       {
         "type": "callout",
         "tone": "info",
-        "text": "Losing 6% in six months is about 12% a year, below the full break-even of 13.6%. A missed gate 1 stops us at $0.4M."
+        "text": "With both gates at their minimum, churn ends near 11%: below the break-even of 13.6%, with $2.3M left by 2029. If gate 1 fails we stop, and the $0.4M is lost."
       }
     ]
   },
-  "source": "Programme plan and internal cost model (illustrative)"
+  "source": "Programme plan and cost model. Pilot accounts have the mix of the whole customer base (illustrative)"
 }
 ```
 
@@ -308,13 +327,13 @@ A phase with a budget, a gate or several deliverables goes into `roadmap`. A hea
   "slots": {
     "columns": [
       { "type": "heading", "level": 3, "text": "April 2026: Pilot" },
-      { "type": "text", "text": "**Gate, 15 July:** go-live in 30 days" },
+      { "type": "text", "text": "**Gate, 15 July:** go-live in 25 days" },
       {
         "type": "bullets",
         "items": ["60 new accounts", "Run by the current team", "Bank links for 6 of 10 banks", "Budget: $0.4M"]
       },
       { "type": "heading", "level": 3, "text": "September 2026: Scale" },
-      { "type": "text", "text": "**Gate, 15 December:** 6% lost at most" },
+      { "type": "text", "text": "**Gate, 15 December:** 5% lost at most" },
       {
         "type": "bullets",
         "items": ["All new accounts", "Five specialists, hired after gate 1", "Bank links for all 10 banks", "Budget: $0.9M"]
@@ -330,7 +349,7 @@ A phase with a budget, a gate or several deliverables goes into `roadmap`. A hea
 
 ### Risks
 
-One table, most serious first. The value at stake comes from the model, the trigger is something that can be measured and that today's figures do not already meet. For a regulated or labour-heavy programme cover the regulator, labour, delivery and reputation, one row each.
+One table, most serious first. The value at stake comes from the model, the trigger is something that can be measured that today's figures do not already meet, and that moves with the loss in the same row. For a regulated or labour-heavy programme cover the regulator, labour, delivery and reputation, one row each.
 
 ```json
 {
@@ -358,7 +377,7 @@ One table, most serious first. The value at stake comes from the model, the trig
 
 ### Decision
 
-The last slide lists what is being approved, later tranches included, with the total commitment as its last row. Every condition the plan depends on stands here. Use `callout-banner` instead when there is a single yes or no.
+The last slide lists what is being approved, later tranches included, with the total commitment as its last row. Every condition the plan depends on stands here. Work required for safety or by law has no commercial condition. Use `callout-banner` instead when there is a single yes or no.
 
 ```json
 {
@@ -383,7 +402,7 @@ The last slide lists what is being approved, later tranches included, with the t
       {
         "type": "callout",
         "tone": "info",
-        "text": "Offers to the five specialists go out after gate 1. If the pilot misses it, $1.5M stays unspent."
+        "text": "Offers to the five specialists go out after gate 1. If the pilot misses it, we lose $0.4M and $1.5M stays unspent."
       }
     ]
   },
@@ -430,7 +449,7 @@ Small type is lost on a stage. Raise the whole scale with `typography.scale` 1.1
 }
 ```
 
-A title line then holds about 55 characters instead of 65. Dark themes suit a dark room and a screen. For a bright room or a printed handout stay with a light one.
+A title line then holds about 50 characters instead of 60. Dark themes suit a dark room and a screen. For a bright room or a printed handout stay with a light one.
 
 ### Pictures you draw yourself
 
