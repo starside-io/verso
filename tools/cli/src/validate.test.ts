@@ -338,6 +338,7 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
       deck([
         { id: 'bare', content: [table] },
         { id: 'nested', content: [{ type: 'panel', content: [chart] }] },
+        { id: 'tree', content: [{ type: 'driver-tree', root: { label: 'Profit' } }] },
         { id: 'slide', source: 'Ledger', content: [table, chart] },
         { id: 'chart', content: [{ ...chart, source: 'Ledger' }] },
       ]),
@@ -347,6 +348,7 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
     ).toEqual([
       ['source-missing', 'bare'],
       ['source-missing', 'nested'],
+      ['source-missing', 'tree'],
     ])
   })
 

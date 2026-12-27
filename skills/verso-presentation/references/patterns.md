@@ -8,7 +8,49 @@ Worked slides for the two registers, board deck and keynote. Copy the structure 
 
 ### Executive summary
 
-The slide right after the cover, answer first. Someone who reads only this one can decide. Give the ask, what it returns, what has to be true and what is requested. `kpi-band` does it with the three deciding figures above the reasons. When the answer is an argument and not a number, use `title-band`.
+The slide right after the cover, answer first. Someone who reads only this one can decide. `executive-summary` holds an argument: the title is the claim, `statement` adds the how and the how much, each finding is a bold lead with one supporting line, and `ask` says what you want from the room. The leads, read alone, are the storyline of the deck.
+
+```json
+{
+  "id": "summary",
+  "header": "Recommendation",
+  "title": "Guided setup would halve our churn within two years",
+  "layout": "executive-summary",
+  "slots": {
+    "statement": [
+      { "type": "text", "text": "Investing **$1.9M** in the first 60 days of every account protects **$4.3M** of revenue a year from 2027." }
+    ],
+    "findings": [
+      {
+        "type": "card",
+        "header": "Slow onboarding is the main reason customers leave",
+        "content": [{ "type": "text", "text": "It explains 38% of churned accounts, more than price and support combined." }]
+      },
+      {
+        "type": "card",
+        "header": "Guided setup beats hiring and price cuts",
+        "content": [{ "type": "text", "text": "Both alternatives cost more and keep fewer customers." }]
+      },
+      {
+        "type": "card",
+        "header": "The case has room for error",
+        "content": [{ "type": "text", "text": "It pays back as long as churn falls below 14%. The plan is 9%." }]
+      }
+    ],
+    "ask": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "What we ask for today",
+        "content": [{ "type": "text", "text": "Release **$0.4M** for the pilot. The rest needs a passed gate." }]
+      }
+    ]
+  },
+  "source": "Exit survey and internal cost model (illustrative)"
+}
+```
+
+When three figures carry the decision, use `kpi-band` instead: ask, return and what has to be true as cards, the reasons below.
 
 ```json
 {
@@ -58,6 +100,47 @@ The slide right after the cover, answer first. Someone who reads only this one c
   "source": "Internal cost model (illustrative)"
 }
 ```
+
+### Options scored against criteria
+
+Harvey balls show a judgement at a glance: `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:`. Word every criterion so that fuller is better ("Low investment", not "Investment"), highlight the chosen row, explain the scale in a line below, and say in `source` who scored. Where you have the figures, print the figures instead.
+
+```json
+{
+  "id": "options",
+  "header": "Options",
+  "title": "Guided setup is the only option without a weak spot",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "table",
+        "columns": [{ "label": "Option", "width": "34%" }, "Effect on churn", "Low cost", "Speed", "Ease of delivery"],
+        "rows": [
+          ["**Guided setup**", ":harvey-100:", ":harvey-50:", ":harvey-75:", ":harvey-50:"],
+          ["Hire more support staff", ":harvey-50:", ":harvey-0:", ":harvey-50:", ":harvey-75:"],
+          ["Cut prices", ":harvey-25:", ":harvey-0:", ":harvey-100:", ":harvey-100:"]
+        ],
+        "highlight_rows": [0]
+      },
+      { "type": "text", "text": "Score: :harvey-0: not met, :harvey-50: met in part, :harvey-100: met in full" }
+    ]
+  },
+  "source": "Assessment by the project team (illustrative)"
+}
+```
+
+### Priorities on two criteria
+
+A `matrix` block goes into the wide column of `one-third-right`, with the "so what" beside it. Place items by judgement and name the axes so that the top right is the best place. Highlight one or two items, the ones the title is about. Measured values belong in a `scatter` chart.
+
+### What drives a result
+
+A `driver-tree` block alone in `content` breaks a metric down from left to right. Check the arithmetic: with an `operator` the children have to combine into the value of their parent. Give `tone` only to the path from the metric to the driver in the title. Three levels read well, four fill the slide. If the deltas need explaining, add one line of text below.
+
+### Plan with overlapping workstreams
+
+A `gantt` block alone in `content`, up to ten rows. Bars are grey by default: give `primary` to the rows of the title and add a `legend`. Milestones are gates and hand-overs, not every date. Keep their labels to three words. For phases with a budget or a list each, use `roadmap`.
 
 ### Tranches and gates
 

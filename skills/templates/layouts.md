@@ -8,11 +8,15 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 
 | The slide has to show | Look at |
 | --- | --- |
+| The whole argument on one slide, after the cover | `executive-summary`, or `kpi-band` when three figures say it |
 | A ranking, trend, mix or bridge | `content`, `one-third-left` or `one-third-right` with a `chart` block |
 | One number | `big-number` |
 | Two to four numbers | `stats`, or `kpi-band` when they need a comment |
 | Two options | `compare` |
 | Several options on several criteria | `content` or `split-vertical` with a `table` block |
+| Options scored by judgement on several criteria | `content` with a `table` of Harvey balls |
+| Options placed on two criteria | `one-third-right` with a `matrix` block |
+| Which driver explains a metric | `content` with a `driver-tree` block |
 | Risks | `content` with a `table`: risk, value at stake, trigger, response, owner |
 | What is to be approved | `content` with a `table`: item, amount, date, condition, owner |
 | Four parallel items, but not risks | `quad` |
@@ -22,6 +26,7 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 | Steps in order | `process` |
 | Dated milestones with one line each | `timeline` |
 | Phases or quarters with a list, a gate or a budget each | `roadmap` |
+| Overlapping activities and what waits for what | `content` with a `gantt` block |
 | Evidence in someone's words | `quote` |
 | The decision, the deadline, the warning | `callout-banner` |
 

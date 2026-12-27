@@ -1,0 +1,63 @@
+/* The answer at the top, then the findings that carry it as a numbered list with
+   hairlines, and the ask as a sidebar of the same height. */
+.verso-exec-statement {
+  flex: none;
+  margin-bottom: var(--space-4);
+}
+.verso-exec-statement .verso-text {
+  max-width: none;
+  color: var(--color-title);
+  font-size: min(calc(38px * var(--_lane)), var(--fs-cap));
+  font-weight: var(--fw-medium);
+  line-height: 1.32;
+}
+.verso-exec-body {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+  min-height: 0;
+  /* However many words the findings hold, they stay as large as on other slides. */
+  --fs-h3: calc(32px * var(--_lane));
+  --fs-small: calc(26px * var(--_lane));
+}
+.verso-exec-body[data-ask] {
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+}
+.verso-exec-findings {
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule-strong) solid var(--color-primary);
+  list-style: none;
+  text-align: left;
+}
+.verso-exec-finding {
+  display: grid;
+  grid-template-columns: calc(52px * var(--_figure)) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+  padding: calc(20px * var(--_gap)) 0;
+  border-bottom: var(--rule) solid var(--color-rule);
+}
+.verso-exec-finding:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.verso-exec-num {
+  color: var(--color-primary-text);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-heading);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* The row already is the box. */
+.verso-exec-finding > .verso-block {
+  margin: 0;
+}
+.verso-exec-finding .verso-card {
+  gap: calc(6px * var(--_gap));
+  padding: 0;
+  border: 0;
+  background: none;
+}

@@ -1,0 +1,82 @@
+{
+  "id": "feature-harvey-balls",
+  "header": "Blocks",
+  "title": "Consolidating to three hubs is the only option without a weak spot",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "label": "Option",
+            "width": "30%"
+          },
+          {
+            "label": "Saving",
+            "width": "14%"
+          },
+          {
+            "label": "Low investment",
+            "width": "14%"
+          },
+          {
+            "label": "Service",
+            "width": "14%"
+          },
+          {
+            "label": "Utilisation",
+            "width": "14%"
+          },
+          {
+            "label": "Easy transition",
+            "width": "14%"
+          }
+        ],
+        "rows": [
+          [
+            "Upgrade all seven hubs",
+            ":harvey-25:",
+            ":harvey-0:",
+            ":harvey-75:",
+            ":harvey-25:",
+            ":harvey-100:"
+          ],
+          [
+            "**Consolidate to three**",
+            ":harvey-100:",
+            ":harvey-50:",
+            ":harvey-75:",
+            ":harvey-100:",
+            ":harvey-50:"
+          ],
+          [
+            "Outsource sorting",
+            ":harvey-50:",
+            ":harvey-100:",
+            ":harvey-25:",
+            ":harvey-50:",
+            ":harvey-25:"
+          ],
+          [
+            "Change nothing",
+            ":harvey-0:",
+            ":harvey-100:",
+            ":harvey-50:",
+            ":harvey-0:",
+            ":harvey-100:"
+          ]
+        ],
+        "highlight_rows": [
+          1
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Score: :harvey-0: not met, :harvey-50: met in part, :harvey-100: met in full"
+      }
+    ]
+  },
+  "source": "Meridian Parcel options assessment, scored by the steering group (illustrative)",
+  "notes": "The balls are written as :harvey-0:, :harvey-25:, :harvey-50:, :harvey-75: and :harvey-100: inside the cell text."
+}

@@ -1,0 +1,75 @@
+{
+  "id": "feature-matrix",
+  "header": "Blocks",
+  "title": "Closing four sites is worth more than all other levers together",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "matrix",
+        "x_axis": {
+          "label": "Ease of delivery",
+          "low": "Hard",
+          "high": "Easy"
+        },
+        "y_axis": {
+          "label": "Saving a year",
+          "low": "Low",
+          "high": "High"
+        },
+        "quadrants": {
+          "top_left": "Big bets",
+          "top_right": "Do at once",
+          "bottom_left": "Reconsider",
+          "bottom_right": "Quick wins"
+        },
+        "items": [
+          {
+            "label": "Close four sites, $22M",
+            "x": 0.3,
+            "y": 0.86,
+            "highlight": true
+          },
+          {
+            "label": "Automate sorting, $6M",
+            "x": 0.4,
+            "y": 0.27
+          },
+          {
+            "label": "Upgrade all seven hubs, $9M",
+            "x": 0.1,
+            "y": 0.4
+          },
+          {
+            "label": "Renegotiate carriers, $3M",
+            "x": 0.72,
+            "y": 0.14
+          },
+          {
+            "label": "Later cut-off",
+            "x": 0.86,
+            "y": 0.3
+          }
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "The closures are hard, but nothing else comes near **$22M a year**."
+          },
+          {
+            "type": "text",
+            "text": "New lines and carrier contracts pay in full only once the volume sits in three hubs, so they follow."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Meridian Parcel cost model, base case; ease judged by the steering group (illustrative)"
+}

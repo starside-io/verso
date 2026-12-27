@@ -10,11 +10,15 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 
 | The slide has to show | Look at |
 | --- | --- |
+| The whole argument on one slide, after the cover | `executive-summary`, or `kpi-band` when three figures say it |
 | A ranking, trend, mix or bridge | `content`, `one-third-left` or `one-third-right` with a `chart` block |
 | One number | `big-number` |
 | Two to four numbers | `stats`, or `kpi-band` when they need a comment |
 | Two options | `compare` |
 | Several options on several criteria | `content` or `split-vertical` with a `table` block |
+| Options scored by judgement on several criteria | `content` with a `table` of Harvey balls |
+| Options placed on two criteria | `one-third-right` with a `matrix` block |
+| Which driver explains a metric | `content` with a `driver-tree` block |
 | Risks | `content` with a `table`: risk, value at stake, trigger, response, owner |
 | What is to be approved | `content` with a `table`: item, amount, date, condition, owner |
 | Four parallel items, but not risks | `quad` |
@@ -24,6 +28,7 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 | Steps in order | `process` |
 | Dated milestones with one line each | `timeline` |
 | Phases or quarters with a list, a gate or a budget each | `roadmap` |
+| Overlapping activities and what waits for what | `content` with a `gantt` block |
 | Evidence in someone's words | `quote` |
 | The decision, the deadline, the warning | `callout-banner` |
 
@@ -57,6 +62,7 @@ A phase with a gate, a budget or a list belongs in `roadmap`, not in `timeline`.
 | [`author`](#author) | Openers / closers | Introducing one speaker, expert or point of contact. |
 | [`title-only`](#title-only) | Openers / closers | A deliberate pause: a question put to the room, or a one-line statement you talk over. |
 | [`agenda`](#agenda) | Structured | Table of contents near the start. Leave the slot out and it builds itself from section markers or slide titles. Repeat it between chapters with `agenda_current` as a tracker. |
+| [`executive-summary`](#executive-summary) | Structured | The slide after the cover of a board deck: the answer in one sentence, the three or four findings that carry it, and what you ask for. |
 | [`compare`](#compare) | Structured | Judging two alternatives on the same points: before and after, option A and B, us and them. |
 | [`stats`](#stats) | Structured | Two to four headline numbers are the whole message of the slide. |
 | [`big-number`](#big-number) | Structured | A single number carries the point and deserves the whole slide. |
@@ -571,6 +577,96 @@ Numbered list of topics that reflows into two or three columns as it grows. Set 
       }
     ]
   }
+}
+```
+
+## `executive-summary`
+
+A governing statement in large type, numbered findings below it with a bold lead and a supporting line each, and an optional panel on the right for the ask.
+
+**Use it for:** The slide after the cover of a board deck: the answer in one sentence, the three or four findings that carry it, and what you ask for.  
+**Avoid when:** The summary is three or four figures (use kpi-band), or the points are a plain list without an answer above them (use content).
+
+| Slot | Blocks | Accepts | What goes in |
+| --- | --- | --- | --- |
+| `statement` | exactly 1 | `text` | One text block: the whole answer in one or two sentences. It adds the how and the how much to the title and does not repeat it. |
+| `findings` | 3 to 4 | `card` | Three or four cards in the order of the argument: the finding as header, one supporting line with its figure as text. Numbers are added. |
+| `ask` | up to 1, optional | `card`, `callout`, `panel` | One card or callout for the panel on the right: the "so what", or the decision asked for. Without it the findings take the full width. |
+
+```json
+{
+  "id": "executive-summary",
+  "header": "Executive summary",
+  "title": "Three automated hubs would close most of our cost gap",
+  "layout": "executive-summary",
+  "slots": {
+    "statement": [
+      {
+        "type": "text",
+        "text": "Moving from seven hubs to three cuts the cost of a parcel from **$5.57** to **$4.79** by 2028, for a one-off investment of $19M that is back by March 2028."
+      }
+    ],
+    "findings": [
+      {
+        "type": "card",
+        "header": "Our sites make us expensive, not our transport",
+        "content": [
+          {
+            "type": "text",
+            "text": "Sites and leases explain 70% of the gap of $0.92 per parcel to the sector median."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Three hubs already carry the network",
+        "content": [
+          {
+            "type": "text",
+            "text": "Lyon, Turin and Mainz handle 60% of the volume at about half the site cost."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "The Lyon pilot beat all four of its targets",
+        "content": [
+          {
+            "type": "text",
+            "text": "On-time delivery rose to 96.2%, and sorting costs $0.79 per parcel."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "The programme pays for itself in under two years",
+        "content": [
+          {
+            "type": "text",
+            "text": "It saves $31M a year from 2028 onwards, $22M of it from closing four sites."
+          }
+        ]
+      }
+    ],
+    "ask": [
+      {
+        "type": "card",
+        "header": "What we ask for today",
+        "tone": "accent",
+        "content": [
+          {
+            "type": "text",
+            "text": "Release **$11M** for phase one: the Lyon line and two closures."
+          },
+          {
+            "type": "text",
+            "text": "Phase two, $8M, comes back to the board in March 2027 with audited savings."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Meridian Parcel cost model, base case, and Lyon pilot data (illustrative)"
 }
 ```
 

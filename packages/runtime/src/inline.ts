@@ -1,12 +1,14 @@
+import { harveyBall, matchHarvey } from './harvey.js'
 import { type RawHtml, escapeHtml, raw } from './html.js'
 import { typographicChar } from './typography.js'
 import { isAbsoluteUrl, safeUrl } from './url.js'
 
 // Inline rich text for human-written fields. Supports **bold**, *italic*,
-// _italic_, `code`, [label](url), ~~strike~~, ==highlight==, backslash escapes
-// and newlines, and sets quotes, minus signs and number spacing (typography.ts;
-// a backslash keeps a straight quote). Every other character is HTML-escaped, and every tag in the
-// output is written by this file, so the result is always safe to embed.
+// _italic_, `code`, [label](url), ~~strike~~, ==highlight==, Harvey balls
+// (:harvey-75:), backslash escapes and newlines, and sets quotes, minus signs
+// and number spacing (typography.ts; a backslash keeps a straight quote). Every
+// other character is HTML-escaped, and every tag in the output is written by
+// this file and harvey.ts, so the result is always safe to embed.
 
 const VARIABLE = /\{\{\s*[a-zA-Z_][\w-]*\s*\}\}/y
 const ESCAPABLE = /[!-/:-@[-`{-~]/
@@ -138,6 +140,14 @@ const format = (s: string, depth: number, inLink: boolean): string => {
       i++
       continue
     }
+    if (c === ':') {
+      const ball = matchHarvey(s, i)
+      if (ball) {
+        out += harveyBall(ball.level)
+        i += ball.length
+        continue
+      }
+    }
     if (c === '[' && !inLink) {
       const link = matchLink(s, i)
       if (link) {
@@ -191,11 +201,13 @@ const ENTITIES: Record<string, string> = {
 
 /**
  * The same string with its markers removed, for places that show plain text.
- * Links keep their label and newlines become spaces. The result is not escaped.
+ * Links keep their label, Harvey balls become "75%" and newlines become spaces.
+ * The result is not escaped.
  */
 export const inlineToPlainText = (input: string | null | undefined): string =>
   // `inline` writes every tag and entity itself, so undoing them is exact.
   inline(input)
     .value.replace(/<br>/g, ' ')
+    .replace(/<svg class="verso-harvey"[^>]*aria-label="([^"]*)".*?<\/svg>/g, '$1')
     .replace(/<[^>]*>/g, '')
     .replace(/&(?:amp|lt|gt|quot|#39|#123);/g, (entity) => ENTITIES[entity] as string)

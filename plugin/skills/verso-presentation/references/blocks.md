@@ -12,6 +12,9 @@ Every built-in block type. The same data comes from `verso blocks --json` (list)
 | [`quote`](#quote) | Text | The words of a customer, employee or expert are the evidence. |
 | [`table`](#table) | Data | Several items compared on several criteria, or figures people will look up. |
 | [`chart`](charts.md) | Data | The slide title makes a claim about numbers: a ranking, a trend, a mix, a bridge. |
+| [`matrix`](#matrix) | Data | Sorting options by judgement on two criteria, such as value against ease, to say which come first. |
+| [`gantt`](#gantt) | Data | Activities overlap or wait for each other, and the audience has to see when each one runs. |
+| [`driver-tree`](#driver-tree) | Data | Showing which driver explains a result, or where a target has to come from. |
 | [`image`](#image) | Media | A photo, screenshot or map that is itself the evidence. |
 | [`code`](#code) | Media | A technical audience needs to read the exact snippet. |
 | [`embed`](#embed) | Media | A video or prototype is shown live, from the browser. |
@@ -37,7 +40,7 @@ Every built-in block type. The same data comes from `verso blocks --json` (list)
 
 ## Inline formatting
 
-Text fields accept a few Markdown markers: `**bold**`, `*italic*`, `` `code` ``, `[label](https://example.com)`, `~~struck~~` and `==highlight==` (accent color). A backslash escapes a marker. It works in slide titles and headers, headings, text, bullets, quotes, callouts, captions, card headers and table cells. HTML typed into a text field shows up as text.
+Text fields accept a few Markdown markers: `**bold**`, `*italic*`, `` `code` ``, `[label](https://example.com)`, `~~struck~~` and `==highlight==` (accent color). `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, see [patterns.md](patterns.md#options-scored-against-criteria). A backslash escapes a marker. It works in slide titles and headers, headings, text, bullets, quotes, callouts, captions, card headers and table cells. HTML typed into a text field shows up as text.
 
 Bold the key phrase of a sentence, not the sentence. Use `==highlight==` once per slide at most.
 
@@ -146,7 +149,7 @@ A data table that right-aligns numeric columns on its own.
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `columns` | `(string \| { label: string, align?: "left" \| "center" \| "right", width?: string })[]` | required | Column labels, or objects with an explicit alignment and CSS width. |
-| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. |
+| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria. |
 | `caption` | `string` |  | Shown above the table. |
 | `density` | `"compact" \| "normal"` | `"normal"` | compact uses smaller type and tighter rows. |
 | `highlight_rows` | `integer[]` |  | Zero-based indexes of rows to emphasise. The header does not count. |
@@ -164,6 +167,129 @@ A data table that right-aligns numeric columns on its own.
     ["Outsource sorting", "$3M", "-6%", "1.2 years"]
   ],
   "highlight_rows": [1]
+}
+```
+
+```json
+{
+  "type": "table",
+  "columns": [{ "label": "Option", "width": "34%" }, "Saving", "Low investment", "Service"],
+  "rows": [
+    ["Upgrade all seven hubs", ":harvey-25:", ":harvey-0:", ":harvey-75:"],
+    ["Consolidate to three", ":harvey-100:", ":harvey-50:", ":harvey-75:"],
+    ["Outsource sorting", ":harvey-50:", ":harvey-100:", ":harvey-25:"]
+  ],
+  "highlight_rows": [1]
+}
+```
+
+## `matrix`
+
+A square of four quadrants between two named axes, with a labelled dot for every item.
+
+**Use it for:** Sorting options by judgement on two criteria, such as value against ease, to say which come first.  
+**Avoid when:** The positions are measured values (use a scatter chart), or there are more than two criteria (use a table with Harvey balls).
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `x_axis` | `{ label: string, low?: string, high?: string }` | required | The horizontal axis: its name, and the names of its left (low) and right (high) end. The ends default to "Low" and "High". |
+| `y_axis` | `{ label: string, low?: string, high?: string }` | required | The vertical axis. low is at the bottom, high at the top. |
+| `items` | `{ label: string, x: number, y: number, highlight?: boolean }[]` | required | x and y run from 0 (low) to 1 (high), 0.5 is the line between quadrants. highlight marks the one or two items the title is about and turns the others grey. Up to about eight fit. |
+| `quadrants` | `{ top_left?: string, top_right?: string, bottom_left?: string, bottom_right?: string }` |  | A name of one to three words in the outer corner of each quadrant. |
+
+```json
+{
+  "type": "matrix",
+  "x_axis": { "label": "Ease of delivery", "low": "Hard", "high": "Easy" },
+  "y_axis": { "label": "Saving a year" },
+  "quadrants": {
+    "top_left": "Big bets",
+    "top_right": "Do first",
+    "bottom_left": "Drop",
+    "bottom_right": "Quick wins"
+  },
+  "items": [
+    { "label": "Close four sites", "x": 0.3, "y": 0.88, "highlight": true },
+    { "label": "Automate sorting", "x": 0.36, "y": 0.32 },
+    { "label": "Renegotiate carriers", "x": 0.8, "y": 0.2 }
+  ]
+}
+```
+
+## `gantt`
+
+A plan with a row per activity, grouped into workstreams, and bars and diamonds on a time scale.
+
+**Use it for:** Activities overlap or wait for each other, and the audience has to see when each one runs.  
+**Avoid when:** There are only a few dates (use the timeline layout), or each phase needs its own list of points (use the roadmap layout).
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `columns` | `string[]` | required | The time scale: 2 to 24 weeks, months or quarters of equal length. Every label once. |
+| `workstreams` | `({ label?: string, rows: ({ label: string, start?: string \| number, end?: string \| number, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", milestones?: ({ at: string \| number, label: string })[] })[] })[]` | required | Groups of rows. A row has a bar from start to end, milestones (diamonds with a label), or both. Positions are column labels or numbers: "Q2" starts a bar at the beginning of that column, ends it at the end, and puts a milestone in its middle. 1.5 is the middle of the second column. tone colors a bar: leave it out for grey and give primary to the rows the title is about. |
+| `today` | `{ at: string \| number, label?: string }` |  | A vertical line at this position. The label defaults to "Today". |
+| `legend` | `({ tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", label: string })[]` |  | What the bar colors mean, below the plan. Needed as soon as there are two. |
+
+```json
+{
+  "type": "gantt",
+  "columns": ["Q1", "Q2", "Q3", "Q4"],
+  "workstreams": [
+    {
+      "label": "Automation",
+      "rows": [
+        {
+          "label": "Install the Lyon line",
+          "start": "Q1",
+          "end": "Q2",
+          "milestones": [{ "at": 2, "label": "Load test" }]
+        }
+      ]
+    },
+    {
+      "label": "Closures",
+      "rows": [
+        { "label": "Dijon and Novara", "start": 2, "end": 2.7, "tone": "primary" },
+        { "label": "Ulm and Grenoble", "start": "Q4", "end": "Q4", "tone": "primary" }
+      ]
+    }
+  ],
+  "today": { "at": 0.5 }
+}
+```
+
+## `driver-tree`
+
+A metric broken down from left to right into what drives it, as connected boxes with values.
+
+**Use it for:** Showing which driver explains a result, or where a target has to come from.  
+**Avoid when:** There is only one level of parts. A waterfall or a stacked bar shows the sizes as well.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `root` | `{ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: ({ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: same shape[] })[] }` | required | The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to about eight end nodes fit. Give a tone only to the path the title is about. |
+
+```json
+{
+  "type": "driver-tree",
+  "root": {
+    "label": "Cost per parcel",
+    "value": "$5.57",
+    "operator": "+",
+    "children": [
+      {
+        "label": "Sites",
+        "value": "$1.42",
+        "tone": "primary",
+        "operator": "/",
+        "children": [
+          { "label": "Site cost a year", "value": "$57M" },
+          { "label": "Parcels a year", "value": "40.0M" }
+        ]
+      },
+      { "label": "Everything else", "value": "$4.15" }
+    ]
+  }
 }
 ```
 

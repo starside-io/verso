@@ -54,9 +54,17 @@ const resolveTheme = (manifest: Manifest, registry: ResolvedRegistry): Theme =>
   resolveThemeRef({ manifest, registry: registry.themes })
 
 const rowCount = (block: ContentBlock): Record<string, string> => {
-  const { items, rows } = block as { items?: unknown; rows?: unknown }
+  const { items, rows, workstreams } = block as {
+    items?: unknown
+    rows?: unknown
+    workstreams?: unknown
+  }
   if (block.type === 'bullets' && Array.isArray(items)) return { '--items': String(items.length) }
   if (block.type === 'table' && Array.isArray(rows)) return { '--items': String(rows.length + 1) }
+  if (block.type === 'gantt' && Array.isArray(workstreams)) {
+    const count = workstreams.reduce((sum, w) => sum + (w?.rows?.length ?? 0), 1)
+    return { '--items': String(count) }
+  }
   return {}
 }
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { Align, StyleOverrides, Tone } from './style.js'
+import { BaseBlock } from './base.js'
+import { Tone } from './style.js'
 
 export const CHART_KINDS = [
   'bar',
@@ -87,15 +88,7 @@ export type ChartGrowth = z.infer<typeof ChartGrowth>
 // Array first: coercing would otherwise flatten it into one string.
 const OneOrMany = z.union([z.array(z.coerce.string()).min(1), z.coerce.string()])
 
-const ChartBlockShape = z.object({
-  // Common block fields. Repeated here (not imported from block.ts) because
-  // block.ts imports this module.
-  id: z.string().optional(),
-  path_include: z.array(z.string()).optional(),
-  path_exclude: z.array(z.string()).optional(),
-  style_overrides: StyleOverrides.optional(),
-  align: Align.optional(),
-
+const ChartBlockShape = BaseBlock.extend({
   type: z.literal('chart'),
   kind: z.enum(CHART_KINDS),
   title: z.string().optional(),
@@ -472,26 +465,3 @@ const checkWaterfall = (c: Shape, categories: string[], series: ChartSeries, fai
 
 export const ChartBlock = ChartBlockShape.superRefine(checkChart)
 export type ChartBlock = z.infer<typeof ChartBlock>
-
-/**
- * Report chart problems for a value that was already accepted by a looser
- * schema. The ContentBlock union ends in a passthrough custom block, so without
- * this an invalid chart (or a card holding one) would silently parse as an
- * unknown custom block.
- */
-export const reportChartIssues = (block: { type: string }, ctx: z.RefinementCtx): void => {
-  const visit = (value: unknown, path: (string | number)[]): void => {
-    if (typeof value !== 'object' || value === null) return
-    const { type, content } = value as { type?: unknown; content?: unknown }
-    if (type === 'chart') {
-      const parsed = ChartBlock.safeParse(value)
-      if (parsed.success) return
-      for (const issue of parsed.error.issues) {
-        ctx.addIssue({ ...issue, path: [...path, ...issue.path] })
-      }
-    } else if ((type === 'card' || type === 'panel') && Array.isArray(content)) {
-      content.forEach((child, i) => visit(child, [...path, 'content', i]))
-    }
-  }
-  visit(block, [])
-}

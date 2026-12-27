@@ -1,0 +1,527 @@
+/* ===== Harvey ball =====
+   Sits in a line of text like a letter, a little larger than its capitals. */
+.verso-harvey {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.22em;
+}
+.verso-harvey circle {
+  fill: none;
+  stroke: var(--color-primary-text);
+  stroke-width: 2;
+}
+.verso-harvey path {
+  fill: var(--color-primary-text);
+}
+/* A ball alone in a table cell is the content of the cell. */
+.verso-table [data-align="center"] > .verso-harvey:only-child {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+/* Greys of marks that carry no emphasis, mixed from the ink of the theme so
+   that they hold on light and dark pages alike. */
+.verso-matrix,
+.verso-gantt {
+  --paper: var(--chart-paper, var(--color-background));
+  --mark: color-mix(in oklab, var(--color-foreground) 34%, var(--paper));
+}
+
+/* On a filled card the page is the color of the card, and its ink the brand. */
+:is(.verso-card, .verso-panel)[data-variant="solid"] :is(.verso-matrix, .verso-gantt, .verso-tree) {
+  --chart-paper: var(--tone);
+  --color-primary: currentColor;
+  --color-surface: color-mix(in srgb, currentColor 14%, transparent);
+  --color-emphasis: color-mix(in srgb, currentColor 26%, transparent);
+  --color-on-emphasis: currentColor;
+}
+
+/* ===== 2x2 matrix ===== */
+.verso-matrix {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(calc(360px * var(--fit-scale, 1)), 1fr) auto;
+  gap: var(--space-2);
+  min-height: 0;
+  font-size: calc(var(--fs-small) * 0.94);
+  line-height: 1.2;
+  text-align: left;
+}
+.verso-fill > .verso-block[data-block="matrix"],
+:is(.verso-tile, .verso-card, .verso-panel) > .verso-block[data-block="matrix"] {
+  display: flex;
+  flex: 100 1 auto;
+  flex-direction: column;
+}
+.verso-matrix-plot {
+  position: relative;
+  min-width: 0;
+  border: 2px solid var(--color-rule);
+  /* The lines between the quadrants. */
+  background: linear-gradient(var(--color-rule), var(--color-rule)) center / 2px 100% no-repeat,
+    linear-gradient(var(--color-rule), var(--color-rule)) center / 100% 2px no-repeat;
+}
+.verso-matrix-axis {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-subtle);
+}
+.verso-matrix-axis[data-axis="x"] {
+  grid-column: 2;
+}
+.verso-matrix-axis[data-axis="y"] {
+  /* Reads upwards, so its first word is at the bottom. */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.verso-matrix-axis-label {
+  color: var(--color-foreground);
+  font-weight: 650;
+}
+.verso-matrix-quadrant {
+  position: absolute;
+  max-width: 46%;
+  padding: 0.6em 0.8em;
+  color: var(--color-subtle);
+  font-weight: 600;
+}
+.verso-matrix-quadrant[data-corner^="top"] {
+  top: 0;
+}
+.verso-matrix-quadrant[data-corner^="bottom"] {
+  bottom: 0;
+}
+.verso-matrix-quadrant[data-corner$="left"] {
+  left: 0;
+}
+.verso-matrix-quadrant[data-corner$="right"] {
+  right: 0;
+  text-align: right;
+}
+.verso-matrix-quadrant[data-inner][data-corner$="left"] {
+  right: 50%;
+  left: auto;
+}
+.verso-matrix-quadrant[data-inner][data-corner$="right"] {
+  right: auto;
+  left: 50%;
+}
+.verso-matrix-items {
+  position: absolute;
+  inset: calc(28px * var(--fit-scale, 1));
+}
+.verso-matrix-item {
+  --dot: calc(20px * var(--fit-scale, 1));
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.verso-matrix-item::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--dot) / -2);
+  left: calc(var(--dot) / -2);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.verso-matrix[data-focus] .verso-matrix-item:not(.is-highlight)::before {
+  background: var(--mark);
+}
+.verso-matrix-item.is-highlight {
+  --dot: calc(28px * var(--fit-scale, 1));
+}
+.verso-matrix-label {
+  position: absolute;
+  width: max-content;
+  max-width: 10.5em;
+  text-wrap: balance;
+}
+.verso-matrix-item.is-highlight > .verso-matrix-label {
+  color: var(--color-primary-text);
+  font-weight: 650;
+}
+.verso-matrix-item[data-side="right"] > .verso-matrix-label {
+  left: calc(var(--dot) / 2 + 0.4em);
+  transform: translateY(-50%);
+}
+.verso-matrix-item[data-side="left"] > .verso-matrix-label {
+  right: calc(var(--dot) / 2 + 0.4em);
+  text-align: right;
+  transform: translateY(-50%);
+}
+.verso-matrix-item:is([data-side="top"], [data-side="bottom"]) > .verso-matrix-label {
+  text-align: center;
+  transform: translateX(-50%);
+}
+.verso-matrix-item[data-side="top"] > .verso-matrix-label {
+  bottom: calc(var(--dot) / 2 + 0.25em);
+}
+.verso-matrix-item[data-side="bottom"] > .verso-matrix-label {
+  top: calc(var(--dot) / 2 + 0.25em);
+}
+
+/* ===== Gantt =====
+   Columns: workstream, activity, time scale. Rows share the height that is left
+   like those of a table. */
+.verso-gantt {
+  --bar-height: calc(26px * var(--_gap));
+  --lane-height: calc(var(--fs-small) * 1.2);
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: fit-content(16%) fit-content(28%) minmax(0, 1fr);
+  /* Only the rows of the plan stretch. */
+  grid-template-rows: max-content repeat(var(--rows), auto);
+  grid-auto-rows: max-content;
+  width: 100%;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  text-align: left;
+}
+/* The rules above and below the plan, and the lines between the columns. */
+.verso-gantt::before {
+  content: "";
+  z-index: -1;
+  grid-row: 2 / span var(--rows);
+  grid-column: 1 / -1;
+  border-top: var(--rule-strong) solid var(--color-primary);
+  border-bottom: var(--rule) solid var(--color-rule);
+}
+.verso-gantt::after {
+  content: "";
+  z-index: -1;
+  margin-top: var(--rule-strong);
+  grid-row: 2 / span var(--rows);
+  grid-column: 3;
+  border-right: var(--rule) solid var(--color-rule);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-rule) 0 1px,
+    transparent 1px calc(100% / var(--cols))
+  );
+}
+.verso-gantt-head {
+  grid-area: 1 / 3;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-items: end;
+  padding-bottom: 0.45em;
+  color: var(--color-title);
+  font-size: 0.92em;
+  font-weight: 650;
+  text-align: center;
+}
+/* Holds the label of the today line. */
+.verso-gantt[data-today] {
+  grid-template-rows: max-content repeat(var(--rows), auto) 1.7em;
+}
+.verso-gantt-stream {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-4);
+  font-weight: 650;
+}
+.verso-gantt-row {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  border-top: var(--rule) solid var(--color-rule);
+}
+/* A darker line where a workstream starts. */
+.verso-gantt-stream,
+.verso-gantt-row.is-first {
+  border-top: var(--rule) solid color-mix(in srgb, var(--color-foreground) 45%, transparent);
+}
+.verso-gantt-head + .verso-gantt-row,
+.verso-gantt-head + .verso-gantt-stream,
+.verso-gantt-head + .verso-gantt-stream + .verso-gantt-row {
+  border-top: 0;
+}
+.verso-gantt-label {
+  padding: 0.45em var(--space-4) 0.45em 0;
+}
+.verso-gantt-track {
+  --below: calc(var(--lanes) * var(--lane-height));
+  /* The line the bar and the diamonds sit on. */
+  --mid: calc(50% - var(--below) / 2);
+  position: relative;
+  align-self: stretch;
+  min-height: calc(var(--bar-height) + var(--below) + var(--space-2));
+}
+.verso-gantt-bar {
+  background: var(--mark);
+}
+.verso-gantt-bar:is([data-tone="primary"], [data-tone="secondary"], [data-tone="accent"]) {
+  background: var(--tone);
+}
+.verso-gantt-bar[data-tone="muted"] {
+  background: color-mix(in oklab, var(--color-foreground) 22%, var(--paper));
+}
+/* Hatched: time in which nothing happens, such as a freeze. */
+.verso-gantt-bar[data-tone="surface"] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--mark) 0 2px,
+    color-mix(in oklab, var(--color-foreground) 7%, var(--paper)) 2px 9px
+  );
+}
+.verso-gantt-track > .verso-gantt-bar {
+  position: absolute;
+  top: calc(var(--mid) - var(--bar-height) / 2);
+  height: var(--bar-height);
+}
+.verso-gantt-milestone {
+  --size: calc(20px * var(--fit-scale, 1));
+  position: absolute;
+  z-index: 2;
+  /* Diamonds on the first and last line stay inside the scale. */
+  left: clamp(var(--size) * 0.7, var(--at), 100% - var(--size) * 0.7);
+  top: var(--mid);
+  width: 0;
+  height: 0;
+}
+.verso-gantt-milestone::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  background: var(--color-foreground);
+  outline: 2px solid var(--paper);
+  transform: rotate(45deg);
+}
+.verso-gantt-milestone-label {
+  position: absolute;
+  padding-inline: 0.15em;
+  background: var(--paper);
+  font-size: 0.92em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.verso-gantt-milestone[data-side="right"] > .verso-gantt-milestone-label {
+  left: calc(var(--size) * 0.7 + 0.2em);
+  transform: translateY(-50%);
+}
+.verso-gantt-milestone[data-side="left"] > .verso-gantt-milestone-label {
+  right: calc(var(--size) * 0.7 + 0.2em);
+  transform: translateY(-50%);
+}
+.verso-gantt-milestone[data-side="below"] > .verso-gantt-milestone-label {
+  top: calc(max(var(--bar-height), var(--size) * 1.42) / 2 + var(--lane) * var(--lane-height));
+  background: none;
+}
+.verso-gantt-milestone[data-side="below"][data-hang="middle"] > .verso-gantt-milestone-label {
+  transform: translateX(-50%);
+}
+.verso-gantt-milestone[data-side="below"][data-hang="start"] > .verso-gantt-milestone-label {
+  left: calc(var(--size) * -0.7);
+}
+.verso-gantt-milestone[data-side="below"][data-hang="end"] > .verso-gantt-milestone-label {
+  right: calc(var(--size) * -0.7);
+}
+/* The line runs down the rows, its label stands under the last one. */
+.verso-gantt-today {
+  --label: 1.7em;
+  grid-row: 2 / span calc(var(--rows) + 1);
+  grid-column: 3;
+  position: relative;
+  min-height: var(--label);
+  color: var(--color-accent-text);
+  pointer-events: none;
+}
+.verso-gantt-today > span {
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--label) - 0.3em);
+  left: var(--at);
+  width: 2px;
+  margin-left: -1px;
+  background: currentColor;
+}
+.verso-gantt-today b {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  font-size: 0.92em;
+  font-weight: 650;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.verso-gantt-today [data-hang="start"] > b {
+  left: 0;
+  transform: none;
+}
+.verso-gantt-today [data-hang="end"] > b {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.verso-gantt-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3em var(--space-4);
+  padding-top: var(--space-1);
+  color: var(--color-subtle);
+  font-size: 0.92em;
+}
+.verso-gantt-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.verso-gantt-legend .verso-gantt-bar {
+  flex: none;
+  width: 1.7em;
+  height: 0.75em;
+}
+
+/* ===== Driver tree =====
+   Boxes of one width, so that every level is a column. The gap between two
+   levels holds the connectors: a stub from the parent to the trunk in its
+   middle, and one from the trunk to each child. */
+.verso-tree {
+  --gap: calc(88px * var(--fit-scale, 1));
+  --wire: 2px;
+  --wire-color: color-mix(in srgb, var(--color-foreground) 42%, transparent);
+  width: 100%;
+  container-type: inline-size;
+  font-size: var(--fs-small);
+  line-height: 1.22;
+  text-align: left;
+}
+.verso-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.verso-tree-root {
+  --node-width: calc((100cqi - (var(--levels) - 1) * var(--gap)) / var(--levels));
+}
+.verso-tree-branch {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.verso-tree-children {
+  position: relative;
+  flex: none;
+}
+.verso-tree-children > .verso-tree-branch {
+  padding: calc(8px * var(--_gap)) 0 calc(8px * var(--_gap)) var(--gap);
+}
+/* From the parent to the trunk. */
+.verso-tree-children::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--wire) / 2);
+  left: 0;
+  width: calc(var(--gap) / 2);
+  height: var(--wire);
+  background: var(--wire-color);
+}
+/* From the trunk to the child. */
+.verso-tree-children > .verso-tree-branch::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--wire) / 2);
+  left: calc(var(--gap) / 2);
+  width: calc(var(--gap) / 2);
+  height: var(--wire);
+  background: var(--wire-color);
+}
+/* The trunk, from the middle of the first child to that of the last. */
+.verso-tree-children > .verso-tree-branch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gap) / 2 - var(--wire) / 2);
+  width: var(--wire);
+  background: var(--wire-color);
+}
+.verso-tree-children > .verso-tree-branch:nth-child(1 of .verso-tree-branch)::after {
+  top: calc(50% - var(--wire) / 2);
+}
+.verso-tree-children > .verso-tree-branch:last-child::after {
+  bottom: calc(50% - var(--wire) / 2);
+}
+.verso-tree-operator {
+  --size: 1.5em;
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - var(--size) / 2);
+  left: calc(var(--gap) / 2 - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  border: var(--wire) solid color-mix(in srgb, var(--color-foreground) 42%, var(--color-background));
+  border-radius: 50%;
+  background: var(--chart-paper, var(--color-background));
+  font-weight: 650;
+  line-height: calc(1.5em - 2 * var(--wire));
+  text-align: center;
+}
+.verso-tree-node {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15em 0.8em;
+  width: var(--node-width);
+  padding: calc(13px * var(--_gap)) calc(22px * var(--_gap));
+  border-left: 6px solid transparent;
+  background: var(--color-surface);
+}
+.verso-tree-node[data-tone]:not([data-tone="muted"], [data-tone="surface"]) {
+  border-left-color: var(--tone);
+}
+.verso-tree-node.is-root {
+  border-left-color: var(--color-primary);
+  background: var(--color-emphasis);
+  color: var(--color-on-emphasis);
+}
+.verso-tree-label {
+  flex: 1 1 5.5em;
+  min-width: 0;
+}
+.verso-tree-figures {
+  flex: none;
+  /* Stays at the right edge when a long label pushes it down. */
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.verso-tree-value {
+  font-family: var(--font-heading);
+  font-size: 1.25em;
+  font-weight: var(--fw-heading);
+}
+.verso-tree-delta {
+  color: var(--color-subtle);
+  font-size: 0.88em;
+}
+.verso-tree-node[data-tone]:not(.is-root, [data-tone="muted"], [data-tone="surface"])
+  .verso-tree-value {
+  color: var(--tone-ink);
+}
+.verso-tree-node[data-tone]:not(.is-root) .verso-tree-label {
+  font-weight: 600;
+}
+.verso-tree-node.is-root .verso-tree-delta {
+  color: inherit;
+  opacity: 0.84;
+}

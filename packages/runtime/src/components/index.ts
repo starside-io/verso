@@ -21,7 +21,10 @@ import { type RawHtml, html, raw } from '../html.js'
 import { type IconWeightName, applyIconAttrs, requestIconLoad, resolveIcon } from '../icons.js'
 import { inline } from '../inline.js'
 import { Chart } from './chart/index.js'
+import { DriverTree } from './driver-tree.js'
+import { Gantt } from './gantt.js'
 import { HtmlEmbed, Svg } from './markup.js'
+import { Matrix } from './matrix.js'
 import { Table } from './table.js'
 
 export const Heading = defineComponent<HeadingBlock>({
@@ -256,7 +259,7 @@ export const Icon = defineComponent<IconBlock>({
 })
 
 export { HtmlEmbed, Svg, Table }
-export { Chart }
+export { Chart, DriverTree, Gantt, Matrix }
 export { CHART_DRAWINGS, chartDrawingRules, keepShownDrawings } from './chart/index.js'
 
 export const builtInComponents = [
@@ -278,4 +281,7 @@ export const builtInComponents = [
   Svg,
   HtmlEmbed,
   Chart,
+  Matrix,
+  Gantt,
+  DriverTree,
 ]

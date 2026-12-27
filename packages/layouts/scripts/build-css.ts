@@ -25,7 +25,7 @@ const layoutFiles = (): string[] =>
 const sources = (): Record<(typeof LAYERS)[number], string[]> => ({
   tokens: ['css/tokens.css'],
   base: ['css/base.css'],
-  blocks: ['css/typography.css', 'css/blocks.css', 'css/chart.css'],
+  blocks: ['css/typography.css', 'css/blocks.css', 'css/chart.css', 'css/consulting.css'],
   layouts: ['css/frame.css', ...layoutFiles()],
   chrome: ['css/chrome.css', 'css/present.css'],
   transitions: ['css/transitions.css'],

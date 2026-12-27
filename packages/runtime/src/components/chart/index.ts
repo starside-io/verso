@@ -1,6 +1,7 @@
 import { ChartBlock, type ChartKind } from '@starside-io/verso-schema'
 import { defineComponent } from '../../define.js'
 import { html, raw } from '../../html.js'
+import { brokenBlock } from '../broken.js'
 import { drawBar, drawStackedBar } from './bar.js'
 import { drawColumn, drawStackedColumn } from './column.js'
 import { drawDonut } from './donut.js'
@@ -139,15 +140,8 @@ export const renderChartSvgs = (block: ChartBlock, palette: Palette): string[] =
 export const Chart = defineComponent<ChartBlock>({
   name: 'chart',
   render: (props, ctx) => {
-    // Decks can reach the renderer without schema validation (live edits), so
-    // a broken chart explains itself on the slide instead of throwing.
     const parsed = ChartBlock.safeParse(props)
-    if (!parsed.success) {
-      const problems = parsed.error.issues.map(
-        (i) => html`<li>${i.path.length ? `${i.path.join('.')}: ` : ''}${i.message}</li>`,
-      )
-      return html`<div class="verso-chart-error" role="alert"><p>This chart cannot be drawn</p><ul>${problems}</ul></div>`
-    }
+    if (!parsed.success) return brokenBlock('chart', parsed.error)
     const block = parsed.data
     const palette = makePalette(ctx.colors, {
       strokes: block.kind === 'line',

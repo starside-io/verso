@@ -10,7 +10,7 @@ Every built-in block type. The same data comes from `verso blocks --json` (list)
 
 ## Inline formatting
 
-Text fields accept a few Markdown markers: `**bold**`, `*italic*`, `` `code` ``, `[label](https://example.com)`, `~~struck~~` and `==highlight==` (accent color). A backslash escapes a marker. It works in slide titles and headers, headings, text, bullets, quotes, callouts, captions, card headers and table cells. HTML typed into a text field shows up as text.
+Text fields accept a few Markdown markers: `**bold**`, `*italic*`, `` `code` ``, `[label](https://example.com)`, `~~struck~~` and `==highlight==` (accent color). `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, see [patterns.md](patterns.md#options-scored-against-criteria). A backslash escapes a marker. It works in slide titles and headers, headings, text, bullets, quotes, callouts, captions, card headers and table cells. HTML typed into a text field shows up as text.
 
 Bold the key phrase of a sentence, not the sentence. Use `==highlight==` once per slide at most.
 

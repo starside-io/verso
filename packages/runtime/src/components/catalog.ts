@@ -7,11 +7,14 @@ import {
   ChartBlock,
   CodeBlock,
   DividerBlock,
+  DriverTreeBlock,
   EmbedBlock,
+  GanttBlock,
   HeadingBlock,
   HtmlBlock,
   IconBlock,
   ImageBlock,
+  MatrixBlock,
   PanelBlock,
   QuoteBlock,
   SvgBlock,
@@ -183,7 +186,7 @@ const specs = (): BlockSpec[] => [
     avoidWhen: 'One series tells the story. A chart shows a trend or a ranking faster.',
     fields: {
       columns: 'Column labels, or objects with an explicit alignment and CSS width.',
-      rows: 'One array of strings per row. Write numbers the way they should read.',
+      rows: 'One array of strings per row. Write numbers the way they should read. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria.',
       caption: 'Shown above the table.',
       density: {
         description: 'compact uses smaller type and tighter rows.',
@@ -202,6 +205,16 @@ const specs = (): BlockSpec[] => [
           ['Upgrade all seven hubs', '$44M', '-4%', '9.1 years'],
           ['Consolidate to three', '$19M', '-14%', '2.6 years'],
           ['Outsource sorting', '$3M', '-6%', '1.2 years'],
+        ],
+        highlight_rows: [1],
+      },
+      {
+        type: 'table',
+        columns: [{ label: 'Option', width: '34%' }, 'Saving', 'Low investment', 'Service'],
+        rows: [
+          ['Upgrade all seven hubs', ':harvey-25:', ':harvey-0:', ':harvey-75:'],
+          ['Consolidate to three', ':harvey-100:', ':harvey-50:', ':harvey-75:'],
+          ['Outsource sorting', ':harvey-50:', ':harvey-100:', ':harvey-25:'],
         ],
         highlight_rows: [1],
       },
@@ -281,6 +294,128 @@ const specs = (): BlockSpec[] => [
         growth: [{ from: '2023', to: '2025' }],
         reference_lines: [{ value: 100, label: 'Break-even' }],
         source: 'Management accounts, 2026 and 2027 from the approved plan',
+      },
+    ],
+  },
+  {
+    schema: MatrixBlock,
+    type: 'matrix',
+    label: '2x2 matrix',
+    category: 'Data',
+    description:
+      'A square of four quadrants between two named axes, with a labelled dot for every item.',
+    whenToUse:
+      'Sorting options by judgement on two criteria, such as value against ease, to say which come first.',
+    avoidWhen:
+      'The positions are measured values (use a scatter chart), or there are more than two criteria (use a table with Harvey balls).',
+    fields: {
+      x_axis:
+        'The horizontal axis: its name, and the names of its left (low) and right (high) end. The ends default to "Low" and "High".',
+      y_axis: 'The vertical axis. low is at the bottom, high at the top.',
+      quadrants: 'A name of one to three words in the outer corner of each quadrant.',
+      items:
+        'x and y run from 0 (low) to 1 (high), 0.5 is the line between quadrants. highlight marks the one or two items the title is about and turns the others grey. Up to about eight fit.',
+    },
+    examples: [
+      {
+        type: 'matrix',
+        x_axis: { label: 'Ease of delivery', low: 'Hard', high: 'Easy' },
+        y_axis: { label: 'Saving a year' },
+        quadrants: {
+          top_left: 'Big bets',
+          top_right: 'Do first',
+          bottom_left: 'Drop',
+          bottom_right: 'Quick wins',
+        },
+        items: [
+          { label: 'Close four sites', x: 0.3, y: 0.88, highlight: true },
+          { label: 'Automate sorting', x: 0.36, y: 0.32 },
+          { label: 'Renegotiate carriers', x: 0.8, y: 0.2 },
+        ],
+      },
+    ],
+  },
+  {
+    schema: GanttBlock,
+    type: 'gantt',
+    label: 'Gantt',
+    category: 'Data',
+    description:
+      'A plan with a row per activity, grouped into workstreams, and bars and diamonds on a time scale.',
+    whenToUse:
+      'Activities overlap or wait for each other, and the audience has to see when each one runs.',
+    avoidWhen:
+      'There are only a few dates (use the timeline layout), or each phase needs its own list of points (use the roadmap layout).',
+    fields: {
+      columns:
+        'The time scale: 2 to 24 weeks, months or quarters of equal length. Every label once.',
+      workstreams:
+        'Groups of rows. A row has a bar from start to end, milestones (diamonds with a label), or both. Positions are column labels or numbers: "Q2" starts a bar at the beginning of that column, ends it at the end, and puts a milestone in its middle. 1.5 is the middle of the second column. tone colors a bar: leave it out for grey and give primary to the rows the title is about.',
+      today: 'A vertical line at this position. The label defaults to "Today".',
+      legend: 'What the bar colors mean, below the plan. Needed as soon as there are two.',
+    },
+    examples: [
+      {
+        type: 'gantt',
+        columns: ['Q1', 'Q2', 'Q3', 'Q4'],
+        workstreams: [
+          {
+            label: 'Automation',
+            rows: [
+              {
+                label: 'Install the Lyon line',
+                start: 'Q1',
+                end: 'Q2',
+                milestones: [{ at: 2, label: 'Load test' }],
+              },
+            ],
+          },
+          {
+            label: 'Closures',
+            rows: [
+              { label: 'Dijon and Novara', start: 2, end: 2.7, tone: 'primary' },
+              { label: 'Ulm and Grenoble', start: 'Q4', end: 'Q4', tone: 'primary' },
+            ],
+          },
+        ],
+        today: { at: 0.5 },
+      },
+    ],
+  },
+  {
+    schema: DriverTreeBlock,
+    type: 'driver-tree',
+    label: 'Driver tree',
+    category: 'Data',
+    description:
+      'A metric broken down from left to right into what drives it, as connected boxes with values.',
+    whenToUse: 'Showing which driver explains a result, or where a target has to come from.',
+    avoidWhen:
+      'There is only one level of parts. A waterfall or a stacked bar shows the sizes as well.',
+    fields: {
+      root: 'The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to about eight end nodes fit. Give a tone only to the path the title is about.',
+    },
+    examples: [
+      {
+        type: 'driver-tree',
+        root: {
+          label: 'Cost per parcel',
+          value: '$5.57',
+          operator: '+',
+          children: [
+            {
+              label: 'Sites',
+              value: '$1.42',
+              tone: 'primary',
+              operator: '/',
+              children: [
+                { label: 'Site cost a year', value: '$57M' },
+                { label: 'Parcels a year', value: '40.0M' },
+              ],
+            },
+            { label: 'Everything else', value: '$4.15' },
+          ],
+        },
       },
     ],
   },
