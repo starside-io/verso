@@ -1,99 +1,75 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 /**
- * Generate marketing-site slide PNGs.
+ * Generate every slide image of the marketing site.
  *
- * Pass 1: render four demo slides at the default theme. Used by the
- * "code vs output" alternating sections on the landing page.
+ * Pass 1: the demo slides of this folder on the default theme.
+ * Pass 2: one demo slide on every built-in theme, for the themes showcase.
+ * Pass 3: one path-aware demo slide, cut for three audiences.
+ * Pass 4: a few slides of `examples/layouts-gallery`.
  *
- * Pass 2: render one demo slide (02-stats) across every built-in theme.
- * Used by the themes showcase.
+ * Outputs land in `docs/site/images/` as 1920x1080 PNG.
  *
- * Outputs land in `docs/site/images/` as PNG. Each is 1920x1080.
- *
- * Run from this folder: `node render.mjs`
- *
- * Requires the workspace to be built first (`pnpm -r build`).
+ * Run it with `node docs/site/_demo/render.mjs`. The workspace has to be built
+ * first (`pnpm build`).
  */
-// Resolved relative to repo root so this script can run without being part
-// of the pnpm workspace.
+// Relative path, so this script can run without being part of the pnpm
+// workspace.
 import { buildPng } from '../../../packages/build/dist/index.js'
 
-const here = resolve(new URL('.', import.meta.url).pathname)
+const here = dirname(fileURLToPath(import.meta.url))
+const gallery = resolve(here, '../../../examples/layouts-gallery')
 const outDir = resolve(here, '../images')
-if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true })
+const deckPath = join(here, 'deck.json')
+mkdirSync(outDir, { recursive: true })
 
-const SLIDES = ['01-two-col', '02-stats', '03-quote', '04-cover']
+const DEFAULT_THEME = 'verso-neon'
 const THEMES = [
   'verso-slate',
+  'verso-executive',
   'verso-warm',
   'verso-mono',
+  'verso-forest',
   'verso-neon',
   'verso-mars',
-  'verso-forest',
 ]
-
-const projectRoot = here
-const deckPath = join(projectRoot, 'deck.json')
-
-const setTheme = (name) => {
-  const m = JSON.parse(readFileSync(deckPath, 'utf-8'))
-  m.theme = name
-  writeFileSync(deckPath, `${JSON.stringify(m, null, 2)}\n`)
-}
-
-const renderOne = async (slideId, label) => {
-  const r = await buildPng({
-    projectRoot,
-    pathId: 'full',
-    slideId,
-    outDir,
-  })
-  const dest = join(outDir, `${label}.png`)
-  renameSync(r.file, dest)
-  console.log(`  -> ${label}.png (${Math.round(r.bytes / 1024)} KB)`)
-}
-
-// Default theme used by passes 1 and 3 (the demo slides and the path-branching
-// renders). Picked verso-neon because it pops against the site's dark background
-// and reinforces the brand magenta accent.
-const DEFAULT_THEME = 'verso-neon'
-
-// Pass 1: default theme, every demo slide.
-console.log(`Pass 1: ${DEFAULT_THEME} x 4 slides`)
-setTheme(DEFAULT_THEME)
-for (const id of SLIDES) {
-  await renderOne(id, `default-${id}`)
-}
-
-// Pass 2: one slide across every theme.
-console.log('Pass 2: 02-stats x 6 themes')
-for (const theme of THEMES) {
-  setTheme(theme)
-  await renderOne('02-stats', `theme-${theme}`)
-}
-
-// Pass 3: the same path-aware slide rendered for three audiences. Each render
-// uses a different pathId, so block-level path_include filters in 05-paths.json
-// produce three visibly different decks from the same source file.
-console.log(`Pass 3: 05-paths x 3 audience paths (${DEFAULT_THEME})`)
-setTheme(DEFAULT_THEME)
+const DEMO_SLIDES = ['01-two-col', '02-stats', '03-quote', '04-cover']
 const AUDIENCE_PATHS = ['sales', 'engineering', 'exec']
-for (const pathId of AUDIENCE_PATHS) {
-  // Override pathId for buildPng. The default helper uses 'full'; we want each
-  // audience cut, so re-implement the call inline.
-  const r = await buildPng({
-    projectRoot,
-    pathId,
-    slideId: '05-paths',
-    outDir,
-  })
-  const dest = join(outDir, `path-${pathId}.png`)
-  renameSync(r.file, dest)
-  console.log(`  -> path-${pathId}.png (${Math.round(r.bytes / 1024)} KB)`)
+// Gallery slide id -> image name.
+const GALLERY_SLIDES = {
+  'image-left': 'full-02-image-left',
+  'executive-summary': 'full-executive-summary',
+  'feature-chart-trend': 'full-chart',
+  'feature-harvey-balls': 'full-harvey-balls',
+  'feature-matrix': 'full-matrix',
+  'feature-gantt': 'full-gantt',
+  'feature-driver-tree': 'full-driver-tree',
 }
 
-// Reset deck.json to the marketing default theme so the demo project stays
-// clean for future runs.
-setTheme(DEFAULT_THEME)
-console.log('done')
+const render = async (projectRoot, pathId, slideId, name) => {
+  const result = await buildPng({ projectRoot, pathId, slideId, outDir })
+  renameSync(result.file, join(outDir, `${name}.png`))
+  console.log(`  ${name}.png (${Math.round(result.bytes / 1024)} KB)`)
+}
+
+const originalDeck = readFileSync(deckPath, 'utf-8')
+const setTheme = (theme) => {
+  const manifest = { ...JSON.parse(originalDeck), theme }
+  writeFileSync(deckPath, `${JSON.stringify(manifest, null, 2)}\n`)
+}
+
+try {
+  setTheme(DEFAULT_THEME)
+  for (const id of DEMO_SLIDES) await render(here, 'full', id, `default-${id}`)
+  for (const pathId of AUDIENCE_PATHS) await render(here, pathId, '05-paths', `path-${pathId}`)
+
+  for (const theme of THEMES) {
+    setTheme(theme)
+    await render(here, 'full', '06-theme', `theme-${theme}`)
+  }
+} finally {
+  writeFileSync(deckPath, originalDeck)
+}
+
+for (const [id, name] of Object.entries(GALLERY_SLIDES)) await render(gallery, 'full', id, name)

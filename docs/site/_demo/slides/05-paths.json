@@ -1,70 +1,110 @@
 {
   "id": "05-paths",
-  "header": "Pricing",
-  "title": "What you get",
+  "header": "What you get",
+  "title": "Everyone starts from the same deck and sees their part",
   "layout": "two-col",
-  "align": { "vertical": "middle" },
-  "content": [
-    { "type": "heading", "level": 2, "text": "Included" },
-    {
-      "type": "bullets",
-      "items": [
-        "Unlimited slides per deck",
-        "PDF, HTML, PNG export",
-        "Visual editor with live preview"
-      ]
-    },
-
-    {
-      "type": "bullets",
-      "path_include": ["sales"],
-      "items": [
-        "Custom branding for every deal",
-        "White-label HTML for client portals",
-        "Audience-targeted variants out of the box"
-      ]
-    },
-    {
-      "type": "bullets",
-      "path_include": ["engineering"],
-      "items": [
-        "JSON Schema for IDE validation",
-        "Pluggable layout + component registry",
-        "Headless rendering API for CI pipelines"
-      ]
-    },
-    {
-      "type": "bullets",
-      "path_include": ["exec"],
-      "items": [
-        "Single source of truth across teams",
-        "Audit trail in your existing git workflow",
-        "Zero vendor lock-in"
-      ]
-    },
-
-    { "type": "heading", "level": 2, "path_include": ["sales"], "text": "What sales gets" },
-    {
-      "type": "callout",
-      "path_include": ["sales"],
-      "tone": "success",
-      "text": "Branded decks per prospect, no copy-paste."
-    },
-
-    { "type": "heading", "level": 2, "path_include": ["engineering"], "text": "What engineering gets" },
-    {
-      "type": "callout",
-      "path_include": ["engineering"],
-      "tone": "info",
-      "text": "Decks are diffable in PRs. Reviews happen on text."
-    },
-
-    { "type": "heading", "level": 2, "path_include": ["exec"], "text": "What execs get" },
-    {
-      "type": "callout",
-      "path_include": ["exec"],
-      "tone": "warn",
-      "text": "One canonical narrative, three audience cuts."
-    }
-  ]
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Included for everyone"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "As many slides and paths as you need",
+          "PDF, HTML and PNG export",
+          "Visual editor with live preview",
+          "Speaker view with notes and a timer"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What sales gets",
+        "path_include": [
+          "sales"
+        ]
+      },
+      {
+        "type": "bullets",
+        "path_include": [
+          "sales"
+        ],
+        "items": [
+          "Your branding on every deal",
+          "A single HTML file for client portals",
+          "A version for each prospect, from one source"
+        ]
+      },
+      {
+        "type": "callout",
+        "path_include": [
+          "sales"
+        ],
+        "tone": "success",
+        "text": "Tailored decks per prospect, no copy-paste."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What engineering gets",
+        "path_include": [
+          "engineering"
+        ]
+      },
+      {
+        "type": "bullets",
+        "path_include": [
+          "engineering"
+        ],
+        "items": [
+          "JSON Schema for autocomplete",
+          "Custom layouts and blocks",
+          "Checks and exports that run in CI"
+        ]
+      },
+      {
+        "type": "callout",
+        "path_include": [
+          "engineering"
+        ],
+        "tone": "info",
+        "text": "Decks are diffable in pull requests."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What executives get",
+        "path_include": [
+          "exec"
+        ]
+      },
+      {
+        "type": "bullets",
+        "path_include": [
+          "exec"
+        ],
+        "items": [
+          "One set of numbers across all teams",
+          "A full history of every change in git",
+          "Open source under Apache 2.0, no lock-in"
+        ]
+      },
+      {
+        "type": "callout",
+        "path_include": [
+          "exec"
+        ],
+        "tone": "warn",
+        "text": "One narrative, cut three ways."
+      }
+    ]
+  },
+  "align": {
+    "vertical": "top"
+  }
 }

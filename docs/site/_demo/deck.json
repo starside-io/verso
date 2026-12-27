@@ -1,5 +1,5 @@
 {
-  "title": "Verso marketing demo",
+  "title": "Q4 2026 readout",
   "theme": "verso-neon",
   "paths": {
     "full": {
@@ -19,11 +19,18 @@
       "color": "#fb923c"
     }
   },
+  "variables": {
+    "author": "the platform team"
+  },
+  "footer": {
+    "text": "{{deckTitle}}"
+  },
   "slide_order": [
     "04-cover",
     "01-two-col",
     "02-stats",
     "03-quote",
-    "05-paths"
+    "05-paths",
+    "06-theme"
   ]
 }

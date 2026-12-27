@@ -1,0 +1,58 @@
+{
+  "id": "06-theme",
+  "header": "Growth",
+  "title": "Weekly authors tripled in four years",
+  "layout": "one-third-right",
+  "slots": {
+    "left": [
+      {
+        "type": "chart",
+        "kind": "column",
+        "categories": [
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "series": [
+          {
+            "name": "Weekly authors",
+            "values": [
+              4.1,
+              5.6,
+              7.2,
+              9.3,
+              12.4
+            ]
+          }
+        ],
+        "unit": {
+          "suffix": "K",
+          "decimals": 1
+        },
+        "highlight": {
+          "category": "2026"
+        }
+      }
+    ],
+    "right": [
+      {
+        "type": "card",
+        "tone": "accent",
+        "header": "So what",
+        "content": [
+          {
+            "type": "text",
+            "text": "Most new authors arrive through a deck that a **colleague shared**."
+          },
+          {
+            "type": "text",
+            "text": "The next step is to make sharing easier than sending a file."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data"
+}

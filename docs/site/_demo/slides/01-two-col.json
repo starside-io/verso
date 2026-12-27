@@ -1,24 +1,43 @@
 {
   "id": "01-two-col",
-  "header": "Two-column layout",
-  "title": "Side by side",
+  "header": "Why one source",
+  "title": "One source replaces three decks that drift apart",
   "layout": "two-col",
-  "align": { "vertical": "middle" },
-  "content": [
-    { "type": "heading", "level": 2, "text": "What changed" },
-    { "type": "bullets", "items": [
-      "Single source of truth in deck.json",
-      "Audience tags on every slide",
-      "Live editor with file-watching",
-      "PDF / HTML / PNG from one renderer"
-    ]},
-    { "type": "text", "text": "Authors stop maintaining three decks. They maintain one source and the branches fall out." },
-    { "type": "heading", "level": 2, "text": "Why it matters" },
-    { "type": "bullets", "items": [
-      "Branding stays consistent across audiences",
-      "Reviews happen against the canonical source",
-      "Updates ship to every path in one commit"
-    ]},
-    { "type": "callout", "tone": "info", "text": "Branching is the headline feature, not an afterthought." }
-  ]
+  "slots": {
+    "left": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "What changed"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "Every slide lives in one deck, tagged by audience",
+          "The editor and the CLI write the same files",
+          "PDF, HTML and PNG come from one renderer"
+        ]
+      }
+    ],
+    "right": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Why it matters"
+      },
+      {
+        "type": "bullets",
+        "items": [
+          "A corrected number is corrected for everyone",
+          "Reviews happen on one version, in git",
+          "Every audience sees the same brand"
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "text": "Tag a slide once and the branches follow."
+      }
+    ]
+  }
 }

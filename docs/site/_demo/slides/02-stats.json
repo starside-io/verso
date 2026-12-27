@@ -1,42 +1,60 @@
 {
   "id": "02-stats",
   "header": "Q4 2026 readout",
-  "title": "Numbers that matter",
+  "title": "One deck now serves every audience",
   "layout": "stats",
-  "align": { "vertical": "middle" },
-  "content": [
-    {
-      "type": "card",
-      "tone": "primary",
-      "variant": "soft",
-      "padding": "lg",
-      "content": [
-        { "type": "heading", "level": 1, "text": "12.4K" },
-        { "type": "text", "text": "Decks shipped" },
-        { "type": "badge", "tone": "primary", "variant": "soft", "text": "+18% QoQ" }
-      ]
-    },
-    {
-      "type": "card",
-      "tone": "accent",
-      "variant": "soft",
-      "padding": "lg",
-      "content": [
-        { "type": "heading", "level": 1, "text": "+34%" },
-        { "type": "text", "text": "Weekly authors, YoY" },
-        { "type": "badge", "tone": "accent", "variant": "soft", "text": "Net new" }
-      ]
-    },
-    {
-      "type": "card",
-      "tone": "secondary",
-      "variant": "soft",
-      "padding": "lg",
-      "content": [
-        { "type": "heading", "level": 1, "text": "97%" },
-        { "type": "text", "text": "Slide reuse across audiences" },
-        { "type": "badge", "tone": "secondary", "variant": "soft", "text": "Multi-path" }
-      ]
-    }
-  ]
+  "style_overrides": {
+    "primary": "#FF8A73",
+    "accent": "#FF8A73",
+    "secondary": "#C9B8B0",
+    "background": "#1C1C1C",
+    "surface": "#2E2A28"
+  },
+  "slots": {
+    "cells": [
+      {
+        "type": "card",
+        "content": [
+          {
+            "type": "heading",
+            "text": "18.6K"
+          },
+          {
+            "type": "text",
+            "text": "decks shipped this quarter"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "style_overrides": {
+          "primary": "#FFD166"
+        },
+        "content": [
+          {
+            "type": "heading",
+            "text": "+33%"
+          },
+          {
+            "type": "text",
+            "text": "more weekly authors than a year ago"
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "content": [
+          {
+            "type": "heading",
+            "text": "97%"
+          },
+          {
+            "type": "text",
+            "text": "of slides reused across audiences"
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Illustrative data"
 }
