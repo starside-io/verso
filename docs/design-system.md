@@ -120,12 +120,15 @@ It runs in the browser on every navigation and in the build before a PDF or PNG 
 
 ## Balance
 
-A slide that fits may leave much of its height empty. The body is everything between the title and the source line or footer. The same pass that fits a slide then does two things to it:
+A slide that fits may leave much of its height empty. The body is everything between the title and the source line or footer. The same pass that fits a slide then does three things to it:
 
 1. **Grow.** If more than 18% of the body height is free, the slide gets the largest grade that still leaves 14% free, fits, and breaks no word.
-2. **Place.** If more than 18% is still free, 45% of it goes above the body and 55% below. Less than that stays at the bottom, so slides with normal content all start on the same line. Bands (`process`, `timeline`, `roadmap`, `stats`, `agenda`, `quad`, `icon-grid`, `swot`, `bento`, `callout-banner`, a row of cards, and `kpi-band` with nothing below the figures) are one object and are always placed this way, from 6% on.
+2. **Align.** Columns that are built alike share their rows (see below).
+3. **Place.** The first 18% of free height stays at the bottom, so slides with normal content all start on the same line. Beyond that the body moves down by three quarters of a pixel for each free pixel, until 45% of the free height is above it and 55% below. That is reached when 45% is free. A line more or less therefore never makes the body jump. Bands (`process`, `timeline`, `roadmap`, `stats`, `agenda`, `quad`, `icon-grid`, `swot`, `bento`, `callout-banner`, a row of cards, and `kpi-band` with nothing below the figures) are one object: they start to move from 6% on and have their place at 15%.
 
 The title, the source line and the footer never move. Columns move as a group and stay level with each other. Charts, embeds and pictures take the free height themselves, so slides built around one keep starting at the top. Rows and tiles are not stretched to look full.
+
+**Aligned rows.** When columns, tiles, lanes or steps that sit side by side hold the same types of blocks in the same order, each heading, bullet, table row and block takes the height of its tallest neighbour. The second point on the left then starts level with the second point on the right, and headings share a rule. Lists may differ in length. Nothing is aligned when the structures differ, and it stops at a row that would open a gap of more than three empty lines. Growing takes the aligned height into account. A slide is never shrunk to fit the rows in: when they do not fit, only the headings are aligned.
 
 `align.vertical: "top"` turns the placing and growing off for a slide. In a custom layout, `data-band` on the direct child of the content zone marks it as a band.
 
@@ -137,7 +140,8 @@ Titled layouts share one frame: title zone at the top, content zone below. Insid
 - Only a list over the full width (`content`, `title-band`) and the `agenda` have hairlines between their rows.
 - A table stretches only when it is content of the whole slide. In a column, a tile or with `density: "compact"` its rows keep the height of their text.
 - Cards and tiles in a row are as high as the fullest one needs, with their content set from the top. `stats` and `kpi-band` line up label, figure and change part by part.
-- Charts, embeds and pictures take the space that is left. A chart always spans its column: it is drawn at several heights and the drawing that fits is shown.
+- Text beside a picture starts level with its upper edge. `align.vertical: "middle"` sets it at mid height.
+- Charts, embeds and pictures take the space that is left. A chart always spans its column, from its first label to its last: it is drawn at several sizes and the drawing that fits is shown. The HTML export keeps only that one. Space for labels is measured with the widths of Inter. With another body font it is an estimate, so a few pixels may stay free. A donut is round and stands centered with its labels.
 - Headings in a column, and the title of a chart that opens one, are ruled column headers on a shared line.
 - In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar as tall as the other column. A few lines of text beside a chart without a title sit at its mid height.
 

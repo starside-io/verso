@@ -52,6 +52,10 @@ Everything except `dev`, `edit`, `new layout` and `theme add` takes `--json` for
 - **[Design system](./design-system.md)**: the slide canvas, type and spacing tokens, density, shrink-to-fit and CSS layers.
 - **[Path branching](./path-branching.md)**: `path_include` / `path_exclude` per slide and per block, the runtime path picker, and the editor's Paths view.
 
+## Existing decks
+
+- **[Upgrading to v2](./upgrading-to-v2.md)**: what looks different in a deck made with an earlier version, and how to keep the old look.
+
 ## Feature deep-dives
 
 - **[Transitions](./features/transitions.md)**: 16 built-ins plus how to register your own.
