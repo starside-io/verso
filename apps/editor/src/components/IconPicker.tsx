@@ -1,5 +1,6 @@
 import { icons as PHOSPHOR_CATALOG } from '@phosphor-icons/core'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useEscape } from '../useEscape'
 
 /**
  * Visual icon picker modal. Drives the `IconBlock` form.
@@ -74,6 +75,8 @@ export const IconPicker = ({ open, initialName, initialWeight, onPick, onClose }
   const gridRef = useRef<HTMLDivElement>(null)
   // Re-render trigger when cache fills.
   const [, force] = useState(0)
+
+  useEscape(open, onClose)
 
   useEffect(() => {
     if (!open) return

@@ -2579,7 +2579,16 @@ body,
   background: transparent;
   border: 1px solid var(--editor-border-strong);
   border-radius: 999px;
-  padding: 0.25rem 0.875rem;
+  /* PathsView centers a 120 by 28 box on the line. */
+  display: block;
+  width: 120px;
+  min-height: 0;
+  height: 28px;
+  line-height: 26px;
+  padding: 0 0.875rem;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
   cursor: default;
   white-space: nowrap;
   user-select: none;
@@ -3413,6 +3422,7 @@ body,
   gap: 0.3rem;
 }
 .chart-row-fields .form-input {
+  box-sizing: border-box;
   min-width: 0;
   width: 100%;
 }

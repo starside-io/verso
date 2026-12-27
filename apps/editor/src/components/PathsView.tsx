@@ -227,8 +227,15 @@ export const PathsView = () => {
     const patch =
       next.length === allPathIds.length
         ? { path_include: undefined, path_exclude: undefined }
-        : { path_include: next, path_exclude: undefined }
-    await persistActiveSlide(Slide.parse({ ...slide, ...patch }))
+        : next.length > 0
+          ? { path_include: next, path_exclude: undefined }
+          : // An empty include list means every path, so "none" has to be spelled out.
+            { path_include: undefined, path_exclude: allPathIds }
+    try {
+      await persistActiveSlide(Slide.parse({ ...slide, ...patch }))
+    } catch {
+      // The status area reports a failed save.
+    }
   }
 
   return (

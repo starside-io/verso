@@ -317,6 +317,7 @@ describe('find and replace', () => {
             series: [{ name: 'Red units', values: [1, 2] }],
             highlight: { category: 'Red', series: 'Red units' },
             annotations: [{ category: 'Red', text: 'Red note' }],
+            growth: [{ from: 'Red', to: 'Green', series: 'Red units' }],
             source: 'Red book',
           },
         ],
@@ -339,6 +340,7 @@ describe('find and replace', () => {
       series: [{ name: '$1 units', values: [1, 2] }],
       highlight: { category: '$1', series: '$1 units' },
       annotations: [{ category: '$1', text: '$1 note' }],
+      growth: [{ from: '$1', to: 'Green', series: '$1 units' }],
       source: '$1 book',
     })
   })
