@@ -21,7 +21,7 @@ const meta: LayoutMeta = {
     {
       name: 'body',
       description:
-        'Supporting blocks in the right half, centred against the image. Up to four bullets.',
+        'Supporting blocks in the right half, starting level with the top of the image. Up to four bullets.',
     },
   ],
   example: {

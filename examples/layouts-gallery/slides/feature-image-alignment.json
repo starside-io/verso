@@ -15,14 +15,14 @@
       {
         "type": "bullets",
         "items": [
-          "The default lines the text up with the middle of the picture, which suits a short comment",
-          "`\"vertical\": \"top\"` starts at its upper edge, which suits a longer list",
+          "By default the text starts level with the upper edge of the picture, which suits a longer list",
+          "`\"vertical\": \"middle\"`, used here, sets it at mid height, which suits a short comment",
           "The picture is a drawing in the project folder, used like any photo"
         ]
       }
     ]
   },
   "align": {
-    "vertical": "top"
+    "vertical": "middle"
   }
 }

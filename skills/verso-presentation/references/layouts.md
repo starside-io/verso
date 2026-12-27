@@ -241,7 +241,7 @@ Title above two equal halves: a picture on the left, blocks on the right.
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
 | `image` | exactly 1 | `image` | The picture filling the left half. Use a landscape or square crop. |
-| `body` | optional | any | Supporting blocks in the right half, centred against the image. Up to four bullets. |
+| `body` | optional | any | Supporting blocks in the right half, starting level with the top of the image. Up to four bullets. |
 
 ```json
 {
@@ -284,7 +284,7 @@ Title above two equal halves: blocks on the left, a picture on the right.
 | Slot | Blocks | Accepts | What goes in |
 | --- | --- | --- | --- |
 | `image` | exactly 1 | `image` | The picture filling the right half. Use a landscape or square crop. |
-| `body` | optional | any | Supporting blocks in the left half, centred against the image. Up to four bullets. |
+| `body` | optional | any | Supporting blocks in the left half, starting level with the top of the image. Up to four bullets. |
 
 ```json
 {

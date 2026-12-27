@@ -318,7 +318,7 @@
       },
       {
         "name": "body",
-        "description": "Supporting blocks in the right half, centred against the image. Up to four bullets."
+        "description": "Supporting blocks in the right half, starting level with the top of the image. Up to four bullets."
       }
     ],
     "example": {
@@ -375,7 +375,7 @@
       },
       {
         "name": "body",
-        "description": "Supporting blocks in the left half, centred against the image. Up to four bullets."
+        "description": "Supporting blocks in the left half, starting level with the top of the image. Up to four bullets."
       }
     ],
     "example": {
