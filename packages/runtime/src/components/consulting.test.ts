@@ -44,6 +44,22 @@ describe('Harvey balls', () => {
   })
 })
 
+describe('table cells with several lines', () => {
+  it('aligns a column of stacked numbers like any other numeric column', () => {
+    const out = draw(Table, {
+      type: 'table',
+      columns: ['Phase', 'Plan', 'What'],
+      rows: [
+        ['One', '', 'Decision'],
+        ['Two', '50%\n6%\n30', 'Share\n8%'],
+      ],
+    })
+    expect(out).toContain('data-align="right" class="">Plan')
+    expect(out).toContain('data-align="left" class="">What')
+    expect(out.match(/<br>/g)).toHaveLength(3)
+  })
+})
+
 describe('matrix', () => {
   const axis = { label: 'Ease' }
   const matrix = {
@@ -110,7 +126,7 @@ describe('gantt', () => {
     expect(out).toContain('data-tone="primary" role="img" aria-label="Q1 to Q2"')
     expect(out).toContain('style="left:0%;width:50%"')
     expect(out).toContain('style="left:75%;width:12.5%"')
-    expect(out).toContain('--at:62.5%')
+    expect(out).toContain('--at:0.625')
     expect(out).toContain('grid-row:2 / span 2')
     expect(out).not.toContain('verso-gantt-today')
   })
@@ -127,18 +143,20 @@ describe('gantt', () => {
     expect(out).not.toContain('verso-gantt-stream')
   })
 
-  it('puts milestone labels beside the bar, else on lines below it', () => {
-    const place = (bar: [number, number], ...at: number[]) =>
+  it('puts milestone labels beside the bar and clear of today, else on lines below', () => {
+    const place = (bar: [number, number], at: number[], today?: number) =>
       placeMilestones(
         bar,
         at.map((a) => ({ at: a, label: 'Review passed' })),
-      ).map((m) => [m.side, m.lane, m.hang])
-    expect(place([0, 0.5], 0.5)).toEqual([['right', 0, 'middle']])
-    expect(place([0.5, 0.9], 0.5)).toEqual([['left', 0, 'middle']])
-    expect(place([0, 1], 0.4, 0.45, 1)).toEqual([
-      ['below', 0, 'middle'],
-      ['below', 1, 'middle'],
-      ['below', 0, 'end'],
+        today,
+      ).map((m) => [m.side, m.lane])
+    expect(place([0, 0.5], [0.5])).toEqual([['right', 0]])
+    expect(place([0.5, 0.9], [0.5])).toEqual([['left', 0]])
+    expect(place([0.1, 0.2], [0.5], 0.55)).toEqual([['left', 0]])
+    expect(place([0, 1], [0.4, 0.45, 1])).toEqual([
+      ['below', 0],
+      ['below', 1],
+      ['below', 0],
     ])
   })
 })
@@ -166,6 +184,17 @@ describe('driver tree', () => {
     expect(out).toContain('aria-label="product of">\u00d7</li>')
     expect(out).toContain('data-tone="accent"')
     expect(out).toContain('\u22123%')
+  })
+
+  it('gives siblings the same two lines, whatever figures they have', () => {
+    const root = {
+      label: 'a',
+      children: [{ label: 'b', value: '$2', delta: '+1' }, { label: 'c' }],
+    }
+    const out = draw(DriverTree, { type: 'driver-tree', root })
+    // The root has no figures and no siblings, so it stays one line.
+    expect(out.match(/verso-tree-figures/g)).toHaveLength(2)
+    expect(out).toMatch(/--figures:[\d.]+em/)
   })
 
   it('draws no operator for a single child', () => {

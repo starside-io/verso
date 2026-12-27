@@ -14,14 +14,11 @@ const REACH = 18
 const GAP = 14
 
 type Side = 'right' | 'left' | 'below'
-/** How a label under its diamond hangs: centred, or held inside the track. */
-type Hang = 'start' | 'middle' | 'end'
 
 interface PlacedMilestone {
   at: number
   label: string
   side: Side
-  hang: Hang
   /** Line under the bar, from 0, for labels that hang below. */
   lane: number
 }
@@ -29,24 +26,24 @@ interface PlacedMilestone {
 type Span = readonly [from: number, to: number]
 const touches = (a: Span, b: Span): boolean => a[0] < b[1] + GAP && b[0] < a[1] + GAP
 
-const hangOf = (x: number, w: number): Hang =>
-  x - w / 2 < 0 ? 'start' : x + w / 2 > TRACK ? 'end' : 'middle'
-
+/** A label centred under its diamond, moved only as far as the ends of the track ask. */
 const hanging = (x: number, w: number): Span => {
-  const hang = hangOf(x, w)
-  return hang === 'start' ? [x, x + w] : hang === 'end' ? [x - w, x] : [x - w / 2, x + w / 2]
+  const from = Math.max(0, Math.min(TRACK - w, x - w / 2))
+  return [from, from + w]
 }
 
 /**
  * Where the label of every milestone goes: beside its diamond where it touches
- * neither the bar nor another milestone, else on a line of its own underneath.
- * Positions are shares of the track, 0 to 1.
+ * neither the bar, another milestone nor the today line, else on a line of its
+ * own underneath. Positions are shares of the track, 0 to 1.
  */
 export const placeMilestones = (
   bar: Span | undefined,
   milestones: ReadonlyArray<{ at: number; label: string }>,
+  today?: number,
 ): PlacedMilestone[] => {
   const beside: Span[] = bar ? [[bar[0] * TRACK, bar[1] * TRACK]] : []
+  if (today !== undefined) beside.push([today * TRACK - 4, today * TRACK + 4])
   const lanes: Span[][] = []
   return milestones.map(({ at, label }, i) => {
     const x = at * TRACK
@@ -59,7 +56,7 @@ export const placeMilestones = (
       span[1] <= TRACK &&
       // The bar may end right under the diamond, so only its inside counts.
       ![...beside, ...others].some(([a, b]) => span[0] < b && a < span[1])
-    const placed = { at, label, hang: hangOf(x, w), lane: 0 }
+    const placed = { at, label, lane: 0 }
     for (const [side, span] of [
       ['right', [x + REACH, x + REACH + w]],
       ['left', [x - REACH - w, x - REACH]],
@@ -77,6 +74,7 @@ export const placeMilestones = (
 }
 
 const percent = (share: number): string => `${Math.round(share * 10000) / 100}%`
+const round = (share: number): number => Math.round(share * 10000) / 10000
 
 export const Gantt = defineComponent<GanttBlock>({
   name: 'gantt',
@@ -97,6 +95,7 @@ export const Gantt = defineComponent<GanttBlock>({
       const milestones = placeMilestones(
         bar,
         (row.milestones ?? []).map((m) => ({ at: share(m.at, 'middle'), label: m.label })),
+        today ? share(today.at, 'middle') : undefined,
       )
       const lanes = Math.max(0, ...milestones.map((m) => (m.side === 'below' ? m.lane + 1 : 0)))
       return html`<div class="verso-gantt-track" style="--lanes:${lanes}">${
@@ -105,7 +104,7 @@ export const Gantt = defineComponent<GanttBlock>({
           : ''
       }${milestones.map(
         (m) =>
-          html`<span class="verso-gantt-milestone" data-side="${m.side}" data-hang="${m.hang}" style="--at:${percent(m.at)};--lane:${m.lane}"><span class="verso-gantt-milestone-label">${inline(m.label)}</span></span>`,
+          html`<span class="verso-gantt-milestone" data-side="${m.side}" style="--at:${round(m.at)};--lane:${m.lane}"><span class="verso-gantt-milestone-label">${inline(m.label)}</span></span>`,
       )}</div>`
     }
 
@@ -127,7 +126,7 @@ export const Gantt = defineComponent<GanttBlock>({
       (c) => html`<span>${inline(c)}</span>`,
     )}</div>${body}${
       today
-        ? html`<div class="verso-gantt-today"><span data-hang="${hangOf(at * TRACK, textWidth(inlineToPlainText(label), TYPE, 600))}" style="--at:${percent(at)}"><b>${inline(label)}</b></span></div>`
+        ? html`<div class="verso-gantt-today"><span style="--at:${round(at)}"><b>${inline(label)}</b></span></div>`
         : ''
     }${
       legend?.length
