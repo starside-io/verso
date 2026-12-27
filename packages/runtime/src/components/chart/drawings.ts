@@ -62,3 +62,23 @@ export const chartDrawingRules = (): string =>
       }),
     ].join('\n')
   }).join('\n')
+
+const SVG = /<svg class="verso-chart-svg" data-drawing="([^"]+)"[\s\S]*?<\/svg>/g
+const PLOT =
+  /(<div class="verso-chart-plot"[^>]*>)((?:<svg class="verso-chart-svg"[\s\S]*?<\/svg>)+)/g
+
+/**
+ * Drop the drawings that do not show. `shown` names the visible drawing of each
+ * chart in document order, null where none was visible. The one that stays loses
+ * its `data-drawing`, so no container query can hide it: in a box that turns out
+ * a little different it scales instead. Charts without a match keep them all.
+ */
+export const keepShownDrawings = (html: string, shown: readonly (string | null)[]): string => {
+  if ([...html.matchAll(PLOT)].length !== shown.length) return html
+  let chart = 0
+  return html.replace(PLOT, (all, open: string, drawings: string) => {
+    const name = shown[chart++]
+    const kept = [...drawings.matchAll(SVG)].find((m) => m[1] === name)
+    return kept ? open + kept[0].replace(` data-drawing="${name}"`, '') : all
+  })
+}

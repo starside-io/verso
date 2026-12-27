@@ -46,7 +46,13 @@ export const topLegend = (items: readonly LegendItem[], width: number) => {
 export const sideLegend = (items: readonly LegendItem[], maxWidth: number) => {
   const textMax = maxWidth - SWATCH - 10
   const rows = items.map((i) => wrap(i.name, textMax, FONT.category, 2, i.strong ? 600 : 400))
-  const width = SWATCH + 10 + widest(rows.flat(), FONT.category, 600)
+  const width =
+    SWATCH +
+    10 +
+    Math.max(
+      0,
+      ...items.map((i, k) => widest(rows[k] as string[], FONT.category, i.strong ? 600 : 400)),
+    )
   const gap = Math.max(1, ...rows.map((r) => r.length)) * FONT.category * LINE + 8
   const draw = (x: number, targets: readonly number[], lo: number, hi: number): string => {
     const ys = spread(targets, gap, lo + gap / 2, hi - gap / 2)
@@ -203,6 +209,9 @@ const NEAR = 5
 /** Whether text in this box would touch a horizontal line at `y`. */
 export const touches = (b: Box, y: number): boolean => y > b.y - NEAR && y < b.y + b.h + NEAR
 
+// Between the end of a reference line and its name in the margin.
+const REFERENCE_GAP = 12
+
 /** Room to the right of the plot for names that find no free spot inside it. */
 export const referenceMargin = (m: ChartModel): number => {
   const texts = references(m).map((r) => r.text)
@@ -218,7 +227,7 @@ export const referenceMargin = (m: ChartModel): number => {
       texts.flatMap((t) => wrap(t, room, FONT.note, 3, 600)),
       FONT.note,
       600,
-    ) + 14
+    ) + REFERENCE_GAP
   )
 }
 
@@ -253,7 +262,7 @@ export const drawReferences = (
   const [top, bottom] = space.edges
   const names: { box: Box; svg: string }[] = []
   if (space.margin) {
-    const rows = refs.map((r) => wrap(r.text, space.margin - 14, FONT.note, 3, 600))
+    const rows = refs.map((r) => wrap(r.text, space.margin - REFERENCE_GAP, FONT.note, 3, 600))
     const gap = Math.max(1, ...rows.map((r) => r.length)) * FONT.note * LINE + 6
     const ys = spread(
       refs.map((r) => y(r.value)),
@@ -265,8 +274,17 @@ export const drawReferences = (
       const own = rows[i] as string[]
       const h = own.length * FONT.note * LINE
       names.push({
-        box: { x: x1 + 12, y: (ys[i] as number) - h / 2, w: space.margin - 12, h },
-        svg: lines(x1 + 12, ys[i] as number, own, { size: FONT.note, weight: 600, fill: r.fill }),
+        box: {
+          x: x1 + REFERENCE_GAP,
+          y: (ys[i] as number) - h / 2,
+          w: space.margin - REFERENCE_GAP,
+          h,
+        },
+        svg: lines(x1 + REFERENCE_GAP, ys[i] as number, own, {
+          size: FONT.note,
+          weight: 600,
+          fill: r.fill,
+        }),
       })
     })
   } else {
@@ -497,7 +515,7 @@ export const valueAxis = (
       widest(
         visible.map((t) => format(t)),
         FONT.axis,
-      ) + 14,
+      ) + 12,
   }
 }
 

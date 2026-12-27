@@ -10,7 +10,7 @@ import { type ChartModel, type Drawing, makeModel } from './model.js'
 import { type Palette, makePalette } from './paint.js'
 import { drawScatter } from './scatter.js'
 import { FONT, label, n } from './svg.js'
-import { truncate } from './text.js'
+import { truncate, withFont } from './text.js'
 import { drawWaterfall, waterfallSteps } from './waterfall.js'
 
 const RATIO: Record<NonNullable<ChartBlock['aspect']>, number> = {
@@ -152,7 +152,7 @@ export const Chart = defineComponent<ChartBlock>({
     const palette = makePalette(ctx.colors, {
       strokes: block.kind === 'line',
     })
-    const svg = renderChartSvgs(block, palette).join('')
+    const svg = withFont(ctx.bodyFont, () => renderChartSvgs(block, palette).join(''))
     return html`<figure class="verso-chart" data-kind="${block.kind}"${block.aspect ? raw(` data-aspect style="--ratio:${n(100 / RATIO[block.aspect])}"`) : ''}>${
       block.title ? html`<figcaption class="verso-chart-title">${block.title}</figcaption>` : ''
     }<div class="verso-chart-plot" role="img" aria-label="${block.title ?? NAMES[block.kind]}. ${describe(makeModel(block, palette, { width: 1, height: 1, fixed: false }))}">${raw(svg)}</div>${
@@ -161,4 +161,4 @@ export const Chart = defineComponent<ChartBlock>({
   },
 })
 
-export { CHART_DRAWINGS, CHART_WIDTHS, chartDrawingRules } from './drawings.js'
+export { CHART_DRAWINGS, CHART_WIDTHS, chartDrawingRules, keepShownDrawings } from './drawings.js'

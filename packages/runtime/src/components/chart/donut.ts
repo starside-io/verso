@@ -76,28 +76,42 @@ export const drawDonut = (m: ChartModel): Drawing => {
   const maxText = direct ? Math.min(width * 0.3, 330) : 0
   const caption = (s: Slice) =>
     isShare ? format(s.value) : `${format(s.value)} (${share(s.value)})`
-  const rows = slices.map((s) => wrap(s.name, maxText || width, FONT.category, 2))
+  const rows = slices.map((s) =>
+    wrap(s.name, maxText || width, FONT.category, 2, s.lit ? 600 : 400),
+  )
   const avail = height - top.height
-  const textRoom = direct
-    ? Math.max(
-        ...slices.map((s, i) =>
-          Math.max(
-            ...(rows[i] as string[]).map((r) => textWidth(r, FONT.category)),
+  // A label stands on the side its slice points to.
+  let turned = 0
+  const isRight = slices.map((s) => {
+    turned += s.value
+    return Math.sin(((turned - s.value / 2) / total) * Math.PI * 2) >= 0
+  })
+  // Each side of the ring gets the room its own labels need, so that the widest
+  // label on either side ends at the edge of the chart.
+  const textRoom = (onRight: boolean) => {
+    if (!direct) return 0
+    const widths = slices.flatMap((s, i) =>
+      isRight[i] === onRight
+        ? [
+            ...(rows[i] as string[]).map((r) => textWidth(r, FONT.category, s.lit ? 600 : 400)),
             m.showLabels ? textWidth(caption(s), FONT.value, 700) : 0,
-          ),
-        ),
-      ) + 44
-    : 0
+          ]
+        : [],
+    )
+    return widths.length ? Math.max(...widths) + 46 : 0
+  }
+  const roomLeft = textRoom(false)
+  const roomRight = textRoom(true)
   const r = Math.min(
     avail / 2 - (direct ? 26 : 4),
-    direct ? width / 2 - textRoom : (width - (side ? side.width + 48 : 0)) / 2,
+    (width - (side ? side.width + 48 : 0) - roomLeft - roomRight) / 2,
   )
   // Names around the ring leave no ring in a narrow column: list them on top.
   if (direct && r < Math.min(width, height) * 0.27) {
     return drawDonut({ ...m, block: { ...m.block, legend: 'top' } })
   }
   const inner = r * 0.62
-  const cx = side ? (width - side.width - 48 - 2 * r) / 2 + r : width / 2
+  const cx = side ? (width - side.width - 48 - 2 * r) / 2 + r : (width + roomLeft - roomRight) / 2
   const cy = top.height + avail / 2
 
   let body = top.svg
@@ -107,7 +121,7 @@ export const drawDonut = (m: ChartModel): Drawing => {
     angle += (s.value / total) * Math.PI * 2
     body += `<path d="${arc(cx, cy, r, inner, a0, angle)}" fill="${paints[i]?.css}" stroke="var(--color-background, var(--color-classic))" stroke-width="${slices.length > 1 ? 3 : 0}"/>`
     const mid = (a0 + angle) / 2
-    return { mid, right: Math.sin(mid) >= 0, y: cy - (r + 20) * Math.cos(mid) }
+    return { mid, right: isRight[i] as boolean, y: cy - (r + 20) * Math.cos(mid) }
   })
 
   // Centre: the highlighted share, else the total unless it is a plain 100%.

@@ -5,12 +5,12 @@ import type { RenderContext } from '../../types.js'
 import { foldSlices } from './donut.js'
 import { makeFormat, parseUnit } from './format.js'
 import { fitStart, forecastName, growthText, referenceText } from './frame.js'
-import { CHART_DRAWINGS, Chart } from './index.js'
+import { CHART_DRAWINGS, Chart, keepShownDrawings } from './index.js'
 import { type Box, declutter, overlaps, spread } from './labels.js'
 import { makeModel } from './model.js'
 import { makePalette } from './paint.js'
 import { band, linear, niceStep, niceTicks, snugTicks } from './scale.js'
-import { textWidth, truncate, wrap } from './text.js'
+import { textWidth, truncate, withFont, wrap } from './text.js'
 import { waterfallSteps } from './waterfall.js'
 
 describe('scales', () => {
@@ -92,6 +92,28 @@ describe('text', () => {
     expect(rows).toHaveLength(2)
     expect(rows[1]).toMatch(/…$/)
     for (const row of rows) expect(textWidth(row, 20)).toBeLessThanOrEqual(130)
+  })
+
+  it('measures Inter within four percent of the browser', () => {
+    // getComputedTextLength() at 22px, divided by the font size.
+    const measured: [string, number, number][] = [
+      ['Subscriptions', 6.216, 6.634],
+      ['$121M', 2.874, 3.009],
+      ['1,000 TWh', 4.924, 5.172],
+      ['Break-even 9.0M', 7.805, 8.136],
+    ]
+    for (const [text, regular, bold] of measured) {
+      expect(Math.abs(textWidth(text, 1) / regular - 1)).toBeLessThan(0.04)
+      expect(Math.abs(textWidth(text, 1, 700) / bold - 1)).toBeLessThan(0.04)
+    }
+    expect(textWidth('\u00e9t\u00e9', 20)).toBe(textWidth('ete', 20))
+  })
+
+  it('falls back to a wider estimate for other fonts, and only while drawing', () => {
+    const inter = textWidth('Subscriptions', 20)
+    expect(withFont('Inter, sans-serif', () => textWidth('Subscriptions', 20))).toBe(inter)
+    expect(withFont('Georgia', () => textWidth('Subscriptions', 20))).not.toBe(inter)
+    expect(textWidth('Subscriptions', 20)).toBe(inter)
   })
 
   it('leaves short text alone', () => {
@@ -413,6 +435,52 @@ describe('Chart component', () => {
       sort: 'desc',
     })
     expect(out.indexOf('>High<')).toBeLessThan(out.indexOf('>Low<'))
+  })
+
+  it('ends on the right edge, whatever stands there', () => {
+    const growth = [
+      { name: 'Subscriptions', values: [14, 29, 81] },
+      { name: 'Services', values: [18, 18, 26] },
+    ]
+    for (const kind of ['stacked-column', 'line', 'area', 'column', 'bar', 'stacked-bar']) {
+      for (const legend of ['auto', 'right', 'none']) {
+        const out = render({
+          type: 'chart',
+          kind,
+          categories: ['2023', '2024', '2025'],
+          series: growth,
+          legend,
+        })
+        for (const svg of svgs(out)) {
+          const width = Number(/viewBox="0 0 (\d+)/.exec(svg)?.[1])
+          const ends = [
+            ...[...svg.matchAll(/<text x="([\d.]+)"([^>]*)>([^<]*)</g)].map((m) => {
+              const size = Number(/font-size="([\d.]+)"/.exec(m[2] as string)?.[1])
+              const weight = Number(/font-weight="(\d+)"/.exec(m[2] as string)?.[1] ?? 400)
+              const w = textWidth(m[3] as string, size, weight)
+              const anchor = /text-anchor="(\w+)"/.exec(m[2] as string)?.[1]
+              return Number(m[1]) + (anchor === 'end' ? 0 : anchor === 'middle' ? w / 2 : w)
+            }),
+            ...[...svg.matchAll(/ x2="([\d.]+)"/g)].map((m) => Number(m[1])),
+          ]
+          expect(Math.abs(Math.max(...ends) - width), `${kind} ${legend} ${width}`).toBeLessThan(5)
+        }
+      }
+    }
+  })
+
+  it('keeps only the drawing that shows, and all of them when unsure', () => {
+    const one = render({ ...growing })
+    const page = `<p>a</p>${one}<p>b</p>${one}`
+    const shown = (CHART_DRAWINGS[3] as (typeof CHART_DRAWINGS)[number]).name
+    const kept = keepShownDrawings(page, [shown, null])
+    expect(svgs(kept)).toHaveLength(1 + CHART_DRAWINGS.length)
+    const only = svgs(kept)[0] as string
+    expect(only).not.toContain('data-drawing')
+    expect(only).toBe((svgs(one)[3] as string).replace(` data-drawing="${shown}"`, ''))
+    expect(keepShownDrawings(page, [shown, shown])).toContain('<p>b</p>')
+    // A count that does not match means the page was not the one measured.
+    expect(keepShownDrawings(page, [shown])).toBe(page)
   })
 
   it('honours an explicit aspect ratio', () => {

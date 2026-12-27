@@ -166,6 +166,7 @@ export const renderDeck = ({
 
     const baseRenderCtx: Omit<RenderContext, 'colors' | 'currentPath'> = {
       pathId,
+      bodyFont: theme.typography?.body,
       block: (b: ContentBlock, path?: BlockPath) =>
         renderBlockWithColors(
           b === sourced ? ({ ...b, source: undefined } as ContentBlock) : b,

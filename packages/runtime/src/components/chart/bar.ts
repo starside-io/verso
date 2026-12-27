@@ -81,7 +81,8 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
     m.showLabels && !(stacked && (series.length === 1 ? false : same && totals.length > 1))
   const lane = (rows.size - (lanes - 1) * 3) / lanes
   const size = Math.max(FONT.min, Math.min(stacked ? FONT.total : FONT.value, lane + 2))
-  const endWidth = (v: number) => (endLabels ? textWidth(format(v), size, 600) + PAD : 0)
+  const endWeight = stacked ? 700 : 600
+  const endWidth = (v: number) => (endLabels ? textWidth(format(v), size, endWeight) + PAD : 0)
   const notes = categories.map((c) => {
     const text = m.noteFor(c)
     return text ? wrap(text, width * 0.24, FONT.note, 2, 600) : undefined
@@ -175,7 +176,7 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
         const hit = levels.find((l) => l >= end && l < end + endWidth(level) + 6)
         const past = hit === undefined ? undefined : hit + PAD
         const left = past !== undefined && !crossed(at(past)) ? past : end + PAD
-        writing += label(left, cy, format(level), { size, weight: 700 })
+        writing += label(left, cy, format(level), { size, weight: endWeight })
         end = left - PAD
         text.push({ x: left, y: cy - size / 2, w: endWidth(level) - PAD, h: size })
         end += endWidth(level)

@@ -22,6 +22,8 @@ import { FONT, bar, baseline, label, widest } from './svg.js'
 import { textWidth } from './text.js'
 
 const LABEL_ROOM = FONT.value + 11
+/** Between the last column of a stack and the names of its parts. */
+const NAME_GAP = 20
 
 /** Pick the size at which every label fits its slot, or fall back to a subset. */
 const fitLabels = (texts: readonly string[], slot: number) => {
@@ -100,8 +102,10 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
       const text = format(v)
       const lit = m.hasHighlight && m.isLit(si, c)
       const w2 = textWidth(text, fit.size, 600)
+      // A label wider than the last column does not leave the chart.
+      const lx = Math.min(cx, width - w2 / 2)
       const boxAt = (cy: number): Box => ({
-        x: cx - w2 / 2,
+        x: lx - w2 / 2,
         y: cy - fit.size / 2,
         w: w2,
         h: fit.size,
@@ -119,7 +123,7 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
           (ci === categories.length - 1 ? 2 : 0) +
           (ci === 0 || m.noteFor(c) ? 1 : 0) +
           (Math.abs(v) === extreme ? 1 : 0),
-        svg: label(cx, ly, text, {
+        svg: label(lx, ly, text, {
           size: fit.size,
           weight: 600,
           anchor: 'middle',
@@ -196,12 +200,23 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
   const named = series.length > 1 && mode !== 'none'
   const top = named && mode === 'top' ? topLegend(items, width) : { svg: '', height: 0 }
   const side = named && mode !== 'top' ? sideLegend(items, width * 0.28) : undefined
-  const right = width - (side ? side.width + 20 : 0) - margin
 
   const totals = categories.map((_, i) => totalAt(series, i))
   const showAxis = m.block.y_axis?.show ?? !m.showLabels
   const axis = valueAxis(m, withReferences(m, totals), { show: showAxis, zero: true })
-  const x = band(categories.length, axis.width, right, 0.68, 100 + width * 0.09)
+  // The names start right at the last column, so the empty half of its slot may
+  // lie under them. Their right end, not the slot, meets the edge of the chart.
+  const layout = (end: number) => band(categories.length, axis.width, end, 0.68, 100 + width * 0.09)
+  const nameRoom = side ? side.width + NAME_GAP : 0
+  let right = width - nameRoom - margin
+  if (side && !margin) {
+    const spare = (end: number) => (layout(end).step - layout(end).size) / 2
+    for (let i = 0; i < 8; i++) right = width - nameRoom + spare(right)
+  }
+  const x = layout(right)
+  const legendX = width - nameRoom + NAME_GAP
+  // Lines stop short of the names.
+  const plotRight = side && !margin ? legendX - NAME_GAP / 2 : right
   const cats = categoryAxis(m, x.step, width)
   const head = headRows(m)
   const bottom = height - cats.height
@@ -284,7 +299,7 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
     }
   })
   const refs = drawReferences(m, y, {
-    span: [axis.width, right],
+    span: [axis.width, plotRight],
     edges: [plotTop, bottom],
     text,
     marks: [...marks, ...head.legs(top.height, x.center, (i) => y(totals[i] as number))],
@@ -292,17 +307,13 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
   })
   if (!refs) return drawStackedColumn(m, referenceMargin(m))
 
-  // With wide gaps between columns, start the names right at the last column.
-  const legendX = margin
-    ? right + margin + 20
-    : Math.min(right + 20, x.center(categories.length - 1) + x.size / 2 + 20)
   return {
     height,
     body: [
       top.svg,
-      drawValueAxis(m, axis, y, right),
+      drawValueAxis(m, axis, y, plotRight),
       bars,
-      baseline(axis.width, y(0), right, y(0)),
+      baseline(axis.width, y(0), plotRight, y(0)),
       refs.lines,
       head.draw(
         top.height,
@@ -310,7 +321,7 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
         (i) => y(totals[i] as number) - above - (notes[i]?.height ?? 0),
         x.center(m.forecastFrom) - x.step / 2,
         bottom,
-        right,
+        plotRight,
         text,
       ),
       writing,

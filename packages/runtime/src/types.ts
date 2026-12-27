@@ -93,6 +93,8 @@ export interface ThemeDef extends Theme {}
 export interface RenderContext {
   pathId: string
   colors: ResolvedColors
+  /** `typography.body` of the theme. Undefined means the bundled Inter. */
+  bodyFont?: string
   /** Address of the block being rendered. Containers extend it: `[...currentPath, i]`. */
   currentPath?: BlockPath
   block: (block: ContentBlock, path?: BlockPath) => RenderResult

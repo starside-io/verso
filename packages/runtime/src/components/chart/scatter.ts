@@ -63,8 +63,8 @@ export const drawScatter = (m: ChartModel): Drawing => {
         yAxis.ticks.map((t) => fy(t)),
         FONT.axis,
       ) + 16
-    : 4
-  const right = width - 4
+    : 0
+  const right = width
   const top = topTitle ? 44 : 14
   const bottom = height - (showX ? 38 : 8) - (bottomTitle ? FONT.axis * LINE + 6 : 0)
   const x = linear(xAxis.domain, [left, right])

@@ -137,9 +137,9 @@ export const drawLine = (m: ChartModel, margin = 0): Drawing => {
       )
   const nameMax = width * 0.26
   const shown = series.map((s) => (names ? truncate(s.name, nameMax, FONT.category, 600) : ''))
-  const endRoom = single
-    ? 0
-    : 18 + valueCol + (names ? (valueCol ? 10 : 0) + widest(shown, FONT.category, 600) : 0)
+  const nameWeight = (si: number) => (m.isLit(si) && m.hasHighlight ? 600 : undefined)
+  const nameCol = Math.max(0, ...shown.map((s, si) => textWidth(s, FONT.category, nameWeight(si))))
+  const endRoom = single ? 0 : 20 + valueCol + (names ? (valueCol ? 10 : 0) + nameCol : 0)
 
   const firstLabel = widest([categories[0] ?? ''], FONT.category) / 2
   const inset = Math.min(roughStep / 2, Math.max(firstLabel, single ? 34 : 14))
@@ -327,7 +327,7 @@ export const drawLine = (m: ChartModel, margin = 0): Drawing => {
       if (names) {
         body += label(right + 20 + (valueCol ? valueCol + 10 : 0), ly, shown[si] as string, {
           size: FONT.category,
-          weight: strong && m.hasHighlight ? 600 : undefined,
+          weight: nameWeight(si),
           opacity: strong ? 0.9 : 0.75,
         })
       }
@@ -413,8 +413,8 @@ export const drawStackedArea = (m: ChartModel, margin = 0): Drawing => {
     show: m.block.y_axis?.show ?? true,
     zero: true,
   })
-  const left = axis.width || 14
-  const right = width - margin - (side ? side.width + 20 : 14)
+  const left = axis.width
+  const right = width - margin - (side ? side.width + 20 : 0)
   const px = (i: number) => (last === 0 ? (left + right) / 2 : left + ((right - left) * i) / last)
   const step = last > 0 ? (right - left) / last : right - left
   const cats = categoryAxis(m, step, width)
@@ -452,7 +452,7 @@ export const drawStackedArea = (m: ChartModel, margin = 0): Drawing => {
     body += `<path d="${d}" fill="${m.seriesPaint(si).css}" stroke="${GAP}" stroke-width="2.5" stroke-linejoin="round"/>`
   })
   if (divider < width) {
-    body += `<rect x="${n(divider)}" y="${n(plotTop)}" width="${n(right - divider + 2)}" height="${n(bottom - plotTop)}" fill="${GAP}" fill-opacity="0.55"/>`
+    body += `<rect x="${n(divider)}" y="${n(plotTop)}" width="${n(right - divider)}" height="${n(bottom - plotTop)}" fill="${GAP}" fill-opacity="0.55"/>`
   }
   body += baseline(axis.width, bottom, right, bottom)
   // The height of an edge of the stack at any x.
