@@ -50,6 +50,7 @@ Everything except `dev`, `edit`, `new layout` and `theme add` takes `--json` for
 - **[Layouts](./layouts.md)**: every built-in layout, its slots, and how to write your own.
 - **[Themes](./themes.md)**: the color cascade, typography and fonts, built-in themes, and authoring custom ones.
 - **[Design system](./design-system.md)**: the slide canvas, type and spacing tokens, density, shrink-to-fit and CSS layers.
+- **[Security](./security.md)**: what a deck from someone else can and cannot do, the sanitizer, and the Content Security Policy.
 - **[Path branching](./path-branching.md)**: `path_include` / `path_exclude` per slide and per block, the runtime path picker, and the editor's Paths view.
 
 ## Feature deep-dives

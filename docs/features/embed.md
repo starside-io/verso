@@ -47,6 +47,10 @@ To get a usable PDF representation of a video, set `fallback_src` to a thumbnail
 
 ## Security
 
+Only `http`, `https` and relative addresses load. Anything else, `javascript:` and `data:` included, leaves the frame empty.
+
+The iframe is sandboxed: the embedded site can run scripts, submit forms and open windows, but it cannot navigate the deck away. A page from the same place as the deck (a relative `src`) also loses its origin, so it has no storage and cannot reach the viewer.
+
 The iframe has `referrerpolicy="strict-origin-when-cross-origin"` and a curated `allow` list. If you embed something that needs additional permissions (microphone, camera), set `allow` explicitly:
 
 ```json
