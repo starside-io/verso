@@ -70,12 +70,12 @@ A content slide in a board deck has three parts: the claim (the title), the evid
 | Options | `content`: `table` with figures, Harvey balls (`:harvey-75:`) for what is judged, and the chosen row in `highlight_rows`. Rows: doing nothing with its cost, the proposal, its strongest challenger |
 | Priorities on two criteria | `one-third-right`: `matrix` with one highlighted item, "So what" right |
 | Root cause, or where a target comes from | `content`: `driver-tree` with a tone on the one path that matters |
-| Unit economics, bridge | `one-third-left`: how to read it left, `waterfall` right |
+| Unit economics, bridge | `one-third-left`: how to read it left, `waterfall` right, with `favorable` set to the direction that is good news |
 | Sensitivity | `one-third-right`: `bar` chart of what each miss costs, largest first. Beside it what is left under plan, worst miss and all misses |
 | Cash and payback | `content`: `column` chart of cumulative cash, a line on what payback includes |
 | Target met or missed | `one-third-right`: chart with `reference_lines` for the target or break-even |
 | Plan by phase | `roadmap`: a column per phase with its gate and a short list. `timeline` only for dated milestones with one line each |
-| Plan with overlapping workstreams | `content`: `gantt`, up to ten rows, `primary` on the rows the title is about |
+| Plan with overlapping workstreams | `content`: `gantt`, up to nine rows and a `legend`, `primary` on the rows the title is about |
 | Money in tranches | `content`: `table` with today, plan and gate side by side, and what happens if the gate is missed |
 | Risks | `content`: `table` with risk, value at stake, trigger, response and owner. Never `quad` |
 | Decision | `content`: `table` with what is approved, amount, date, condition and owner, and the total commitment. `callout-banner` for a single yes or no |

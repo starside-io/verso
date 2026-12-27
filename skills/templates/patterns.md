@@ -149,11 +149,11 @@ A `matrix` block goes into the wide column of `one-third-right`, with the "so wh
 
 ### What drives a result
 
-A `driver-tree` block alone in `content` breaks a metric down from left to right. Check the arithmetic: with an `operator` the children have to combine into the value of their parent. Give `tone` only to the path from the metric to the driver in the title. Three levels read well. A tree with a delta on every box holds four to five end nodes, and a line of text below takes the place of one: [layouts.md](layouts.md#how-much-fits) has the numbers. So give deltas to the marked path only.
+A `driver-tree` block alone in `content` breaks a metric down from left to right. Check the arithmetic: with an `operator` the children have to combine into the value of their parent. Give `tone` only to the path from the metric to the driver in the title. Three levels read well and hold six end nodes, or four with a `callout` below: [layouts.md](layouts.md#how-much-fits) has the numbers. Give deltas to the marked path only, so that they stand out.
 
 ### Plan with overlapping workstreams
 
-A `gantt` block alone in `content`, up to ten rows. Bars are grey by default: give `primary` to the rows of the title and add a `legend`. Milestones are gates and hand-overs, not every date. Keep their labels to three words. For phases with a budget or a list each, use `roadmap`.
+A `gantt` block alone in `content`, up to ten rows, or nine with a `legend`. Bars are grey by default: give `primary` to the rows of the title and add a `legend`. A legend entry without a `tone` explains the grey bars: `[{ "tone": "primary", "label": "Decides the end date" }, { "label": "Other work" }]`. Milestones are gates and hand-overs, not every date. Keep their labels to three words. For phases with a budget or a list each, use `roadmap`.
 
 ### Sensitivity
 
@@ -198,7 +198,7 @@ Show what each assumption costs when it fails, largest first, and beside it what
 
 ### Cash and payback
 
-Cumulative cash, not yearly cash, shows when the money is back. The row of figures below lines up with the columns because it has no label column: see [charts.md](charts.md#a-table-under-a-chart).
+Cumulative cash, not yearly cash, shows when the money is back. The figures below stand under their columns because `label_width` on the chart equals the `width` of the first column of the table: see [charts.md](charts.md#a-table-under-a-chart).
 
 ```json
 {
@@ -215,19 +215,20 @@ Cumulative cash, not yearly cash, shows when the money is back. The row of figur
         "categories": ["2026", "2027", "2028", "2029", "2030"],
         "series": [{ "name": "Cumulative net cash", "values": [-1.5, -1.1, 1.5, 4.1, 6.7] }],
         "unit": "$M",
-        "highlight": { "category": "2028" }
+        "highlight": { "category": "2028" },
+        "label_width": "25%"
       },
       {
         "type": "table",
-        "caption": "Net cash in the year, $M",
         "columns": [
-          { "label": "2026", "width": "20%", "align": "center" },
-          { "label": "2027", "width": "20%", "align": "center" },
-          { "label": "2028", "width": "20%", "align": "center" },
-          { "label": "2029", "width": "20%", "align": "center" },
-          { "label": "2030", "width": "20%", "align": "center" }
+          { "label": "$M", "width": "25%" },
+          { "label": "2026", "width": "15%", "align": "center" },
+          { "label": "2027", "width": "15%", "align": "center" },
+          { "label": "2028", "width": "15%", "align": "center" },
+          { "label": "2029", "width": "15%", "align": "center" },
+          { "label": "2030", "width": "15%", "align": "center" }
         ],
-        "rows": [["-1.5", "+0.4", "+2.6", "+2.6", "+2.6"]]
+        "rows": [["Net cash in the year", "-1.5", "+0.4", "+2.6", "+2.6", "+2.6"]]
       },
       {
         "type": "callout",

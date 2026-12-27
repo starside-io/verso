@@ -45,7 +45,8 @@
         "totals": [
           0
         ],
-        "unit": "%"
+        "unit": "%",
+        "favorable": "decrease"
       }
     ]
   },

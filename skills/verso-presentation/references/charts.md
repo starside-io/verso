@@ -33,7 +33,7 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 - **Always say where the data comes from.** Use the `source` field of the slide by default. The chart has a `source` of its own for the case where two charts on one slide come from different places. `verso validate` accepts either one, so never set both to the same text. Mark estimates and illustrative data as such.
 - **A reference line has a short name.** Write only the name in `reference_lines[].label` ("Break-even"). The value is added for you.
 - **The chart measures what the title claims.** A title about pace ("losses are speeding up") needs the change per year, not the level. A title about size needs the level, not the growth rate.
-- **Color must not judge wrongly.** Red and green read as bad and good news. In a waterfall of costs or churn a decrease is good, so check in the image that no color says the opposite of the title. The options are in the field table below.
+- **Color must not judge wrongly.** A waterfall is neutral until you say which direction is good news. See [Colors of a waterfall](#colors-of-a-waterfall).
 - **Say the unit** with `unit` and leave it out of the labels.
 - Keep direct value labels on. Do not repeat the numbers in bullets next to the chart: use that space for what they mean.
 - Match the chart to the space. A chart with few bars is short and leaves room below it. Pair it with a takeaway column in a one-third layout, or with a `callout` under it, or use the column form.
@@ -43,13 +43,53 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 
 ## A table under a chart
 
-The columns of a table line up with the bars of a `column` or `waterfall` chart only when the table has no column of row labels. In the `content` layout, without a `y_axis` on the chart:
+`label_width` makes each bar of a `column` or `stacked-column` chart stand over its own figures. It keeps the width of the row names free to the left of the plot. In one slot, the `body` of `content` or the wide column of a one-third layout:
 
-- give it one column per category, all of the same `width` (20% each for five), with `"align": "center"`
-- say what the row holds in `caption`
-- keep to one or two rows
+- set `label_width` on the chart and `width` on the first column of the table to the same value, such as `"25%"`
+- give the other columns the rest in equal parts with `"align": "center"`, one per category in the same order: 15% each for five
+- set no `y_axis` on the chart, because its labels would take room on the left. The `legend` of a stacked chart is `"top"`
+- keep to four rows, or two with a `callout` below. A `title` on the chart costs one row, `"density": "compact"` gains one
 
-[The cash slide](patterns.md#cash-and-payback) shows it. With row labels, or under a `line` chart, whose points run from edge to edge, the columns cannot line up. Then drop the table and keep the direct labels, or put the table beside the chart in a one-third layout. Never put a chart and a table into `split-vertical`: even two rows shrink the slide.
+Too many rows leave the plot too low to span its column. The bars then drift away from their figures while `fitScale` stays at 1, so check in the image that every bar stands over its column.
+
+```json
+[
+  {
+    "type": "chart",
+    "kind": "column",
+    "categories": ["2026", "2027", "2028", "2029", "2030"],
+    "series": [{ "name": "Revenue", "values": [58, 79, 121, 140, 152] }],
+    "unit": "$M",
+    "label_width": "25%"
+  },
+  {
+    "type": "table",
+    "columns": [
+      { "label": "$M", "width": "25%" },
+      { "label": "2026", "width": "15%", "align": "center" },
+      { "label": "2027", "width": "15%", "align": "center" },
+      { "label": "2028", "width": "15%", "align": "center" },
+      { "label": "2029", "width": "15%", "align": "center" },
+      { "label": "2030", "width": "15%", "align": "center" }
+    ],
+    "rows": [["Cost", "51", "66", "95", "104", "109"], ["Profit", "7", "13", "26", "36", "43"]]
+  }
+]
+```
+
+[The cash slide](patterns.md#cash-and-payback) is a complete example. A `waterfall` has no `label_width`: its bars line up only with a table without row names, whose columns all have the same `width` and are centered. Say what the row holds in `caption`. Under a `line` chart, whose points run from edge to edge, nothing lines up. Then drop the table and keep the direct labels, or put the table beside the chart in a one-third layout. Never put a chart and a table into `split-vertical`: even two rows shrink the slide.
+
+## Colors of a waterfall
+
+Totals carry the brand color. Steps are neutral, dark for a rise and light for a fall, so neither looks like bad news. To say more:
+
+| To say | Write |
+| --- | --- |
+| Which direction is good news | `"favorable": "decrease"` for cost, churn or losses, `"favorable": "increase"` for revenue, profit or cash. Steps the other way turn red. |
+| Which bar the title is about | `"highlight": { "category": "Leases" }`. That bar turns primary and the rest grey. With only totals in the highlight, the steps keep their colors. |
+| The color of single bars | `"tones": { "Leases": "accent" }`, by category name. It beats the other two. Use it when one step differs in kind, such as an estimate. |
+
+Set `favorable` whenever the chart mixes good and bad steps. Leave it out when a direction is neither, such as jobs moved between sites. All three are for the waterfall only, apart from `highlight`. In other charts set `tone` on a series.
 
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, bars that do not start at zero, a waterfall that does not add up.
 
