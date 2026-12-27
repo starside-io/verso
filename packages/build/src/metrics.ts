@@ -135,11 +135,13 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
             const top = Math.min(...texts.map((r) => r.top))
             const bottom = Math.max(...texts.map((r) => r.bottom))
             const lh = Number.parseFloat(getComputedStyle(li).fontSize) * 1.5
-            return { top, bottom, height: bottom - top, single: bottom - top <= lh }
+            // Room that lines a point up with the column next to it is there on purpose.
+            const levelled = li.hasAttribute('data-row-fill')
+            return { top, bottom, height: bottom - top, single: bottom - top <= lh, levelled }
           })
           return items.slice(1).map((item, i) => {
             const prev = items[i]!
-            return prev.single && item.single && item.top - prev.bottom > 2 * prev.height
+            return !prev.levelled && prev.single && item.single && item.top - prev.bottom > 2 * prev.height
           })
         })
         return lines.length > 0 && lines.filter(Boolean).length * 2 > lines.length

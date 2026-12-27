@@ -6,11 +6,13 @@
 //    down through `--fit-scale`.
 // 2. Grow. A slide that fits with room to spare is set in the largest type grade
 //    that still leaves some air.
-// 3. Balance. Room that is left even then is divided above and below the body.
+// 3. Align. Rows of columns that are built alike are set on shared lines.
+// 4. Balance. Room that is left even then is divided above and below the body.
 //
 // Growing starts only at `--fit-scale: 1` and accepts only grades that fit, so
 // the steps cannot undo each other and the result depends on the slide alone.
 import type { Density } from './density.js'
+import { alignRows, releaseRows } from './rows.js'
 
 export const FIT_STEPS = [1, 0.94, 0.88, 0.82, 0.76] as const
 
@@ -31,6 +33,8 @@ const MAX_BAND_SLACK = 0.06
 const MIN_AIR = 0.14
 /** Share of the free height that goes above the body: a little above the middle. */
 const ABOVE = 0.45
+/** Pixels the body moves for each pixel of free height beyond the slack. */
+const RAMP = 0.75
 
 export interface FitResult {
   slideId: string
@@ -174,6 +178,24 @@ const hasBrokenWord = (zone: HTMLElement): boolean =>
       el.scrollWidth > el.clientWidth + 1,
   )
 
+const stageScale = (slide: HTMLElement): number =>
+  slide.offsetWidth > 0 ? slide.getBoundingClientRect().width / slide.offsetWidth : 0
+
+/**
+ * Rows as tall as their neighbour take more room. When that is too much, only
+ * the headings of the columns share a line: a slide is not shrunk for its rows.
+ */
+const settleRows = (slide: HTMLElement): void => {
+  const unit = stageScale(slide)
+  if (unit === 0) return
+  for (const depth of ['all', 'headings'] as const) {
+    releaseRows(slide)
+    alignRows(slide, unit, depth)
+    if (contentOverflow(slide).px === 0) return
+  }
+  releaseRows(slide)
+}
+
 const grow = (slide: HTMLElement, zone: HTMLElement, base: Grade): void => {
   if (freeHeight(zone).share <= MAX_SLACK) return
   // While measuring, tables have the height of their text instead of a share
@@ -182,6 +204,8 @@ const grow = (slide: HTMLElement, zone: HTMLElement, base: Grade): void => {
   const larger = GRADES.slice(GRADES.indexOf(base) + 1).reverse()
   const best = larger.find((grade) => {
     slide.setAttribute('data-grade', grade)
+    releaseRows(slide)
+    alignRows(slide, stageScale(slide))
     return (
       freeHeight(zone).share >= MIN_AIR && contentOverflow(slide).px === 0 && !hasBrokenWord(zone)
     )
@@ -190,12 +214,21 @@ const grow = (slide: HTMLElement, zone: HTMLElement, base: Grade): void => {
   slide.removeAttribute('data-measure')
 }
 
+/**
+ * How far down a body goes when `free` of the `height` it has is empty. Nothing
+ * up to the slack, then a steady climb until the body has its place with 45% of
+ * the free height above it. A line more or less moves the body by less than a
+ * line, never by a step.
+ */
+export const bodyShift = (free: number, height: number, slack = MAX_SLACK): number =>
+  Math.max(0, Math.min(ABOVE * free, RAMP * (free - slack * height)))
+
 const balance = (slide: HTMLElement, zone: HTMLElement): void => {
-  const { share, px } = freeHeight(zone)
+  const { px } = freeHeight(zone)
   const isBand = zone.matches('[data-balance]') || zone.querySelector(':scope > [data-band]')
-  const limit = isBand ? MAX_BAND_SLACK : MAX_SLACK
-  if (share <= limit) return
-  slide.style.setProperty('--body-shift', `${Math.round(px * ABOVE)}px`)
+  const shift = Math.round(bodyShift(px, zone.offsetHeight, isBand ? MAX_BAND_SLACK : MAX_SLACK))
+  if (shift === 0) return
+  slide.style.setProperty('--body-shift', `${shift}px`)
   if (contentOverflow(slide).px > 0) slide.style.removeProperty('--body-shift')
 }
 
@@ -208,6 +241,7 @@ const balance = (slide: HTMLElement, zone: HTMLElement): void => {
 export const fitSlide = (slide: HTMLElement): FitResult => {
   const resume = skipAnimations(slide.closest<HTMLElement>('.verso-slide-wrapper'))
   slide.style.removeProperty('--body-shift')
+  releaseRows(slide)
   for (const name of THEME_SCALES) slide.style.removeProperty(name)
   let grade = GRADE_OF[slide.dataset.density as Density] ?? 'normal'
   let scale = 1
@@ -243,10 +277,9 @@ export const fitSlide = (slide: HTMLElement): FitResult => {
   }
 
   const zone = done && scale === 1 ? balanceZone(slide) : null
-  if (zone) {
-    if (asPlanned) grow(slide, zone, grade)
-    balance(slide, zone)
-  }
+  if (zone && asPlanned) grow(slide, zone, grade)
+  if (done) settleRows(slide)
+  if (zone) balance(slide, zone)
   resume()
   slide.setAttribute('data-fit', String(scale))
   slide.removeAttribute('data-overflow')

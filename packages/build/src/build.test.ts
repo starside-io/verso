@@ -161,6 +161,106 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
       await browser.close()
     }
   })
+  it('lines up the rows of columns that are built alike, and leaves others alone', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'verso-rows-'))
+    try {
+      mkdirSync(join(dir, 'slides'))
+      const long = 'A much longer point that is certain to wrap over two lines in a narrow column'
+      const heading = { type: 'heading', level: 3, text: 'Name' }
+      const list = (...items: string[]) => ({ type: 'bullets', items })
+      const write = (id: string, layout: string, slots: unknown) =>
+        writeFileSync(join(dir, `slides/${id}.json`), JSON.stringify({ id, title: id, layout, slots }))
+      write('alike', 'two-col', {
+        left: [heading, list(long, 'Short', 'Short')],
+        right: [heading, list('Short', long, 'Short')],
+      })
+      const card = (header: string, items: string[]) => ({
+        type: 'card',
+        header,
+        content: [list(...items)],
+      })
+      write('cards', 'three-col', {
+        left: [card('One', [long, 'Short'])],
+        center: [card('A heading that needs more than one line', ['Short', 'Short'])],
+        right: [card('Three', ['Short', long])],
+      })
+      write('differ', 'two-col', {
+        left: [heading, list(long, 'Short')],
+        right: [list('Short', 'Short'), heading],
+      })
+      writeFileSync(
+        join(dir, 'deck.json'),
+        JSON.stringify({ title: 'Rows', theme: 'verso-slate', slide_order: ['alike', 'cards', 'differ'] }),
+      )
+      const { files } = await buildHtml({ projectRoot: dir, quiet: true })
+      const browser = await puppeteer.launch({ headless: true })
+      try {
+        const page = await browser.newPage()
+        // Rows are measured on a scaled stage too.
+        await page.setViewport({ width: 960, height: 540 })
+        await page.goto(pathToFileURL(files[0]!.file).href, { waitUntil: 'networkidle0' })
+        const tops = () =>
+          page.$$eval('.verso-slide.is-current .verso-col', (cols) =>
+            cols.map((col) =>
+              Array.from(col.querySelectorAll('li'), (li) => li.getBoundingClientRect().top),
+            ),
+          )
+        for (let slide = 0; slide < 2; slide++) {
+          const [first, ...rest] = await tops()
+          for (const col of rest) {
+            col.forEach((top, i) => expect(Math.abs(top - first![i]!)).toBeLessThan(1.5))
+          }
+          await page.keyboard.press('ArrowRight')
+        }
+        expect(
+          await page.$$eval('.verso-slide.is-current [data-row-fill]', (els) => els.length),
+        ).toBe(0)
+      } finally {
+        await browser.close()
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+  it('exports each chart once, in the drawing that shows', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'verso-chart-'))
+    try {
+      mkdirSync(join(dir, 'slides'))
+      const chart = {
+        type: 'chart',
+        kind: 'column',
+        categories: ['A', 'B'],
+        series: [{ values: [1, 2] }],
+      }
+      writeFileSync(
+        join(dir, 'slides/pair.json'),
+        JSON.stringify({ id: 'pair', title: 'Pair', layout: 'two-col', content: [chart, chart] }),
+      )
+      writeFileSync(
+        join(dir, 'deck.json'),
+        JSON.stringify({ title: 'Charts', theme: 'verso-slate', slide_order: ['pair'] }),
+      )
+      const { files } = await buildHtml({ projectRoot: dir, quiet: true })
+      expect(readFileSync(files[0]!.file, 'utf-8').match(/<svg class="verso-chart-svg"/g)).toHaveLength(2)
+      const browser = await puppeteer.launch({ headless: true })
+      try {
+        const page = await browser.newPage()
+        await page.goto(pathToFileURL(files[0]!.file).href, { waitUntil: 'networkidle0' })
+        const shares = await page.$$eval('.verso-chart-svg', (svgs) =>
+          svgs.map((svg) => {
+            const plot = svg.parentElement!.getBoundingClientRect()
+            const ink = svg.querySelector('line')!.getBoundingClientRect()
+            return ink.width / plot.width
+          }),
+        )
+        for (const share of shares) expect(share).toBeCloseTo(1, 2)
+      } finally {
+        await browser.close()
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
   it('names blocks without a size, and keeps full sheets when rendering a few slides', async () => {
     const outDir = join(root, 'partial')
     const full = await snapshotDeck({ projectRoot: root, outDir })
