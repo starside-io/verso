@@ -14,6 +14,14 @@ Text fields accept a few Markdown markers: `**bold**`, `*italic*`, `` `code` ``,
 
 Bold the key phrase of a sentence, not the sentence. Use `==highlight==` once per slide at most.
 
+A line break in the JSON string (`\n`) breaks the line in all of these fields, table cells included. That is how a cell holds two measures, see [patterns.md](patterns.md#tranches-and-gates).
+
+## How much a block holds
+
+A block that is too full shrinks the whole slide. [layouts.md](layouts.md#how-much-fits) has the measured limits for tables, driver trees, plans and lists.
+
+In tables and charts look for orphans: a cell or label that wraps and leaves one short word on its last line ("$2.4M a / year"). No tool reports them. Move the unit into the column label, set `width` on the column, or shorten the text.
+
 ## Icons
 
 `icon`, `card` and `bullets` items take [Phosphor](https://phosphoricons.com) icon names in kebab-case. `verso validate` flags names that do not exist and suggests close ones.

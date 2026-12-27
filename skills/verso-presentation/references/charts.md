@@ -32,10 +32,24 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 - **The slide title carries the takeaway.** Use the chart's own `title` only when two charts share a slide, to say what each one measures.
 - **Always say where the data comes from.** Use the `source` field of the slide by default. The chart has a `source` of its own for the case where two charts on one slide come from different places. `verso validate` accepts either one, so never set both to the same text. Mark estimates and illustrative data as such.
 - **A reference line has a short name.** Write only the name in `reference_lines[].label` ("Break-even"). The value is added for you.
+- **The chart measures what the title claims.** A title about pace ("losses are speeding up") needs the change per year, not the level. A title about size needs the level, not the growth rate.
+- **Color must not judge wrongly.** Red and green read as bad and good news. In a waterfall of costs or churn a decrease is good, so check in the image that no color says the opposite of the title. The options are in the field table below.
 - **Say the unit** with `unit` and leave it out of the labels.
 - Keep direct value labels on. Do not repeat the numbers in bullets next to the chart: use that space for what they mean.
 - Match the chart to the space. A chart with few bars is short and leaves room below it. Pair it with a takeaway column in a one-third layout, or with a `callout` under it, or use the column form.
 - Never invent data. If a number is missing, ask, or label the chart as illustrative.
+
+- Read every label in the image. Neither `verso validate` nor `verso snapshot` reports a label that leaves a single word on its second line. Shorten the category.
+
+## A table under a chart
+
+The columns of a table line up with the bars of a `column` or `waterfall` chart only when the table has no column of row labels. In the `content` layout, without a `y_axis` on the chart:
+
+- give it one column per category, all of the same `width` (20% each for five), with `"align": "center"`
+- say what the row holds in `caption`
+- keep to one or two rows
+
+[The cash slide](patterns.md#cash-and-payback) shows it. With row labels, or under a `line` chart, whose points run from edge to edge, the columns cannot line up. Then drop the table and keep the direct labels, or put the table beside the chart in a one-third layout. Never put a chart and a table into `split-vertical`: even two rows shrink the slide.
 
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, bars that do not start at zero, a waterfall that does not add up.
 

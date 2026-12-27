@@ -13,7 +13,7 @@
       {
         "type": "bullets",
         "items": [
-          "Faster go-live does most of the work",
+          "Faster go-live wins back 5 of the 6.8 points lost to slow onboarding",
           "Integration templates remove the second reason for leaving",
           "A check-in at day 45 catches stalled accounts"
         ]
@@ -28,7 +28,7 @@
           "Faster go-live",
           "Integration templates",
           "Day 45 check-in",
-          "Churn 2027"
+          "Churn 2028"
         ],
         "series": [
           {
@@ -50,5 +50,5 @@
     ]
   },
   "source": "Internal cost model, base case (illustrative)",
-  "notes": "18 minus 5, 2.5 and 1.5 gives 9."
+  "notes": "18 minus 5, 2.5 and 1.5 gives 9. 38% of 18 points is 6.8. The rest of those customers leave for more than one reason."
 }

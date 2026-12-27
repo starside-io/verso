@@ -1,7 +1,7 @@
 {
   "id": "rollout",
   "header": "How we fix it",
-  "title": "Savings start in July because the pilot uses existing staff",
+  "title": "The pilot starts in April because it needs no new hires",
   "layout": "timeline",
   "slots": {
     "steps": [
@@ -21,7 +21,7 @@
       },
       {
         "type": "text",
-        "text": "Guided setup for every new account, 5 specialists join"
+        "text": "Pilot result decides, then offers go out to 5 specialists"
       },
       {
         "type": "heading",
@@ -30,7 +30,7 @@
       },
       {
         "type": "text",
-        "text": "Templates for the ten most used integrations, check-in at day 45"
+        "text": "Guided setup for every new account"
       },
       {
         "type": "heading",
@@ -39,7 +39,7 @@
       },
       {
         "type": "text",
-        "text": "Older accounts that stalled move to guided setup in two waves"
+        "text": "Integration templates, check-in at day 45, stalled older accounts"
       }
     ]
   }

@@ -402,6 +402,151 @@ const checkSources = (project: LoadedProject): DeckIssue[] =>
     ]
   })
 
+interface Amount {
+  value: number
+  /** Half of the last digit shown: what rounding may hide. */
+  slack: number
+  currency: string
+  /** Whatever follows the number and its scale, such as "%". */
+  unit: string
+}
+
+const AMOUNT =
+  /^([+-]?)([$€£¥₹]?)([+-]?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s?(k|m|bn?)?(?![a-z])\s*(.*)$/i
+const SCALES: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9 }
+
+/** "$4.32M" or "-14%" as a number. Undefined for anything that is not one plain figure. */
+const parseAmount = (text: unknown): Amount | undefined => {
+  if (typeof text !== 'string') return undefined
+  const plain = text
+    .replace(/\*\*|==/g, '')
+    .replace(/\u2212/g, '-')
+    .trim()
+  const match = AMOUNT.exec(plain)
+  if (!match) return undefined
+  const [, before, currency = '', after, whole = '', decimals = '', suffix = '', unit = ''] = match
+  // "3 to 5" and "$2M in 2027" are no plain figures.
+  if (/\d/.test(unit)) return undefined
+  const scale = SCALES[suffix.toLowerCase()] ?? 1
+  const digits = Math.max(0, decimals.length - 1)
+  const size = Number(whole.replace(/,/g, '') + decimals) * scale
+  return {
+    value: before === '-' || after === '-' ? -size : size,
+    slack: (0.5 * scale) / 10 ** digits,
+    currency,
+    unit: unit.trim().toLowerCase(),
+  }
+}
+
+/** Every text as an amount, when all of them are figures in one currency and unit. */
+const parseAlike = (texts: readonly unknown[]): Amount[] | undefined => {
+  const amounts = texts.map(parseAmount)
+  const [first] = amounts
+  const alike = amounts.every(
+    (a) => a && first && a.currency === first.currency && a.unit === first.unit,
+  )
+  return alike ? (amounts as Amount[]) : undefined
+}
+
+const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0)
+
+/** Further apart than the rounding of the figures involved explains. */
+const differs = (expected: number, shown: number, parts: readonly Amount[]): boolean =>
+  Math.abs(expected - shown) > sum(parts.map((p) => p.slack)) * 1.001
+
+interface TreeNode {
+  label?: unknown
+  value?: unknown
+  operator?: unknown
+  children?: TreeNode[]
+}
+
+/** Nodes whose children do not add up to them, with their path. */
+const treeMismatches = (node: TreeNode, path: string): Array<{ path: string; label: string }> => {
+  const children = Array.isArray(node.children) ? node.children : []
+  const below = children.flatMap((c, i) => treeMismatches(c, `${path}.children[${i}]`))
+  // Products and quotients often hide a change of unit, so only sums are checked.
+  if (children.length < 2 || (node.operator !== '+' && node.operator !== '-')) return below
+  const amounts = parseAlike([node.value, ...children.map((c) => c.value)])
+  if (!amounts) return below
+  const [parent, ...parts] = amounts as [Amount, ...Amount[]]
+  const [first = 0, ...others] = parts.map((p) => p.value)
+  const expected = first + (node.operator === '+' ? 1 : -1) * sum(others)
+  if (!differs(expected, parent.value, amounts)) return below
+  return [{ path, label: String(node.label) }, ...below]
+}
+
+const TOTAL_LABEL = /^(?:grand\s+)?total\b/i
+const PARTIAL_LABEL = /total|of which/i
+
+/** Columns of money whose total row is not the sum of the rows above it. */
+const totalMismatches = (block: AnyBlock): number[] => {
+  const rows = Array.isArray(block.rows) ? (block.rows as unknown[][]) : []
+  if (!block.total_row || rows.length < 3 || !rows.every(Array.isArray)) return []
+  const label = (row: unknown[]) =>
+    String(row[0] ?? '')
+      .replace(/\*\*|==/g, '')
+      .trim()
+  const items = rows.slice(0, -1)
+  const total = rows[rows.length - 1] as unknown[]
+  if (!TOTAL_LABEL.test(label(total)) || items.some((r) => PARTIAL_LABEL.test(label(r)))) return []
+  return total.flatMap((cell, col) => {
+    const amounts = col > 0 ? parseAlike([...items.map((r) => r[col]), cell]) : undefined
+    if (!amounts?.[0]?.currency) return []
+    const shown = (amounts[amounts.length - 1] as Amount).value
+    const parts = amounts.slice(0, -1).map((a) => a.value)
+    // A "total" within the range of its rows is an average, such as a unit cost.
+    const isAverage = shown >= Math.min(...parts) && shown <= Math.max(...parts)
+    return !isAverage && differs(sum(parts), shown, amounts) ? [col] : []
+  })
+}
+
+/** Figures on one slide that have to add up and do not. */
+const checkSums = (project: LoadedProject): DeckIssue[] => {
+  const issues: DeckIssue[] = []
+  for (const slide of project.slides.values()) {
+    const warn = (issue: Omit<DeckIssue, 'severity' | 'slideId'>) =>
+      issues.push({ severity: 'warning', slideId: slide.id, ...issue })
+    walkBlocks(slide, (block, path) => {
+      if (block.type === 'driver-tree' && typeof block.root === 'object' && block.root) {
+        for (const node of treeMismatches(block.root as TreeNode, `${path}.root`)) {
+          warn({
+            code: 'driver-tree-mismatch',
+            path: `${node.path}.value`,
+            message: `The children of "${node.label}" do not add up to its value.`,
+            hint: 'Correct the figures, or leave out "operator" when the children are not all of its parts.',
+          })
+        }
+      }
+      if (block.type === 'table') {
+        for (const col of totalMismatches(block)) {
+          const last = (block.rows as unknown[]).length - 1
+          warn({
+            code: 'table-total-mismatch',
+            path: `${path}.rows[${last}][${col}]`,
+            message: `The total in column ${col + 1} is not the sum of the rows above it.`,
+            hint: 'Correct the figures, or name the row for what it is, for example "Average".',
+          })
+        }
+      }
+      if (block.type === 'chart' && block.kind === 'donut' && block.unit === '%') {
+        const [series] = Array.isArray(block.series) ? block.series : []
+        const values: unknown[] = Array.isArray(series?.values) ? series.values : []
+        const amounts = parseAlike(values.map(String))
+        if (amounts && differs(sum(amounts.map((a) => a.value)), 100, amounts)) {
+          warn({
+            code: 'donut-not-whole',
+            path: `${path}.series[0].values`,
+            message: `The slices add up to ${Number(sum(amounts.map((a) => a.value)).toFixed(2))}%, not to 100%.`,
+            hint: 'Add the missing slice ("Other"). If people could give several answers, use a "bar" chart.',
+          })
+        }
+      }
+    })
+  }
+  return issues
+}
+
 const checkFooter = (manifest: Manifest): DeckIssue[] =>
   manifest.footer || new Set(slideIdsOf(manifest.slide_order)).size < FOOTER_MIN_SLIDES
     ? []
@@ -528,6 +673,7 @@ export const validateProject = (project: LoadedProject): DeckIssue[] => {
     ...checkSampleContent(project),
     ...checkIcons(project),
     ...checkSources(project),
+    ...checkSums(project),
     ...checkText(project).filter((i) => i.code !== 'slide-empty' || !tooFew.has(i.slideId)),
     ...(manifest
       ? [

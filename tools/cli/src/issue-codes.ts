@@ -217,6 +217,26 @@ export const ISSUE_CODES: readonly IssueCode[] = [
     fix: 'Set `source` on the slide. Write "Illustrative data" when the numbers are invented.',
   },
   {
+    code: 'driver-tree-mismatch',
+    severity: 'warning',
+    meaning:
+      'The children of a `driver-tree` node with the operator `+` or `-` do not add up to its value, beyond what rounding explains.',
+    fix: 'Correct the figures, or leave out `operator` when the children are not all of its parts.',
+  },
+  {
+    code: 'table-total-mismatch',
+    severity: 'warning',
+    meaning:
+      'A table with `total_row` has a last row called "Total", and an amount of money in it is not the sum of the rows above.',
+    fix: 'Correct the figures, or name the row for what it is ("Average", "Net").',
+  },
+  {
+    code: 'donut-not-whole',
+    severity: 'warning',
+    meaning: 'The slices of a `donut` in percent do not add up to 100.',
+    fix: 'Add the missing slice. Use a `bar` chart when people could give several answers.',
+  },
+  {
     code: 'footer-missing',
     severity: 'warning',
     meaning: 'A deck of 6 or more slides has no `footer`, so there are no page numbers.',

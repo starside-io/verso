@@ -1,7 +1,7 @@
 {
   "id": "options",
   "header": "How we fix it",
-  "title": "Guided setup costs least and cuts churn the most",
+  "title": "Guided setup cuts churn the most, for $0.8M more than self-service",
   "layout": "content",
   "slots": {
     "body": [
@@ -12,45 +12,52 @@
             "label": "Option",
             "width": "34%"
           },
-          "Cost",
+          "One-off cost",
           "Median days to go live",
           "Churn after one year",
-          "First effect"
+          "Revenue lost a year"
         ],
         "rows": [
           [
-            "Hire 14 onboarding specialists",
-            "$2.9M",
-            "38",
+            "Do nothing",
+            "$0",
+            "64",
+            "18%",
+            "$8.6M"
+          ],
+          [
+            "Guided setup, self-service",
+            "$1.1M",
+            "29",
             "13%",
-            "9 months"
+            "$6.2M"
           ],
           [
             "**Guided setup with 5 specialists**",
             "$1.9M",
             "21",
             "9%",
-            "4 months"
+            "$4.3M"
           ],
           [
-            "Cut renewal prices by 10%",
-            "$4.8M",
-            "64",
-            "16%",
-            "Immediate"
+            "Hire 14 onboarding specialists",
+            "$2.9M",
+            "38",
+            "13%",
+            "$6.2M"
           ]
         ],
         "highlight_rows": [
-          1
+          2
         ]
       },
       {
         "type": "callout",
         "tone": "info",
-        "text": "A price cut costs more than twice as much and leaves setup time unchanged."
+        "text": "The five specialists add $0.8M once and protect another $1.9M of revenue every year."
       }
     ]
   },
   "source": "Internal cost model, February 2026 (illustrative)",
-  "notes": "Hiring starts late because recruiting takes a quarter, and it leaves churn at 13%."
+  "notes": "Revenue lost is churn times $48M. A 10% price cut was dropped early: $4.8M a year for churn of 16%."
 }
