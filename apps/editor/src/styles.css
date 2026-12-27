@@ -3161,6 +3161,39 @@ body,
   outline: 2px solid var(--editor-accent);
   outline-offset: -2px;
 }
+.block-tree-item.is-dragging {
+  opacity: 0.4;
+}
+.block-tree-item.is-drop-before {
+  box-shadow: 0 -2px 0 var(--editor-accent);
+}
+.block-tree-item.is-drop-after {
+  box-shadow: 0 2px 0 var(--editor-accent);
+}
+.block-tree-item.is-drop-inside {
+  background: var(--editor-accent-soft);
+  border-color: var(--editor-accent);
+}
+.slot-group.is-receiving {
+  border-color: var(--editor-accent);
+}
+.slot-group.is-refusing {
+  border-color: var(--editor-error);
+}
+.drop-problem {
+  position: fixed;
+  z-index: 50;
+  max-width: 260px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--editor-fg-strong);
+  background: var(--editor-bg-elev);
+  border: 1px solid var(--editor-error);
+  border-radius: var(--editor-radius-sm);
+  box-shadow: var(--editor-shadow-pop);
+  pointer-events: none;
+}
 .link-btn {
   padding: 0;
   font: inherit;
