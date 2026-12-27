@@ -102,6 +102,9 @@ A missing project is reported the same way (`manifest-missing`), so the output a
 | `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
 | `unknown-icon` | An icon name is not in the Phosphor set. A blank square is drawn. | Use one of the names in the hint, or remove the icon. |
 | `source-missing` | The slide has a chart, table or driver tree, and neither the slide nor one of its charts has a `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
+| `driver-tree-mismatch` | The children of a `driver-tree` node with the operator `+` or `-` do not add up to its value, beyond what rounding explains. | Correct the figures, or leave out `operator` when the children are not all of its parts. |
+| `table-total-mismatch` | A table with `total_row` has a last row called "Total", and an amount of money in it is not the sum of the rows above. | Correct the figures, or name the row for what it is ("Average", "Net"). |
+| `donut-not-whole` | The slices of a `donut` in percent do not add up to 100. | Add the missing slice. Use a `bar` chart when people could give several answers. |
 | `footer-missing` | A deck of 6 or more slides has no `footer`, so there are no page numbers. | Add `"footer": {}` to `deck.json`. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |

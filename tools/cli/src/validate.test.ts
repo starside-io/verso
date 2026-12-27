@@ -364,6 +364,152 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
     expect(await validateRoot(root)).toEqual([])
   })
 
+  it('adds up driver trees, within rounding', async () => {
+    const tree = (value: string, operator: string | undefined, ...values: string[]) => ({
+      content: [
+        {
+          type: 'driver-tree',
+          root: {
+            label: 'Root',
+            value,
+            ...(operator ? { operator } : {}),
+            children: values.map((v, i) => ({ label: `Part ${i}`, value: v })),
+          },
+        },
+      ],
+      source: 'x',
+    })
+    const issues = await validateRoot(
+      deck([
+        { id: 'wrong', ...tree('$10M', '+', '$4M', '$8M') },
+        { id: 'wrong-scale', ...tree('$1.2B', '+', '$700M', '$300M') },
+        { id: 'wrong-minus', ...tree('5%', '-', '18%', '9%') },
+        { id: 'exact', ...tree('$5.57', '+', '$1.42', '$4.15') },
+        { id: 'rounded', ...tree('$10M', '+', '$3.4M', '$6.2M') },
+        { id: 'negative', ...tree('$3M', '+', '$5M', '-$2M') },
+        { id: 'product', ...tree('$10M', '*', '$4M', '3') },
+        { id: 'units', ...tree('$10M', '+', '$4M', '3 sites') },
+        { id: 'open', ...tree('$10M', undefined, '$4M', '$3M') },
+        { id: 'text', ...tree('About $10M', '+', '$4M', '$3M') },
+      ]),
+    )
+    expect(
+      issues.filter((i) => i.code === 'driver-tree-mismatch').map((i) => [i.slideId, i.path]),
+    ).toEqual([
+      ['wrong-minus', 'content[0].root.value'],
+      ['wrong-scale', 'content[0].root.value'],
+      ['wrong', 'content[0].root.value'],
+    ])
+  })
+
+  it('adds up the money above a total row', async () => {
+    const table = (rows: string[][], total_row = true) => ({
+      content: [{ type: 'table', columns: rows[0]!.map((_, i) => `c${i}`), rows, total_row }],
+      source: 'x',
+    })
+    const issues = await validateRoot(
+      deck([
+        {
+          id: 'wrong',
+          ...table([
+            ['A', '$0.4M'],
+            ['B', '$0.9M'],
+            ['**Total**', '**$1.9M**'],
+          ]),
+        },
+        {
+          id: 'right',
+          ...table([
+            ['A', '$0.4M'],
+            ['B', '$0.9M'],
+            ['Total', '$1.3M'],
+          ]),
+        },
+        {
+          id: 'unit-cost',
+          ...table([
+            ['A', '$4.10'],
+            ['B', '$5.90'],
+            ['Total', '$4.71'],
+          ]),
+        },
+        {
+          id: 'months',
+          ...table([
+            ['A', '3 months'],
+            ['B', '6 months'],
+            ['Total', '12 months'],
+          ]),
+        },
+        {
+          id: 'net',
+          ...table([
+            ['Gain', '$5M'],
+            ['Cost', '$2M'],
+            ['Net', '$9M'],
+          ]),
+        },
+        {
+          id: 'subtotal',
+          ...table([
+            ['A', '$1M'],
+            ['Subtotal', '$1M'],
+            ['B', '$2M'],
+            ['Total', '$3M'],
+          ]),
+        },
+        {
+          id: 'gap',
+          ...table([
+            ['A', '$1M'],
+            ['B', 'Open'],
+            ['Total', '$3M'],
+          ]),
+        },
+        {
+          id: 'plain',
+          ...table(
+            [
+              ['A', '$1M'],
+              ['B', '$1M'],
+              ['Total', '$3M'],
+            ],
+            false,
+          ),
+        },
+      ]),
+    )
+    expect(
+      issues.filter((i) => i.code === 'table-total-mismatch').map((i) => [i.slideId, i.path]),
+    ).toEqual([['wrong', 'content[0].rows[2][1]']])
+  })
+
+  it('expects a donut in percent to be whole', async () => {
+    const donut = (unit: string, ...values: number[]) => ({
+      content: [
+        {
+          type: 'chart',
+          kind: 'donut',
+          categories: values.map((_, i) => `c${i}`),
+          series: [{ name: 's', values }],
+          unit,
+        },
+      ],
+      source: 'x',
+    })
+    const issues = await validateRoot(
+      deck([
+        { id: 'short', ...donut('%', 54, 31, 5) },
+        { id: 'whole', ...donut('%', 54, 31, 15) },
+        { id: 'rounded', ...donut('%', 33, 33, 33) },
+        { id: 'money', ...donut('$M', 54, 31) },
+      ]),
+    )
+    expect(issues.filter((i) => i.code === 'donut-not-whole').map((i) => i.slideId)).toEqual([
+      'short',
+    ])
+  })
+
   it('flags topic titles, but not short titles where they belong', async () => {
     const titles: Array<[title: string, layout?: string]> = [
       ['Risks'],
