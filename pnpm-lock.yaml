@@ -57,9 +57,18 @@ importers:
         specifier: 6.0.7
         version: 6.0.7(@types/node@22.10.5)(jiti@2.7.0)(tsx@4.19.2)
     devDependencies:
+      '@starside-io/verso-viewer':
+        specifier: workspace:*
+        version: link:../viewer
+      puppeteer:
+        specifier: ^24.42.0
+        version: 24.42.0(typescript@5.7.3)
       tsup:
         specifier: 8.3.5
         version: 8.3.5(jiti@2.7.0)(postcss@8.5.14)(tsx@4.19.2)(typescript@5.7.3)
+      tsx:
+        specifier: 4.19.2
+        version: 4.19.2
       typescript:
         specifier: 5.7.3
         version: 5.7.3
