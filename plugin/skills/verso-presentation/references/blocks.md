@@ -149,10 +149,10 @@ A data table that right-aligns numeric columns on its own.
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `columns` | `(string \| { label: string, align?: "left" \| "center" \| "right", width?: string })[]` | required | Column labels, or objects with an explicit alignment and CSS width. |
-| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria. |
+| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. `\n` in a cell starts a new line. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria. |
 | `caption` | `string` |  | Shown above the table. |
 | `density` | `"compact" \| "normal"` | `"normal"` | compact uses smaller type and tighter rows. |
-| `highlight_rows` | `integer[]` |  | Zero-based indexes of rows to emphasise. The header does not count. |
+| `highlight_rows` | `integer[]` |  | Zero-based indexes of rows to tint. The header does not count. Only the row name turns bold, unless it has bold words of its own. |
 | `highlight_columns` | `integer[]` |  | Zero-based indexes of columns to emphasise. |
 | `total_row` | `boolean` | `false` | Style the last row as a total. |
 | `zebra` | `boolean` | `false` | Light banding on every second row. |
@@ -228,7 +228,7 @@ A plan with a row per activity, grouped into workstreams, and bars and diamonds 
 | `columns` | `string[]` | required | The time scale: 2 to 24 weeks, months or quarters of equal length. Every label once. |
 | `workstreams` | `({ label?: string, rows: ({ label: string, start?: string \| number, end?: string \| number, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", milestones?: ({ at: string \| number, label: string })[] })[] })[]` | required | Groups of rows. A row has a bar from start to end, milestones (diamonds with a label), or both. Positions are column labels or numbers: "Q2" starts a bar at the beginning of that column, ends it at the end, and puts a milestone in its middle. 1.5 is the middle of the second column. tone colors a bar: leave it out for grey and give primary to the rows the title is about. |
 | `today` | `{ at: string \| number, label?: string }` |  | A vertical line at this position. The label defaults to "Today". |
-| `legend` | `({ tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", label: string })[]` |  | What the bar colors mean, below the plan. Needed as soon as there are two. |
+| `legend` | `({ tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", label: string })[]` |  | What the bar colors mean, below the plan. Needed as soon as there are two. An entry without a tone explains the grey bars: { "label": "Preparation" }. |
 
 ```json
 {
