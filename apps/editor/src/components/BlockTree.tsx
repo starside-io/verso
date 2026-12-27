@@ -159,9 +159,9 @@ const DropProblem = () => {
   if (!problem) return null
   // Kept to the left of the pointer: the pane sits at the right edge.
   return (
-    <div class="drop-problem" role="status" style={{ right: window.innerWidth - x + 12, top: y }}>
+    <output class="drop-problem" style={{ right: window.innerWidth - x + 12, top: y }}>
       {problem}
-    </div>
+    </output>
   )
 }
 
@@ -183,7 +183,6 @@ const BlockRow = ({
     focusedSlot.value = null
   }
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: block tree items are keyboard-navigable
     <li
       class={`block-tree-item${isActive ? ' is-active' : ''}${isDragged ? ' is-dragging' : ''}${dropClass(slide, path)}`}
       data-block={key}
@@ -328,7 +327,12 @@ const SlotGroup = ({ slide, name, def, blocks, issues }: GroupProps) => {
       {blocks.length > 0 ? (
         <ul class="block-tree">
           {blocks.map((entry) => (
-            <BlockRow slide={slide} entry={entry} issues={issues} key={formatBlockPath(entry.path)} />
+            <BlockRow
+              slide={slide}
+              entry={entry}
+              issues={issues}
+              key={formatBlockPath(entry.path)}
+            />
           ))}
         </ul>
       ) : (
@@ -354,7 +358,12 @@ export const BlockTree = ({ slide, issues }: { slide: Slide; issues: DeckIssue[]
         ))}
         <ul class="block-tree" data-slot="content">
           {inContent.map((entry) => (
-            <BlockRow slide={slide} entry={entry} issues={issues} key={formatBlockPath(entry.path)} />
+            <BlockRow
+              slide={slide}
+              entry={entry}
+              issues={issues}
+              key={formatBlockPath(entry.path)}
+            />
           ))}
         </ul>
         {convertToSlots(slide) && (

@@ -19,8 +19,7 @@ const lastIndex = (path: BlockPath): number => path[path.length - 1] as number
 const startsWith = (path: BlockPath, prefix: BlockPath): boolean =>
   prefix.every((part, i) => path[i] === part)
 
-const samePath = (a: BlockPath, b: BlockPath): boolean =>
-  a.length === b.length && startsWith(a, b)
+const samePath = (a: BlockPath, b: BlockPath): boolean => a.length === b.length && startsWith(a, b)
 
 /** The blocks in a list, or null when there is no such list. */
 const blocksIn = (slide: Slide, parent: BlockPath): ContentBlock[] | null => {

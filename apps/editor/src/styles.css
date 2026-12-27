@@ -3401,6 +3401,27 @@ body,
 .find-replace-problem {
   padding: 0.2rem 1rem 0.5rem;
 }
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.4rem;
+  align-items: start;
+}
+.chart-row-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+}
+.chart-row-fields .form-input {
+  min-width: 0;
+  width: 100%;
+}
+.chart-row-fields .form-input:nth-child(3):last-child {
+  grid-column: 1 / -1;
+}
+.chart-row .form-error {
+  grid-column: 1 / -1;
+}
 .form-checks {
   display: flex;
   flex-wrap: wrap;

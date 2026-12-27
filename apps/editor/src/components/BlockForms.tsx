@@ -4,6 +4,7 @@ import { uploadAsset } from '../api'
 import { applyGrid, chartToGrid, switchKind } from '../chartGrid'
 import { flashOk, iconPickerCallback, iconPickerOpen, iconPickerSeed, status } from '../state'
 import { type TableColumn, formatColumns, formatRows, parseColumns, parseRows } from '../tableText'
+import { ChartExtras } from './ChartExtras'
 
 type Patch<T> = (next: T) => void
 
@@ -532,7 +533,7 @@ const ChartForm = ({ block, onChange }: { block: ChartBlock; onChange: Patch<Con
         options={['auto', 'none', 'top', 'right'] as const}
         onInput={(v) => patch({ legend: v || undefined })}
       />
-      {SORTABLE_KINDS.includes(block.kind) && (
+      {SORTABLE_KINDS.includes(block.kind) && block.forecast_from === undefined && (
         <SelectRow
           label="Sort"
           value={block.sort}
@@ -540,6 +541,7 @@ const ChartForm = ({ block, onChange }: { block: ChartBlock; onChange: Patch<Con
           onInput={(v) => patch({ sort: v || undefined })}
         />
       )}
+      <ChartExtras block={block} onChange={(next) => onChange(next as ContentBlock)} />
       <SelectRow
         label="Aspect"
         value={block.aspect}

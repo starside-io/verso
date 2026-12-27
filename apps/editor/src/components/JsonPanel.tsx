@@ -77,11 +77,11 @@ export const JsonPanel = ({ tabs }: { tabs: ComponentChildren }) => {
       </header>
       {slide ? (
         <div class="json-edit-wrap">
-          {/* biome-ignore lint/security/noDangerouslySetInnerHtml: syntax highlighting output is generated locally, not from user input */}
           <pre
             ref={preRef}
             class="json-edit-overlay"
             aria-hidden="true"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: highlighted locally, with the text escaped
             dangerouslySetInnerHTML={{ __html: `${highlightJson(draft)}\n` }}
           />
           <textarea

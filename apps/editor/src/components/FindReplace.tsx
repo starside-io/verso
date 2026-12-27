@@ -253,7 +253,6 @@ export const FindReplace = ({ open, onClose }: Props) => {
                     {group.matches.map(({ match, index }) => {
                       const s = snippet(match)
                       return (
-                        // biome-ignore lint/a11y/noNoninteractiveTabindex: search results are keyboard-navigable
                         <li
                           key={index}
                           class={`find-replace-result${index === cursor ? ' is-active' : ''}`}
