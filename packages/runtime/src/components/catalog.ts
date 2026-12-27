@@ -260,7 +260,7 @@ const specs = (): BlockSpec[] => [
       growth:
         'Brackets for the change between two categories, up to three. Without a label they print the percent change, or the CAGR when both categories are years at least two apart. series picks one of several, stacks use their total. column, stacked-column, line and area only.',
       x_axis:
-        'On scatter charts the horizontal axis. On the other kinds only label applies: it names the categories, such as "Number of sites".',
+        'On scatter charts the horizontal axis. On the other kinds label names the categories, such as "Number of sites", and "show": false hides the names under columns, waterfalls, lines and areas. That happens by itself when label_width is set and the next block is a table with the same names as column labels; "show": true brings them back.',
       sort: {
         description: 'Order by value or stack total. Bars, columns and donuts only.',
         default: 'none',

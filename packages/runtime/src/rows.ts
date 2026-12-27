@@ -68,6 +68,7 @@ const pad = (el: HTMLElement, by: number, height: number): void => {
 /** Undo `alignRows` inside `root`. */
 export const releaseRows = (root: Element): void => {
   for (const el of root.querySelectorAll<HTMLElement>(`[${MARK}]`)) {
+    el.style.removeProperty('padding-top')
     el.style.removeProperty('padding-bottom')
     el.style.removeProperty('height')
     el.removeAttribute(MARK)
@@ -127,6 +128,40 @@ const alignCells = (cells: readonly HTMLElement[], unit: number, depth: RowDepth
   if (!rows.every(isLevel)) for (const cell of cells) releaseRows(cell)
 }
 
+/** The rule that opens a column: under a heading, a chart title or a table header. */
+const openingRule = (col: Element): HTMLElement | null => {
+  const first = col.querySelector<HTMLElement>(':scope > .verso-flow > .verso-block:first-child')
+  const el =
+    first?.dataset.block === 'heading'
+      ? first
+      : (first?.querySelector<HTMLElement>(
+          ':scope > .verso-table > thead > tr, :scope > .verso-chart > .verso-chart-title',
+        ) ?? null)
+  if (!el || el.offsetHeight === 0) return null
+  const line = el.tagName === 'TR' ? el.firstElementChild : el
+  return line && Number.parseFloat(getComputedStyle(line).borderBottomWidth) > 0 ? el : null
+}
+
+/** Sets the opening rules of the columns in one row on one line, the lowest. */
+const alignRules = (cols: readonly HTMLElement[], unit: number): void => {
+  const rules = cols.flatMap((c) => openingRule(c) ?? [])
+  if (rules.length < 2) return
+  const bottoms = rules.map((el) => el.getBoundingClientRect().bottom / unit)
+  const lowest = Math.max(...bottoms)
+  const byTable = rules[bottoms.indexOf(lowest)]?.tagName === 'TR'
+  rules.forEach((el, i) => {
+    const missing = lowest - (bottoms[i] as number)
+    if (missing < 0.5) return
+    // The labels of a table stand on their rule, so a heading beside them does
+    // too. Next to a longer heading a shorter one keeps its place at the top.
+    if (el.tagName !== 'TR' && byTable) {
+      el.setAttribute(MARK, '')
+      const own = Number.parseFloat(getComputedStyle(el).paddingTop) || 0
+      el.style.paddingTop = `${own + missing}px`
+    } else pad(el, missing, el.getBoundingClientRect().height / unit + missing)
+  })
+}
+
 /**
  * Line up what sits side by side in `slide`. `unit` is the scale of the stage.
  * Expects a slide without aligned rows: see `releaseRows`.
@@ -145,6 +180,10 @@ export const alignRows = (slide: HTMLElement, unit: number, depth: RowDepth = 'a
     else rows.push([cell])
   }
   for (const rows of groups.values()) {
-    for (const cells of rows) if (cells.length > 1) alignCells(cells, unit, depth)
+    for (const cells of rows) {
+      if (cells.length < 2) continue
+      alignCells(cells, unit, depth)
+      if (cells.every((c) => c.matches('.verso-col'))) alignRules(cells, unit)
+    }
   }
 }

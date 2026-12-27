@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from '../../html.js'
 import type { RenderContext } from '../../types.js'
 import { foldSlices } from './donut.js'
+import { FLATTEST } from './drawings.js'
 import { makeFormat, parseUnit } from './format.js'
 import { fitStart, forecastName, growthText, referenceText } from './frame.js'
-import { CHART_DRAWINGS, Chart, keepShownDrawings } from './index.js'
+import { CHART_DRAWINGS, CHART_WIDTHS, Chart, keepShownDrawings } from './index.js'
 import { type Box, declutter, overlaps, spread } from './labels.js'
 import { makeModel } from './model.js'
 import { makePalette } from './paint.js'
@@ -73,6 +74,19 @@ describe('number formatting', () => {
     const f = makeFormat('%', [12.5, 8, 0])
     expect([f(12.5), f(8), f(0)]).toEqual(['12.5%', '8.0%', '0%'])
     expect(one({ suffix: '%', decimals: 2 }, 99.95)).toBe('99.95%')
+  })
+
+  it('gives compact numbers with the same letter the same decimals', () => {
+    const cases = makeFormat(undefined, [36_000, 35_400, 33_000])
+    expect([cases(36_000), cases(35_400), cases(33_000)]).toEqual(['36.0K', '35.4K', '33.0K'])
+    const whole = makeFormat(undefined, [390_000, 324_400, 60_000])
+    expect([whole(390_000), whole(324_400), whole(60_000)]).toEqual(['390K', '324K', '60K'])
+    const mixed = makeFormat('$', [950_000, 1_200_000, 2_000_000])
+    expect([mixed(950_000), mixed(1_200_000), mixed(2_000_000)]).toEqual([
+      '$950K',
+      '$1.2M',
+      '$2.0M',
+    ])
   })
 
   it('prints cents in full', () => {
@@ -263,6 +277,69 @@ const CASES: Record<ChartKind, object> = {
   },
 }
 
+describe('Charts among other blocks', () => {
+  const categories = ['Ashmere', 'Corvane', 'Dunmarsh', 'Farrowby']
+  const utilisation: ChartBlock = {
+    type: 'chart',
+    kind: 'bar',
+    categories,
+    series: [{ name: 'Utilisation', values: [74, 72, 54, 48] }],
+    unit: '%',
+    reference_lines: [{ value: 61, label: 'Group' }],
+  }
+  const waiting: ChartBlock = {
+    type: 'chart',
+    kind: 'bar',
+    categories,
+    series: [{ name: 'Waiting', values: [2300, 1800, 400, 250] }],
+  }
+  const draw = (block: ChartBlock, chart?: RenderContext['chart']) =>
+    svgs(renderToString(Chart.render(block, { ...ctx, chart })))
+  const rowsOf = (svg: string) =>
+    categories.map((c) => Number(new RegExp(`y="([\\d.]+)"[^>]*>${c}<`).exec(svg)?.[1]))
+
+  it('puts the same rows of two bar charts at the same height', () => {
+    const alone = draw(waiting)
+    const left = draw(utilisation, { peers: [waiting], namedBelow: false })
+    const right = draw(waiting, { peers: [utilisation], namedBelow: false })
+    left.forEach((svg, i) => {
+      expect(rowsOf(right[i] as string)).toEqual(rowsOf(svg))
+      expect(rowsOf(alone[i] as string)).not.toEqual(rowsOf(svg))
+    })
+  })
+
+  it('leaves a chart with other rows alone', () => {
+    const other = { ...utilisation, categories: [...categories].reverse() }
+    expect(draw(waiting, { peers: [other], namedBelow: false })).toEqual(draw(waiting))
+  })
+
+  it('leaves out the category names a table below repeats, unless asked for', () => {
+    const column = { ...waiting, kind: 'column' as const }
+    const named = { peers: [], namedBelow: true }
+    expect(draw(column, named).join()).not.toContain('>Ashmere<')
+    expect(draw({ ...column, x_axis: { show: true } }, named).join()).toContain('Ashmere')
+    expect(draw({ ...column, x_axis: { show: false } }).join()).not.toContain('>Ashmere<')
+  })
+
+  it('sets a highlighted forecast apart from the others', () => {
+    const out = render({
+      ...waiting,
+      kind: 'column',
+      forecast_from: 'Corvane',
+      highlight: { category: 'Farrowby' },
+    })
+    expect(out).toContain('color-mix(in oklab, var(--color-primary) 76%, var(--color-background))')
+    expect(out).toContain(' 34%, var(--color-background))')
+  })
+
+  it('has a drawing that spans the widest column at the least height', () => {
+    CHART_WIDTHS.forEach(({ width, heights }, i) => {
+      const widest = CHART_WIDTHS[i + 1]?.from ?? 1728
+      expect((heights[0] * widest) / width).toBeLessThanOrEqual(FLATTEST)
+    })
+  })
+})
+
 describe('Chart component', () => {
   it('draws reference lines, inside the scale even when no mark gets there', () => {
     for (const kind of ['bar', 'column', 'stacked-bar', 'stacked-column', 'line', 'area']) {
@@ -275,7 +352,8 @@ describe('Chart component', () => {
       })
       for (const svg of svgs(out)) {
         expect(svg).toContain('stroke-dasharray')
-        expect(svg).toContain('>Break-even 9<')
+        // In a flat drawing the name wraps next to its line.
+        expect(svg).toMatch(/>Break-even( 9)?</)
         assertWellFormed(svg)
       }
     }

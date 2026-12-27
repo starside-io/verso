@@ -1,5 +1,5 @@
 // SVG text scales with its viewBox and a chart never reflows, so every chart is
-// drawn for five widths (a narrow card up to a full slide) at several heights
+// drawn for six widths (a narrow card up to a full slide) at several heights
 // each, and CSS container queries show the drawing that fits the space it lands
 // in: the full width, at the height that is nearest without going over.
 
@@ -11,28 +11,45 @@ export interface ChartDrawing {
 
 /**
  * `from` is the container width in px at which a width takes over, `middle` the
- * height to show where only the width is known. The lowest height of the wide
- * drawings still spans the flattest space a chart is given (240px).
+ * height to show where only the width is known. The lowest height still spans
+ * the flattest plot there is (`FLATTEST`). A drawing is shown at 0.9 to 1.45
+ * times its size, so labels keep a readable one.
  */
 export const CHART_WIDTHS = [
-  { name: 'xs', width: 340, from: 0, middle: 210, heights: [210, 290, 390] },
-  { name: 'sm', width: 480, from: 440, middle: 370, heights: [270, 370, 470, 560, 620] },
-  { name: 'md', width: 640, from: 640, middle: 360, heights: [200, 270, 315, 360, 430, 490, 550] },
+  { name: 'xs', width: 340, from: 0, middle: 210, heights: [120, 160, 210, 290, 390] },
+  { name: 'sm', width: 480, from: 440, middle: 370, heights: [120, 190, 270, 370, 470, 560, 620] },
+  {
+    name: 'md',
+    width: 640,
+    from: 640,
+    middle: 360,
+    heights: [108, 150, 200, 270, 315, 360, 430, 490, 550],
+  },
   {
     name: 'lg',
     width: 1000,
     from: 940,
     middle: 320,
-    heights: [185, 230, 275, 320, 370, 420, 465, 510, 580, 640],
+    heights: [122, 185, 230, 275, 320, 370, 420, 465, 510, 580, 640],
+  },
+  {
+    name: 'wide',
+    width: 1320,
+    from: 1300,
+    middle: 380,
+    heights: [137, 180, 225, 265, 305, 345, 390, 435, 480, 530, 580, 630],
   },
   {
     name: 'xl',
     width: 1600,
-    from: 1300,
+    from: 1540,
     middle: 440,
-    heights: [215, 270, 310, 350, 395, 440, 490, 540, 600, 655, 700],
+    heights: [147, 180, 215, 270, 310, 350, 395, 440, 490, 540, 600, 655, 700],
   },
 ] as const
+
+/** Least height of a plot in px, set in chart.css. Below it the slide shrinks. */
+export const FLATTEST = 160
 
 export const CHART_DRAWINGS: ChartDrawing[] = CHART_WIDTHS.flatMap(({ name, width, heights }) =>
   heights.map((height) => ({ name: `${name}-${height}`, width, height })),

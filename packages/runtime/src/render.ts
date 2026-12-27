@@ -82,6 +82,31 @@ const chartsIn = (blocks: readonly unknown[]): ContentBlock[] =>
   })
 
 /**
+ * Charts with a `label_width` whose next block is a table with their categories
+ * as column labels. The names would stand there twice, one line apart.
+ */
+const chartsNamedBelow = (blocks: readonly unknown[]): Set<unknown> => {
+  const found = new Set<unknown>()
+  const visit = (list: readonly unknown[]): void => {
+    list.forEach((entry, i) => {
+      if (typeof entry !== 'object' || entry === null) return
+      const block = entry as Record<string, unknown>
+      if (Array.isArray(block.content)) visit(block.content)
+      const next = list[i + 1] as Record<string, unknown> | undefined
+      if (block.type !== 'chart' || !block.label_width || next?.type !== 'table') return
+      if (!Array.isArray(block.categories) || !Array.isArray(next.columns)) return
+      const labels = next.columns.map((c) =>
+        inlineToPlainText(String(typeof c === 'object' ? (c?.label ?? '') : c)).trim(),
+      )
+      const categories = block.categories.map((c) => String(c).trim())
+      if (JSON.stringify(labels.slice(1)) === JSON.stringify(categories)) found.add(entry)
+    })
+  }
+  visit(blocks)
+  return found
+}
+
+/**
  * The one chart whose source can stand for the slide. Its line then moves to
  * where the `source` of a slide goes, so sources do not change place from slide
  * to slide. Several sourced charts keep theirs, each under its own drawing.
@@ -101,12 +126,13 @@ const renderBlockWithColors = (
   baseCtx: Omit<RenderContext, 'colors' | 'currentPath'>,
   blockColors: ReturnType<typeof resolveBlockColors>,
   path: BlockPath = [],
+  chart?: RenderContext['chart'],
 ): RenderResult => {
   const component = registry.components.get(block.type) as ComponentDef<unknown> | undefined
   if (!component) {
     return html`<div class="verso-unknown-block" data-type="${block.type}"></div>`
   }
-  const ctx: RenderContext = { ...baseCtx, colors: blockColors, currentPath: path }
+  const ctx: RenderContext = { ...baseCtx, colors: blockColors, currentPath: path, chart }
   const inner = component.render(block.type === 'chart' ? typographicChart(block) : block, ctx)
   // Colors inherit from the slide, so only a block with its own overrides
   // restates them. That also lets a layout recolor a region in plain CSS.
@@ -171,6 +197,17 @@ export const renderDeck = ({
       ? Object.values(slots).flatMap((entries) => entries.map((e) => e.block))
       : blocks
     const sourced = chartWithSlideSource(slide, shown)
+    const charts = chartsIn(shown)
+    const named = chartsNamedBelow(
+      Object.values(slots).map((s) => ({ content: s.map((e) => e.block) })),
+    )
+    const chartSetting = (b: ContentBlock): RenderContext['chart'] =>
+      b.type === 'chart'
+        ? {
+            peers: charts.filter((c) => c !== b).map((c) => typographicChart(c)),
+            namedBelow: named.has(b),
+          }
+        : undefined
 
     const baseRenderCtx: Omit<RenderContext, 'colors' | 'currentPath'> = {
       pathId,
@@ -182,6 +219,7 @@ export const renderDeck = ({
           baseRenderCtx,
           resolveBlockColors(theme, manifest, slide, b),
           path,
+          chartSetting(b),
         ),
       component: <P>(c: ComponentDef<P>, props: P) =>
         c.render(props, { ...baseRenderCtx, colors: slideColors } as RenderContext),

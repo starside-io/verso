@@ -1,7 +1,7 @@
 .verso-kpi-row {
   flex: none;
-  margin-bottom: var(--space-4);
-  --part-gap: calc(5px * var(--_gap));
+  margin-bottom: calc(48px * var(--_air));
+  --part-gap: calc(21px * var(--_gap));
   --fs-headline: calc(76px * var(--_figure));
 }
 .verso-kpi-row .verso-card-header-text {
@@ -45,7 +45,7 @@
 .verso-kpi-row[data-hero] {
   margin-bottom: var(--space-5);
   --level-pad: calc(var(--tile-pad) * 1.5);
-  --part-gap: calc(18px * var(--_gap));
+  --part-gap: calc(34px * var(--_gap));
   --fs-headline: calc(116px * var(--_figure));
   --fs-small: calc(30px * var(--_text));
 }

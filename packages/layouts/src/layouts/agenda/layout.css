@@ -30,7 +30,7 @@
   grid-template-columns: 2.6em minmax(0, 1fr);
   align-items: center;
   min-height: min-content;
-  padding-block: calc(26px * var(--_gap));
+  padding-block: calc(26px * var(--_air));
   border-bottom: var(--rule) solid var(--color-rule);
   font-size: var(--fs-body);
   line-height: 1.3;

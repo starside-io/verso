@@ -83,6 +83,8 @@ export const legendItems = (m: ChartModel): LegendItem[] =>
 
 /** Category names under a vertical chart: wrapped, or thinned out when dense. */
 export const categoryAxis = (m: ChartModel, step: number, maxWidth: number) => {
+  // Room for half a line, so that the lowest mark does not touch the table.
+  if (!m.showCategories) return { height: 6, draw: () => '' }
   const slot = step - 12
   // A long single word gets smaller type before it gets an ellipsis.
   const word = widest(

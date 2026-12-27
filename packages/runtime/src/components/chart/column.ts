@@ -58,7 +58,9 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
   const head = headRows(m)
   const [lo, hi] = axis.domain
   const negative = values.some((v) => v < 0)
-  const bottom = height - cats.height - (negative && labelled ? LABEL_ROOM : 0)
+  const under = negative && labelled ? LABEL_ROOM : 0
+  const insets = { top: 0, bottom: cats.height + under }
+  const bottom = height - Math.max(insets.bottom, m.reserve.bottom)
 
   const peak = (i: number) => Math.max(0, ...series.map((s) => s.values[i] ?? 0))
   const peaks = categories.map((_, i) => peak(i))
@@ -98,7 +100,7 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
       const paint = m.paint(si, c)
       const ink = forecast ? paint.faintInk : paint.ink
       const box = { x: cx - w / 2, y: Math.min(y(v), y(0)), w, h: Math.abs(y(v) - y(0)) }
-      bars += bar(box.x, box.y, box.w, box.h, paint.css, forecast)
+      bars += bar(box.x, box.y, box.w, box.h, paint, forecast)
       marks.push({ box, ink })
       if (!labelled) return
       const text = format(v)
@@ -166,6 +168,7 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
     )
   return {
     height,
+    insets,
     body: [
       top.svg,
       drawValueAxis(m, axis, y, right),
@@ -184,7 +187,7 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
       callouts,
       kept.map((l) => l.svg).join(''),
       refs.names,
-      cats.draw(x.center, bottom + (negative && labelled ? LABEL_ROOM : 0)),
+      cats.draw(x.center, bottom + under),
       side?.draw(
         right + margin + 24,
         items.map((_, i) => plotTop + 14 + i * 34),
@@ -221,7 +224,8 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
   const plotRight = side && !margin ? legendX - NAME_GAP / 2 : right
   const cats = categoryAxis(m, x.step, width)
   const head = headRows(m)
-  const bottom = height - cats.height
+  const insets = { top: 0, bottom: cats.height }
+  const bottom = height - Math.max(insets.bottom, m.reserve.bottom)
   // Shares that all add up to the same number (100%) need no total on top.
   const same = totals.every(
     (t) => Math.abs(t - (totals[0] as number)) <= (totals[0] as number) * 0.005,
@@ -275,7 +279,7 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
       // the baseline untouched.
       const gap = level - v > 0 ? 2.5 : 0
       const h = y1 - y2 - gap
-      bars += bar(cx - x.size / 2, y2, x.size, Math.max(1, h), paint.css, forecast)
+      bars += bar(cx - x.size / 2, y2, x.size, Math.max(1, h), paint, forecast)
       marks.push({ box: { x: cx - x.size / 2, y: y2, w: x.size, h: Math.max(1, h) }, ink })
       const value = format(v)
       const size = Math.min(partSize, Math.max(FONT.min, h - 6))
@@ -313,6 +317,7 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
 
   return {
     height,
+    insets,
     body: [
       top.svg,
       drawValueAxis(m, axis, y, plotRight),

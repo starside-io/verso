@@ -74,6 +74,8 @@ export const Table = defineComponent<TableBlock>({
     const hotRows = new Set(props.highlight_rows ?? [])
     const hotCols = new Set(props.highlight_columns ?? [])
     const lastRow = rows.length - 1
+    // Color that reaches the left or right edge of the table.
+    const banded = hotRows.size > 0 || !!props.zebra || hotCols.has(0) || hotCols.has(count - 1)
 
     const colgroup = columns.some((c) => c.width)
       ? html`<colgroup>${columns.map((c) =>
@@ -105,7 +107,7 @@ export const Table = defineComponent<TableBlock>({
       return html`<tr class="${cls}">${cells}</tr>`
     })
 
-    return html`<table class="verso-table" data-density="${props.density ?? 'normal'}" data-zebra="${props.zebra ? 'true' : 'false'}">${
+    return html`<table class="verso-table" data-density="${props.density ?? 'normal'}" data-zebra="${props.zebra ? 'true' : 'false'}"${banded ? raw(' data-banded') : ''}>${
       props.caption ? html`<caption>${inline(props.caption)}</caption>` : ''
     }${colgroup}${head}<tbody>${body}</tbody></table>`
   },

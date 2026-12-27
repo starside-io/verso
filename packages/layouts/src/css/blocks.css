@@ -8,7 +8,7 @@
 .verso-flow {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: calc(24px * var(--_air));
   min-width: 0;
 }
 .verso-flow > .verso-block,
@@ -317,7 +317,8 @@
   padding: var(--space-3) var(--space-4);
   border-left: 6px solid var(--callout);
   background: color-mix(in srgb, var(--callout) var(--tint, 9%), transparent);
-  font-size: var(--fs-body);
+  /* The same component on every slide, however far the type around it grows. */
+  font-size: min(var(--fs-body), calc(32px * var(--fit-scale, 1)));
   font-weight: var(--fw-medium);
 }
 :is(.verso-card, .verso-panel)[data-variant="solid"] .verso-callout {
@@ -325,7 +326,7 @@
 }
 .verso-callout p {
   margin: 0;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .verso-callout[data-tone="warn"] {
   --callout: #d9a300;
@@ -419,19 +420,21 @@
 
 /* ----- Table: thin rules, one strong rule under the header, no vertical grid ----- */
 .verso-table {
-  --table-pad-y: 0.55em;
+  --table-pad-y: calc(0.55em * var(--air, 1));
   /* Not in em: header and cells differ in size and have to line up. */
   --table-pad-x: calc(30px * var(--_gap));
   --table-hang: calc(16px * var(--fit-scale, 1));
   width: 100%;
-  border-collapse: collapse;
+  /* Every line belongs to one cell, so that it can be drawn on past the edge. */
+  border-collapse: separate;
+  border-spacing: 0;
   color: inherit;
   font-size: calc(var(--fs-body) * 0.93);
   line-height: 1.3;
   text-align: left;
 }
 .verso-table[data-density="compact"] {
-  --table-pad-y: 0.34em;
+  --table-pad-y: calc(0.34em * var(--air, 1));
   font-size: var(--fs-small);
 }
 .verso-table caption {
@@ -469,6 +472,7 @@
   text-align: right;
 }
 .verso-table thead th {
+  --line-bottom: var(--rule-strong);
   height: 1px;
   border-bottom: var(--rule-strong) solid var(--color-primary);
   color: var(--color-title);
@@ -496,54 +500,43 @@
 .verso-table tbody tr.is-highlight-row > th:not(:has(strong)) {
   font-weight: 650;
 }
+.verso-table tbody tr:has(+ .is-total-row) > * {
+  --line-bottom: 0px;
+  border-bottom: 0;
+}
 .verso-table tbody tr.is-total-row > * {
+  --line-top: 2px;
+  --line-bottom: 0px;
   border-top: 2px solid var(--color-foreground);
   border-bottom: 0;
   font-weight: 700;
 }
-/* Bands hang out over both edges of the table, so that tinted rows get their
-   padding and the text stays where it is in every other table. */
+/* In a table with a band, everything hangs out over both edges: the band, which
+   gets its padding, and every line with it. The text stays where it is in every
+   other table, and the outline is one rectangle. */
 .verso-table tbody tr.is-highlight-row > * {
   --hang: color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 .verso-table[data-zebra="true"] tbody tr:nth-child(even):not(.is-highlight-row) > * {
   --hang: color-mix(in srgb, var(--color-foreground) 4%, transparent);
 }
-.verso-table
-  :is(
-    .is-highlight-row > *,
-    [data-zebra="true"] tbody tr:nth-child(even) > *,
-    .is-highlight-col
-  ):is(:first-child, :last-child) {
+.verso-table[data-banded] tr > :is(:first-child, :last-child) {
   position: relative;
 }
-.verso-table
-  :is(
-    .is-highlight-row > *,
-    [data-zebra="true"] tbody tr:nth-child(even) > *,
-    .is-highlight-col
-  ):first-child::before,
-.verso-table
-  :is(
-    .is-highlight-row > *,
-    [data-zebra="true"] tbody tr:nth-child(even) > *,
-    .is-highlight-col
-  ):last-child::after {
+.verso-table[data-banded] tr > :first-child::before,
+.verso-table[data-banded] tr > :last-child::after {
   content: "";
   position: absolute;
-  top: 0;
+  /* The cell with its lines. */
+  top: calc(-1 * var(--line-top, 0px));
+  bottom: calc(-1 * var(--line-bottom, var(--rule)));
   right: 100%;
-  /* Over the hairline below the row, which ends with the table. */
-  bottom: calc(-1 * var(--rule));
   width: var(--table-hang);
-  background: var(--hang);
+  border-top: inherit;
+  border-bottom: inherit;
+  background: var(--hang, transparent);
 }
-.verso-table
-  :is(
-    .is-highlight-row > *,
-    [data-zebra="true"] tbody tr:nth-child(even) > *,
-    .is-highlight-col
-  ):last-child::after {
+.verso-table[data-banded] tr > :last-child::after {
   right: auto;
   left: 100%;
 }

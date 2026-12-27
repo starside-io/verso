@@ -208,10 +208,16 @@ const reconcile = (next: ChartBlock, previous: ChartBlock): ChartBlock => {
     out.tones = barTones.length ? Object.fromEntries(barTones) : undefined
   }
   if (out.kind !== 'column' && out.kind !== 'stacked-column') out.label_width = undefined
-  // With categories along the x axis, a name is all it can have.
+  // With categories along the x axis, a name is all it can have, and a switch
+  // where the categories stand under the plot.
   if (out.kind !== 'scatter') {
     const label = out.kind === 'donut' ? undefined : out.x_axis?.label
-    out.x_axis = label ? { label } : undefined
+    const upright = !['donut', 'bar', 'stacked-bar'].includes(out.kind)
+    const show = upright ? out.x_axis?.show : undefined
+    out.x_axis =
+      label || show !== undefined
+        ? { ...(label ? { label } : {}), ...(show !== undefined ? { show } : {}) }
+        : undefined
   }
   if (['line', 'area', 'waterfall', 'scatter'].includes(out.kind)) out.sort = undefined
   const kept = dropImpossible(out)

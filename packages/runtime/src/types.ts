@@ -97,6 +97,13 @@ export interface RenderContext {
   bodyFont?: string
   /** Address of the block being rendered. Containers extend it: `[...currentPath, i]`. */
   currentPath?: BlockPath
+  /** For a chart: what else on the slide its drawing has to line up with. */
+  chart?: {
+    /** The other charts of the slide. */
+    peers: readonly ContentBlock[]
+    /** The table right below has a column under every category and names it. */
+    namedBelow: boolean
+  }
   block: (block: ContentBlock, path?: BlockPath) => RenderResult
   component: <P>(component: ComponentDef<P>, props: P) => RenderResult
 }

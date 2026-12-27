@@ -53,6 +53,19 @@ const UNIT = new RegExp(
 const MONTH =
   /^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)$/
 
+// "61% to 76%", "3.9 to 7.7 weeks", "2027 to 2030": a short range is one
+// expression too. A longer one ("$1,250,000 to $2,000,000") may break.
+const AMOUNT = '[$\u20ac\u00a3\u00a5\u20b9]?\\d[\\d.,]{0,5}(?:[KMBTx%]|bn|mn)?'
+const FROM = new RegExp(`(?:^|[^\\w.,-])${AMOUNT}[*_~=]*$`)
+const FROM_TO = new RegExp(`(?:^|[^\\w.,-])${AMOUNT}[*_~=]* to$`)
+const TO = new RegExp(`^(to )?[*_~=]*${AMOUNT}(?![\\w])`)
+
+/** Whether the space between `left` and `right` is inside a range. */
+const isInRange = (left: string, right: string): boolean => {
+  const match = TO.exec(right)
+  return match !== null && (match[1] ? FROM : FROM_TO).test(left)
+}
+
 /** Replacement for the character at `i` of `s`, or the character itself. */
 export const typographicChar = (s: string, i: number, quotesOnly = false): string => {
   const c = s[i] as string
@@ -74,6 +87,7 @@ export const typographicChar = (s: string, i: number, quotesOnly = false): strin
     return (prev === '' || SIGN_AFTER.test(prev)) && NEGATIVE.test(s.slice(i, i + 8)) ? MINUS : c
   }
   if (c === ' ') {
+    if (isInRange(s.slice(Math.max(0, i - 20), i), s.slice(i + 1, i + 20))) return NBSP
     const count = COUNT.exec(s.slice(Math.max(0, i - 24), i))
     if (!count || YEAR.test(count[1] as string)) return c
     const word = WORD.exec(s.slice(i + 1, i + 20))?.[1]

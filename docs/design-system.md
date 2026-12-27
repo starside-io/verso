@@ -121,11 +121,12 @@ It runs in the browser on every navigation and in the build before a PDF or PNG 
 
 ## Balance
 
-A slide that fits may leave much of its height empty. The body is everything between the title and the source line or footer. The same pass that fits a slide then does three things to it:
+A slide that fits may leave much of its height empty. The body is everything between the title and the source line or footer. The same pass that fits a slide then does four things to it:
 
 1. **Grow.** If more than 18% of the body height is free, the slide gets the largest grade that still leaves 14% free, fits, and breaks no word.
-2. **Align.** Columns that are built alike share their rows (see below).
-3. **Place.** The body starts one `--title-gap` below the title, on the same line on every slide, as long as no more than 35% of its height is free. Only a shorter body moves down, by three quarters of a pixel for each further free pixel, until 45% of the free height is above it and 55% below. A line more or less therefore never makes the body jump. A `callout-banner` holds its own title, so it starts to move from 6% on.
+2. **Open.** The rows of tables, lists, agendas and trees and the gaps between blocks then open by up to 1.8 times, until 8% of the height is free. The first line stays where it is, so a short body reaches down the slide instead of floating in it. The slide carries the factor as `--air`.
+3. **Align.** Columns that are built alike share their rows (see below).
+4. **Place.** The body starts one `--title-gap` below the title, on the same line on every slide and in every layout. Only a body that leaves more than 40% of its height free even then moves down, such as a `timeline` or a single sentence: by 0.9 pixels for each further free pixel, until 45% of the free height is above it and 55% below. A line more or less therefore never makes the body jump. A `callout-banner` holds its own title, so it starts to move from 6% on.
 
 At the other end, at least `--source-gap` (40px) stays free between the body and the source line, however full the slide is.
 
@@ -133,7 +134,9 @@ The title, the source line and the footer never move. Columns move as a group an
 
 **Aligned rows.** When columns, tiles, lanes or steps that sit side by side hold the same types of blocks in the same order, each heading, bullet, table row and block takes the height of its tallest neighbour. The second point on the left then starts level with the second point on the right, and headings share a rule. Lists may differ in length. Nothing is aligned when the structures differ, and it stops at a row that would open a gap of more than three empty lines. Growing takes the aligned height into account. A slide is never shrunk to fit the rows in: when they do not fit, only the headings are aligned.
 
-`align.vertical: "top"` turns the placing and growing off for a slide.
+Columns that open with a rule, under a heading, a chart title or the header of a table, have those rules on one line whatever else they hold.
+
+`align.vertical: "top"` turns the growing, opening and placing off for a slide.
 
 ## Filling the height
 
@@ -142,13 +145,14 @@ Titled layouts share one frame: title zone at the top, content zone below. Insid
 - Lists never stretch. A row is as tall as its text plus one even gap, so a list reads as one group. Columns whose lists have at most four points are set a size larger.
 - Only a list over the full width (`content`, `title-band`) and the `agenda` have hairlines between their rows.
 - A table stretches only when it is content of the whole slide. In a column, a tile or with `density: "compact"` its rows keep the height of their text.
-- The text of a table starts on the left edge of its column and ends on the right one, level with the title. Tinted rows hang out by `--table-hang` (16px) on both sides.
+- The text of a table starts on the left edge of its column and ends on the right one, level with the title. In a table with a tinted row or edge column, everything hangs out by `--table-hang` (16px) on both sides: the band, the rule under the header and every line. The outline stays one rectangle.
 - A `gantt` stretches its rows like a table, and a `matrix` takes the space that is left like a chart. A `driver-tree` keeps its height.
 - Cards and tiles in a row are as high as the fullest one needs, with their content set from the top. `stats` and `kpi-band` line up label, figure and change part by part.
+- A `callout` keeps its size across a deck: at most 32px, or 34px as a sidebar, however far the type around it grows.
 - Text beside a picture starts level with its upper edge. `align.vertical: "middle"` sets it at mid height.
-- Charts, embeds and pictures take the space that is left. A chart always spans its column, from its first label to its last: it is drawn at several sizes and the drawing that fits is shown. An `aspect` is a ceiling on its height: where less is left the chart gets flatter, not narrower. The HTML export keeps only that one. Space for labels is measured with the widths of Inter. With another body font it is an estimate, so a few pixels may stay free. A donut is round and stands centered with its labels.
+- Charts, embeds and pictures take the space that is left. A chart always spans its column, from its first label to its last: it is drawn at several sizes and the drawing that fits is shown. An `aspect` is a ceiling on its height: where less is left the chart gets flatter, not narrower. Its plot is at least 160px high under a title and 240px without one. The HTML export keeps only that one. Space for labels is measured with the widths of Inter. With another body font it is an estimate, so a few pixels may stay free. A donut is round and stands centered with its labels.
 - Headings in a column, and the title of a chart that opens one, are ruled column headers on a shared line.
-- In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar as tall as the other column. A few lines of text beside a chart without a title sit at its mid height.
+- In the one-third and two-thirds layouts, a card or callout alone in the narrow column becomes a sidebar as tall as the other column. The ask of an `executive-summary` is as tall as the findings only when it comes close to filling that height: a short one is set a size larger in a box of its own height. A few lines of text beside a chart without a title sit at its mid height.
 
 When exactly one chart on a slide has a `source` and the slide has none, that source is printed where the `source` of a slide goes. Several sourced charts keep theirs under each drawing.
 
@@ -160,7 +164,7 @@ A heading of up to 16 characters that holds a number ("$31M", "4 of 6", "8 month
 
 ## Typographic characters
 
-Rendered text gets curly quotes and apostrophes, a true minus sign before negative numbers, and a non-breaking space between a number and its unit ("8 km", "$1.5 million", "1 February"). Any other word may move to the next line. Lines are balanced in table cells, callouts and roadmap lanes, and in the labels of charts, so that no word is left alone on the last one. Sources keep plain characters. Code, `svg` and `html` blocks are left alone, and a backslash (`\"`) keeps one straight quote.
+Rendered text gets curly quotes and apostrophes, a true minus sign before negative numbers, and a non-breaking space between a number and its unit ("8 km", "$1.5 million", "1 February"), and inside a short range ("61% to 76%", "2027 to 2030"). Any other word may move to the next line. Lines are balanced in headings, table cells and roadmap lanes, and in the labels of charts, so that no word is left alone on the last one. Paragraphs, bullets and callouts fill their width. Sources keep plain characters. Code, `svg` and `html` blocks are left alone, and a backslash (`\"`) keeps one straight quote.
 
 ## Cascade layers
 
