@@ -2,7 +2,8 @@
 .verso-source {
   flex: none;
   max-width: 1500px;
-  padding-top: var(--space-3);
+  /* The least air under any body, the same on every slide. */
+  padding-top: var(--source-gap);
   color: var(--color-subtle);
   font-size: var(--fs-caption);
   line-height: 1.35;

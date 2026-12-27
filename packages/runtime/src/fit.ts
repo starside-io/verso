@@ -25,10 +25,16 @@ const GRADE_OF: Record<Density, Grade> = { dense: 'small', normal: 'normal', spa
 /** What `typography.scale` of the theme multiplies. */
 const THEME_SCALES = ['--title-type', '--body-type', '--figure-type'] as const
 
-/** Share of the body height that may stay empty at the bottom. */
-export const MAX_SLACK = 0.18
-/** The same for a band, which is one object and sits best near the middle. */
-const MAX_BAND_SLACK = 0.06
+/** Share of the body height that may stay empty before the type grows. */
+const MAX_SLACK = 0.18
+/**
+ * The same before the body leaves its place under the title. Up to a third of
+ * empty height is a slide with little on it, not a gap to fill: bodies start on
+ * one line across a deck, and only a very short one is worth centering.
+ */
+export const SHIFT_SLACK = 0.35
+/** A body that holds the title itself has no line to keep and sits near the middle. */
+const STATEMENT_SLACK = 0.06
 /** Share of the body height that growing leaves free. */
 const MIN_AIR = 0.14
 /** Share of the free height that goes above the body: a little above the middle. */
@@ -220,13 +226,13 @@ const grow = (slide: HTMLElement, zone: HTMLElement, base: Grade): void => {
  * the free height above it. A line more or less moves the body by less than a
  * line, never by a step.
  */
-export const bodyShift = (free: number, height: number, slack = MAX_SLACK): number =>
+export const bodyShift = (free: number, height: number, slack = SHIFT_SLACK): number =>
   Math.max(0, Math.min(ABOVE * free, RAMP * (free - slack * height)))
 
 const balance = (slide: HTMLElement, zone: HTMLElement): void => {
   const { px } = freeHeight(zone)
-  const isBand = zone.matches('[data-balance]') || zone.querySelector(':scope > [data-band]')
-  const shift = Math.round(bodyShift(px, zone.offsetHeight, isBand ? MAX_BAND_SLACK : MAX_SLACK))
+  const slack = zone.matches('[data-balance]') ? STATEMENT_SLACK : SHIFT_SLACK
+  const shift = Math.round(bodyShift(px, zone.offsetHeight, slack))
   if (shift === 0) return
   slide.style.setProperty('--body-shift', `${shift}px`)
   if (contentOverflow(slide).px > 0) slide.style.removeProperty('--body-shift')

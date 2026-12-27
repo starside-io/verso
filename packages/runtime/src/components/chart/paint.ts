@@ -71,9 +71,11 @@ const NEUTRALS = [30, 21, 38, 25, 34, 17]
 export interface Palette {
   tone: (tone: Tone) => Paint
   neutral: (index?: number) => Paint
-  /** Steps of a bridge, quieter than its totals. Falls never share the hue of rises. */
-  rise: (dimmed?: boolean) => Paint
-  fall: (dimmed?: boolean) => Paint
+  /** Steps of a bridge: one hue, full for a rise and light for a fall, so neither looks bad. */
+  rise: () => Paint
+  fall: () => Paint
+  /** A step the author calls unfavorable. */
+  bad: () => Paint
   /** An intermediate total of a bridge. */
   subtotal: () => Paint
   compare: (index: number) => Paint
@@ -121,22 +123,22 @@ export const makePalette = (colors: ResolvedColors, opts: { strokes?: boolean } 
     return paint(role, share)
   }
   const dark = luminance(bg) < luminance(fg)
-  // Falls are red: the red of the theme when its accent is one, else a muted
+  // Bad news is red: the red of the theme when its accent is one, else a muted
   // salmon. A theme that is red itself paints its totals so, and gets a grey.
   const brand = rgb.primary ? hue(rgb.primary) : undefined
   const accent = rgb.accent ? hue(rgb.accent) : undefined
   const isRed = (h: typeof brand, to: number) =>
     h !== undefined && h.chroma > 0.24 && between(h.angle, 320, to)
   const salmon = dark ? [218, 120, 104] : [201, 104, 88]
-  const fall = (share: number): Paint => {
+  const bad = (share: number): Paint => {
     if (isRed(brand, 40)) return paint('neutral', Math.min(100, share * 0.42 + boost))
     if (isRed(accent, 20)) return paint('accent', share)
     return blend(`rgb(${salmon.join(' ')})`, salmon.map((v) => v / 255) as Rgb, share)
   }
-  const step = dark ? 55 : 100
   return {
-    rise: (dimmed) => paint('secondary', dimmed ? 38 : step),
-    fall: (dimmed) => fall(dimmed ? 42 : dark ? 72 : 100),
+    rise: () => paint('secondary', dark ? 70 : 100),
+    fall: () => paint('secondary', dark ? 34 : 45),
+    bad: () => bad(dark ? 72 : 100),
     subtotal: () => paint('primary', 62),
     tone: (t) => paint(t, 100),
     neutral: (i = 0) => paint('neutral', (NEUTRALS[i % NEUTRALS.length] as number) + boost),

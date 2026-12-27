@@ -64,7 +64,9 @@ export const drawColumn = (m: ChartModel, margin = 0): Drawing => {
   const peaks = categories.map((_, i) => peak(i))
   const notes = categories.map((c, i) => {
     const text = m.noteFor(c)
-    return text ? note(text, noteRoom(m, i, peaks, x.step), m.noteInk(c), showAxis) : undefined
+    return text
+      ? note(text, noteRoom(m, i, peaks, x.step), m.noteInk(c), showAxis, labelled)
+      : undefined
   })
   const start = top.height + head.height + (showAxis ? 10 : 0)
   const plotTop = fitStart(
@@ -230,7 +232,9 @@ export const drawStackedColumn = (m: ChartModel, margin = 0): Drawing => {
     m.showLabels && series.length > 1 && !(same && categories.length > 1) && totalFits
   const notes = categories.map((c, i) => {
     const text = m.noteFor(c)
-    return text ? note(text, noteRoom(m, i, totals, x.step), m.noteInk(c), showAxis) : undefined
+    return text
+      ? note(text, noteRoom(m, i, totals, x.step), m.noteInk(c), showAxis, showTotals)
+      : undefined
   })
   const [lo, hi] = axis.domain
   const above = showTotals ? LABEL_ROOM : 6

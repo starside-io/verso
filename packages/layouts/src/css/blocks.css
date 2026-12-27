@@ -325,7 +325,7 @@
 }
 .verso-callout p {
   margin: 0;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .verso-callout[data-tone="warn"] {
   --callout: #d9a300;
@@ -422,6 +422,7 @@
   --table-pad-y: 0.55em;
   /* Not in em: header and cells differ in size and have to line up. */
   --table-pad-x: calc(30px * var(--_gap));
+  --table-hang: calc(16px * var(--fit-scale, 1));
   width: 100%;
   border-collapse: collapse;
   color: inherit;
@@ -444,13 +445,19 @@
   padding: var(--table-pad-y) var(--table-pad-x);
   border-bottom: var(--rule) solid var(--color-rule);
   font-weight: 400;
+  text-wrap: balance;
   vertical-align: middle;
 }
 .verso-table .verso-digits {
   font-variant-numeric: tabular-nums lining-nums;
 }
-:is(.verso-table th, .verso-table td):first-child {
+/* The text of a table starts and ends on the edges of its column, level with
+   the title. A centered column keeps its padding, so that it stays centered. */
+:is(.verso-table th, .verso-table td):first-child:not([data-align="center"]) {
   padding-left: 0;
+}
+:is(.verso-table th, .verso-table td):last-child:not([data-align="center"]) {
+  padding-right: 0;
 }
 .verso-table [data-align="left"] {
   text-align: left;
@@ -467,6 +474,8 @@
   color: var(--color-title);
   font-size: 0.88em;
   font-weight: 650;
+  /* Balancing two or three words breaks them at a hyphen. */
+  text-wrap: pretty;
   vertical-align: bottom;
 }
 .verso-table tbody th {
@@ -476,12 +485,15 @@
   background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
 }
 .verso-table .is-highlight-col {
-  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  --hang: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  background: var(--hang);
 }
+/* A highlight is a band of color. The name of the row turns bold with it, unless
+   the author already set a part of it in bold. */
 .verso-table tbody tr.is-highlight-row {
   background: color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
-.verso-table tbody tr.is-highlight-row > * {
+.verso-table tbody tr.is-highlight-row > th:not(:has(strong)) {
   font-weight: 650;
 }
 .verso-table tbody tr.is-total-row > * {
@@ -489,10 +501,51 @@
   border-bottom: 0;
   font-weight: 700;
 }
-/* Tinted rows and zebra stripes need the inset back. */
-.verso-table:is([data-zebra="true"], :has(.is-highlight-row, .is-highlight-col:first-child))
-  :is(th, td):first-child {
-  padding-left: var(--table-pad-x);
+/* Bands hang out over both edges of the table, so that tinted rows get their
+   padding and the text stays where it is in every other table. */
+.verso-table tbody tr.is-highlight-row > * {
+  --hang: color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+.verso-table[data-zebra="true"] tbody tr:nth-child(even):not(.is-highlight-row) > * {
+  --hang: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+}
+.verso-table
+  :is(
+    .is-highlight-row > *,
+    [data-zebra="true"] tbody tr:nth-child(even) > *,
+    .is-highlight-col
+  ):is(:first-child, :last-child) {
+  position: relative;
+}
+.verso-table
+  :is(
+    .is-highlight-row > *,
+    [data-zebra="true"] tbody tr:nth-child(even) > *,
+    .is-highlight-col
+  ):first-child::before,
+.verso-table
+  :is(
+    .is-highlight-row > *,
+    [data-zebra="true"] tbody tr:nth-child(even) > *,
+    .is-highlight-col
+  ):last-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 100%;
+  /* Over the hairline below the row, which ends with the table. */
+  bottom: calc(-1 * var(--rule));
+  width: var(--table-hang);
+  background: var(--hang);
+}
+.verso-table
+  :is(
+    .is-highlight-row > *,
+    [data-zebra="true"] tbody tr:nth-child(even) > *,
+    .is-highlight-col
+  ):last-child::after {
+  right: auto;
+  left: 100%;
 }
 
 /* ----- Hand-written svg and html -----

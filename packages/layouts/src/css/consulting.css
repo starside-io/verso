@@ -185,7 +185,8 @@
   line-height: 1.25;
   text-align: left;
 }
-/* The rules above and below the plan, and the lines between the columns. */
+/* The rules above and below the plan, and the columns: every second one is
+   shaded. Lines would run through the labels, or stop around them. */
 .verso-gantt::before {
   content: "";
   z-index: -1;
@@ -200,11 +201,10 @@
   margin-top: var(--rule-strong);
   grid-row: 2 / span var(--rows);
   grid-column: 3;
-  border-right: var(--rule) solid var(--color-rule);
   background: repeating-linear-gradient(
     90deg,
-    var(--color-rule) 0 1px,
-    transparent 1px calc(100% / var(--cols))
+    color-mix(in srgb, var(--color-foreground) 5%, transparent) 0 calc(100% / var(--cols)),
+    transparent 0 calc(200% / var(--cols))
   );
 }
 .verso-gantt-head {
@@ -250,12 +250,18 @@
   padding: 0.45em var(--space-4) 0.45em 0;
 }
 .verso-gantt-track {
-  --below: calc(var(--lanes) * var(--lane-height));
-  /* The line the bar and the diamonds sit on. */
-  --mid: calc(50% - var(--below) / 2);
   position: relative;
   align-self: stretch;
-  min-height: calc(var(--bar-height) + var(--below) + var(--space-2));
+  /* Bar and diamonds sit at mid height, level with the names of the row and the
+     workstream. Room for labels below is therefore kept above as well. */
+  min-height: calc(
+    max(var(--bar-height), 28px * var(--fit-scale, 1)) +
+    2 *
+    var(--lanes) *
+    var(--lane-height) +
+    var(--space-1)
+  );
+  container-type: inline-size;
 }
 .verso-gantt-bar {
   background: var(--mark);
@@ -276,7 +282,7 @@
 }
 .verso-gantt-track > .verso-gantt-bar {
   position: absolute;
-  top: calc(var(--mid) - var(--bar-height) / 2);
+  top: calc(50% - var(--bar-height) / 2);
   height: var(--bar-height);
 }
 .verso-gantt-milestone {
@@ -284,8 +290,8 @@
   position: absolute;
   z-index: 2;
   /* Diamonds on the first and last line stay inside the scale. */
-  left: clamp(var(--size) * 0.7, var(--at), 100% - var(--size) * 0.7);
-  top: var(--mid);
+  left: clamp(var(--size) * 0.7, var(--at) * 100%, 100% - var(--size) * 0.7);
+  top: 50%;
   width: 0;
   height: 0;
 }
@@ -302,8 +308,6 @@
 }
 .verso-gantt-milestone-label {
   position: absolute;
-  padding-inline: 0.15em;
-  background: var(--paper);
   font-size: 0.92em;
   line-height: 1.2;
   white-space: nowrap;
@@ -318,16 +322,9 @@
 }
 .verso-gantt-milestone[data-side="below"] > .verso-gantt-milestone-label {
   top: calc(max(var(--bar-height), var(--size) * 1.42) / 2 + var(--lane) * var(--lane-height));
-  background: none;
-}
-.verso-gantt-milestone[data-side="below"][data-hang="middle"] > .verso-gantt-milestone-label {
-  transform: translateX(-50%);
-}
-.verso-gantt-milestone[data-side="below"][data-hang="start"] > .verso-gantt-milestone-label {
-  left: calc(var(--size) * -0.7);
-}
-.verso-gantt-milestone[data-side="below"][data-hang="end"] > .verso-gantt-milestone-label {
-  right: calc(var(--size) * -0.7);
+  /* Centred under the diamond, and moved only as far as the ends of the scale
+     ask. The percentages are of the label, cqi is the scale. */
+  transform: translateX(max(var(--at) * -100cqi, min(-50%, (1 - var(--at)) * 100cqi - 100%)));
 }
 /* The line runs down the rows, its label stands under the last one. */
 .verso-gantt-today {
@@ -336,6 +333,7 @@
   grid-column: 3;
   position: relative;
   min-height: var(--label);
+  container-type: inline-size;
   color: var(--color-accent-text);
   pointer-events: none;
 }
@@ -343,7 +341,7 @@
   position: absolute;
   top: 0;
   bottom: calc(var(--label) - 0.3em);
-  left: var(--at);
+  left: calc(var(--at) * 100%);
   width: 2px;
   margin-left: -1px;
   background: currentColor;
@@ -355,16 +353,7 @@
   font-size: 0.92em;
   font-weight: 650;
   white-space: nowrap;
-  transform: translateX(-50%);
-}
-.verso-gantt-today [data-hang="start"] > b {
-  left: 0;
-  transform: none;
-}
-.verso-gantt-today [data-hang="end"] > b {
-  right: 0;
-  left: auto;
-  transform: none;
+  transform: translateX(max(var(--at) * -100cqi, min(-50%, (1 - var(--at)) * 100cqi - 100%)));
 }
 .verso-gantt-legend {
   grid-column: 1 / -1;
@@ -372,7 +361,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.3em var(--space-4);
-  padding-top: var(--space-1);
+  padding-top: var(--space-3);
   color: var(--color-subtle);
   font-size: 0.92em;
 }
@@ -419,7 +408,7 @@
   flex: none;
 }
 .verso-tree-children > .verso-tree-branch {
-  padding: calc(8px * var(--_gap)) 0 calc(8px * var(--_gap)) var(--gap);
+  padding: calc(6px * var(--_gap)) 0 calc(6px * var(--_gap)) var(--gap);
 }
 /* From the parent to the trunk. */
 .verso-tree-children::before {
@@ -475,12 +464,10 @@
 .verso-tree-node {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.15em 0.8em;
+  flex-direction: column;
+  gap: 0.1em;
   width: var(--node-width);
-  padding: calc(13px * var(--_gap)) calc(22px * var(--_gap));
+  padding: calc(8px * var(--_gap)) calc(22px * var(--_gap));
   border-left: 6px solid transparent;
   background: var(--color-surface);
 }
@@ -493,24 +480,25 @@
   color: var(--color-on-emphasis);
 }
 .verso-tree-label {
-  flex: 1 1 5.5em;
-  min-width: 0;
+  text-wrap: balance;
 }
+/* Value and delta share a line. Where the widest pair of the tree does not fit
+   (--figures), the delta takes a full line of its own in every node. */
 .verso-tree-figures {
-  flex: none;
-  /* Stays at the right edge when a long label pushes it down. */
-  margin-left: auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.7em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .verso-tree-value {
   font-family: var(--font-heading);
   font-size: 1.25em;
   font-weight: var(--fw-heading);
+  line-height: 1.1;
 }
 .verso-tree-delta {
+  min-width: clamp(0px, calc((var(--figures) - 100%) * 999), 100%);
   color: var(--color-subtle);
   font-size: 0.88em;
 }

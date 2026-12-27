@@ -183,10 +183,10 @@ A data table that right-aligns numeric columns on its own.
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `columns` | `(string \| { label: string, align?: "left" \| "center" \| "right", width?: string })[]` | required | Column labels, or objects with an explicit alignment and CSS width. |
-| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria. |
+| `rows` | `string[][]` | required | One array of strings per row. Write numbers the way they should read. `\n` in a cell starts a new line. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria. |
 | `caption` | `string` |  | Shown above the table. |
 | `density` | `"compact" \| "normal"` | `"normal"` | compact uses smaller type and tighter rows. |
-| `highlight_rows` | `integer[]` |  | Zero-based indexes of rows to emphasise. The header does not count. |
+| `highlight_rows` | `integer[]` |  | Zero-based indexes of rows to tint. The header does not count. Only the row name turns bold, unless it has bold words of its own. |
 | `highlight_columns` | `integer[]` |  | Zero-based indexes of columns to emphasise. |
 | `total_row` | `boolean` | `false` | Style the last row as a total. |
 | `zebra` | `boolean` | `false` | Light banding on every second row. |
@@ -232,18 +232,21 @@ A chart drawn as inline SVG in the theme colors, identical in every export.
 | `series` | `({ name?: string, values: (number \| null \| "total")[], tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" })[]` |  | One value per category, null for missing data. Required for every kind except scatter. In a waterfall, "total" prints the running total: use it mid-series for a subtotal and at the end for the result. |
 | `points` | `{ x: number, y: number, label?: string, size?: number }[]` |  | Scatter only, and required there. size turns points into bubbles. |
 | `totals` | `integer[]` |  | Waterfall only: indexes of columns that are absolute totals instead of changes. |
+| `favorable` | `"increase" \| "decrease"` |  | Waterfall only: which direction is good news. Steps the other way turn red. Without it rises are dark and falls light in one neutral color. Set "decrease" on a bridge of costs. |
+| `tones` | `{ [name]: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" }` |  | Waterfall only: the color of single bars by category, such as { "Leases": "accent" }. Beats favorable and highlight. |
 | `unit` | `string \| { prefix?: string, suffix?: string, decimals?: integer }` |  | "$M" gives $12M, "%" gives 12%, "users" gives 12 users. The object form is used verbatim. |
 | `value_labels` | `boolean` | `true` | Print values on the marks. |
 | `legend` | `"auto" \| "none" \| "top" \| "right"` | `"auto"` | auto names series next to their marks where possible. |
 | `highlight` | `{ category?: string[] \| string, series?: string[] \| string }` |  | The one thing the title is about. Everything else turns grey. For scatter, category is a point label. |
-| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut. |
+| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category by a short line, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut. |
 | `y_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | The value axis (horizontal on bar charts). Bars and areas must start at zero. label prints its name above the plot. |
 | `reference_lines` | `({ value: number, label?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" })[]` |  | Up to three dashed lines across the plot, such as a target, a budget or break-even. The value is printed after the label, unless the label already contains it ("Break-even: 90"). Neutral by default, tone gives it a brand color. Not on donut, waterfall or scatter. |
 | `forecast_from` | `string` |  | The first category that is a forecast. Marks from there on are light with an outline (dashed on lines), behind a divider, and "2027" is printed as "2027F". Bars, columns, lines and areas only. |
 | `growth` | `{ from: string, to: string, label?: string, series?: string }[]` |  | Brackets for the change between two categories, up to three. Without a label they print the percent change, or the CAGR when both categories are years at least two apart. series picks one of several, stacks use their total. column, stacked-column, line and area only. |
 | `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | On scatter charts the horizontal axis. On the other kinds only label applies: it names the categories, such as "Number of sites". |
 | `sort` | `"none" \| "asc" \| "desc"` | `"none"` | Order by value or stack total. Bars, columns and donuts only. |
-| `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | Leave it out and the chart picks a shape for the space it gets. |
+| `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | The tallest shape the chart may take. Leave it out and the chart uses the space it gets. The chart always spans its column, so with little height it is flatter than asked. |
+| `label_width` | `string` |  | Column and stacked-column only: room kept free to the left of the plot, for a table with the same categories below. Set it to the width of the first column of that table, such as "30%". |
 | `source` | `string` |  | Where the numbers come from, printed below the plot. Use it when two charts on one slide have different sources. Otherwise set `source` on the slide. |
 
 ```json
@@ -267,6 +270,7 @@ A chart drawn as inline SVG in the theme colors, identical in every export.
   "series": [{ "name": "Cost per parcel", "values": [5.57, -0.48, -0.36, 0.06, "total"] }],
   "totals": [0],
   "unit": { "prefix": "$", "decimals": 2 },
+  "favorable": "decrease",
   "source": "Network model, base case"
 }
 ```
@@ -330,7 +334,7 @@ A plan with a row per activity, grouped into workstreams, and bars and diamonds 
 | `columns` | `string[]` | required | The time scale: 2 to 24 weeks, months or quarters of equal length. Every label once. |
 | `workstreams` | `({ label?: string, rows: ({ label: string, start?: string \| number, end?: string \| number, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", milestones?: ({ at: string \| number, label: string })[] })[] })[]` | required | Groups of rows. A row has a bar from start to end, milestones (diamonds with a label), or both. Positions are column labels or numbers: "Q2" starts a bar at the beginning of that column, ends it at the end, and puts a milestone in its middle. 1.5 is the middle of the second column. tone colors a bar: leave it out for grey and give primary to the rows the title is about. |
 | `today` | `{ at: string \| number, label?: string }` |  | A vertical line at this position. The label defaults to "Today". |
-| `legend` | `({ tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", label: string })[]` |  | What the bar colors mean, below the plan. Needed as soon as there are two. |
+| `legend` | `({ tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", label: string })[]` |  | What the bar colors mean, below the plan. Needed as soon as there are two. An entry without a tone explains the grey bars: { "label": "Preparation" }. |
 
 ```json
 {
@@ -653,6 +657,10 @@ Hand-written HTML with scoped CSS, sanitized when the slide renders.
 
 Alignment is automatic: a column that holds mostly numbers is right-aligned, header included, and digits line up. The first column names the rows and stays left. Set `align` to override either. Short rows are padded.
 
+`\n` in a cell starts a new line: `"50%\n6%\n30"`. All lines take the alignment of the column, and a cell with a number on every line counts as numeric.
+
+The text of the first column starts on the left edge of the title, the last column ends on the right margin. The tint of `highlight_rows` and `zebra` reaches a little past both edges, so tables with and without it line up.
+
 A slide fits about 12 single-line rows at normal density and 20 at compact. Past that, split the table or cut rows.
 
 ## Notes on images, code and embeds
@@ -697,7 +705,45 @@ Four habits make the difference:
 | `reference_lines` | Dashed lines for a target, a budget or break-even. The value is added to the label unless the label already contains it: `"Break-even"` prints "Break-even $90M", `"Break-even: 90"` stays as it is. Neutral by default, `tone` gives a line a theme color. Value labels move out of its way. |
 | `x_axis.label` | The name of the category axis, under the columns or above the names of the bars. `y_axis.label` names the values. |
 
-In a waterfall, `"total"` in the middle of the values draws a subtotal and at the end the result. Totals carry the brand color, rises and falls have quieter colors of their own. Highlight the last total to single it out.
+### Waterfall colors
+
+In a waterfall, `"total"` in the middle of the values draws a subtotal and at the end the result. Totals carry the brand color. Steps are neutral: a rise is drawn in the second brand color and a fall in a light tint of it, because fewer lost jobs or lower costs are not bad news.
+
+| To say | Write |
+|--------|-------|
+| Which direction is good | `"favorable": "increase"` (profit) or `"favorable": "decrease"` (cost). Steps the other way turn red, or grey in a theme whose brand color is red itself. |
+| Which bar the title is about | `"highlight": { "category": "Leases" }`. It turns primary and the rest grey. With only totals in the highlight the steps keep their colors. |
+| The color of one bar | `"tones": { "Leases": "accent" }`. Beats the other two. |
+
+### A column chart above a table
+
+To stand each column over its own figures, give the table equal, centered columns and keep the width of its first column free in the chart with `label_width`:
+
+```json
+[
+  {
+    "type": "chart",
+    "kind": "column",
+    "categories": ["2027", "2028", "2029", "2030"],
+    "series": [{ "name": "Position", "values": [-41, -80, -75, 60] }],
+    "label_width": "28%"
+  },
+  {
+    "type": "table",
+    "density": "compact",
+    "columns": [
+      { "label": "$M", "width": "28%" },
+      { "label": "2027", "width": "18%", "align": "center" },
+      { "label": "2028", "width": "18%", "align": "center" },
+      { "label": "2029", "width": "18%", "align": "center" },
+      { "label": "2030", "width": "18%", "align": "center" }
+    ],
+    "rows": [["Cost", "-44", "-62", "-44", "0"], ["Profit", "3", "23", "49", "67"]]
+  }
+]
+```
+
+Leave the value labels on: a value axis would take its own room on the left. The legend of a stacked chart has to be at the `"top"` for the same reason.
 
 Mistakes fail validation with a readable message: a series with the wrong number of values, a highlight that does not exist, a bar chart that does not start at zero, a waterfall that does not add up.
 

@@ -49,18 +49,21 @@ Mistakes fail validation with a readable message: a series with the wrong number
 | `series` | `({ name?: string, values: (number \| null \| "total")[], tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" })[]` |  | One value per category, null for missing data. Required for every kind except scatter. In a waterfall, "total" prints the running total: use it mid-series for a subtotal and at the end for the result. |
 | `points` | `{ x: number, y: number, label?: string, size?: number }[]` |  | Scatter only, and required there. size turns points into bubbles. |
 | `totals` | `integer[]` |  | Waterfall only: indexes of columns that are absolute totals instead of changes. |
+| `favorable` | `"increase" \| "decrease"` |  | Waterfall only: which direction is good news. Steps the other way turn red. Without it rises are dark and falls light in one neutral color. Set "decrease" on a bridge of costs. |
+| `tones` | `{ [name]: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" }` |  | Waterfall only: the color of single bars by category, such as { "Leases": "accent" }. Beats favorable and highlight. |
 | `unit` | `string \| { prefix?: string, suffix?: string, decimals?: integer }` |  | "$M" gives $12M, "%" gives 12%, "users" gives 12 users. The object form is used verbatim. |
 | `value_labels` | `boolean` | `true` | Print values on the marks. |
 | `legend` | `"auto" \| "none" \| "top" \| "right"` | `"auto"` | auto names series next to their marks where possible. |
 | `highlight` | `{ category?: string[] \| string, series?: string[] \| string }` |  | The one thing the title is about. Everything else turns grey. For scatter, category is a point label. |
-| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut. |
+| `annotations` | `{ category: string, text: string }[]` |  | Short notes attached to a category by a short line, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut. |
 | `y_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | The value axis (horizontal on bar charts). Bars and areas must start at zero. label prints its name above the plot. |
 | `reference_lines` | `({ value: number, label?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" })[]` |  | Up to three dashed lines across the plot, such as a target, a budget or break-even. The value is printed after the label, unless the label already contains it ("Break-even: 90"). Neutral by default, tone gives it a brand color. Not on donut, waterfall or scatter. |
 | `forecast_from` | `string` |  | The first category that is a forecast. Marks from there on are light with an outline (dashed on lines), behind a divider, and "2027" is printed as "2027F". Bars, columns, lines and areas only. |
 | `growth` | `{ from: string, to: string, label?: string, series?: string }[]` |  | Brackets for the change between two categories, up to three. Without a label they print the percent change, or the CAGR when both categories are years at least two apart. series picks one of several, stacks use their total. column, stacked-column, line and area only. |
 | `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | On scatter charts the horizontal axis. On the other kinds only label applies: it names the categories, such as "Number of sites". |
 | `sort` | `"none" \| "asc" \| "desc"` | `"none"` | Order by value or stack total. Bars, columns and donuts only. |
-| `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | Leave it out and the chart picks a shape for the space it gets. |
+| `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | The tallest shape the chart may take. Leave it out and the chart uses the space it gets. The chart always spans its column, so with little height it is flatter than asked. |
+| `label_width` | `string` |  | Column and stacked-column only: room kept free to the left of the plot, for a table with the same categories below. Set it to the width of the first column of that table, such as "30%". |
 | `source` | `string` |  | Where the numbers come from, printed below the plot. Use it when two charts on one slide have different sources. Otherwise set `source` on the slide. |
 
 ## Examples
@@ -86,6 +89,7 @@ Mistakes fail validation with a readable message: a series with the wrong number
   "series": [{ "name": "Cost per parcel", "values": [5.57, -0.48, -0.36, 0.06, "total"] }],
   "totals": [0],
   "unit": { "prefix": "$", "decimals": 2 },
+  "favorable": "decrease",
   "source": "Network model, base case"
 }
 ```

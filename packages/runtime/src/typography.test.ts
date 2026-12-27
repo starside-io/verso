@@ -39,8 +39,17 @@ describe('typographic characters', () => {
 
   it.each([
     ['from 11 hours to 4', 'from 11~hours to 4'],
-    ['**150** orders', '<strong>150</strong>~orders'],
-    ['$31M saved', '$31M~saved'],
+    ['**150** days', '<strong>150</strong>~days'],
+    ['$1.5 million', '$1.5~million'],
+    ['within 8 km. The', 'within 8~km. The'],
+    ['on 1 February 2027', 'on 1~February 2027'],
+    ['24 MW and 5 A, 5 a year', '24~MW and 5~A, 5 a year'],
+    // Only units. Any other word is free to move to the next line.
+    ['$31M saved, 150 orders', '$31M saved, 150 orders'],
+    ['by $24M without it', 'by $24M without it'],
+    ['12 may leave', '12 may leave'],
+    ['one: 15 closures', 'one: 15 closures'],
+    ['$44M for phase', '$44M for phase'],
     ['in 2027 sales and 5 of 6', 'in 2027 sales and 5 of 6'],
     ['3 and 4', '3 and 4'],
     ['Phase A3 starts', 'Phase A3 starts'],

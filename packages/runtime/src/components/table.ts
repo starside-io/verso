@@ -15,7 +15,12 @@ const PLACEHOLDER = /^(-|n\/?a|tbd|\.{2,3})?$/i
 
 const plain = (cell: string): string => cell.replace(/\*\*|~~|==|[*_`]/g, '').trim()
 
-export const isNumericCell = (cell: string): boolean => NUMERIC.test(plain(cell))
+/** A number, or a stack of numbers on lines of their own. */
+export const isNumericCell = (cell: string): boolean => {
+  const lines = plain(cell).split('\n')
+  const figures = lines.map((l) => l.trim()).filter((l) => !PLACEHOLDER.test(l))
+  return figures.length > 0 && figures.every((l) => NUMERIC.test(l))
+}
 
 // In a right-aligned column figures line up digit under digit, so every number
 // in it gets tabular spacing, bold and "6.5 days" included. Only the digits

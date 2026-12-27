@@ -1,7 +1,7 @@
 import type { ContentBlock } from '@starside-io/verso-schema'
 
 // Typographic detail for human-written text: curly quotes, a true minus sign,
-// and numbers that stay on the line of the word they count. Applied while
+// and numbers that stay on the line of their unit. Applied while
 // rendering, so sources keep the characters that are easy to type. Code, svg
 // and html blocks never pass through here.
 
@@ -27,11 +27,31 @@ const NEGATIVE = /^-[*_]*[$\u20ac\u00a3\u00a5\u20b9]?\.?\d/
 const SIGN_AFTER = /[\s(~<>\u2248/]/
 
 const COUNT = /(?:^|[^\w.,-])[$\u20ac\u00a3\u00a5\u20b9]?(\d[\d.,]*)(?:[KMBT%x]|bn|mn)?[*_~=]*$/
-const UNIT = /^[*_~=]*(\p{L}{1,12})(?![\p{L}])/u
+const WORD = /^[*_~=]*(\p{L}{1,12})(?![\p{L}])/u
 const YEAR = /^(?:19|20)\d\d$/
-// Words that follow a number without belonging to it.
-const LINK =
-  /^(?:a|an|and|are|as|at|be|but|by|do|for|from|has|have|if|in|into|is|it|of|on|or|per|so|than|that|the|then|to|was|were|when|which|while|with|against|after|before|until|not|no)$/i
+// Units only. Gluing a number to any word that follows ("$24M without") leaves
+// lines that break early and says nothing: what counts is that "8" and "km" or
+// "1" and "February" are one expression.
+const UNIT = new RegExp(
+  `^(?:${[
+    // Magnitudes, currencies and shares.
+    'k|m|mn|b|bn|t|tn|thousand|million|billion|trillion|dozen',
+    'usd|eur|gbp|chf|jpy|cny|inr|sgd|aud|cad|dollars?|euros?|pounds?|cents?',
+    'percent|points?|pts?|pp|bps?|x|times',
+    // Time.
+    'ms|s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?|wks?|months?|quarters?|years?|yrs?|am|pm',
+    // Measures.
+    'mm|cm|km|metres?|meters?|kilometres?|kilometers?|miles?|mi|ft|feet|inch|inches|ha|hectares?|acres?',
+    'mg|g|kg|lbs?|tons?|tonnes?|ml|l|litres?|liters?',
+    'w|kw|mw|gw|wh|kwh|mwh|gwh|twh|v|a|hz|khz|mhz|ghz|c|f|bytes?|kb|mb|gb|tb|pb',
+    'fte|ftes',
+  ].join('|')})$`,
+  'i',
+)
+
+// The month of a date, capitalised: "12 may leave" is not one.
+const MONTH =
+  /^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)$/
 
 /** Replacement for the character at `i` of `s`, or the character itself. */
 export const typographicChar = (s: string, i: number, quotesOnly = false): string => {
@@ -56,8 +76,9 @@ export const typographicChar = (s: string, i: number, quotesOnly = false): strin
   if (c === ' ') {
     const count = COUNT.exec(s.slice(Math.max(0, i - 24), i))
     if (!count || YEAR.test(count[1] as string)) return c
-    const word = UNIT.exec(s.slice(i + 1, i + 20))?.[1]
-    return word && !LINK.test(word) ? NBSP : c
+    const word = WORD.exec(s.slice(i + 1, i + 20))?.[1]
+    // "5 a year" and "3 in 10" are words, "5 A" is a unit.
+    return word && word !== 'a' && (UNIT.test(word) || MONTH.test(word)) ? NBSP : c
   }
   return c
 }

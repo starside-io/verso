@@ -15,6 +15,11 @@ import { FONT, LINE, bar, baseline, label, line, lines, widest } from './svg.js'
 import { textWidth, wrap } from './text.js'
 
 const PAD = 10
+/** Between a value and its note, bridged by a short line: it is not a second value. */
+const NOTE_GAP = 46
+/** Most of the width the names may take: on one line, and when they wrap anyway. */
+const NAME_SHARE = 0.46
+const WRAPPED_SHARE = 0.36
 
 /** Horizontal bars, grouped or stacked. `nameRows` hold the reference names. */
 const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing => {
@@ -48,14 +53,13 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
   const strong = (c: string) => !!m.block.highlight?.category && m.isLit(0, c)
   const maxLines = Math.max(1, Math.min(2, Math.floor((rows.step - 4) / (FONT.category * LINE))))
   const catSize = Math.max(FONT.min, Math.min(FONT.category, rows.step - 6))
-  const names = categories.map((c, i) =>
-    wrap(
-      i >= m.forecastFrom ? forecastName(c) : c,
-      width * 0.36,
-      catSize,
-      maxLines,
-      strong(c) ? 600 : 400,
-    ),
+  // The column is as wide as the longest name, so that names stay on one line
+  // where the bars can spare the room.
+  const full = categories.map((c, i) => (i >= m.forecastFrom ? forecastName(c) : c))
+  const longest = widest(full, catSize, 600)
+  const nameRoom = longest <= width * NAME_SHARE ? longest : width * WRAPPED_SHARE
+  const names = full.map((name, i) =>
+    wrap(name, nameRoom, catSize, maxLines, strong(categories[i] as string) ? 600 : 400),
   )
   const gutter = widest(names.flat(), catSize, 600) + 18
 
@@ -88,7 +92,7 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
     return text ? wrap(text, width * 0.24, FONT.note, 2, 600) : undefined
   })
   const noteWidth = (i: number) =>
-    notes[i] ? widest(notes[i] as string[], FONT.note, 600) + 18 : 0
+    notes[i] ? widest(notes[i] as string[], FONT.note, 600) + NOTE_GAP : 0
 
   // Longest possible plot such that every bar keeps room for its end label.
   const left = gutter + Math.max(0, ...values.filter((v) => v < 0).map((v) => endWidth(v) + 14))
@@ -216,13 +220,14 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
     }
     const own = notes[ci]
     if (own) {
-      writing += lines(end + 18, cy, own, {
+      writing += line(end + 10, cy, end + NOTE_GAP - 8, cy, { opacity: 0.55, width: 2 })
+      writing += lines(end + NOTE_GAP, cy, own, {
         size: FONT.note,
         weight: 600,
         fill: m.noteInk(c),
       })
       const h = own.length * FONT.note * LINE
-      text.push({ x: end + 18, y: cy - h / 2, w: widest(own, FONT.note, 600), h })
+      text.push({ x: end + 10, y: cy - h / 2, w: widest(own, FONT.note, 600) + NOTE_GAP - 10, h })
     }
   })
   body += baseline(x(0), plotTop, x(0), plotBottom)

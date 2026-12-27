@@ -186,13 +186,14 @@ const specs = (): BlockSpec[] => [
     avoidWhen: 'One series tells the story. A chart shows a trend or a ranking faster.',
     fields: {
       columns: 'Column labels, or objects with an explicit alignment and CSS width.',
-      rows: 'One array of strings per row. Write numbers the way they should read. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria.',
+      rows: 'One array of strings per row. Write numbers the way they should read. `\\n` in a cell starts a new line. `:harvey-0:`, `:harvey-25:`, `:harvey-50:`, `:harvey-75:` and `:harvey-100:` draw a Harvey ball, for scoring options against criteria.',
       caption: 'Shown above the table.',
       density: {
         description: 'compact uses smaller type and tighter rows.',
         default: 'normal',
       },
-      highlight_rows: 'Zero-based indexes of rows to emphasise. The header does not count.',
+      highlight_rows:
+        'Zero-based indexes of rows to tint. The header does not count. Only the row name turns bold, unless it has bold words of its own.',
       highlight_columns: 'Zero-based indexes of columns to emphasise.',
       total_row: { description: 'Style the last row as a total.', default: false },
       zebra: { description: 'Light banding on every second row.', default: false },
@@ -236,6 +237,10 @@ const specs = (): BlockSpec[] => [
         'One value per category, null for missing data. Required for every kind except scatter. In a waterfall, "total" prints the running total: use it mid-series for a subtotal and at the end for the result.',
       points: 'Scatter only, and required there. size turns points into bubbles.',
       totals: 'Waterfall only: indexes of columns that are absolute totals instead of changes.',
+      favorable:
+        'Waterfall only: which direction is good news. Steps the other way turn red. Without it rises are dark and falls light in one neutral color. Set "decrease" on a bridge of costs.',
+      tones:
+        'Waterfall only: the color of single bars by category, such as { "Leases": "accent" }. Beats favorable and highlight.',
       unit: '"$M" gives $12M, "%" gives 12%, "users" gives 12 users. The object form is used verbatim.',
       value_labels: { description: 'Print values on the marks.', default: true },
       legend: {
@@ -245,7 +250,7 @@ const specs = (): BlockSpec[] => [
       highlight:
         'The one thing the title is about. Everything else turns grey. For scatter, category is a point label.',
       annotations:
-        'Short notes attached to a category, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut.',
+        'Short notes attached to a category by a short line, in the color of the mark they are about. On a line chart with a highlighted series the note marks the point of that series. Not available on donut.',
       y_axis:
         'The value axis (horizontal on bar charts). Bars and areas must start at zero. label prints its name above the plot.',
       reference_lines:
@@ -260,7 +265,10 @@ const specs = (): BlockSpec[] => [
         description: 'Order by value or stack total. Bars, columns and donuts only.',
         default: 'none',
       },
-      aspect: 'Leave it out and the chart picks a shape for the space it gets.',
+      aspect:
+        'The tallest shape the chart may take. Leave it out and the chart uses the space it gets. The chart always spans its column, so with little height it is flatter than asked.',
+      label_width:
+        'Column and stacked-column only: room kept free to the left of the plot, for a table with the same categories below. Set it to the width of the first column of that table, such as "30%".',
       source:
         'Where the numbers come from, printed below the plot. Use it when two charts on one slide have different sources. Otherwise set `source` on the slide.',
     },
@@ -282,6 +290,7 @@ const specs = (): BlockSpec[] => [
         series: [{ name: 'Cost per parcel', values: [5.57, -0.48, -0.36, 0.06, 'total'] }],
         totals: [0],
         unit: { prefix: '$', decimals: 2 },
+        favorable: 'decrease',
         source: 'Network model, base case',
       },
       {
@@ -352,7 +361,8 @@ const specs = (): BlockSpec[] => [
       workstreams:
         'Groups of rows. A row has a bar from start to end, milestones (diamonds with a label), or both. Positions are column labels or numbers: "Q2" starts a bar at the beginning of that column, ends it at the end, and puts a milestone in its middle. 1.5 is the middle of the second column. tone colors a bar: leave it out for grey and give primary to the rows the title is about.',
       today: 'A vertical line at this position. The label defaults to "Today".',
-      legend: 'What the bar colors mean, below the plan. Needed as soon as there are two.',
+      legend:
+        'What the bar colors mean, below the plan. Needed as soon as there are two. An entry without a tone explains the grey bars: { "label": "Preparation" }.',
     },
     examples: [
       {

@@ -86,13 +86,15 @@ describe('switchKind', () => {
       'scatter',
     ] as const
     const sources = [
-      chart({ sort: 'desc', y_axis: { min: 0, max: 9 } }),
+      chart({ sort: 'desc', y_axis: { min: 0, max: 9 }, label_width: '30%' }),
       scatter,
       ChartBlock.parse({
         type: 'chart',
         kind: 'waterfall',
         categories: ['Start', 'Up', 'End'],
         series: [{ values: [5, 2, 'total'] }],
+        favorable: 'increase',
+        tones: { Up: 'accent' },
       }),
     ]
     for (const source of sources) {

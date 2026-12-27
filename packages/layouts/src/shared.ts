@@ -15,7 +15,6 @@ import {
   type HeadingBlock,
   type HorizontalAlign,
   type ImageBlock,
-  type PanelBlock,
   type Slide,
   type VerticalAlign,
   resolveZoneAlign,
@@ -133,22 +132,9 @@ export const leadFigureChars = (block: ContentBlock): number => {
   return figureChars((lead as { text?: string } | undefined)?.text)
 }
 
-const isProseCard = (entries: readonly SlotBlock[]): boolean => {
-  const block = entries.length === 1 ? entries[0]?.block : undefined
-  return (
-    (block?.type === 'card' || block?.type === 'panel') &&
-    isProse((block as CardBlock | PanelBlock).content)
-  )
-}
-
-/**
- * Equal columns, one per slot. Where each holds one card of prose the row is a
- * band (`data-band`): one object, which the runtime places near mid height.
- */
+/** Equal columns, one per slot. */
 export const columns = (names: readonly string[], ctx: LayoutContext) =>
-  html`<div class="verso-cols"${names.every((n) => isProseCard(slot(ctx, n))) ? raw(' data-band') : ''}>${names.map(
-    (n) => column(slot(ctx, n), ctx),
-  )}</div>`
+  html`<div class="verso-cols">${names.map((n) => column(slot(ctx, n), ctx))}</div>`
 
 // --- Slots -----------------------------------------------------------------
 

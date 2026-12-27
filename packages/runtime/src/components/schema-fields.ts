@@ -57,6 +57,9 @@ export const describeType = (schema: AnyZod, open: AnyZod[] = []): string => {
     const item = describeType(t.element, next)
     return item.includes(' | ') ? `(${item})[]` : `${item}[]`
   }
+  if (t instanceof z.ZodRecord) {
+    return `{ [name]: ${describeType(t.valueSchema, next)} }`
+  }
   if (t instanceof z.ZodObject) {
     const fields = Object.entries(t.shape as Record<string, AnyZod>).map(
       ([key, value]) => `${key}${isOptional(value) ? '?' : ''}: ${describeType(value, next)}`,
