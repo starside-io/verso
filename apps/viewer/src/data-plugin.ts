@@ -186,6 +186,14 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
     name: 'verso:data',
 
     configureServer(server) {
+      // These routes write files, and a POST without a preflight is enough for
+      // some. Browsers say where a request comes from, so turn other sites away:
+      // that covers web pages in another tab and pages embedded in a slide.
+      server.middlewares.use('/__verso', (req, res, next) => {
+        if (req.headers['sec-fetch-site'] !== 'cross-site') return next()
+        sendError(res, 403, 'Requests from other sites are not allowed')
+      })
+
       // ---------- READ ----------
 
       server.middlewares.use('/__verso/manifest', (req, res, next) => {
@@ -486,6 +494,8 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
         const ext = extname(filePath).toLowerCase()
         const mime = ASSET_MIME[ext] ?? FONT_MIME[ext] ?? 'application/octet-stream'
         res.setHeader('Content-Type', mime)
+        // An SVG opened as a page could otherwise script this server.
+        res.setHeader('Content-Security-Policy', 'sandbox')
         res.setHeader('Cache-Control', 'no-cache')
         res.end(readFileSync(filePath))
       })

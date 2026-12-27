@@ -30,6 +30,7 @@ export default defineConfig({
   server: {
     port: 5180,
     strictPort: true,
+    cors: false,
     fs: {
       // Allow Vite to serve files from outside the project root. Phosphor's
       // assets dir often lives in a parent node_modules thanks to pnpm/npm

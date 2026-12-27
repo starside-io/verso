@@ -43,6 +43,9 @@ export const buildViteConfig = (options: StartViewerOptions) => {
       port: options.port ?? 5173,
       host: options.host ?? 'localhost',
       open: options.open ?? false,
+      // Without this any website, an embedded one included, could read the files
+      // this server can reach.
+      cors: false,
       headers: { 'Cache-Control': 'no-store' },
       fs: { strict: false },
       watch: { followSymlinks: true, ignored: ['!**/node_modules/@starside-io/verso-**'] },

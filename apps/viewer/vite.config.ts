@@ -14,6 +14,7 @@ const userConfigEntry =
 
 export default defineConfig({
   root: here,
+  server: { cors: false },
   resolve: {
     alias: {
       '@starside-io/verso-user-config': userConfigEntry,
