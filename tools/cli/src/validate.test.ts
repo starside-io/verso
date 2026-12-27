@@ -570,6 +570,46 @@ export const mine = defineLayout({ name: 'mine', render: (s: { id: string }) => 
     expect(await flagged(headers([...'abcdefgh'], 'section'))).toBe(false)
   })
 
+  it('counts the items an agenda title promises', async () => {
+    const flagged = async (
+      title: string,
+      items: string[],
+      manifest: Record<string, unknown> = {},
+      block: Record<string, unknown> = {},
+    ) => {
+      const content = items.length ? [{ type: 'bullets', items, ...block }] : []
+      const root = deck([{ id: 'a', layout: 'agenda', title, content }], manifest)
+      return (await validateRoot(root)).filter((i) => i.code === 'agenda-count-mismatch')
+    }
+    const three = ['Why now?', 'Which sites?', 'What next?']
+    const [issue] = await flagged('Four questions for today', three)
+    expect(issue).toMatchObject({ slideId: 'a', path: 'title', severity: 'warning' })
+    expect(issue?.message).toContain('lists 3')
+    expect(await flagged('We settle 5 open topics today', three)).toHaveLength(1)
+    for (const title of [
+      'Three questions for today',
+      'Four decisions in 60 minutes',
+      'Two questions and one topic, or 3 items',
+      'Three of five topics are new',
+      'What the board has to settle',
+    ]) {
+      expect(await flagged(title, three), title).toEqual([])
+    }
+    // What a list shows may depend on the path.
+    const board = { paths: { board: { label: 'Board' } } }
+    expect(
+      await flagged('Four questions for today', three, board, { path_include: ['board'] }),
+    ).toEqual([])
+    // Without a list the section markers are the agenda.
+    const slide_order = [
+      'a',
+      { type: 'section', id: 'why', title: 'Why now' },
+      { type: 'section', id: 'how', title: 'How' },
+    ]
+    expect(await flagged('Three parts', [], { slide_order })).toHaveLength(1)
+    expect(await flagged('Two parts', [], { slide_order })).toEqual([])
+  })
+
   it('asks for a footer on decks of six slides or more', async () => {
     const layouts = ['content', 'title-only', 'content', 'title-only', 'content', 'title-only']
     const slides = layouts.map((layout, i) => ({

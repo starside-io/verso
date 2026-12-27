@@ -583,6 +583,52 @@ const checkKickers = (project: LoadedProject, manifest: Manifest): DeckIssue[] =
   ]
 }
 
+const NUMBER_WORDS = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+/**
+ * "Four questions", "3 open topics". Only nouns that name the entries of the list:
+ * "three decisions" may well stand over five topics.
+ */
+const PROMISED_COUNT = new RegExp(
+  `(?<!\\bof\\s)\\b(${NUMBER_WORDS.join('|')}|[2-9]|1\\d)\\s+(?:(?!${NUMBER_WORDS.join('|')}|of\\b|to\\b|or\\b|and\\b)[a-z]+\\s+)?(?:questions|topics|items|parts|points|sections|chapters)\\b`,
+  'gi',
+)
+
+/** How many entries an agenda shows, or undefined when that depends on the audience. */
+const agendaLength = (slide: Slide, manifest: Manifest): number | undefined => {
+  const blocks = [...slide.content, ...Object.values(slide.slots ?? {}).flat()] as AnyBlock[]
+  if (blocks.some((b) => b.path_include || b.path_exclude)) return undefined
+  // The same order of preference as in the layout.
+  const bullets = blocks.find((b) => b.type === 'bullets')
+  if (bullets) return Array.isArray(bullets.items) ? bullets.items.length : undefined
+  const headings = blocks.filter((b) => b.type === 'heading').length
+  if (headings || Object.keys(manifest.paths).length > 1) return headings || undefined
+  return manifest.slide_order.filter((e) => typeof e !== 'string').length || undefined
+}
+
+/** An agenda titled "Four questions" that lists three. */
+const checkAgendaCount = (project: LoadedProject, manifest: Manifest): DeckIssue[] =>
+  [...project.slides.values()].flatMap((slide): DeckIssue[] => {
+    if (slide.layout !== 'agenda' || !slide.title) return []
+    const promises = [...slide.title.matchAll(PROMISED_COUNT)]
+    const shown = agendaLength(slide, manifest)
+    // Two numbers in one title ("two questions and three topics") may add up.
+    if (promises.length !== 1 || shown === undefined) return []
+    const [text, number = ''] = promises[0] as RegExpMatchArray
+    const word = NUMBER_WORDS.indexOf(number.toLowerCase())
+    const promised = word < 0 ? Number(number) : word + 2
+    if (promised === shown) return []
+    return [
+      {
+        severity: 'warning',
+        code: 'agenda-count-mismatch',
+        slideId: slide.id,
+        path: 'title',
+        message: `The title promises "${text}", but the agenda lists ${shown}.`,
+        hint: 'Correct the number, or add or merge items.',
+      },
+    ]
+  })
+
 const checkLayoutVariety = (project: LoadedProject, manifest: Manifest): DeckIssue[] => {
   const issues: DeckIssue[] = []
   const deck = [...new Set(slideIdsOf(manifest.slide_order))].flatMap(
@@ -682,6 +728,7 @@ export const validateProject = (project: LoadedProject): DeckIssue[] => {
           ...(project.configLoaded ? checkTheme(manifest, registry) : []),
           ...checkFooter(manifest),
           ...checkKickers(project, manifest),
+          ...checkAgendaCount(project, manifest),
           ...checkLayoutVariety(project, manifest),
         ]
       : []),

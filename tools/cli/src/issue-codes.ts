@@ -282,6 +282,13 @@ export const ISSUE_CODES: readonly IssueCode[] = [
     fix: 'Name three to five parts. Use the same words on every slide of a part.',
   },
   {
+    code: 'agenda-count-mismatch',
+    severity: 'warning',
+    meaning:
+      'The title of an `agenda` slide promises a number of questions, topics or items ("Four questions for today") and the list has another number.',
+    fix: 'Correct the number, or add or merge items.',
+  },
+  {
     code: 'layout-overused',
     severity: 'warning',
     meaning: 'One layout is on more than half of the slides (decks of 6 or more).',
