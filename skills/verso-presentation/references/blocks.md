@@ -275,7 +275,7 @@ A metric broken down from left to right into what drives it, as connected boxes 
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `root` | `{ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: ({ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: same shape[] })[] }` | required | The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to about eight end nodes fit. Give a tone only to the path the title is about. |
+| `root` | `{ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: ({ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: same shape[] })[] }` | required | The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to six end nodes fit. Give a tone only to the path the title is about. |
 
 ```json
 {

@@ -403,7 +403,7 @@ const specs = (): BlockSpec[] => [
     avoidWhen:
       'There is only one level of parts. A waterfall or a stacked bar shows the sizes as well.',
     fields: {
-      root: 'The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to about eight end nodes fit. Give a tone only to the path the title is about.',
+      root: 'The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to six end nodes fit. Give a tone only to the path the title is about.',
     },
     examples: [
       {

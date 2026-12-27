@@ -373,7 +373,7 @@ A metric broken down from left to right into what drives it, as connected boxes 
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `root` | `{ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: ({ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: same shape[] })[] }` | required | The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to about eight end nodes fit. Give a tone only to the path the title is about. |
+| `root` | `{ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: ({ label: string, value?: string, delta?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface", operator?: "+" \| "-" \| "*" \| "/", children?: same shape[] })[] }` | required | The metric on the left. Every node has a label, and optionally a value, a delta (the change, or the gap to a target), a tone and children. operator says how the children combine: "+", "-", "*" or "/". Two to four levels and up to six end nodes fit. Give a tone only to the path the title is about. |
 
 ```json
 {
@@ -661,7 +661,7 @@ Alignment is automatic: a column that holds mostly numbers is right-aligned, hea
 
 The text of the first column starts on the left edge of the title, the last column ends on the right margin. The tint of `highlight_rows` and `zebra` reaches a little past both edges, so tables with and without it line up.
 
-A slide fits about 12 single-line rows at normal density and 20 at compact. Past that, split the table or cut rows.
+Under a two-line title a slide fits 8 single-line rows at normal density and 11 at compact, or 5 rows of two lines. A callout below takes the place of two rows, or of one row of two lines. A one-line title usually makes room for one row more. Past that the slide shrinks, so split the table or cut rows.
 
 ## Notes on images, code and embeds
 
