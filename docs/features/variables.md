@@ -21,7 +21,7 @@ Declared in `manifest.variables` or via the editor's **⚙ Deck** dialog.
 {
   "title": "Q4 readout",
   "variables": {
-    "author": "Mederic Burlet",
+    "author": "Jordan Lee",
     "client": "Acme Corp",
     "version": "v1.2.0"
   },
@@ -35,7 +35,7 @@ In a slide:
 { "type": "text", "text": "Prepared by {{author}} for {{client}} ({{version}})" }
 ```
 
-Renders as: `Prepared by Mederic Burlet for Acme Corp (v1.2.0)`.
+Renders as: `Prepared by Jordan Lee for Acme Corp (v1.2.0)`.
 
 Custom keys override built-ins on collision, so `{{date}}` can be set explicitly if you want a fixed date in archived decks.
 
