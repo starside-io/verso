@@ -5,7 +5,17 @@ export type Density = 'sparse' | 'normal' | 'dense'
 
 // Drawn blocks bring their own scale, so a slide built around one is never
 // "sparse" however few words it carries.
-const DRAWN = new Set(['table', 'chart', 'svg', 'html', 'embed', 'code'])
+const DRAWN = new Set([
+  'table',
+  'chart',
+  'matrix',
+  'gantt',
+  'driver-tree',
+  'svg',
+  'html',
+  'embed',
+  'code',
+])
 const TEXT_FIELDS = ['text', 'header', 'caption', 'attribution', 'source', 'title'] as const
 
 const SPARSE_MAX = { words: 65, items: 10 }

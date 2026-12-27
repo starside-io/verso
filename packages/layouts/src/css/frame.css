@@ -140,7 +140,7 @@
 .verso-bullets > li > .verso-bullet-icon {
   margin-top: calc((var(--lh-body) * var(--fs-body) - 32px) / 2);
 }
-.verso-fill > .verso-block[data-block="table"] {
+.verso-fill > .verso-block:is([data-block="table"], [data-block="gantt"]) {
   flex: var(--items) 1 auto;
   min-height: fit-content;
   max-height: calc(var(--items) * var(--row-max));
@@ -148,7 +148,7 @@
 /* Not stretched when the author centers or sinks the content. */
 :is([data-v-content="middle"], [data-v-content="bottom"])
   .verso-fill
-  > .verso-block[data-block="table"] {
+  > .verso-block:is([data-block="table"], [data-block="gantt"]) {
   flex: 0 1 auto;
   max-height: none;
 }
@@ -164,7 +164,7 @@
   flex: 1;
 }
 :is(.verso-col, .verso-row, .verso-tile, .verso-card, .verso-panel, .verso-compare-side)
-  .verso-block[data-block="table"],
+  .verso-block:is([data-block="table"], [data-block="gantt"]),
 .verso-fill > .verso-block[data-block="table"]:has(> [data-density="compact"]) {
   flex: none;
   max-height: none;
@@ -175,7 +175,9 @@
 }
 
 /* While the runtime measures: natural heights, and no word broken to fit. */
-.verso-slide[data-measure] .verso-fill > .verso-block[data-block="table"] {
+.verso-slide[data-measure]
+  .verso-fill
+  > .verso-block:is([data-block="table"], [data-block="gantt"]) {
   flex: none;
 }
 .verso-slide[data-measure] :is(h1, h2, h3, .verso-card-header-text) {
@@ -319,6 +321,7 @@
     :has(
         .verso-block:is(
             [data-block="chart"],
+            [data-block="matrix"],
             [data-block="embed"],
             [data-block="image"],
             [data-block="svg"]
@@ -329,11 +332,15 @@
   grid-template-rows: auto;
 }
 /* With no list longer than four points their words are set a size larger. */
-.verso-cols:not(:has(.verso-chart, .verso-embed, .verso-image, .verso-svg, li:nth-child(5))) {
+.verso-cols:not(
+    :has(.verso-chart, .verso-matrix, .verso-embed, .verso-image, .verso-svg, li:nth-child(5))
+  ) {
   --fs-h3: calc(37px * var(--_text));
   --fs-small: max(20px, calc(29px * var(--_text)));
 }
-.verso-cols:not(:has(.verso-chart, .verso-embed, .verso-image, .verso-svg, li:nth-child(5)))
+.verso-cols:not(
+    :has(.verso-chart, .verso-matrix, .verso-embed, .verso-image, .verso-svg, li:nth-child(5))
+  )
   > .verso-col {
   --fs-body: clamp(20px, calc(35px * var(--_text)), var(--fs-cap));
 }
@@ -396,7 +403,12 @@
 }
 /* Drawings take all the height they can get. */
 .verso-tiles:has(
-    .verso-block:is([data-block="chart"], [data-block="embed"], [data-block="image"])
+    .verso-block:is(
+        [data-block="chart"],
+        [data-block="matrix"],
+        [data-block="embed"],
+        [data-block="image"]
+      )
   ) {
   flex: 1 1 0;
 }

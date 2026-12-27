@@ -45,7 +45,7 @@ const TOLERANCE = 4
 const MEDIA = 'img, svg, video, iframe, table, pre'
 // Boxes whose text may fit while their padding runs into the source line.
 const BOXES =
-  '.verso-card, .verso-panel:not([data-bleed]), .verso-callout, .verso-tile, .verso-level > *, .verso-process-step, .verso-roadmap-body, .verso-compare-side'
+  '.verso-card, .verso-panel:not([data-bleed]), .verso-callout, .verso-tile, .verso-level > *, .verso-process-step, .verso-roadmap-body, .verso-compare-side, .verso-tree-node, .verso-matrix-plot'
 
 const hasFill = (el: Element): boolean =>
   !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)

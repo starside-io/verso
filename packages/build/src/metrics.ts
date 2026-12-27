@@ -39,6 +39,8 @@ export interface SlideMetrics {
 export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
   page.evaluate(({ cell, halo }) => {
     const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME'])
+    // Drawings made of boxes. Their white space is part of the picture.
+    const DRAWN = '.verso-matrix-plot, .verso-gantt-track, .verso-tree-node'
     return Array.from(document.querySelectorAll<HTMLElement>('.verso-slide')).map((slide) => {
       const box = slide.getBoundingClientRect()
       const style = getComputedStyle(slide)
@@ -90,7 +92,7 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         if (cs.visibility === 'visible') {
           const r = el.getBoundingClientRect()
           const isBackdrop = r.width >= box.width * 0.95 && r.height >= box.height * 0.95
-          if (MEDIA.has(el.tagName) || cs.backgroundImage.includes('url(')) addInk(r)
+          if (MEDIA.has(el.tagName) || el.matches(DRAWN) || cs.backgroundImage.includes('url(')) addInk(r)
           else if (r.width > 1 && r.height > 1 && !isBackdrop) {
             // Marks of a drawing. Rules and gridlines are thinner than this.
             if (el instanceof SVGGeometryElement && r.width > 4 && r.height > 4) addInk(r)

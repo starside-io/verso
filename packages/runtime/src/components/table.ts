@@ -1,6 +1,7 @@
 import type { TableBlock, TableColumn } from '@starside-io/verso-schema'
 import { cssLength } from '../css-value.js'
 import { defineComponent } from '../define.js'
+import { isHarveyBall } from '../harvey.js'
 import { html, raw } from '../html.js'
 import { inline } from '../inline.js'
 
@@ -37,10 +38,11 @@ const columnParts = (c: TableColumn | undefined) => {
 
 // The first column names the rows, so it stays left even when it holds years
 // or ids. Other columns align as a whole: mixing alignments inside one column
-// makes the figures impossible to scan.
+// makes the figures impossible to scan. Harvey balls sit centred under their label.
 const autoAlign = (col: number, rows: string[][]): Align => {
   if (col === 0) return 'left'
   const cells = rows.map((r) => r[col] ?? '').filter((c) => !PLACEHOLDER.test(plain(c)))
+  if (cells.filter(isHarveyBall).length > cells.length / 2) return 'center'
   const numeric = cells.filter(isNumericCell).length
   return numeric > cells.length / 2 ? 'right' : 'left'
 }
