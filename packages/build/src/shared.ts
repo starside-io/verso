@@ -1,6 +1,7 @@
 // Pieces every export target needs: project loading, CSS assembly, page HTML,
 // the local static server, and overflow measurement.
 
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer as createHttpServer } from 'node:http'
 import { dirname, extname, join, resolve, sep } from 'node:path'
@@ -276,9 +277,14 @@ const resolveInProject = (root: string, ref: string): string | null => {
   return file === root || file.startsWith(root + sep) ? file : null
 }
 
-/** A project file as a data URL, or null when it is missing. */
+/**
+ * A project image or font as a data URL, or null when it is missing. Any other
+ * kind of file is refused: a deck that names ".env" as a picture must not get it
+ * embedded in an export that people pass on.
+ */
 export const fileToDataUrl = (root: string, ref: string): string | null => {
   const file = resolveInProject(root, ref)
+  if (file && !/^(?:image|font)\//.test(mimeOf(file))) return null
   return file && existsSync(file) && statSync(file).isFile() ? dataUrl(file) : null
 }
 
@@ -377,7 +383,38 @@ export const printOverflowWarnings = (overflows: SlideOverflow[], pageHeight: nu
   }
 }
 
-const escapeText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+export const escapeText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+
+/** A path id as part of a file name. It comes from the deck, so no separators. */
+export const pathFileName = (pathId: string): string =>
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: not valid in file names
+  pathId.replace(/[\u0000-\u001f<>:"/\\|?*]/g, '_')
+
+/**
+ * Content Security Policy for a standalone page, as a <meta> element. The one
+ * script allowed is `script`, by hash, so markup that slipped past the sanitizer
+ * still could not run anything. Styles stay inline, because every slide sets its
+ * colors in a style attribute. Pictures, fonts and embeds may be remote: decks
+ * use them. See docs/security.md.
+ */
+export const cspMeta = (script: string, projectCss: string): string => {
+  const hash = createHash('sha256').update(script).digest('base64')
+  // A project stylesheet may import a font service.
+  const imports = [...projectCss.matchAll(/@import\s+(?:url\(\s*)?["']?(https:\/\/[\w.-]+(?::\d+)?)/gi)]
+  const remote = "'self' data: https: http:"
+  const policy = [
+    "default-src 'none'",
+    `script-src 'sha256-${hash}'`,
+    ["style-src 'unsafe-inline'", ...new Set(imports.map((m) => m[1]))].join(' '),
+    `img-src ${remote}`,
+    `font-src ${remote}`,
+    `media-src ${remote}`,
+    "frame-src 'self' https: http:",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ]
+  return `<meta http-equiv="Content-Security-Policy" content="${policy.join('; ')}" />`
+}
 
 /** Wrap rendered slides in the page used for PDF, PNG and measuring. */
 export const pageHtml = (options: {
@@ -385,10 +422,13 @@ export const pageHtml = (options: {
   slidesHtml: string
   size: PageSize
   styles: DeckStyles
-}): string => `<!DOCTYPE html>
+}): string => {
+  const script = loadPlayerJs()
+  return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
+${cspMeta(script, options.styles.projectCss)}
 <title>${escapeText(options.title)}</title>
 <style>${options.styles.layoutsCss}</style>
 <style>${options.styles.fontCss}</style>
@@ -397,9 +437,10 @@ export const pageHtml = (options: {
 </head>
 <body style="${canvasVars(options.size)}">
 ${options.slidesHtml}
-<script>${loadPlayerJs()}</script>
+<script>${script}</script>
 </body>
 </html>`
+}
 
 export const buildHtmlForPath = (
   manifest: Manifest,

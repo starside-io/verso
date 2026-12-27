@@ -46,9 +46,9 @@ export const fontFaceCss = (
 ): string =>
   (fonts ?? [])
     .map((f) => {
-      const url = resolveSrc(f.src).replace(/["\\\n<>]/g, encodeURIComponent)
+      const url = resolveSrc(f.src).replace(/["\\\n\r\f<>]/g, encodeURIComponent)
       const format = FORMATS[/\.(\w+)(?:[?#].*)?$/.exec(f.src)?.[1]?.toLowerCase() ?? '']
-      const name = f.family.replace(/["\\;{}<>]/g, '')
+      const name = f.family.replace(/["\\\n\r\f;{}<>]/g, '')
       return [
         '@font-face {',
         `  font-family: "${name}";`,

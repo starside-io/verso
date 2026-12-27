@@ -27,6 +27,8 @@ export const startEditor = async (options: StartEditorOptions): Promise<ViteDevS
       port: options.port ?? 5180,
       host: options.host ?? 'localhost',
       strictPort: true,
+      // Other websites must not read files through this server.
+      cors: false,
       // Icons and workspace packages can live in a parent node_modules.
       fs: { allow: [searchForWorkspaceRoot(editorRoot), phosphorAssetsDir] },
       proxy: {

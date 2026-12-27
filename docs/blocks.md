@@ -859,11 +859,12 @@ The `css` of an `html` block applies to this block only. Every selector is prefi
 - Scripts, iframes, objects, embeds, `<link>`, `<meta>`, `<base>`, forms and form controls, media players, and SVG animation elements.
 - Every `on*` handler, `data-*` attributes, and anything else not on the list.
 - URLs that are not `http(s)`, `mailto:` (links only), relative, or `data:image` (images only). `<use>` and gradients can only point inside the same document.
-- `@import`, `expression()`, script URLs, and any CSS value with unbalanced quotes or brackets.
+- `@import`, script URLs, `position: fixed`, functions that are not on the list (`expression()`, `image-set()`), and any CSS value with unbalanced quotes or brackets.
+- Classes that start with `verso-` or `layout-`, which belong to the page.
 
-A `<style>` element inside the source is kept and scoped the same way as `css`. Ids are prefixed per block, so two drawings can both use `id="arrow"`. Unknown tags are removed but their text stays.
+A `<style>` element inside the source is kept and scoped the same way as `css`. Ids are prefixed per block, so two drawings can both use `id="arrow"`. Unknown tags are removed but their text stays. Nesting that HTML does not allow, such as a `<div>` directly in a `<table>`, is corrected or dropped.
 
-The filter stops code from running. It does not judge the content: markup can still load remote images, link anywhere, or cover the slide with `position: fixed`. Review blocks from people you do not trust.
+The filter stops code from running and keeps a block inside its slide. It does not judge the content: markup can still load remote images, link anywhere, or cover the rest of its own slide. Review blocks from people you do not trust. [Security](./security.md) has the threat model and the limits.
 
 ## Custom blocks
 

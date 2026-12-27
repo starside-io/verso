@@ -21,4 +21,5 @@ export {
   mixRgb,
   parseColor,
 } from './color.js'
+export { safeCssColor } from './cssColor.js'
 export { fontFaceCss, themeToCssVars } from './themeTokens.js'

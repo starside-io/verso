@@ -1,4 +1,5 @@
 import type { Manifest } from '@starside-io/verso-schema'
+import { variableInCss } from './css.js'
 import { escapeHtml } from './html.js'
 
 /**
@@ -22,10 +23,35 @@ export const buildVariableMap = (manifest: Manifest, pathId: string): Record<str
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][\w-]*)\s*\}\}/g
 
+// <style> elements are matched so that they can be left alone. Every other match
+// is one tag: the renderer escapes ">" and quotes in attribute values.
+const TAG = /<style\b[^>]*>[\s\S]*?<\/style>|<[^>]*>/gi
+const CSS_ATTRIBUTE =
+  /\s(?:style|fill|stroke|color|stop-color|flood-color|clip-path|mask|filter|marker-(?:start|mid|end))="[^"]*"/gi
+
 // Values are escaped because they land in finished HTML, in text as well as in
 // attribute values. Without this a variable could reintroduce markup that the
-// components and the sanitizer already ruled out.
-export const interpolate = (html: string, vars: Record<string, string>): string =>
-  html.replace(VARIABLE_PATTERN, (m, key) =>
-    Object.hasOwn(vars, key) ? escapeHtml(String(vars[key])) : m,
-  )
+// components and the sanitizer already ruled out. Escaping does not help inside
+// CSS, where ";" and "url(" carry the meaning, so there a value has to be a
+// plain keyword, number or color.
+export const interpolate = (html: string, vars: Record<string, string>): string => {
+  const fill = (text: string, clean: (value: string) => string): string =>
+    text.replace(VARIABLE_PATTERN, (m, key) =>
+      Object.hasOwn(vars, key) ? escapeHtml(clean(String(vars[key]))) : m,
+    )
+  const asIs = (value: string): string => value
+  let out = ''
+  let from = 0
+  for (const m of html.matchAll(TAG)) {
+    out += fill(html.slice(from, m.index), asIs)
+    from = m.index + m[0].length
+    if (/^<style\b/i.test(m[0])) out += m[0]
+    else {
+      out += fill(
+        m[0].replace(CSS_ATTRIBUTE, (attr) => fill(attr, variableInCss)),
+        asIs,
+      )
+    }
+  }
+  return out + fill(html.slice(from), asIs)
+}

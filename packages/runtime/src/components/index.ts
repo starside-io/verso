@@ -20,6 +20,7 @@ import { figure, figureChars, isFigure } from '../figure.js'
 import { type RawHtml, html, raw } from '../html.js'
 import { type IconWeightName, applyIconAttrs, requestIconLoad, resolveIcon } from '../icons.js'
 import { inline } from '../inline.js'
+import { embedUrl } from '../url.js'
 import { Chart } from './chart/index.js'
 import { DriverTree } from './driver-tree.js'
 import { Gantt } from './gantt.js'
@@ -116,27 +117,25 @@ export const Callout = defineComponent<CalloutBlock>({
 // identical to before this prop existed. Icon uses the same resolveIcon /
 // requestIconLoad pipeline as the standalone IconBlock so the viewer's
 // hydrator swaps placeholders the same way.
-const renderCardHeader = (props: CardBlock): string => {
-  const hasIcon = Boolean(props.icon)
-  const hasHeader = Boolean(props.header && props.header.length > 0)
-  if (!hasIcon && !hasHeader) return ''
+const renderCardHeader = (props: CardBlock): RawHtml | string => {
+  if (!props.icon && !props.header) return ''
   const iconTone = props.iconTone ?? props.tone ?? 'primary'
-  let iconHtml = ''
-  if (hasIcon) {
+  let icon: RawHtml | string = ''
+  if (props.icon) {
     const weight = (props.iconWeight ?? 'regular') as IconWeightName
     const size = 44
-    const svg = resolveIcon(props.icon as string, weight)
+    const svg = resolveIcon(props.icon, weight)
     if (svg) {
-      iconHtml = `<span class="verso-icon verso-card-icon" data-tone="${iconTone}" data-icon="${props.icon}" data-weight="${weight}">${applyIconAttrs(svg, size)}</span>`
+      icon = html`<span class="verso-icon verso-card-icon" data-tone="${iconTone}" data-icon="${props.icon}" data-weight="${weight}">${raw(applyIconAttrs(svg, size))}</span>`
     } else {
-      requestIconLoad(props.icon as string, weight)
-      iconHtml = `<span class="verso-icon verso-icon-pending verso-card-icon" data-icon="${props.icon}" data-weight="${weight}" data-size="${size}" data-tone="${iconTone}" aria-hidden="true" style="display:inline-block;width:${size}px;height:${size}px"></span>`
+      requestIconLoad(props.icon, weight)
+      icon = html`<span class="verso-icon verso-icon-pending verso-card-icon" data-icon="${props.icon}" data-weight="${weight}" data-size="${size}" data-tone="${iconTone}" aria-hidden="true" style="display:inline-block;width:${size}px;height:${size}px"></span>`
     }
   }
-  const headerHtml = hasHeader
-    ? `<span class="verso-card-header-text">${inline(props.header as string).value}</span>`
+  const header = props.header
+    ? html`<span class="verso-card-header-text">${inline(props.header)}</span>`
     : ''
-  return `<div class="verso-card-header">${iconHtml}${headerHtml}</div>`
+  return html`<div class="verso-card-header">${icon}${header}</div>`
 }
 export const Card = defineComponent<CardBlock>({
   name: 'card',
@@ -147,7 +146,7 @@ export const Card = defineComponent<CardBlock>({
     const parent = ctx.currentPath ?? []
     const inner = props.content.map((b, i) => ctx.block(b, [...parent, i]))
     const header = renderCardHeader(props)
-    return html`<div class="verso-card verso-fill" data-tone="${tone}" data-variant="${variant}" data-padding="${padding}">${raw(header)}${inner}</div>`
+    return html`<div class="verso-card verso-fill" data-tone="${tone}" data-variant="${variant}" data-padding="${padding}">${header}${inner}</div>`
   },
 })
 
@@ -208,11 +207,13 @@ export const Embed = defineComponent<EmbedBlock>({
           <p class="verso-embed-fallback-title">${title}</p>
           <p class="verso-embed-fallback-src">${props.fallback_text ?? props.src}</p>
         </div>`
+    const target = embedUrl(props.src)
     return html`
       <div class="verso-embed" data-aspect="${aspect}">
         <iframe
           class="verso-embed-iframe"
-          src="${props.src}"
+          src="${target?.url ?? 'about:blank'}"
+          sandbox="${target?.sandbox ?? ''}"
           title="${title}"
           loading="lazy"
           allowfullscreen
@@ -244,15 +245,15 @@ export const Icon = defineComponent<IconBlock>({
     // when it arrives. The placeholder keeps the layout from jumping.
     requestIconLoad(props.name, weight)
     const labelAttr = props.label
-      ? `aria-label="${props.label.replace(/"/g, '&quot;')}" role="img"`
-      : 'aria-hidden="true"'
+      ? html`aria-label="${props.label}" role="img"`
+      : raw('aria-hidden="true"')
     return html`<span
       class="verso-icon verso-icon-pending"
       data-icon="${props.name}"
       data-weight="${weight}"
       data-size="${String(size)}"
       data-tone="${tone}"
-      ${raw(labelAttr)}
+      ${labelAttr}
       style="display:inline-block;width:${String(size)}px;height:${String(size)}px"
     ></span>`
   },

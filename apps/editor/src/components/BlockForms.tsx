@@ -8,6 +8,7 @@ import type {
 import { useRef, useState } from 'preact/hooks'
 import { uploadAsset } from '../api'
 import { applyGrid, chartToGrid, switchKind } from '../chartGrid'
+import { iconFile } from '../icon-file'
 import { flashOk, iconPickerCallback, iconPickerOpen, iconPickerSeed, status } from '../state'
 import { type TableColumn, formatColumns, formatRows, parseColumns, parseRows } from '../tableText'
 import { ChartExtras } from './ChartExtras'
@@ -32,9 +33,10 @@ type IconWeightOpt = (typeof ICON_WEIGHTS_LIST)[number]
 declare const __PHOSPHOR_ASSETS_URL__: string
 const inspectorSvgCache = new Map<string, string>()
 const fetchInspectorIcon = async (name: string, weight: string): Promise<string | null> => {
-  const fname = weight === 'regular' ? `${name}.svg` : `${name}-${weight}.svg`
+  const file = iconFile(name, weight)
+  if (!file) return null
   try {
-    const r = await fetch(`${__PHOSPHOR_ASSETS_URL__}/${weight}/${fname}`)
+    const r = await fetch(`${__PHOSPHOR_ASSETS_URL__}/${file}`)
     if (!r.ok) return null
     return await r.text()
   } catch {

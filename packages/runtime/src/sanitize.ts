@@ -1,14 +1,25 @@
+import { type RefMap, sanitizeCssValue, sanitizeStyle, scopeCss } from './css.js'
 import { escapeHtml } from './html.js'
 import { isAbsoluteUrl, safeUrl } from './url.js'
+
+export { scopeCss }
 
 // Allowlist sanitizer for the `html` and `svg` escape-hatch blocks. It has to
 // run in Node (SSR, exports) and in the browser, so it does not use DOMParser.
 //
-// It is safe by construction: input is tokenized and then written out again
-// from scratch. Tags and attributes only appear in the output when they are on
-// a list below, attribute values are always decoded, checked and re-escaped,
-// and all other input can only come out as escaped text. A tokenizer mistake
-// therefore costs content, not safety.
+// Two properties make the output safe whatever the input looks like:
+//
+// 1. It is written from scratch. Tags and attributes only appear when they are
+//    on a list below, values are decoded, checked and escaped again, and "<",
+//    ">" and quotes from anywhere else come out as entities. Misreading the
+//    input therefore costs content, not safety.
+// 2. It obeys the content model of HTML. The browser closes and moves elements
+//    on its own when they are nested in ways HTML does not allow (a <table>
+//    directly in a <table>, an <li> in the <div> of another <li>). An end tag
+//    written for an element the browser already closed would then close one of
+//    ours, and the rest of the block would land outside its slide. `Writer`
+//    applies those rules first, so the browser finds nothing left to repair.
+//    sanitize-fuzz.test.ts holds it to that with a real HTML parser.
 
 const words = (s: string): string[] => s.trim().split(/\s+/)
 
@@ -30,8 +41,20 @@ const SVG_TAGS = new Map(
 )
 
 const VOID_TAGS = new Set(['br', 'col', 'hr', 'img', 'wbr'])
-// A new one of these closes the previous one when it is directly open.
-const SELF_NESTING = new Set(['p', 'li', 'td', 'th', 'tr', 'dt', 'dd'])
+const HEADINGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+// These end an open paragraph.
+const CLOSES_P = new Set([
+  ...HEADINGS,
+  ...words(`address article aside blockquote dd details div dl dt figcaption figure footer header hr
+    li main nav ol p pre section summary table ul`),
+])
+const TABLE_SECTIONS = new Set(['thead', 'tbody', 'tfoot'])
+const TABLE_CONTEXT = new Set(['table', 'colgroup', 'tr', ...TABLE_SECTIONS])
+const TABLE_PARTS = new Set(['caption', 'colgroup', 'col', 'tr', 'td', 'th', ...TABLE_SECTIONS])
+// Elements the parser does not look past when it closes something implicitly.
+const SCOPE_LIMIT = new Set(['table', 'td', 'th', 'caption', 'foreignObject'])
+// Browsers flatten very deep trees. Nothing is opened beyond this depth.
+const MAX_DEPTH = 100
 
 // Removed together with everything inside. Other unknown tags are unwrapped:
 // the tag goes, its text stays.
@@ -59,6 +82,14 @@ const SVG_ATTRS = new Map(
     filterUnits primitiveUnits in in2 result mode operator values type k1 k2 k3 k4 stdDeviation
     flood-color flood-opacity`).map((a) => [a.toLowerCase(), a]),
 )
+// Attributes of SVG_ATTRS that take a paint or a reference, and so may hold url().
+const SVG_CSS_ATTRS = new Set(
+  words(`fill stroke color stop-color flood-color clip-path mask filter marker-start marker-mid
+    marker-end`),
+)
+// Classes the player, the stage and the editor look up. A block that carried one
+// would be counted as a slide, or be styled like a part of the page.
+const RESERVED_CLASS = /^(?:verso-|layout-|is-current$)|[{}]/i
 const ID_REF_ATTRS = new Set(['aria-labelledby', 'aria-describedby', 'headers'])
 
 export interface SanitizeOptions {
@@ -116,6 +147,7 @@ const escapeText = (s: string): string =>
     .replace(/&(?!(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)/gi, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 
 const readTag = (s: string, start: number): { token: Token | null; end: number } => {
   const closing = s[start + 1] === '/'
@@ -219,260 +251,133 @@ const tokenize = (s: string): Token[] => {
   return tokens
 }
 
-// ---------------------------------------------------------------------- css
+// ------------------------------------------------------------------- writer
 
-const VARIABLE = /\{\{\s*[a-zA-Z_][\w-]*\s*\}\}/g
-
-const stripCssComments = (s: string): string =>
-  s.replace(
-    /("(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|\/\*[\s\S]*?(?:\*\/|$)/g,
-    (_, str) => (str ? str : ' '),
-  )
-
-const decodeCssEscapes = (s: string): string =>
-  s.replace(/\\(?:([0-9a-f]{1,6})\s?|([\s\S]))/gi, (_, hex, ch) => {
-    if (!hex) return ch
-    const code = Number.parseInt(hex, 16)
-    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ''
-  })
-
-/** Index just past a quoted string that starts at `i`. */
-const skipCssString = (s: string, i: number): number => {
-  const quote = s[i]
-  let j = i + 1
-  while (j < s.length && s[j] !== quote && s[j] !== '\n') j += s[j] === '\\' ? 2 : 1
-  return Math.min(j + 1, s.length)
+interface Open {
+  name: string
+  svg: boolean
 }
 
-/** First index at or after `from` holding one of `stops`, outside strings and brackets. */
-const findTop = (s: string, from: number, stops: string): number => {
-  let depth = 0
-  let i = from
-  while (i < s.length) {
-    const c = s[i] as string
-    if (c === '"' || c === "'") {
-      i = skipCssString(s, i)
-      continue
-    }
-    if (c === '\\') {
-      i += 2
-      continue
-    }
-    if (depth === 0 && stops.includes(c)) return i
-    if (c === '(' || c === '[') depth++
-    else if ((c === ')' || c === ']') && depth > 0) depth--
-    i++
+/** Writes balanced markup that a browser parses into exactly the same tree. */
+class Writer {
+  out = ''
+  private stack: Open[] = []
+
+  get depth(): number {
+    return this.stack.length
   }
-  return s.length
-}
 
-const splitTop = (s: string, sep: string): string[] => {
-  const out: string[] = []
-  let from = 0
-  while (from <= s.length) {
-    const at = findTop(s, from, sep)
-    out.push(s.slice(from, at))
-    from = at + 1
+  private get parent(): Open | undefined {
+    return this.stack[this.stack.length - 1]
   }
-  return out
-}
 
-/** Index of the `}` that matches the `{` at `open`, or the end of input. */
-const matchBrace = (s: string, open: number): number => {
-  let depth = 0
-  let i = open
-  while (i < s.length) {
-    const c = s[i]
-    if (c === '"' || c === "'") {
-      i = skipCssString(s, i)
-      continue
-    }
-    if (c === '\\') {
-      i += 2
-      continue
-    }
-    if (c === '{') depth++
-    else if (c === '}' && --depth === 0) return i
-    i++
+  /** Whether children of the current element are SVG rather than HTML. */
+  get inSvg(): boolean {
+    return this.parent?.svg === true && this.parent.name !== 'foreignObject'
   }
-  return s.length
-}
 
-/**
- * True when quotes and brackets close properly and nothing ends on a lone
- * backslash. Text that fails this could swallow the "}" or ";" written after
- * it and pull the next rule out of its scope.
- */
-const isBalanced = (s: string): boolean => {
-  const open: string[] = []
-  let i = 0
-  while (i < s.length) {
-    const c = s[i] as string
-    if (c === '\\') {
-      if (i + 1 >= s.length) return false
-      i += 2
-      continue
-    }
-    if (c === '"' || c === "'") {
-      const end = skipCssString(s, i)
-      if (end - i < 2 || s[end - 1] !== c) return false
-      i = end
-      continue
-    }
-    if (c === '(') open.push(')')
-    else if (c === '[') open.push(']')
-    else if ((c === ')' || c === ']') && open.pop() !== c) return false
-    i++
+  closeTo(depth: number): void {
+    while (this.stack.length > depth) this.out += `</${this.stack.pop()?.name}>`
   }
-  return open.length === 0
-}
 
-const CSS_DANGER = /expression\(|javascript:|vbscript:|-moz-binding|behavior:|progid:|@import/
-const URL_CALL = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)/gi
-
-type RefMap = (id: string) => string
-
-/** Return a safe version of one CSS value, or null when it must be dropped. */
-const safeCssValue = (input: string, ref: RefMap): string | null => {
-  const value = stripCssComments(input).trim()
-  if (!isBalanced(value)) return null
-  if (/[{};]/.test(value.replace(VARIABLE, '').replace(URL_CALL, ''))) return null
-  const decoded = decodeCssEscapes(value)
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters can hide keywords
-  const flat = decoded.replace(/[\u0000-\u0020\u007f-\u009f]/g, '').toLowerCase()
-  if (CSS_DANGER.test(flat)) return null
-  const calls = flat.split('url(').length - 1
-  if (calls === 0) return value
-  if (value.includes('\\')) return null
-  let seen = 0
-  let ok = true
-  const out = value.replace(URL_CALL, (_, a, b, c) => {
-    seen++
-    const target = ((a ?? b ?? c ?? '') as string).trim()
-    if (/^#[\w:.-]+$/.test(target)) return `url(#${ref(target.slice(1))})`
-    const url = safeUrl(target, 'image')
-    if (!url) {
-      ok = false
-      return ''
+  /** Innermost open element that matches, not looking past a scope limit. */
+  private find(
+    match: (name: string) => boolean,
+    limits: ReadonlySet<string> = SCOPE_LIMIT,
+  ): number {
+    for (let i = this.stack.length - 1; i >= 0; i--) {
+      const { name, svg } = this.stack[i] as Open
+      if (!svg && match(name)) return i
+      if (limits.has(name)) return -1
     }
-    // Quotes and angle brackets are common in inline SVG data URLs.
-    const encoded = url.replace(/["<>]/g, (ch) => encodeURIComponent(ch))
-    return `url("${encoded}")`
-  })
-  return ok && seen === calls ? out : null
-}
-
-const safeDeclarations = (
-  body: string,
-  ref: RefMap,
-  rename?: (prop: string, value: string) => string,
-): string => {
-  const out: string[] = []
-  // {{variables}} are allowed in values, so hide their braces from the scan.
-  const masked = body.replace(VARIABLE, (m) => '_'.repeat(m.length))
-  let i = 0
-  while (i < body.length) {
-    const stop = findTop(masked, i, ';{}')
-    if (masked[stop] === '{') {
-      // Nested rule. Not supported: drop it with its selector.
-      i = matchBrace(masked, stop) + 1
-      continue
-    }
-    const text = body.slice(i, stop)
-    i = stop + 1
-    const m = /^\s*(-{0,2}[a-z_][\w-]*)\s*:([\s\S]*)$/i.exec(text)
-    if (!m) continue
-    const prop = m[1] as string
-    if (/^(?:behavior|-moz-binding)$/i.test(prop)) continue
-    const value = safeCssValue(m[2] as string, ref)
-    if (!value) continue
-    out.push(`${prop}:${rename ? rename(prop, value) : value}`)
+    return -1
   }
-  return out.join(';')
-}
 
-const scopeSelector = (selector: string, scope: string): string | null => {
-  const s = selector.trim().replace(/#(-?[a-z_][\w-]*)/gi, `#${scope}-$1`)
-  if (!s || /[<{}@;]/.test(s) || !isBalanced(s)) return null
-  const root = `.${scope}`
-  const m = /^(?::root|:scope|:host|html|body|&)(?![\w-])/i.exec(s)
-  if (!m) return /^[+~|]/.test(s) ? null : `${root} ${s}`
-  const rest = s.slice(m[0].length)
-  // ":root + .x" would reach the siblings of the block.
-  if (/^(?:[^\s+~>([]|\([^)]*\)|\[[^\]]*\])*\s*[+~|]/.test(rest)) return null
-  // Collapse "html body .x" to a single root.
-  const again = /^\s+(?:html|body)(?![\w-])/i.exec(rest)
-  return again ? scopeSelector(rest.trim(), scope) : `${root}${rest}`
-}
+  private push(name: string, svg: boolean, attrs: string): void {
+    this.out += `<${name}${attrs}>`
+    this.stack.push({ name, svg })
+  }
 
-/**
- * Prefix every selector in `css` with `.scope` so it only reaches the block
- * that carries the class. Keeps @media, @container and @keyframes (keyframe
- * names are prefixed too) and drops every other at-rule and nested rules.
- */
-export const scopeCss = (css: string, scope: string): string => {
-  const source = stripCssComments(css.replace(VARIABLE, ' ')).replace(
-    /<!--|-->|<!\[CDATA\[|\]\]>/g,
-    ' ',
-  )
-  const ref: RefMap = (id) => `${scope}-${id}`
-  const frames = new Set(
-    [...source.matchAll(/@(?:-webkit-)?keyframes\s+([a-z_][\w-]*)/gi)].map((m) => m[1] as string),
-  )
-  const rename = (prop: string, value: string): string =>
-    /^(-webkit-)?animation(-name)?$/i.test(prop)
-      ? value.replace(/(?<![\w-])[a-z_][\w-]*/gi, (id) => (frames.has(id) ? ref(id) : id))
-      : value
+  text(value: string): void {
+    // Loose text in a table would be moved in front of it.
+    const { parent } = this
+    if (parent && !parent.svg && TABLE_CONTEXT.has(parent.name) && /\S/.test(value)) return
+    this.out += escapeText(value)
+  }
 
-  const blocks = (text: string, each: (prelude: string, body: string) => string): string => {
-    let out = ''
-    let i = 0
-    while (i < text.length) {
-      const stop = findTop(text, i, ';{}')
-      if (text[stop] !== '{') {
-        // An at-statement such as @import, or a stray brace.
-        i = stop + 1
-        continue
+  openSvg(name: string, attrs: string, selfClosing: boolean): void {
+    const { parent } = this
+    if (this.stack.length >= MAX_DEPTH) return
+    // Both hold plain text. The browser parses their content as HTML.
+    if (parent?.svg && (parent.name === 'title' || parent.name === 'desc')) return
+    if (parent && !parent.svg && TABLE_CONTEXT.has(parent.name)) return
+    if (selfClosing) this.out += `<${name}${attrs}/>`
+    else this.push(name, true, attrs)
+  }
+
+  openHtml(name: string, attrs: string): void {
+    if (this.stack.length >= MAX_DEPTH) return
+    if (TABLE_PARTS.has(name)) {
+      if (!this.enterTable(name)) return
+    } else if (this.parent && !this.parent.svg && TABLE_CONTEXT.has(this.parent.name)) return
+
+    if (name === 'a' && this.find((n) => n === 'a') >= 0) return
+    if (name === 'li' && !this.enterItem(['li'], ['ul', 'ol'])) return
+    if ((name === 'dt' || name === 'dd') && !this.enterItem(['dt', 'dd'], ['dl'])) return
+    if (CLOSES_P.has(name)) {
+      const p = this.find((n) => n === 'p')
+      if (p >= 0) this.closeTo(p)
+    }
+    if (HEADINGS.has(name) && HEADINGS.has(this.parent?.name ?? '')) this.closeTo(this.depth - 1)
+    if (VOID_TAGS.has(name)) this.out += `<${name}${attrs}>`
+    else this.push(name, false, attrs)
+  }
+
+  /** Close the item before this one. False when there is no list to be in. */
+  private enterItem(items: string[], lists: string[]): boolean {
+    const at = this.find((n) => items.includes(n) || lists.includes(n))
+    if (at < 0) return false
+    if (items.includes(this.stack[at]?.name ?? '')) this.closeTo(at)
+    return true
+  }
+
+  /** Make the right part of the table current. False outside of a table. */
+  private enterTable(name: string): boolean {
+    const table = this.find((n) => n === 'table', new Set(['table', 'foreignObject']))
+    if (table < 0) return false
+    /** Return to the open element among `parents`, or open the one implied. */
+    const enter = (parents: ReadonlySet<string>, implied: () => void): void => {
+      const at = this.stack.findIndex((o, i) => i > table && parents.has(o.name))
+      this.closeTo(at < 0 ? table + 1 : at + 1)
+      if (at < 0) implied()
+    }
+    const enterSection = () => enter(TABLE_SECTIONS, () => this.push('tbody', false, ''))
+    if (name === 'col') {
+      enter(new Set(['colgroup']), () => this.push('colgroup', false, ''))
+    } else if (name === 'tr') enterSection()
+    else if (name === 'td' || name === 'th') {
+      enter(new Set(['tr']), () => {
+        enterSection()
+        this.push('tr', false, '')
+      })
+    } else this.closeTo(table + 1)
+    return true
+  }
+
+  close(name: string): void {
+    const inTable = name === 'table' || TABLE_PARTS.has(name)
+    for (let i = this.stack.length - 1; i >= 0; i--) {
+      const open = this.stack[i] as Open
+      if (open.name.toLowerCase() === name) {
+        this.closeTo(i)
+        return
       }
-      const end = matchBrace(text, stop)
-      out += each(text.slice(i, stop).trim(), text.slice(stop + 1, end))
-      i = end + 1
+      const isLimit = inTable
+        ? open.name === 'table' || open.name === 'foreignObject'
+        : SCOPE_LIMIT.has(open.name)
+      if (isLimit) return
     }
-    return out
   }
-
-  const rule = (prelude: string, body: string): string => {
-    const at = /^@([\w-]+)\s*([\s\S]*)$/.exec(prelude)
-    if (prelude.startsWith('@') && !at) return ''
-    if (at) {
-      const name = (at[1] as string).toLowerCase()
-      const params = (at[2] as string).trim()
-      if (name === 'media' || name === 'container') {
-        if (!isBalanced(params) || /[\\@]|url\(/i.test(params)) return ''
-        const inner = blocks(body, rule)
-        return inner ? `@${name} ${params}{${inner}}` : ''
-      }
-      if (name === 'keyframes' || name === '-webkit-keyframes') {
-        if (!frames.has(params)) return ''
-        const steps = blocks(body, (step, decls) =>
-          /^(?:from|to|[\d.]+%)(?:\s*,\s*(?:from|to|[\d.]+%))*$/i.test(step)
-            ? `${step}{${safeDeclarations(decls, ref)}}`
-            : '',
-        )
-        return `@${name} ${ref(params)}{${steps}}`
-      }
-      return ''
-    }
-    const selectors = splitTop(prelude, ',')
-      .map((s) => scopeSelector(s, scope))
-      .filter((s): s is string => s !== null)
-    const decls = safeDeclarations(body, ref, rename)
-    return selectors.length && decls ? `${selectors.join(',')}{${decls}}` : ''
-  }
-
-  // The result goes inside <style>, where "</style" ends the element. Keep "<"
-  // only where it can be a range operator, as in "(width < 600px)".
-  return blocks(source, rule).replace(/<+(?=[^\s\d=])/g, '')
 }
 
 // --------------------------------------------------------------- serializer
@@ -515,8 +420,13 @@ const sanitize = (source: string, svgOnly: boolean, options: SanitizeOptions): s
         continue
       }
       if (name === 'style') {
-        const css = safeDeclarations(stripCssComments(value), ref)
+        const css = sanitizeStyle(value, ref)
         if (css) out += attribute('style', css)
+        continue
+      }
+      if (name === 'class') {
+        const kept = words(value).filter((c) => c && !RESERVED_CLASS.test(c))
+        if (kept.length) out += attribute('class', kept.join(' '))
         continue
       }
       if (name === 'id') {
@@ -534,8 +444,11 @@ const sanitize = (source: string, svgOnly: boolean, options: SanitizeOptions): s
       }
       if (svg) {
         const canonical = SVG_ATTRS.get(name)
-        const safe = canonical ? safeCssValue(value, ref) : null
-        if (canonical && safe !== null) out += attribute(canonical, safe)
+        if (!canonical) continue
+        // Everything else is geometry and keywords, never a reference.
+        const plain = /\\|url\s*\(/i.test(value) ? null : value
+        const safe = SVG_CSS_ATTRS.has(canonical) ? sanitizeCssValue(value, ref) : plain
+        if (safe !== null) out += attribute(canonical, safe)
         continue
       }
       if (HTML_ATTRS.has(name)) out += attribute(name, value)
@@ -544,19 +457,7 @@ const sanitize = (source: string, svgOnly: boolean, options: SanitizeOptions): s
   }
 
   let styles = ''
-  let out = ''
-  const stack: string[] = []
-  const inSvg = (): boolean => {
-    for (let i = stack.length - 1; i >= 0; i--) {
-      if (stack[i] === 'foreignObject') return false
-      if (stack[i] === 'svg') return true
-    }
-    return false
-  }
-  const closeTo = (depth: number): void => {
-    while (stack.length > depth) out += `</${stack.pop()}>`
-  }
-
+  const writer = new Writer()
   for (const t of tokens) {
     if (t.kind === 'style') {
       // Hoisted in front of the markup: inside <svg> the parser would not
@@ -564,34 +465,19 @@ const sanitize = (source: string, svgOnly: boolean, options: SanitizeOptions): s
       if (idPrefix) styles += scopeCss(t.css, idPrefix)
       continue
     }
-    if (svgOnly && stack.length === 0 && !(t.kind === 'open' && t.name === 'svg')) continue
-    if (t.kind === 'text') {
-      out += escapeText(t.value)
-      continue
-    }
-    if (t.kind === 'close') {
-      const name = SVG_TAGS.get(t.name) ?? t.name
-      const at = stack.lastIndexOf(name)
-      if (at >= 0) closeTo(at)
-      continue
-    }
+    if (svgOnly && writer.depth === 0 && !(t.kind === 'open' && t.name === 'svg')) continue
+    if (t.kind === 'text') writer.text(t.value)
+    else if (t.kind === 'close') writer.close(t.name)
     // An <svg> opens SVG context, so its own attributes follow SVG rules.
-    const svg = inSvg() || t.name === 'svg'
-    const name = svg ? SVG_TAGS.get(t.name) : HTML_TAGS.has(t.name) ? t.name : undefined
-    if (!name) continue
-    if (!svg && SELF_NESTING.has(name) && stack[stack.length - 1] === name) {
-      closeTo(stack.length - 1)
+    else if (writer.inSvg || t.name === 'svg') {
+      const name = SVG_TAGS.get(t.name)
+      if (name) writer.openSvg(name, renderAttrs(name, t.attrs, true), t.selfClosing)
+    } else if (HTML_TAGS.has(t.name)) {
+      writer.openHtml(t.name, renderAttrs(t.name, t.attrs, false))
     }
-    out += `<${name}${renderAttrs(name, t.attrs, svg)}`
-    if (svg && t.selfClosing) {
-      out += '/>'
-      continue
-    }
-    out += '>'
-    if (!VOID_TAGS.has(name)) stack.push(name)
   }
-  closeTo(0)
-  return (styles ? `<style>${styles}</style>` : '') + out
+  writer.closeTo(0)
+  return (styles ? `<style>${styles}</style>` : '') + writer.out
 }
 
 /** Sanitize an HTML fragment. The result has balanced tags. */
