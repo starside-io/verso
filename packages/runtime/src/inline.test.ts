@@ -32,7 +32,7 @@ describe('inline formatting', () => {
     '`open',
     '[label]',
     '[label](open',
-    '~5% to ~9%',
+    '~5% and ~9%',
   ])('leaves %s alone', (input) => {
     expect(f(input)).toBe(input)
   })

@@ -58,6 +58,27 @@ describe('typographic characters', () => {
   })
 })
 
+describe('ranges', () => {
+  it.each([
+    ['from 61% to 76%.', 'from 61%~to~76%.'],
+    ['**61% to 76%** more', '<strong>61%~to~76%</strong> more'],
+    ['3.9 to 7.7 weeks', '3.9~to~7.7~weeks'],
+    ['2027 to 2030', '2027~to~2030'],
+    ['$44M to $62M', '$44M~to~$62M'],
+  ])('keeps %s on one line', (input, expected) => {
+    expect(f(input)).toBe(expected)
+  })
+
+  it.each([
+    '$1,250,000 to $2,000,000',
+    'We add 5 to the team',
+    'close to 76%',
+    'phase 2 to follow',
+  ])('lets %s break', (input) => {
+    expect(f(input)).toBe(input)
+  })
+})
+
 describe('figures', () => {
   it('knows a short number from a sentence', () => {
     expect(['37%', '-\u20ac140M', '8 months', '4 of 6'].every(isFigure)).toBe(true)
