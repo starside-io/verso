@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
 import preact from '@preact/preset-vite'
 import { defineConfig } from 'vite'
+import { viewerProxy } from './src/viewerProxy'
 
 // The editor runs on its own port. Data routes (/__verso/*) and the slide
 // preview (/) are proxied through to the viewer dev server, which the
@@ -37,7 +38,7 @@ export default defineConfig({
       allow: [phosphorAssetsDir, '..'],
     },
     proxy: {
-      '/__verso': { target: viewerUrl, changeOrigin: true },
+      '/__verso': viewerProxy(viewerUrl),
       '/__viewer': {
         target: viewerUrl,
         changeOrigin: true,

@@ -16,18 +16,35 @@ const CUSTOMIZABLE: Record<string, string> = {
   'unknown-block-type': 'Ignore this if verso.config.ts defines the block.',
 }
 
+const FIX_FILE = 'The editor picks up the change as soon as the file is saved.'
+
 export interface EditorIssuesInput {
   manifest: Manifest
   slides: Map<string, Slide>
   /** Slide files that could not be read, by slide id. */
   loadErrors: ReadonlyMap<string, DeckIssue[]>
+  /** What is wrong with deck.json or the theme files on disk. */
+  deckErrors?: readonly string[]
 }
 
-export const collectIssues = ({ manifest, slides, loadErrors }: EditorIssuesInput): DeckIssue[] => {
+export const collectIssues = ({
+  manifest,
+  slides,
+  loadErrors,
+  deckErrors = [],
+}: EditorIssuesInput): DeckIssue[] => {
+  const deck = deckErrors.map(
+    (message): DeckIssue => ({
+      severity: 'error',
+      code: 'json-invalid',
+      message,
+      hint: `Until it is fixed you see the last version that could be read. ${FIX_FILE}`,
+    }),
+  )
   const unreadable = [...loadErrors.values()].flat().map(
     (issue): DeckIssue => ({
       ...issue,
-      hint: [issue.hint, 'Fix the file, then reload the editor.'].filter(Boolean).join(' '),
+      hint: [issue.hint, FIX_FILE].filter(Boolean).join(' '),
     }),
   )
   const found = validateDeck({ manifest, slides, registry })
@@ -37,7 +54,7 @@ export const collectIssues = ({ manifest, slides, loadErrors }: EditorIssuesInpu
       if (!note) return issue
       return { ...issue, severity: 'warning', hint: [issue.hint, note].filter(Boolean).join(' ') }
     })
-  return [...unreadable, ...found]
+  return [...deck, ...unreadable, ...found]
 }
 
 export interface IssueGroup {

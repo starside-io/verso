@@ -1,5 +1,10 @@
-import { computed, signal } from '@preact/signals'
-import { type BlockPath, type DeckIssue, isBlockingIssue } from '@starside-io/verso-runtime'
+import { batch, computed, signal } from '@preact/signals'
+import {
+  type BlockPath,
+  type DeckIssue,
+  describeZodError,
+  isBlockingIssue,
+} from '@starside-io/verso-runtime'
 import {
   Manifest,
   type SectionMarker,
@@ -8,6 +13,7 @@ import {
   type Theme,
   isSectionMarker,
   slideIdsOf,
+  z,
 } from '@starside-io/verso-schema'
 import { builtInThemes } from '@starside-io/verso-themes'
 import {
@@ -17,6 +23,8 @@ import {
   fetchManifest,
   fetchSlides,
   fetchThemes,
+  onDeckChange,
+  readUndisturbed,
   saveManifest,
   saveSlide,
 } from './api'
@@ -115,6 +123,9 @@ export const slideGroups = computed<SlideGroup[]>(() => {
 // Slide files that could not be read on load, with what is wrong with each.
 export const loadErrors = signal<Map<string, DeckIssue[]>>(new Map())
 
+// Why deck.json or a theme could not be read again after a change on disk.
+export const deckErrors = signal<string[]>([])
+
 // Live validation of the deck in memory, including edits not saved yet.
 export const issues = computed<DeckIssue[]>(() =>
   manifest.value
@@ -122,6 +133,7 @@ export const issues = computed<DeckIssue[]>(() =>
         manifest: manifest.value,
         slides: slides.value,
         loadErrors: loadErrors.value,
+        deckErrors: deckErrors.value,
       })
     : [],
 )
@@ -279,6 +291,14 @@ const getHistory = (id: string): SlideHistory => {
   }
   return h
 }
+/** Make a slide the version that undo goes back to. */
+const recordHistory = (slide: Slide): void => {
+  const h = getHistory(slide.id)
+  h.past.push(slide)
+  if (h.past.length > HISTORY_CAP) h.past.shift()
+  h.future.length = 0
+  historyTick.value++
+}
 export const canUndo = computed<boolean>(() => {
   historyTick.value
   const id = activeSlideId.value
@@ -414,6 +434,7 @@ const writeSlide = async (next: Slide): Promise<void> => {
   slides.value = map
   try {
     await saveSlide(next)
+    onDisk.set(next.id, next)
     flashOk(`Saved ${next.id}`)
   } catch (err) {
     // Roll back, unless a newer edit has replaced this one meanwhile.
@@ -448,13 +469,7 @@ const commitSlide = async (next: Slide): Promise<void> => {
 
 export const persistActiveSlide = async (next: Slide): Promise<void> => {
   const prev = slides.value.get(next.id)
-  if (prev && prev !== next) {
-    const h = getHistory(next.id)
-    h.past.push(prev)
-    if (h.past.length > HISTORY_CAP) h.past.shift()
-    h.future.length = 0
-    historyTick.value++
-  }
+  if (prev && prev !== next) recordHistory(prev)
   editNotice.value = null
   await commitSlide(next)
 }
@@ -684,26 +699,114 @@ const installWindowListeners = (): void => {
   })
 }
 
+const reasonOf = (file: string, err: unknown): string => {
+  if (!(err instanceof z.ZodError)) return (err as Error).message
+  const found = describeZodError(err).map((i) => [i.path, i.message].filter(Boolean).join(' '))
+  return `${file}: ${found.join('. ')}`
+}
+
+const sameJson = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const [x, y] = [a, b] as Record<string, unknown>[]
+  return Object.keys({ ...x, ...y }).every((key) => sameJson(x![key], y![key]))
+}
+
+/** Deck files as last read from or written to disk, to tell whose change is whose. */
+let onDisk = new Map<string, Slide>()
+
+/**
+ * Take over the slides on disk. A slide that did not change keeps its object, so
+ * nothing re-renders, and one that did can be undone like any other edit. An
+ * edit that is waiting to be fixed stays, unless its file changed too.
+ */
+const adoptSlides = (read: Map<string, Slide>): void => {
+  const current = slides.value
+  const next = new Map<string, Slide>()
+  for (const [id, disk] of read) {
+    const mine = current.get(id)
+    const isPending = unsavedSlides.value.has(id) && sameJson(onDisk.get(id), disk)
+    if (mine && (isPending || sameJson(mine, disk))) {
+      next.set(id, mine)
+      if (!isPending) markUnsaved(id, false)
+      continue
+    }
+    if (mine) recordHistory(mine)
+    markUnsaved(id, false)
+    next.set(id, disk)
+  }
+  for (const id of unsavedSlides.value) if (!next.has(id)) markUnsaved(id, false)
+  onDisk = read
+  const same = next.size === current.size && [...next].every(([id, s]) => current.get(id) === s)
+  if (!same) slides.value = next
+}
+
+/** Read the deck from disk. Throws when there is no usable deck.json. */
+const readDeck = async (): Promise<boolean> => {
+  const read = await readUndisturbed(() =>
+    Promise.allSettled([fetchManifest(), fetchSlides(), fetchThemes()]),
+  )
+  if (!read) return false
+  const [m, s, t] = read
+  if (m.status === 'rejected' && !manifest.value) {
+    throw new Error(reasonOf('deck.json', m.reason))
+  }
+  if (s.status === 'rejected') throw s.reason
+  const problems = [
+    ...(m.status === 'rejected' ? [reasonOf('deck.json', m.reason)] : []),
+    ...(t.status === 'rejected' ? [reasonOf('themes', t.reason)] : []),
+  ]
+  batch(() => {
+    if (m.status === 'fulfilled' && !sameJson(manifest.value, m.value)) manifest.value = m.value
+    if (t.status === 'fulfilled' && !sameJson(projectThemes.value, t.value)) {
+      projectThemes.value = t.value
+    }
+    adoptSlides(s.value.slides)
+    if (!sameJson([...loadErrors.value], [...s.value.unreadable])) {
+      loadErrors.value = s.value.unreadable
+    }
+    if (!sameJson(deckErrors.value, problems)) deckErrors.value = problems
+
+    // Keep the path and slide on screen, unless they are gone.
+    const { paths, slide_order } = manifest.value!
+    if (!paths[activePathId.value]) activePathId.value = Object.keys(paths)[0] ?? 'full'
+    if (!activeSlideId.value || !takenSlideIds().has(activeSlideId.value)) {
+      const ids = slideIdsOf(slide_order)
+      const first =
+        ids.find((id) => slides.value.has(id)) ?? ids.find((id) => takenSlideIds().has(id))
+      activeSlideId.value = first ?? null
+      activeBlockPath.value = null
+    }
+    loadError.value = null
+  })
+  return true
+}
+
+const RETRY_MS = 150
+let syncTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Follow a change on disk. Bursts are read once, after the editor's own writes. */
+export const syncFromDisk = (): void => {
+  clearTimeout(syncTimer)
+  syncTimer = setTimeout(async () => {
+    try {
+      if (!(await readDeck())) syncFromDisk()
+    } catch (err) {
+      // Nothing to show without a deck. Otherwise the viewer went away for a
+      // moment: the deck is read again when the connection is back.
+      if (!manifest.value) loadError.value = (err as Error).message
+    }
+  }, RETRY_MS)
+}
+
 export const bootstrap = async (): Promise<void> => {
   installWindowListeners()
+  onDeckChange(syncFromDisk)
   try {
-    const [m, s, t] = await Promise.all([fetchManifest(), fetchSlides(), fetchThemes()])
-    manifest.value = m
-    slides.value = s.slides
-    loadErrors.value = s.unreadable
-    projectThemes.value = t
-
-    // Pick a sensible default path: first manifest path, fall back to "full".
-    const pathIds = Object.keys(m.paths)
-    activePathId.value = pathIds[0] ?? 'full'
-
-    // Pick the first slide in slide_order as the active slide.
-    const first = slideIdsOf(m.slide_order).find((id) => s.slides.has(id))
-    activeSlideId.value = first ?? null
-
-    loaded.value = true
+    await readDeck()
   } catch (err) {
     loadError.value = (err as Error).message
-    loaded.value = true
   }
+  loaded.value = true
 }

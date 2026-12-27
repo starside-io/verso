@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import preact from '@preact/preset-vite'
 import { type ViteDevServer, createServer, searchForWorkspaceRoot } from 'vite'
+import { viewerProxy } from './viewerProxy'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const editorRoot = resolve(here, '..')
@@ -29,7 +30,7 @@ export const startEditor = async (options: StartEditorOptions): Promise<ViteDevS
       // Icons and workspace packages can live in a parent node_modules.
       fs: { allow: [searchForWorkspaceRoot(editorRoot), phosphorAssetsDir] },
       proxy: {
-        '/__verso': { target: options.viewerUrl, changeOrigin: true },
+        '/__verso': viewerProxy(options.viewerUrl),
       },
     },
     define: {

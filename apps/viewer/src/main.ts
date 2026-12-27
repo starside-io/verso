@@ -50,7 +50,11 @@ const root = document.getElementById('verso-root') ?? fail('No #verso-root eleme
 
 const fetchJson = async <T>(url: string): Promise<T> => {
   const r = await fetch(url)
-  if (!r.ok) throw new Error(`Failed to load ${url}: ${r.status}`)
+  if (!r.ok) {
+    // The server says which file it could not read, and why.
+    const body = (await r.json().catch(() => null)) as { error?: string } | null
+    throw new Error(body?.error ?? `Failed to load ${url}: ${r.status}`)
+  }
   return (await r.json()) as T
 }
 
