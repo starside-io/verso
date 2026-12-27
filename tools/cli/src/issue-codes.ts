@@ -213,7 +213,7 @@ export const ISSUE_CODES: readonly IssueCode[] = [
     code: 'source-missing',
     severity: 'warning',
     meaning:
-      'The slide has a chart or table, and neither the slide nor one of its charts has a `source`.',
+      'The slide has a chart, table or driver tree, and neither the slide nor one of its charts has a `source`.',
     fix: 'Set `source` on the slide. Write "Illustrative data" when the numbers are invented.',
   },
   {

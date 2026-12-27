@@ -376,13 +376,16 @@ const checkIcons = (project: LoadedProject): DeckIssue[] => {
   return issues
 }
 
+/** Blocks that hold figures somebody will ask about. */
+const DATA_BLOCKS = new Set(['chart', 'table', 'driver-tree'])
+
 /** Slides that show data without saying where it comes from. */
 const checkSources = (project: LoadedProject): DeckIssue[] =>
   [...project.slides.values()].flatMap((slide): DeckIssue[] => {
     let shows: string | undefined
     let hasSource = !!slide.source?.trim()
     walkBlocks(slide, (block) => {
-      if (block.type !== 'chart' && block.type !== 'table') return
+      if (!DATA_BLOCKS.has(block.type)) return
       shows ??= block.type
       if (typeof block.source === 'string' && block.source.trim()) hasSource = true
     })

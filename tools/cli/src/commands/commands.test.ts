@@ -219,7 +219,7 @@ describe('blocks --json', () => {
       source: 'built-in',
       documented: true,
       fields: expect.arrayContaining([expect.objectContaining({ name: 'rows', required: true })]),
-      examples: [{ type: 'table' }],
+      examples: [{ type: 'table' }, { type: 'table' }],
     })
     writeConfig()
     await runBlocks('metric', { dir, json: true })
