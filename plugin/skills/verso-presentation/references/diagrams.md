@@ -2,7 +2,7 @@
 
 # Diagrams
 
-A recipe for the `svg` block, for the one diagram per deck that no chart, table or layout can express: a system architecture, a data flow, an organisation with cross links. A plain sequence is `process`, a 2x2 is `quad`.
+A recipe for the `svg` block, for the one diagram per deck that no chart, table or layout can express: a system architecture, a data flow, an organisation with cross links. A plain sequence is `process`, four parallel items are `quad`, and options placed on two axes are a `matrix` block. A plan over time is a `gantt` block, and a metric with its drivers a `driver-tree`.
 
 ## Measures
 

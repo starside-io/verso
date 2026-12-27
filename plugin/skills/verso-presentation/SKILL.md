@@ -54,21 +54,26 @@ For more than about eight slides, show the user this list before you build. If y
 Run `verso layouts --json`. For each title, name the shape of its content and pick the layout whose `whenToUse` describes it:
 
 - Numbers become a `chart` block or a stat layout (`big-number`, `stats`, `kpi-band`), never bullets.
-- Comparisons become `compare`, a `table`, or `quad`.
-- Sequences become `process`, `timeline` or `roadmap`.
+- Comparisons become `compare`, a `table` (with Harvey balls for scores by judgement), or a `matrix` block for two criteria.
+- Sequences become `process`, `timeline` or `roadmap`, and a `gantt` block when activities overlap.
+- A result and what drives it becomes a `driver-tree` block.
 - A list of points is the last resort, not the default.
 
 A content slide in a board deck has three parts: the claim (the title), the evidence (a chart, a table, figures) and the "so what" (a takeaway column or a `callout`, next to every chart). These combinations carry most **board decks**. [references/patterns.md](references/patterns.md) has the ones that go wrong most often as complete slides:
 
 | Slide | Build it as |
 | --- | --- |
-| Executive summary, right after the cover | `kpi-band`: ask, return and payback as cards, the reasons as bullets below |
+| Executive summary, right after the cover | `executive-summary`: the answer, three or four findings, the ask. `kpi-band` when ask, return and payback say it all |
 | Market or problem | `one-third-right`: chart left, "What it means" right |
 | Options | `content`: `table` with the criteria as columns and the chosen row in `highlight_rows`, `callout` below |
+| Options scored by judgement | `content`: `table` with a Harvey ball per criterion (`:harvey-75:`) and a line that explains the scale |
+| Priorities on two criteria | `one-third-right`: `matrix` with one highlighted item, "So what" right |
+| Root cause, or where a target comes from | `content`: `driver-tree` with a tone on the one path that matters |
 | Unit economics, bridge | `one-third-left`: how to read it left, `waterfall` right |
 | Sensitivity | `one-third-right`: `bar` chart, largest swing first, the break-even point beside it |
 | Target met or missed | `one-third-right`: chart with `reference_lines` for the target or break-even |
 | Plan by phase | `roadmap`: a column per phase with its gate and a short list. `timeline` only for dated milestones with one line each |
+| Plan with overlapping workstreams | `content`: `gantt`, up to ten rows, `primary` on the rows the title is about |
 | Money in tranches | `content`: `table` with plan and gate side by side, and what happens if the gate is missed |
 | Risks | `content`: `table` with risk, value at stake, trigger, response and owner. Never `quad` |
 | Decision | `content`: `table` with what is approved, amount, date, condition and owner. `callout-banner` for a single yes or no |
@@ -227,7 +232,7 @@ The `svg` and `html` blocks are for a diagram that no chart, table or layout can
 | File | Read it when |
 | --- | --- |
 | [references/layouts.md](references/layouts.md) | Choosing a layout, filling its slots |
-| [references/patterns.md](references/patterns.md) | Building a summary, plan, risk or decision slide, or a keynote |
+| [references/patterns.md](references/patterns.md) | Building a summary, options, plan, risk or decision slide, or a keynote |
 | [references/blocks.md](references/blocks.md) | Writing any block |
 | [references/charts.md](references/charts.md) | Showing numbers |
 | [references/validation.md](references/validation.md) | Fixing issues, reviewing images |

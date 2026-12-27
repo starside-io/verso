@@ -114,7 +114,7 @@ Flags and JSON output are described in the [command reference](./docs/README.md#
 
 **[Layouts](./docs/layouts.md)** for openers, dividers, columns, comparisons, statistics, grids, processes, timelines, roadmaps, quotes and full-bleed pictures. Each one declares named slots, says when to use it, and ships an example.
 
-**[Blocks](./docs/blocks.md)** for text, tables, charts (bars, columns, stacks, lines, areas, donuts, waterfalls and scatter plots, drawn as SVG in the theme colors), images, code, embeds, cards, panels, callouts and icons. Text fields take inline formatting such as `**bold**`. Sanitized `svg` and `html` blocks cover the rare custom diagram.
+**[Blocks](./docs/blocks.md)** for text, tables, charts (bars, columns, stacks, lines, areas, donuts, waterfalls and scatter plots, drawn as SVG in the theme colors), 2x2 matrices, Gantt plans, driver trees, images, code, embeds, cards, panels, callouts and icons. Text fields take inline formatting such as `**bold**` and Harvey balls (`:harvey-75:`). Sanitized `svg` and `html` blocks cover the rare custom diagram.
 
 **[Themes](./docs/themes.md)** built from semantic color roles. Changing one field restyles the deck, and overrides cascade from theme to deck to slide to block.
 

@@ -51,7 +51,7 @@ The deck renders but will read badly. Fix them, or have a reason you could give 
 | `slide-empty` | There are no blocks, on a layout that needs them. | Fill the slots, or switch to a title-led layout such as `section`. |
 | `sample-content` | The slide still shows the sample blocks that `verso new slide` started it with. | Replace every block with your own content. |
 | `unknown-icon` | An icon name is not in the Phosphor set. A blank square is drawn. | Use one of the names in the hint, or remove the icon. |
-| `source-missing` | The slide has a chart or table, and neither the slide nor one of its charts has a `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
+| `source-missing` | The slide has a chart, table or driver tree, and neither the slide nor one of its charts has a `source`. | Set `source` on the slide. Write "Illustrative data" when the numbers are invented. |
 | `footer-missing` | A deck of 6 or more slides has no `footer`, so there are no page numbers. | Add `"footer": {}` to `deck.json`. |
 | `title-too-long` | The title is over 90 characters. | State the takeaway in one short sentence and move detail to the body. |
 | `bullets-too-many` | More than 6 items in one `bullets` block. | Group the points into columns, or split the slide. |

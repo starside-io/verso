@@ -136,6 +136,7 @@ Titled layouts share one frame: title zone at the top, content zone below. Insid
 - Lists never stretch. A row is as tall as its text plus one even gap, so a list reads as one group. Columns whose lists have at most four points are set a size larger.
 - Only a list over the full width (`content`, `title-band`) and the `agenda` have hairlines between their rows.
 - A table stretches only when it is content of the whole slide. In a column, a tile or with `density: "compact"` its rows keep the height of their text.
+- A `gantt` stretches its rows like a table, and a `matrix` takes the space that is left like a chart. A `driver-tree` keeps its height.
 - Cards and tiles in a row are as high as the fullest one needs, with their content set from the top. `stats` and `kpi-band` line up label, figure and change part by part.
 - Charts, embeds and pictures take the space that is left. A chart always spans its column: it is drawn at several heights and the drawing that fits is shown.
 - Headings in a column, and the title of a chart that opens one, are ruled column headers on a shared line.
