@@ -28,11 +28,12 @@ Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file
 
 <!-- insert: measures -->
 
-Three more warnings come without a measure of their own:
+Four more warnings come without a measure of their own:
 
 - "Text runs 40px past the slide's side edge": a long unbroken word or URL, a table with too many columns, or a fixed width in custom markup.
 - "Block svg at body:0 renders with no visible size": custom markup without a size. Give the SVG a `viewBox`.
 - "Text was shrunk to 88% to fit": the same as `fitScale` 0.88.
+- "Chart too flat (chart at body:0): its drawing is 178px high, below the 240px minimum": a wide chart that shares its slide with a table or text. Drop a table row or a sentence, or give the chart its own slide.
 
 Statement layouts are sparse on purpose and never get the `fillRatio` warning: <!-- insert-inline: fill-exempt -->. On the others, a low value on a keynote slide can be what you want. Look at it and decide.
 

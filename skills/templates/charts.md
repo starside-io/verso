@@ -49,7 +49,9 @@ One or two numbers are not a chart. Use the `big-number`, `stats` or `kpi-band` 
 - keep the table to one or two rows with `"density": "compact"`, and write a line of `text` below it instead of a `callout`. Every row, the chart's `title` and a second title line are taken from the height of the bars
 - look at the bars in the image. They should span about a fifth of the slide's height (200px) or more. Negative values, small differences and seven or more periods need more than that. If they are flat, drop a row, the line of text or the chart's `title`, or give the chart its own slide
 
-A chart gives way before the text does, so `fitScale` can stay at 1 while the plot is too flat to read, or too low to span its column with its bars beside their figures. Check both in the image.
+A chart gives way before the text does, so `fitScale` can stay at 1 while the plot is flat. It always spans its column, so the bars stay over their figures. `verso snapshot` warns with "Chart too flat" when the drawing is under 240px high, and below 160px the slide shrinks instead. Treat the warning as a must fix.
+
+When the column labels of the table repeat the chart's categories, the chart leaves out its own row of names and the table header names the bars. `"x_axis": { "show": true }` prints them anyway, and `"show": false` hides them under any column, waterfall, line or area chart.
 
 ```json
 [

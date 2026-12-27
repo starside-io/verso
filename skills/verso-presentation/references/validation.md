@@ -82,11 +82,12 @@ Writes contact sheets (`sheets`) and one full-size PNG per slide (`slides[].file
 | `minFontPx` | Smallest visible text on the 1920x1080 canvas. `null` without text. | below 18 | Too small to read. Usually a chart with many categories, a wide table, or a custom drawing. |
 | `wordCount` | Words in the title and the blocks, chart labels included. The kicker, the source line and the footer do not count. | never | Above roughly 120 words the slide is a document. Move detail to `notes`. |
 
-Three more warnings come without a measure of their own:
+Four more warnings come without a measure of their own:
 
 - "Text runs 40px past the slide's side edge": a long unbroken word or URL, a table with too many columns, or a fixed width in custom markup.
 - "Block svg at body:0 renders with no visible size": custom markup without a size. Give the SVG a `viewBox`.
 - "Text was shrunk to 88% to fit": the same as `fitScale` 0.88.
+- "Chart too flat (chart at body:0): its drawing is 178px high, below the 240px minimum": a wide chart that shares its slide with a table or text. Drop a table row or a sentence, or give the chart its own slide.
 
 Statement layouts are sparse on purpose and never get the `fillRatio` warning: `agenda`, `big-number`, `callout-banner`, `chapter`, `closing`, `cover`, `hero`, `quote`, `section`, `title-only`. On the others, a low value on a keynote slide can be what you want. Look at it and decide.
 
