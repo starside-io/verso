@@ -84,12 +84,12 @@ export const truncate = (text: string, maxWidth: number, size: number, weight = 
 }
 
 /** Greedy word wrap. Whatever does not fit in `maxLines` ends in an ellipsis. */
-export const wrap = (
+const greedy = (
   text: string,
   maxWidth: number,
   size: number,
-  maxLines = 2,
-  weight = 400,
+  maxLines: number,
+  weight: number,
 ): string[] => {
   const words = text.split(/\s+/).filter(Boolean)
   const lines: string[] = []
@@ -110,4 +110,35 @@ export const wrap = (
   }
   if (current) lines.push(current)
   return lines.map((l) => truncate(l, maxWidth, size, weight))
+}
+
+/**
+ * Word wrap with lines of about the same length: as many lines as filling them
+ * up would take, set in the narrowest width that still does. No word is left
+ * alone on the last line when the line above has one to spare.
+ */
+export const wrap = (
+  text: string,
+  maxWidth: number,
+  size: number,
+  maxLines = 2,
+  weight = 400,
+): string[] => {
+  const full = greedy(text, maxWidth, size, maxLines, weight)
+  if (full.length < 2 || (full.at(-1) as string).endsWith('\u2026')) return full
+  const words = text.split(/\s+/).filter(Boolean)
+  let lo = Math.max(...words.map((w) => textWidth(w, size, weight)))
+  let hi = maxWidth
+  if (lo >= hi) return full
+  let best = full
+  while (hi - lo > 1) {
+    const mid = (lo + hi) / 2
+    const rows = greedy(text, mid, size, full.length, weight)
+    // Too narrow: the rest was pushed into the last line and cut there.
+    if (rows.join(' ') === full.join(' ') && rows.length === full.length) {
+      best = rows
+      hi = mid
+    } else lo = mid
+  }
+  return best
 }

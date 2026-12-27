@@ -100,6 +100,11 @@ const ChartBlockShape = BaseBlock.extend({
   // Waterfall only: indexes of columns whose value is an absolute total
   // instead of a delta.
   totals: z.array(z.number().int().nonnegative()).optional(),
+  // Waterfall only. Steps are neutral until the author says which direction is
+  // good news: a rise in profit is, a rise in cost is not.
+  favorable: z.enum(['increase', 'decrease']).optional(),
+  // Waterfall only: the color of single bars, by category. Beats everything else.
+  tones: z.record(z.string(), Tone).optional(),
   unit: ChartUnit.optional(),
   value_labels: z.boolean().optional(),
   legend: z.enum(['auto', 'none', 'top', 'right']).optional(),
@@ -133,8 +138,12 @@ const ChartBlockShape = BaseBlock.extend({
   // categories, and only `label` applies.
   x_axis: ChartAxis.optional(),
   sort: z.enum(['none', 'asc', 'desc']).optional(),
-  // Omit to let the chart pick a shape that suits its container.
+  // The tallest shape the chart may take. It always spans its column, so where
+  // the height runs out it gets flatter, not narrower.
   aspect: z.enum(CHART_ASPECTS).optional(),
+  // Room kept free to the left of the plot, for a chart above a table with the
+  // same categories: the width of the first column of that table, such as "30%".
+  label_width: z.string().optional(),
   source: z.string().optional(),
 })
 
@@ -172,6 +181,8 @@ const REFERENCED: ReadonlySet<ChartKind> = new Set([
 
 const FORECASTABLE = REFERENCED
 
+const LABEL_WIDTH: ReadonlySet<ChartKind> = new Set(['column', 'stacked-column'])
+
 const GROWING: ReadonlySet<ChartKind> = new Set(['column', 'stacked-column', 'line', 'area'])
 
 const isStackedChart = (c: { kind: ChartKind; series?: unknown[] }): boolean =>
@@ -207,6 +218,21 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   }
   if (c.totals && c.kind !== 'waterfall') {
     fail(['totals'], `"totals" only applies to waterfall charts, not ${c.kind}`)
+  }
+  if (c.favorable && c.kind !== 'waterfall') {
+    fail(['favorable'], `"favorable" only applies to waterfall charts, not ${c.kind}`)
+  }
+  if (c.tones && c.kind !== 'waterfall') {
+    fail(
+      ['tones'],
+      `"tones" only applies to waterfall charts, not ${c.kind}. Set "tone" on a series or use "highlight"`,
+    )
+  }
+  if (c.label_width !== undefined && !LABEL_WIDTH.has(c.kind)) {
+    fail(
+      ['label_width'],
+      `${c.kind} charts do not support "label_width", use ${kinds(LABEL_WIDTH)}`,
+    )
   }
   if (c.annotations?.length && c.kind === 'donut') {
     fail(['annotations'], 'donut charts do not support annotations, use "highlight" instead')
@@ -323,6 +349,7 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   c.annotations?.forEach((a, i) =>
     checkNames(['annotations', i, 'category'], [a.category], categories, 'category'),
   )
+  checkNames(['tones'], Object.keys(c.tones ?? {}), categories, 'category')
   if (c.forecast_from !== undefined && FORECASTABLE.has(c.kind)) {
     checkNames(['forecast_from'], [c.forecast_from], categories, 'category')
     if (c.forecast_from === categories[0]) {

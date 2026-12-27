@@ -1,11 +1,12 @@
 import { ChartBlock, type ChartKind } from '@starside-io/verso-schema'
+import { cssLength } from '../../css-value.js'
 import { defineComponent } from '../../define.js'
 import { html, raw } from '../../html.js'
 import { brokenBlock } from '../broken.js'
 import { drawBar, drawStackedBar } from './bar.js'
 import { drawColumn, drawStackedColumn } from './column.js'
 import { drawDonut } from './donut.js'
-import { CHART_DRAWINGS, CHART_WIDTHS, type ChartDrawing } from './drawings.js'
+import { CHART_DRAWINGS, type ChartDrawing, aspectDrawings } from './drawings.js'
 import { drawLine, drawStackedArea } from './line.js'
 import { type ChartModel, type Drawing, makeModel } from './model.js'
 import { type Palette, makePalette } from './paint.js'
@@ -123,18 +124,11 @@ const renderSvg = (
   return `<svg class="verso-chart-svg" data-drawing="${name}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${n(drawn + head + foot)}" preserveAspectRatio="xMinYMid meet" fill="currentColor" font-family="inherit" aria-hidden="true">${content}</svg>`
 }
 
-/** Every drawing of a chart. An explicit aspect leaves only the widths to pick from. */
+/** Every drawing of a chart. An explicit aspect limits how tall they get. */
 export const renderChartSvgs = (block: ChartBlock, palette: Palette): string[] => {
   const { aspect } = block
   if (!aspect) return CHART_DRAWINGS.map((d) => renderSvg(block, palette, d, false))
-  return CHART_WIDTHS.map(({ name, width }) =>
-    renderSvg(
-      block,
-      palette,
-      { name: `${name}-fixed`, width, height: Math.round(width * RATIO[aspect]) },
-      true,
-    ),
-  )
+  return aspectDrawings(RATIO[aspect]).map((d) => renderSvg(block, palette, d, true))
 }
 
 export const Chart = defineComponent<ChartBlock>({
@@ -146,10 +140,11 @@ export const Chart = defineComponent<ChartBlock>({
     const palette = makePalette(ctx.colors, {
       strokes: block.kind === 'line',
     })
+    const gutter = cssLength(block.label_width)
     const svg = withFont(ctx.bodyFont, () => renderChartSvgs(block, palette).join(''))
     return html`<figure class="verso-chart" data-kind="${block.kind}"${block.aspect ? raw(` data-aspect style="--ratio:${n(100 / RATIO[block.aspect])}"`) : ''}>${
       block.title ? html`<figcaption class="verso-chart-title">${block.title}</figcaption>` : ''
-    }<div class="verso-chart-plot" role="img" aria-label="${block.title ?? NAMES[block.kind]}. ${describe(makeModel(block, palette, { width: 1, height: 1, fixed: false }))}">${raw(svg)}</div>${
+    }<div class="verso-chart-plot"${gutter ? html` style="--label-width:${gutter}"` : ''} role="img" aria-label="${block.title ?? NAMES[block.kind]}. ${describe(makeModel(block, palette, { width: 1, height: 1, fixed: false }))}">${raw(svg)}</div>${
       block.source ? html`<p class="verso-chart-source">Source: ${block.source}</p>` : ''
     }</figure>`
   },

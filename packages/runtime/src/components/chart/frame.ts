@@ -559,10 +559,18 @@ export const fitStart = (
   return Math.min(top, bottom - 40)
 }
 
-/** Callout text above a mark. `ink` follows the mark, `on` puts it on a plate. */
-export const note = (text: string, maxWidth: number, ink?: string, on = false) => {
+/** Length of the line that ties a note to its mark, with the gap at both ends. */
+const LEADER = 30
+
+/**
+ * Callout text above a mark. `ink` follows the mark, `on` puts it on a plate.
+ * With `leader` it stands clear of what is under it and a short line connects
+ * the two: straight on top of a value a note reads as a second value.
+ */
+export const note = (text: string, maxWidth: number, ink?: string, on = false, leader = false) => {
   const rows = wrap(text, maxWidth, FONT.note, 3, 600)
-  const height = rows.length * FONT.note * LINE + 8
+  const lift = leader ? LEADER : 0
+  const height = rows.length * FONT.note * LINE + 8 + lift
   const width = widest(rows, FONT.note, 600)
   const place = (x: number, limit: number) => Math.max(width / 2, Math.min(limit - width / 2, x))
   return {
@@ -579,8 +587,9 @@ export const note = (text: string, maxWidth: number, ink?: string, on = false) =
     draw: (x: number, bottom: number, limit: number): string => {
       const cx = place(x, limit)
       return (
-        (on ? plate(cx - width / 2, bottom - height, width, height - 4) : '') +
-        lines(cx, bottom - height / 2 - 2, rows, {
+        (on ? plate(cx - width / 2, bottom - height, width, height - lift - 4) : '') +
+        (leader ? line(x, bottom - lift + 1, x, bottom - 3, { opacity: 0.55, width: 2 }) : '') +
+        lines(cx, bottom - lift - (height - lift) / 2 - 2, rows, {
           size: FONT.note,
           weight: 600,
           anchor: 'middle',

@@ -100,6 +100,31 @@ describe('ChartBlock', () => {
   })
 })
 
+describe('waterfall colors and label width', () => {
+  const bridge = {
+    type: 'chart',
+    kind: 'waterfall',
+    categories: ['Start', 'Down', 'End'],
+    series: [{ values: [10, -2, 'total'] }],
+    totals: [0],
+  }
+
+  it('takes a favorable direction and a tone per bar', () => {
+    expect(messages({ ...bridge, favorable: 'decrease', tones: { Down: 'accent' } })).toBe('')
+    expect(messages({ ...bridge, tones: { Up: 'accent' } })).toMatch(/unknown category "Up"/)
+    expect(messages({ ...bridge, tones: { Down: 'red' } })).not.toBe('')
+  })
+
+  it('keeps each option to the kinds that draw it', () => {
+    expect(messages({ ...column, favorable: 'increase' })).toMatch(/only applies to waterfall/)
+    expect(messages({ ...column, tones: { '2023': 'accent' } })).toMatch(
+      /only applies to waterfall/,
+    )
+    expect(messages({ ...column, label_width: '30%' })).toBe('')
+    expect(messages({ ...bridge, label_width: '30%' })).toMatch(/do not support "label_width"/)
+  })
+})
+
 describe('chart inside a slide', () => {
   it('surfaces chart errors instead of accepting an unknown custom block', () => {
     const parsed = Slide.safeParse({ id: 's', content: [{ ...column, series: [] }] })

@@ -116,6 +116,12 @@ describe('text', () => {
     expect(textWidth('Subscriptions', 20)).toBe(inter)
   })
 
+  it('balances wrapped lines without adding any', () => {
+    // Filled up, the last line would hold "slow" alone.
+    expect(wrap('App and service too slow', 210, 20)).toEqual(['App and', 'service too slow'])
+    expect(wrap('No advice on a first home', 210, 20)).toEqual(['No advice on', 'a first home'])
+  })
+
   it('leaves short text alone', () => {
     expect(truncate('Sales', 200, 20)).toBe('Sales')
   })
@@ -275,36 +281,109 @@ describe('Chart component', () => {
     }
   })
 
-  it('keeps the direction of waterfall steps outside the highlight', () => {
-    const out = render({
-      type: 'chart',
-      kind: 'waterfall',
-      categories: ['Start', 'Up', 'Down', 'End'],
-      series: [{ values: ['total', 5, -2, 'total'] }],
-      highlight: { category: 'End' },
+  describe('waterfall colors', () => {
+    // Bars in order: total 10, rise, fall, total.
+    const fills = (extra: object = {}): string[] => {
+      const out = render({
+        type: 'chart',
+        kind: 'waterfall',
+        categories: ['Start', 'Up', 'Down', 'End'],
+        series: [{ values: [10, 5, -2, 'total'] }],
+        totals: [0],
+        ...extra,
+      })
+      return [...(svgs(out)[0] as string).matchAll(/<rect[^>]*fill="([^"]+)"/g)].map(
+        (m) => m[1] as string,
+      )
+    }
+    const PRIMARY = 'var(--color-primary)'
+    const RED = /^rgb\(/
+
+    it('takes no side by default: one hue, two strengths', () => {
+      const [start, up, down, end] = fills()
+      expect([start, end]).toEqual([PRIMARY, PRIMARY])
+      expect(up).toBe('var(--color-secondary)')
+      expect(down).toContain('var(--color-secondary)')
+      expect(down).not.toBe(up)
     })
-    const fills = [...(svgs(out)[0] as string).matchAll(/<rect[^>]*fill="([^"]+)"/g)].map(
-      (m) => m[1],
-    )
-    // Only the highlighted total keeps the brand color. The steps keep theirs.
-    expect(fills).toHaveLength(4)
-    expect(fills[0]).toContain('--color-foreground')
-    expect(fills[1]).toBe('var(--color-secondary)')
-    expect(fills[2]).toMatch(/^rgb\(/)
-    expect(fills[3]).toBe('var(--color-primary)')
+
+    it('turns the unfavorable direction red', () => {
+      expect(fills({ favorable: 'increase' })[2]).toMatch(RED)
+      expect(fills({ favorable: 'increase' })[1]).toBe('var(--color-secondary)')
+      expect(fills({ favorable: 'decrease' })[1]).toMatch(RED)
+      expect(fills({ favorable: 'decrease' })[2]).toBe('var(--color-secondary)')
+    })
+
+    it('paints a highlighted step primary and the rest grey', () => {
+      const [start, up, down, end] = fills({ highlight: { category: 'Up' } })
+      expect(up).toBe(PRIMARY)
+      for (const other of [start, down, end]) expect(other).toContain('--color-foreground')
+    })
+
+    it('keeps the colors of the steps when only totals are highlighted', () => {
+      const [start, up, down, end] = fills({ highlight: { category: 'End' } })
+      expect(start).toContain('--color-foreground')
+      expect([up, end]).toEqual(['var(--color-secondary)', PRIMARY])
+      expect(down).toContain('--color-secondary')
+    })
+
+    it('lets a tone per bar win over everything', () => {
+      const tones = { Down: 'accent' }
+      const extra = { tones, favorable: 'increase', highlight: { category: 'Up' } }
+      expect(fills(extra)[2]).toBe('var(--color-accent)')
+    })
   })
 
-  it('gives falls a red of their own, and a grey when the brand is red', () => {
+  it('gives bad news a red of its own, and a grey when the brand is red', () => {
     const base = { secondary: '#5B7C99', classic: '#FFFFFF' }
-    expect(makePalette({ ...base, primary: '#0B2545', accent: '#0F8B8D' }).fall().css).toMatch(
+    expect(makePalette({ ...base, primary: '#0B2545', accent: '#0F8B8D' }).bad().css).toMatch(
       /^rgb\(/,
     )
-    expect(makePalette({ ...base, primary: '#2C5F4A', accent: '#C4532F' }).fall().css).toBe(
+    expect(makePalette({ ...base, primary: '#2C5F4A', accent: '#C4532F' }).bad().css).toBe(
       'var(--color-accent)',
     )
-    expect(makePalette({ ...base, primary: '#FF2E88', accent: '#C7FF3D' }).fall().css).toContain(
+    expect(makePalette({ ...base, primary: '#FF2E88', accent: '#C7FF3D' }).bad().css).toContain(
       '--color-foreground',
     )
+  })
+
+  it('stands notes clear of the value they are about, tied by a line', () => {
+    const at = (svg: string, text: string, axis: 'x' | 'y') =>
+      Number(new RegExp(`<text[^>]* ?${axis}="([\\d.]+)"[^>]*>${text}<`).exec(svg)?.[1])
+    const chart = {
+      type: 'chart',
+      categories: ['A', 'B'],
+      series: [{ values: [5, 7] }],
+      annotations: [{ category: 'B', text: 'Note' }],
+    }
+    const plain = { ...chart, annotations: undefined }
+    for (const kind of ['column', 'waterfall', 'bar', 'line']) {
+      const lines = (block: object) =>
+        (svgs(render({ ...block, kind })).at(-1) as string).match(/<line /g)?.length ?? 0
+      expect(lines(chart), kind).toBe(lines(plain) + 1)
+    }
+    const column = svgs(render({ ...chart, kind: 'column' })).at(-1) as string
+    expect(at(column, '7', 'y') - at(column, 'Note', 'y')).toBeGreaterThan(45)
+    const bar = svgs(render({ ...chart, kind: 'bar' })).at(-1) as string
+    expect(at(bar, 'Note', 'x') - at(bar, '7', 'x')).toBeGreaterThan(45)
+  })
+
+  it('gives bar names one line where there is room, else two balanced ones', () => {
+    const names = (name: string) => {
+      const out = render({
+        type: 'chart',
+        kind: 'bar',
+        categories: [name],
+        series: [{ values: [1] }],
+      })
+      const svg = svgs(out).find((s) => s.includes('data-drawing="md-360"')) as string
+      return [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]).filter((t) => t !== '1')
+    }
+    expect(names('Account opening too slow')).toEqual(['Account opening too slow'])
+    expect(names('Loan applications far under the plan')).toEqual([
+      'Loan applications',
+      'far under the plan',
+    ])
   })
 
   const growing = {
@@ -483,10 +562,21 @@ describe('Chart component', () => {
     expect(keepShownDrawings(page, [shown])).toBe(page)
   })
 
-  it('honours an explicit aspect ratio', () => {
-    const out = render({ ...CASES.column, kind: 'column', aspect: '4:3' })
-    expect(out).toContain('viewBox="0 0 1000 750"')
-    expect(svgs(out)).toHaveLength(5)
+  it('takes an explicit aspect as a ceiling', () => {
+    const out = render({ ...CASES.column, kind: 'column', aspect: '21:9' })
+    expect(out).toContain('data-drawing="lg-fixed"')
+    // Flatter drawings stand by for a column without the height, none is taller.
+    expect(out).toContain('data-drawing="lg-320"')
+    for (const svg of svgs(out)) {
+      const [, w, h] = /viewBox="0 0 (\d+) (\d+)/.exec(svg) ?? []
+      expect(Number(w) / Number(h)).toBeGreaterThan(21 / 9 - 0.01)
+    }
+  })
+
+  it('keeps the width of a row label free', () => {
+    const label = (label_width: string) => render({ ...growing, label_width })
+    expect(label('30%')).toContain('style="--label-width:30%"')
+    expect(label('30%;color:red')).not.toContain('--label-width')
   })
 
   it.each([

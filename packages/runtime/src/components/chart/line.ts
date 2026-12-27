@@ -160,7 +160,10 @@ export const drawLine = (m: ChartModel, margin = 0): Drawing => {
       : undefined
   })
   const head = headRows(m)
-  const noteRoom = Math.max(0, ...notes.map((t) => (t ? t.height + 8 : 0)))
+  const noteRoom = Math.max(
+    0,
+    ...notes.map((t) => (t ? t.height + (single && m.showLabels ? 30 : 8) : 0)),
+  )
   const headroom = top.height + head.height
   const plotTop = headroom + noteRoom + (m.showLabels && single ? ROOM : 12)
   const y = linear(axis.domain, [bottom, plotTop])
@@ -364,6 +367,8 @@ export const drawLine = (m: ChartModel, margin = 0): Drawing => {
         )
         const end = up ? Math.min(y2, ...inWay.map((b) => b.y - 4)) : y2
         const begin = up ? y1 : Math.max(y1, ...inWay.map((b) => b.y + b.h + 4))
+        // Straight on top of a value the note would read as a second value.
+        if (inWay.length > 0 && end - begin < 18) continue
         return { at, cut, y1: begin, y2: end, d }
       }
       return undefined

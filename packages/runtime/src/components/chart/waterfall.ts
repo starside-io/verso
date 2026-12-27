@@ -1,6 +1,7 @@
 import { makeFormat } from './format.js'
 import { categoryAxis, drawValueAxis, fitStart, note, noteRoom, valueAxis } from './frame.js'
 import type { ChartModel, Drawing } from './model.js'
+import type { Paint } from './paint.js'
 import { band, linear } from './scale.js'
 import { FONT, baseline, label, line, rect, widest } from './svg.js'
 
@@ -32,6 +33,34 @@ export const waterfallSteps = (
 
 const ROOM = FONT.value + 11
 
+/**
+ * Totals carry the brand color, steps a quieter hue that takes no side. Red is
+ * for the direction the author did not call favorable. A highlight works as in
+ * every other chart: primary for the subject, grey for the rest. With only
+ * totals in it the steps have nothing to step back for and keep their colors.
+ */
+const stepPaint = (m: ChartModel, steps: readonly WaterfallStep[]): ((i: number) => Paint) => {
+  const { palette, block, categories, hasHighlight } = m
+  const isLit = (i: number) => m.isLit(0, categories[i] as string)
+  const totalsLit = hasHighlight && steps.every((s, i) => s.total || !isLit(i))
+  return (i) => {
+    const s = steps[i] as WaterfallStep
+    const tone = block.tones?.[categories[i] as string]
+    if (tone) return palette.tone(tone)
+    const lit = hasHighlight && isLit(i)
+    if (s.total) {
+      if (hasHighlight) return lit ? palette.tone('primary') : palette.neutral(2)
+      return i > 0 && i < steps.length - 1 ? palette.subtotal() : palette.tone('primary')
+    }
+    const up = s.to >= s.from
+    if (hasHighlight && !lit && !totalsLit) return palette.neutral(up ? 0 : 1)
+    const good = block.favorable && up === (block.favorable === 'increase')
+    if (block.favorable && !good) return palette.bad()
+    if (lit) return palette.tone('primary')
+    return up || good ? palette.rise() : palette.fall()
+  }
+}
+
 export const drawWaterfall = (m: ChartModel): Drawing => {
   const { width, height, categories } = m
   const steps = waterfallSteps(m.block.series?.[0]?.values ?? [], m.block.totals)
@@ -61,6 +90,7 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
           noteRoom(m, i, peaks, x.step),
           steps[i]?.total ? m.noteInk(c) : undefined,
           showAxis,
+          m.showLabels,
         )
       : undefined
   })
@@ -76,9 +106,7 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
 
   let body = drawValueAxis(m, axis, y, width)
   let labels = ''
-  // With only totals in the highlight, the steps have nothing to step back for.
-  const totalsLit =
-    m.hasHighlight && steps.every((s, i) => s.total || !m.isLit(0, categories[i] as string))
+  const paintOf = stepPaint(m, steps)
   steps.forEach((s, i) => {
     const c = categories[i] as string
     const cx = x.center(i)
@@ -86,22 +114,12 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
     const upper = y(Math.max(s.from, s.to))
     const lower = y(Math.min(s.from, s.to))
     const lit = !m.hasHighlight || m.isLit(0, c)
-    // Totals carry the brand color and the steps stay quieter. A highlighted
-    // total turns the other totals grey. Steps keep their colors in any case: a
-    // bridge that hides what went up and what went down is no bridge.
-    const paint = s.total
-      ? !lit
-        ? m.palette.neutral(2)
-        : i > 0 && i < steps.length - 1 && !m.hasHighlight
-          ? m.palette.subtotal()
-          : m.palette.tone('primary')
-      : (up ? m.palette.rise : m.palette.fall)(!lit && !totalsLit)
     if (i < steps.length - 1) {
       body += line(cx + x.size / 2, y(s.to), x.center(i + 1) - x.size / 2, y(s.to), {
         opacity: 0.45,
       })
     }
-    body += rect(cx - x.size / 2, upper, x.size, Math.max(2, lower - upper), paint.css)
+    body += rect(cx - x.size / 2, upper, x.size, Math.max(2, lower - upper), paintOf(i).css)
     // Falling steps read best labelled below, as long as the label stays clear
     // of the baseline.
     const below = !up && (s.total || lower + ROOM <= y(0) || s.to < 0)
@@ -112,7 +130,7 @@ export const drawWaterfall = (m: ChartModel): Drawing => {
         size,
         weight: s.total ? 700 : 600,
         anchor: 'middle',
-        opacity: lit || (totalsLit && !s.total) ? undefined : 0.75,
+        opacity: lit ? undefined : 0.75,
       })
     }
     const lift = m.showLabels && !below ? ROOM : 6

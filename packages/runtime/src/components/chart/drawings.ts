@@ -17,20 +17,44 @@ export interface ChartDrawing {
 export const CHART_WIDTHS = [
   { name: 'xs', width: 340, from: 0, middle: 210, heights: [210, 290, 390] },
   { name: 'sm', width: 480, from: 440, middle: 370, heights: [270, 370, 470, 560, 620] },
-  { name: 'md', width: 640, from: 640, middle: 360, heights: [200, 270, 360, 430, 490, 550] },
-  { name: 'lg', width: 1000, from: 940, middle: 320, heights: [185, 230, 320, 420, 510, 580, 640] },
+  { name: 'md', width: 640, from: 640, middle: 360, heights: [200, 270, 315, 360, 430, 490, 550] },
+  {
+    name: 'lg',
+    width: 1000,
+    from: 940,
+    middle: 320,
+    heights: [185, 230, 275, 320, 370, 420, 465, 510, 580, 640],
+  },
   {
     name: 'xl',
     width: 1600,
     from: 1300,
     middle: 440,
-    heights: [215, 270, 350, 440, 540, 600, 655, 700],
+    heights: [215, 270, 310, 350, 395, 440, 490, 540, 600, 655, 700],
   },
 ] as const
 
 export const CHART_DRAWINGS: ChartDrawing[] = CHART_WIDTHS.flatMap(({ name, width, heights }) =>
   heights.map((height) => ({ name: `${name}-${height}`, width, height })),
 )
+
+/**
+ * The drawings of a chart with an explicit aspect. `fixed` has exactly that
+ * shape, for a box that grows with its content. Where the height is given the
+ * chart spans the column and the aspect is only a ceiling, so the drawings that
+ * are flatter stand by, the lowest cut down to it.
+ */
+export const aspectDrawings = (ratio: number): ChartDrawing[] =>
+  CHART_WIDTHS.flatMap(({ name, width, heights }) => {
+    const ceiling = Math.round(width * ratio)
+    return [
+      { name: `${name}-fixed`, width, height: ceiling },
+      ...heights
+        // Rounding may ask for a drawing a hair above the ceiling.
+        .filter((h, i) => i === 0 || h <= ceiling * 1.05)
+        .map((h) => ({ name: `${name}-${h}`, width, height: Math.min(h, ceiling) })),
+    ]
+  })
 
 // A drawing is never taller than its container: it would be shown narrower than
 // the column and miss the right margin of the slide.
@@ -48,12 +72,14 @@ export const chartDrawingRules = (): string =>
     const show = (query: string, names: string[]) =>
       `@container chart ${query} {\n${names.map((d) => `  .verso-chart-svg[data-drawing="${d}"]`).join(',\n')} {\n    display: block;\n  }\n}`
     // Only the width is known in a box that grows with its content: a low
-    // height it is. Boxes with a height replace it with the one that fits.
-    const middle = `${name}-${middleHeight}`
+    // height it is, or the shape the author asked for. Boxes with a height
+    // replace either with the one that fits.
+    const middle = `.verso-chart-svg[data-drawing="${name}-${middleHeight}"]`
+    const fixed = `.verso-chart-svg[data-drawing="${name}-fixed"]`
     const ratio = (i: number) => `${width} / ${heights[i]}`
     return [
-      show(band, [middle, `${name}-fixed`]),
-      `@container chart ${band} and (min-aspect-ratio: 1 / 1000) {\n  .verso-chart-svg[data-drawing="${middle}"] {\n    display: none;\n  }\n}`,
+      `@container chart ${band} {\n  ${fixed},\n  :where(.verso-chart:not([data-aspect])) ${middle} {\n    display: block;\n  }\n}`,
+      `@container chart ${band} and (min-aspect-ratio: 1 / 1000) {\n  ${fixed},\n  ${middle} {\n    display: none;\n  }\n}`,
       ...heights.map((height, i) => {
         const min = i + 1 < heights.length ? ` and (aspect-ratio > ${ratio(i + 1)})` : ''
         const max =

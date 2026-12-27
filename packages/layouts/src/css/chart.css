@@ -12,7 +12,9 @@
   text-align: left;
 }
 .verso-chart-plot {
-  width: 100%;
+  width: calc(100% - var(--label-width, 0px));
+  /* Clear of the row names of a table below, see label_width. */
+  margin-left: var(--label-width, 0);
   min-height: 0;
   container: chart / inline-size;
 }
@@ -49,18 +51,14 @@
   > .verso-chart-svg {
   height: 100%;
 }
-/* An explicit aspect: as wide as the height allows, so that the drawing is
-   picked by the width it really gets. */
-:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
-  > .verso-block[data-block="chart"]
-  > .verso-chart[data-aspect] {
-  container-type: size;
-}
+/* An explicit aspect is a ceiling: the plot always spans its column, and gets
+   flatter than asked where the height runs out. */
 :is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
   > .verso-block[data-block="chart"]
   > .verso-chart[data-aspect]
   > .verso-chart-plot {
-  width: min(100cqw, calc(1cqh * var(--ratio)));
+  flex: 0 1 auto;
+  aspect-ratio: var(--ratio) / 100;
 }
 .verso-chart-title {
   flex: none;

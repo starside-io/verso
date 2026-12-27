@@ -198,8 +198,16 @@ const reconcile = (next: ChartBlock, previous: ChartBlock): ChartBlock => {
     const tone = s.tone ?? tones.get(s.name)
     return tone ? { ...s, tone } : s
   })
-  if (out.kind !== 'waterfall') out.totals = undefined
-  else out.totals = out.totals?.filter((t) => t < (out.categories?.length ?? 0))
+  if (out.kind !== 'waterfall') {
+    out.totals = undefined
+    out.favorable = undefined
+    out.tones = undefined
+  } else {
+    out.totals = out.totals?.filter((t) => t < (out.categories?.length ?? 0))
+    const barTones = Object.entries(out.tones ?? {}).filter(([name]) => names.has(name))
+    out.tones = barTones.length ? Object.fromEntries(barTones) : undefined
+  }
+  if (out.kind !== 'column' && out.kind !== 'stacked-column') out.label_width = undefined
   // With categories along the x axis, a name is all it can have.
   if (out.kind !== 'scatter') {
     const label = out.kind === 'donut' ? undefined : out.x_axis?.label
