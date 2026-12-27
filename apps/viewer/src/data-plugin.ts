@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { basename, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, join, resolve } from 'node:path'
 import { buildHtml, buildPdf, buildPng } from '@starside-io/verso-build'
 import { builtInLayouts } from '@starside-io/verso-layouts'
 import {
@@ -56,7 +56,7 @@ const collectJsonDir = (
     try {
       out[id] = readJsonSafe(join(dir, file))
     } catch (err) {
-      if (!onError) throw err
+      if (!onError) throw new Error(`${file}: ${(err as Error).message}`)
       out[id] = onError(err as Error)
     }
   }
@@ -525,9 +525,43 @@ export const versoDataPlugin = ({ projectRoot }: VersoDataPluginOptions): Plugin
 
       const watchedDirs = [manifestPath, slidesDir, themesDir]
       for (const d of watchedDirs) server.watcher.add(d)
-      server.watcher.on('change', (file) => {
-        if (file.startsWith(root)) server.ws.send({ type: 'full-reload' })
+
+      // GET /__verso/events: a server-sent event for every change to a deck
+      // file. The editor runs on another server, so Vite's own reload message
+      // does not reach it.
+      const listeners = new Set<ServerResponse>()
+      server.middlewares.use('/__verso/events', (req, res, next) => {
+        if (req.method !== 'GET') return next()
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-store',
+          Connection: 'keep-alive',
+        })
+        // Sent at once, so the browser sees the connection as open.
+        res.write(': connected\n\n')
+        listeners.add(res)
+        res.on('close', () => listeners.delete(res))
       })
+
+      const isDeckFile = (file: string): boolean =>
+        file === manifestPath ||
+        (file.endsWith('.json') && [slidesDir, themesDir].includes(dirname(file)))
+      const announce = (): void => {
+        for (const res of listeners) res.write('data: changed\n\n')
+      }
+      server.watcher.on('change', (file) => {
+        if (!file.startsWith(root)) return
+        server.ws.send({ type: 'full-reload' })
+        if (isDeckFile(file)) announce()
+      })
+      // Many tools save by replacing the file, which can show up as a new one.
+      for (const event of ['add', 'unlink'] as const) {
+        server.watcher.on(event, (file) => {
+          if (!isDeckFile(file)) return
+          server.ws.send({ type: 'full-reload' })
+          announce()
+        })
+      }
     },
   }
 }

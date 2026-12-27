@@ -2,6 +2,7 @@ import { Manifest } from '@starside-io/verso-schema'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { DECK_FIELDS, FOOTER_FIELDS, cleanFooter } from '../fields'
 import { convertDeck, convertibleSlides, manifest, updateManifest } from '../state'
+import { useEscape } from '../useEscape'
 import { Fields } from './Fields'
 
 interface Props {
@@ -27,6 +28,8 @@ export const DeckPropertiesDialog = ({ open, onClose }: Props) => {
   const dialogRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(0)
   const mkId = () => ++nextId.current
+
+  useEscape(open, onClose)
 
   useEffect(() => {
     if (!open || !m) return

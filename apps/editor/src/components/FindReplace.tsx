@@ -3,6 +3,7 @@ import { Slide, slideIdsOf } from '@starside-io/verso-schema'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { type Match, applyReplacement, findInDeck, replaceAllInDeck } from '../findReplace'
 import { applySlide, manifest, persistActiveSlide, selectSlide, slides, viewMode } from '../state'
+import { useEscape } from '../useEscape'
 
 interface Props {
   open: boolean
@@ -55,6 +56,8 @@ export const FindReplace = ({ open, onClose }: Props) => {
   const [cursor, setCursor] = useState(0)
   const [problem, setProblem] = useState<string | null>(null)
   const queryRef = useRef<HTMLInputElement>(null)
+
+  useEscape(open, onClose)
 
   useEffect(() => {
     if (open) {
@@ -253,7 +256,6 @@ export const FindReplace = ({ open, onClose }: Props) => {
                     {group.matches.map(({ match, index }) => {
                       const s = snippet(match)
                       return (
-                        // biome-ignore lint/a11y/noNoninteractiveTabindex: search results are keyboard-navigable
                         <li
                           key={index}
                           class={`find-replace-result${index === cursor ? ' is-active' : ''}`}

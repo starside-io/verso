@@ -5,13 +5,37 @@ declare const __VERSO_VIEWER_URL__: string
 
 const fetchJson = async (path: string): Promise<unknown> => {
   const res = await fetch(path)
-  if (!res.ok) throw new Error(`${path}: ${res.status} ${res.statusText}`)
-  return res.json()
+  if (res.ok) return res.json()
+  // The viewer says which file it could not read, and why.
+  const body = (await res.json().catch(() => null)) as { error?: string } | null
+  throw new Error(body?.error ?? `${path}: ${res.status} ${res.statusText}`)
 }
 
 export const fetchManifest = async (): Promise<Manifest> => {
   const raw = await fetchJson('/__verso/manifest')
   return Manifest.parse(raw)
+}
+
+const RECONNECT_MS = 2000
+
+/** Calls back whenever a deck file changes on disk, and after a lost connection. */
+export const onDeckChange = (callback: () => void): void => {
+  let missed = false
+  const connect = () => {
+    const events = new EventSource('/__verso/events')
+    events.onmessage = callback
+    events.onopen = () => {
+      if (missed) callback()
+      missed = false
+    }
+    events.onerror = () => {
+      // The browser retries on its own, except when the proxy answered with an
+      // error because the viewer is down.
+      missed = true
+      if (events.readyState === EventSource.CLOSED) setTimeout(connect, RECONNECT_MS)
+    }
+  }
+  connect()
 }
 
 export const fetchSlides = async (): Promise<SlideFiles> =>
@@ -58,19 +82,43 @@ const send = async (path: string, method: string, body?: unknown): Promise<unkno
   return parsed
 }
 
-export const saveSlide = (slide: Slide): Promise<unknown> =>
-  send(`/__verso/slide/${encodeURIComponent(slide.id)}`, 'PUT', slide)
+// Writes to deck files, so that reading the deck back can wait for them.
+let running = 0
+let started = 0
+const write = async (path: string, method: string, body?: unknown): Promise<unknown> => {
+  running++
+  started++
+  try {
+    return await send(path, method, body)
+  } finally {
+    running--
+  }
+}
 
-export const saveManifest = (m: Manifest): Promise<unknown> => send('/__verso/manifest', 'PUT', m)
+/**
+ * Read with nothing being written meanwhile, or return null when something was:
+ * the result could be older than what the editor holds.
+ */
+export const readUndisturbed = async <T>(read: () => Promise<T>): Promise<T | null> => {
+  const before = started
+  if (running > 0) return null
+  const result = await read()
+  return started === before ? result : null
+}
+
+export const saveSlide = (slide: Slide): Promise<unknown> =>
+  write(`/__verso/slide/${encodeURIComponent(slide.id)}`, 'PUT', slide)
+
+export const saveManifest = (m: Manifest): Promise<unknown> => write('/__verso/manifest', 'PUT', m)
 
 export const saveTheme = (theme: Theme): Promise<unknown> =>
-  send(`/__verso/theme/${encodeURIComponent(theme.name)}`, 'PUT', theme)
+  write(`/__verso/theme/${encodeURIComponent(theme.name)}`, 'PUT', theme)
 
 export const reorderSlides = (order: SlideOrderEntry[]): Promise<unknown> =>
-  send('/__verso/slide/reorder', 'POST', { order })
+  write('/__verso/slide/reorder', 'POST', { order })
 
 export const deleteSlide = (id: string): Promise<unknown> =>
-  send(`/__verso/slide/${encodeURIComponent(id)}`, 'DELETE')
+  write(`/__verso/slide/${encodeURIComponent(id)}`, 'DELETE')
 
 export interface BuildPdfFile {
   pathId: string

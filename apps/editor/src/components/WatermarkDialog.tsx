@@ -1,6 +1,7 @@
 import { Manifest } from '@starside-io/verso-schema'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { manifest, updateManifest } from '../state'
+import { useEscape } from '../useEscape'
 
 interface Props {
   open: boolean
@@ -21,6 +22,8 @@ export const WatermarkDialog = ({ open, onClose }: Props) => {
   const [opacity, setOpacity] = useState(0.18)
   const [error, setError] = useState<string | null>(null)
   const textRef = useRef<HTMLInputElement>(null)
+
+  useEscape(open, onClose)
 
   useEffect(() => {
     if (!open || !m) return

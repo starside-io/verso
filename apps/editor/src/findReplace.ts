@@ -152,8 +152,8 @@ const replaceAt = <T>(list: T[] | undefined, index: number, update: (item: T) =>
   (list ?? []).map((item, i) => (i === index ? update(item) : item))
 
 /**
- * Write one entry of a chart's text lists. Highlights and annotations refer to
- * categories, series and points by name, so a rename carries over to them.
+ * Write one entry of a chart's text lists. Highlights, annotations, the
+ * forecast and growth refer to categories, series and points by name, so a rename carries over to them.
  */
 const setChartText = (chart: ChartBlock, loc: MatchLocation, text: string): ChartBlock => {
   const i = loc.itemPath?.[0] ?? -1
@@ -170,6 +170,18 @@ const setChartText = (chart: ChartBlock, loc: MatchLocation, text: string): Char
           annotations: chart.annotations.map((a) =>
             a.category === from ? { ...a, category: text } : a,
           ),
+        }
+      : {}),
+    ...(chart.forecast_from !== undefined && chart.forecast_from === from
+      ? { forecast_from: text }
+      : {}),
+    ...(chart.growth
+      ? {
+          growth: chart.growth.map((g) => ({
+            ...g,
+            from: g.from === from ? text : g.from,
+            to: g.to === from ? text : g.to,
+          })),
         }
       : {}),
   })
@@ -196,6 +208,15 @@ const setChartText = (chart: ChartBlock, loc: MatchLocation, text: string): Char
                 ...chart.highlight,
                 series: renamed(chart.series?.[i]?.name, chart.highlight.series),
               },
+            }
+          : {}),
+        ...(chart.growth
+          ? {
+              growth: chart.growth.map((g) =>
+                g.series !== undefined && g.series === chart.series?.[i]?.name
+                  ? { ...g, series: text }
+                  : g,
+              ),
             }
           : {}),
       }

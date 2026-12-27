@@ -98,7 +98,6 @@ export const SlideSearch = ({ open, onClose }: SlideSearchProps) => {
             <li class="slide-search-empty">No slides match.</li>
           ) : (
             results.map((r, i) => (
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: slide results are keyboard-navigable
               <li
                 key={r.id}
                 class={`slide-search-result${i === cursor ? ' is-active' : ''}`}

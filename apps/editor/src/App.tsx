@@ -71,7 +71,7 @@ export const App = () => {
       {loadError.value ? (
         <div class="editor-error">
           Failed to load deck: {loadError.value}
-          <p>Is a viewer running for this project?</p>
+          <p>The deck appears here as soon as the problem is fixed. No need to reload the page.</p>
         </div>
       ) : viewMode.value === 'paths' ? (
         <PathsView />

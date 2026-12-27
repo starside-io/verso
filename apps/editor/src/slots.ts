@@ -35,12 +35,12 @@ export const slotDefsOf = (slide: Slide): LayoutSlotDef[] =>
 export const layoutLabel = (name: string): string =>
   layoutCatalog.find((l) => l.name === name)?.label ?? name
 
-const plural = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`
+export const plural = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-const accepts = (def: LayoutSlotDef, block: ContentBlock): boolean =>
+export const accepts = (def: LayoutSlotDef, block: ContentBlock): boolean =>
   !def.accepts || def.accepts.includes(block.type)
 
-const hasRoom = (def: LayoutSlotDef, count: number): boolean =>
+export const hasRoom = (def: LayoutSlotDef, count: number): boolean =>
   def.max === undefined || count < def.max
 
 /** "1 to 3 blocks", or an empty string when the slot takes any number. */

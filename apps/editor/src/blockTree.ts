@@ -4,7 +4,8 @@ import type { ContentBlock, Slide } from '@starside-io/verso-schema'
 // Read and update blocks by address. An address points into `slide.content`
 // ([2, 0]) or into a named slot (['left', 0, 1]); see BlockPath in verso-core.
 
-const childrenOf = (b: ContentBlock): ContentBlock[] | null => {
+/** The blocks inside a card or panel, or null for a block that holds none. */
+export const childrenOf = (b: ContentBlock): ContentBlock[] | null => {
   if (b.type !== 'card' && b.type !== 'panel') return null
   const content = (b as { content?: unknown }).content
   return Array.isArray(content) ? (content as ContentBlock[]) : null
@@ -58,7 +59,15 @@ export const replaceBlockAt = (slide: Slide, path: BlockPath, next: ContentBlock
 export const removeBlockAt = (slide: Slide, path: BlockPath): Slide =>
   updateSiblings(slide, path, (siblings, index) => siblings.filter((_b, i) => i !== index))
 
-/** Move a block among its siblings. Blocks never leave their slot or container. */
+/** Insert a block so that it ends up at `path`. The parent has to exist. */
+export const insertBlockAt = (slide: Slide, path: BlockPath, block: ContentBlock): Slide =>
+  updateSiblings(slide, path, (siblings, index) => [
+    ...siblings.slice(0, index),
+    block,
+    ...siblings.slice(index),
+  ])
+
+/** Move a block among its siblings. See blockMove.ts for moves between lists. */
 export const moveBlockAt = (slide: Slide, path: BlockPath, delta: -1 | 1): Slide =>
   updateSiblings(slide, path, (siblings, index) => {
     const target = index + delta

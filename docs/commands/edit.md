@@ -45,11 +45,15 @@ Click to select, drag to reorder, right-click to delete. Section markers (added 
 
 ### Center: live preview
 
-The viewer in an iframe. When the editor saves a slide, the viewer's file watcher triggers a full reload. The iframe lands on whichever slide is currently selected in the editor. A slide file that cannot be read or does not fit its layout shows its errors in place of the slide, and the rest of the deck keeps working.
+The viewer in an iframe. When the editor saves a slide, the viewer's file watcher triggers a full reload. The iframe lands on whichever slide is currently selected in the editor. A slide file that cannot be read or does not fit its layout shows its errors in place of the slide, and the rest of the deck keeps working. The Issues tab lists the same errors.
+
+Files you change in another program show up in the editor by themselves, including a file that was broken and is now fixed. `Undo` goes back to the version you had. If `deck.json` cannot be read, the editor keeps the last good version and says so in the Issues tab.
 
 ### Right pane: Inspector / Transitions / Themes
 
 - **Inspector**: slide title, header and source line, a switch for the footer, a tree of blocks (including nested `card` / `panel` content), a per-block edit form, image upload drop zone, speaker notes, and the annotation field.
+  - **Moving blocks**: drag a block in the tree to reorder it, to put it in another slot, or to move it into or out of a `card` or `panel`. A slot that does not take the block says why. With the keyboard, `Alt` and the arrow keys do the same: up and down, right into the card above, left out of it.
+  - **Charts**: data as a small grid, highlights, reference lines, the start of a forecast, and growth brackets. Input the chart cannot show stays in the form, with the reason, and is not saved.
 - **Transitions**: pick a per-slide transition. See [transitions.md](../features/transitions.md).
 - **Themes**: every theme available (built-in + project-local). Click to apply. Project themes have editable colors, fonts, type scale and corner radius; built-ins offer "Duplicate to project" to make an editable copy.
 
@@ -65,6 +69,18 @@ Always visible. Shows the active slide's raw JSON with syntax highlighting. `Cmd
 - The **editor** on `-p/--port`. Proxies `/__verso/*` (data routes) and `/` (slide preview) to the viewer.
 
 Both are killed when you `Ctrl+C` the CLI.
+
+## Testing the editor
+
+```
+pnpm build
+pnpm --filter @starside-io/verso-editor smoke
+```
+
+The smoke test opens the editor on a temporary copy of `examples/layouts-gallery` in a headless browser and goes through the main flows: layouts, the block tree with drag and drop, forms, issues, paths, search, dialogs, exports, and recovery from broken files. It checks what is written to disk. It takes about a minute, uses free ports, and is not part of `pnpm test`.
+
+- `--only <text>`: run the flows whose name contains the text.
+- `--shots <dir>`: save a screenshot of each step.
 
 ## Tips
 
