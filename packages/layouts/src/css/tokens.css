@@ -29,6 +29,9 @@
   /* Body type stays below the title, whatever the grade and the theme. */
   --fs-cap: calc(44px * var(--fit-scale));
   --_gap: calc(var(--fit-scale) * var(--density-gap));
+  /* The gaps between rows and between blocks. --air is what the runtime opens
+     them by (fit.ts) when the body leaves much of the height empty. */
+  --_air: calc(var(--_gap) * var(--air, 1));
 
   /* Type */
   --fs-figure: calc(136px * var(--_type));
@@ -77,7 +80,7 @@
   --tile-gap: calc(28px * var(--fit-scale));
   --tile-pad: calc(40px * var(--_gap));
   /* Between the items of a list. */
-  --row-gap: calc(28px * var(--_gap));
+  --row-gap: calc(28px * var(--_air));
   /* Tallest a table row may grow while filling the slide. */
   --row-max: calc(118px * var(--fit-scale) * max(1, var(--density-gap)));
   --measure: 1320px;

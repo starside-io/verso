@@ -6,8 +6,10 @@
 //    down through `--fit-scale`.
 // 2. Grow. A slide that fits with room to spare is set in the largest type grade
 //    that still leaves some air.
-// 3. Align. Rows of columns that are built alike are set on shared lines.
-// 4. Balance. Room that is left even then is divided above and below the body.
+// 3. Open. The rows of tables, lists and trees and the blocks of the body move
+//    apart until little of the height is left. The first line stays in place.
+// 4. Align. Rows of columns that are built alike are set on shared lines.
+// 5. Place. A body that is very short even then moves down.
 //
 // Growing starts only at `--fit-scale: 1` and accepts only grades that fit, so
 // the steps cannot undo each other and the result depends on the slide alone.
@@ -27,12 +29,16 @@ const THEME_SCALES = ['--title-type', '--body-type', '--figure-type'] as const
 
 /** Share of the body height that may stay empty before the type grows. */
 const MAX_SLACK = 0.18
+/** Share of the body height that opening the rows leaves free. */
+const OPEN_AIR = 0.08
+/** Furthest the gaps between rows and blocks open. More pulls a list apart. */
+const MAX_AIR = 1.8
 /**
- * The same before the body leaves its place under the title. Up to a third of
- * empty height is a slide with little on it, not a gap to fill: bodies start on
- * one line across a deck, and only a very short one is worth centering.
+ * Free share up to which the body stays under the title, once type and rows have
+ * taken what they can. Bodies start on one line across a deck, whatever the
+ * layout, and only what fills little more than half of its space is worth moving.
  */
-export const SHIFT_SLACK = 0.35
+export const SHIFT_SLACK = 0.4
 /** A body that holds the title itself has no line to keep and sits near the middle. */
 const STATEMENT_SLACK = 0.06
 /** Share of the body height that growing leaves free. */
@@ -40,7 +46,7 @@ const MIN_AIR = 0.14
 /** Share of the free height that goes above the body: a little above the middle. */
 const ABOVE = 0.45
 /** Pixels the body moves for each pixel of free height beyond the slack. */
-const RAMP = 0.75
+const RAMP = 0.9
 
 export interface FitResult {
   slideId: string
@@ -221,6 +227,84 @@ const grow = (slide: HTMLElement, zone: HTMLElement, base: Grade): void => {
 }
 
 /**
+ * Open the rows as far as the free height asks, so that a body which is a little
+ * short reaches down the slide from where it starts instead of floating in it.
+ * The steps are fine enough that one line more or less changes little.
+ */
+const openRows = (slide: HTMLElement, zone: HTMLElement): void => {
+  const unit = stageScale(slide)
+  const fits = (air: number): boolean => {
+    slide.style.setProperty('--air', air.toFixed(3))
+    releaseRows(slide)
+    alignRows(slide, unit)
+    return freeHeight(zone).share >= OPEN_AIR && contentOverflow(slide).px === 0
+  }
+  if (unit === 0) return
+  let [low, high] = [1, MAX_AIR]
+  if (!fits(low)) return void slide.style.removeProperty('--air')
+  if (!fits(high)) {
+    for (let i = 0; i < 6; i++) {
+      const mid = (low + high) / 2
+      if (fits(mid)) low = mid
+      else high = mid
+    }
+    fits(low)
+  }
+}
+
+/** Shortest last line of a callout, and the width that gives it more words. */
+const SHORT_LINE = 0.2
+const TAMED = '88%'
+
+/**
+ * Lines fill the width of a callout. When that leaves a word or two on the last
+ * line, the others give up a little of theirs.
+ */
+const settleLastLines = (slide: HTMLElement): void => {
+  for (const p of slide.querySelectorAll<HTMLElement>('.verso-callout p')) {
+    const lines = (): { count: number; last: number } => {
+      const range = document.createRange()
+      range.selectNodeContents(p)
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0)
+      const bottom = Math.max(...rects.map((r) => r.bottom))
+      const last = rects.filter((r) => r.bottom > bottom - r.height / 2)
+      const left = Math.min(...last.map((r) => r.left))
+      return {
+        count: Math.round(p.offsetHeight / Number.parseFloat(getComputedStyle(p).lineHeight)),
+        last: Math.max(...last.map((r) => r.right)) - left,
+      }
+    }
+    const before = lines()
+    if (before.count < 2 || before.last > p.getBoundingClientRect().width * SHORT_LINE) continue
+    p.style.maxWidth = TAMED
+    if (lines().count > before.count) p.style.removeProperty('max-width')
+  }
+}
+
+/** Share of the height of the findings from which on the ask is as tall as they are. */
+const FULL_ASK = 0.85
+
+/**
+ * The box beside the findings of an executive summary. Stretched to their height
+ * a short ask looks unfinished, so it is set larger where that fits, and gets a
+ * box of its own height when it still does not come close.
+ */
+const settleAsk = (slide: HTMLElement): void => {
+  const body = slide.querySelector<HTMLElement>('.verso-exec-body[data-ask]')
+  const findings = body?.querySelector<HTMLElement>('.verso-exec-findings')
+  const ask = body?.querySelector<HTMLElement>(':scope > .verso-aside')
+  if (!body || !findings || !ask) return
+  const height = (state: string): number => {
+    body.setAttribute('data-ask', state)
+    return ask.offsetHeight
+  }
+  const isLarge = height('large snug') <= findings.offsetHeight
+  const share = (isLarge ? ask.offsetHeight : height('snug')) / findings.offsetHeight
+  const state = [isLarge ? 'large' : '', share < FULL_ASK ? 'snug' : '']
+  body.setAttribute('data-ask', state.filter(Boolean).join(' '))
+}
+
+/**
  * How far down a body goes when `free` of the `height` it has is empty. Nothing
  * up to the slack, then a steady climb until the body has its place with 45% of
  * the free height above it. A line more or less moves the body by less than a
@@ -242,11 +326,17 @@ const balance = (slide: HTMLElement, zone: HTMLElement): void => {
  * Fit one slide and stamp the outcome: `data-fit` holds the `--fit-scale`,
  * `data-grade` the type grade, `data-overflow` what still sticks out at the
  * smallest scale and `data-overflow-block` the address of the block it belongs
- * to. `--body-shift` is the distance the body was moved down.
+ * to. `--air` is how far the rows were opened, `--body-shift` the distance the
+ * body was moved down.
  */
 export const fitSlide = (slide: HTMLElement): FitResult => {
   const resume = skipAnimations(slide.closest<HTMLElement>('.verso-slide-wrapper'))
   slide.style.removeProperty('--body-shift')
+  slide.style.removeProperty('--air')
+  slide.querySelector('.verso-exec-body[data-ask]')?.setAttribute('data-ask', '')
+  for (const p of slide.querySelectorAll<HTMLElement>('.verso-callout p')) {
+    p.style.removeProperty('max-width')
+  }
   releaseRows(slide)
   for (const name of THEME_SCALES) slide.style.removeProperty(name)
   let grade = GRADE_OF[slide.dataset.density as Density] ?? 'normal'
@@ -284,7 +374,12 @@ export const fitSlide = (slide: HTMLElement): FitResult => {
 
   const zone = done && scale === 1 ? balanceZone(slide) : null
   if (zone && asPlanned) grow(slide, zone, grade)
-  if (done) settleRows(slide)
+  if (zone?.matches('.verso-content-zone')) openRows(slide, zone)
+  if (done) {
+    settleLastLines(slide)
+    settleAsk(slide)
+    settleRows(slide)
+  }
   if (zone) balance(slide, zone)
   resume()
   slide.setAttribute('data-fit', String(scale))

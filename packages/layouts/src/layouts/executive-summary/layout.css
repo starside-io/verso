@@ -1,8 +1,8 @@
 /* The answer at the top, then the findings that carry it as a numbered list with
-   hairlines, and the ask as a sidebar of the same height. */
+   hairlines, and the ask as a sidebar. */
 .verso-exec-statement {
   flex: none;
-  margin-bottom: var(--space-4);
+  margin-bottom: calc(32px * var(--_air));
 }
 .verso-exec-statement .verso-text {
   max-width: none;
@@ -24,6 +24,15 @@
 .verso-exec-body[data-ask] {
   grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
 }
+/* Set by the runtime (fit.ts): a short ask speaks a size larger, and one that
+   would still leave much of its box empty gets a box of its own height. */
+.verso-exec-body[data-ask~="large"] > .verso-aside > .verso-fill > .verso-block > * {
+  --fs-body: calc(30px * var(--_lane));
+  --fs-small: calc(30px * var(--_lane));
+}
+.verso-exec-body[data-ask~="snug"] > .verso-aside {
+  align-self: start;
+}
 .verso-exec-findings {
   margin: 0;
   padding: 0;
@@ -36,7 +45,7 @@
   grid-template-columns: calc(52px * var(--_figure)) minmax(0, 1fr);
   align-items: baseline;
   column-gap: var(--space-3);
-  padding: calc(20px * var(--_gap)) 0;
+  padding: calc(20px * var(--_air)) 0;
   border-bottom: var(--rule) solid var(--color-rule);
 }
 .verso-exec-finding:last-child {

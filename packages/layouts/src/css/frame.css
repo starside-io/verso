@@ -132,7 +132,7 @@
 }
 /* Long lists close up. */
 .verso-fill > .verso-block > .verso-bullets:has(> li:nth-child(7)) {
-  --row-gap: calc(16px * var(--_gap));
+  --row-gap: calc(16px * var(--_air));
 }
 .verso-bullets > li.verso-bullet-with-icon {
   align-items: flex-start;
@@ -171,7 +171,21 @@
 }
 :is(.verso-col, .verso-row, .verso-tile, .verso-card, .verso-panel, .verso-compare-side)
   .verso-table:not([data-density="compact"]) {
-  --table-pad-y: 0.8em;
+  --table-pad-y: calc(0.8em * var(--air, 1));
+}
+/* A table that opens a body or a column starts on its first line of text, like
+   everything else there. Beside a ruled heading its header takes the spacing of
+   one, and the runtime (rows.ts) sets both rules on one line. */
+:is(.verso-content-zone, .verso-col)
+  > .verso-fill
+  > .verso-block:first-child
+  > .verso-table:not(:has(.is-highlight-col))
+  > thead
+  th {
+  padding-top: 0;
+}
+.verso-col > .verso-fill > .verso-block:first-child > .verso-table > thead th {
+  padding-bottom: calc(14px * var(--_gap));
 }
 
 /* While the runtime measures: natural heights, and no word broken to fit. */
@@ -259,7 +273,7 @@
   --tone: var(--color-primary);
 }
 .verso-aside > .verso-fill > .verso-block:only-child > .verso-callout {
-  font-size: var(--fs-lead);
+  font-size: min(var(--fs-lead), calc(34px * var(--fit-scale)));
 }
 /* A few lines of prose next to a wide column hold it better a size up. */
 .verso-aside
@@ -454,6 +468,8 @@
   container-type: inline-size;
 }
 .verso-level > * {
+  /* A block brings a margin, which would come off the height of its cell. */
+  margin: 0;
   grid-row: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -465,6 +481,8 @@
   padding-block: 0;
 }
 .verso-level > * > :is(.verso-card, .verso-panel) {
+  /* --part-gap alone spaces the parts. */
+  row-gap: 0;
   grid-row: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);

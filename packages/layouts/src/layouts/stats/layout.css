@@ -50,8 +50,8 @@
 .verso-stats .verso-block[data-block="heading"] ~ .verso-block > .verso-heading {
   font-size: var(--fs-h3);
 }
-.verso-stats .verso-card {
-  --part-gap: var(--space-2);
+.verso-stats:has(.verso-card) {
+  --part-gap: var(--space-4);
 }
 .verso-stat-label,
 .verso-stats .verso-card {
@@ -70,6 +70,10 @@
   display: flex;
   flex-direction: column;
   padding-block: calc(var(--tile-pad) * 0.8);
+}
+.verso-stats[data-wide] > * > :is(.verso-card, .verso-panel) > :last-child,
+.verso-stats[data-wide] > .verso-stat > :last-child {
+  margin-bottom: 0;
 }
 .verso-stats[data-wide] :is(.verso-stat-label, .verso-card) {
   --fs-body: calc(28px * var(--_text));

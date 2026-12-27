@@ -396,6 +396,8 @@
   list-style: none;
 }
 .verso-tree-root {
+  /* The first box starts where the body does, not half a gap below. */
+  margin-top: calc(-6px * var(--_air));
   --node-width: calc((100cqi - (var(--levels) - 1) * var(--gap)) / var(--levels));
 }
 .verso-tree-branch {
@@ -408,7 +410,7 @@
   flex: none;
 }
 .verso-tree-children > .verso-tree-branch {
-  padding: calc(6px * var(--_gap)) 0 calc(6px * var(--_gap)) var(--gap);
+  padding: calc(6px * var(--_air)) 0 calc(6px * var(--_air)) var(--gap);
 }
 /* From the parent to the trunk. */
 .verso-tree-children::before {
@@ -467,7 +469,7 @@
   flex-direction: column;
   gap: 0.1em;
   width: var(--node-width);
-  padding: calc(8px * var(--_gap)) calc(22px * var(--_gap));
+  padding: calc(8px * var(--_air)) calc(22px * var(--_gap));
   border-left: 6px solid transparent;
   background: var(--color-surface);
 }
