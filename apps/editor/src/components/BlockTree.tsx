@@ -43,6 +43,12 @@ const blockSummary = (block: ContentBlock): string => {
       return b.title ?? b.kind ?? ''
     case 'table':
       return b.caption ?? `${count(b.rows?.length ?? 0, 'row')}, ${b.columns?.length ?? 0} columns`
+    case 'matrix':
+      return count(b.items?.length ?? 0, 'item')
+    case 'gantt':
+      return count(b.workstreams?.length ?? 0, 'workstream')
+    case 'driver-tree':
+      return b.root?.label ?? ''
     case 'svg':
       return b.alt ?? ''
     case 'embed':

@@ -1,9 +1,16 @@
-import type { ChartBlock, ContentBlock } from '@starside-io/verso-schema'
+import type {
+  ChartBlock,
+  ContentBlock,
+  DriverTreeBlock,
+  GanttBlock,
+  MatrixBlock,
+} from '@starside-io/verso-schema'
 import { useRef, useState } from 'preact/hooks'
 import { uploadAsset } from '../api'
 import { applyGrid, chartToGrid, switchKind } from '../chartGrid'
 import { flashOk, iconPickerCallback, iconPickerOpen, iconPickerSeed, status } from '../state'
 import { type TableColumn, formatColumns, formatRows, parseColumns, parseRows } from '../tableText'
+import { DriverTreeForm, GanttForm, MatrixForm } from './ConsultingBlockForms'
 
 type Patch<T> = (next: T) => void
 
@@ -1174,6 +1181,13 @@ export const BlockForm = ({ block, onChange }: FormProps) => {
         </>
       )
     }
+
+    case 'matrix':
+      return <MatrixForm block={block as MatrixBlock} onChange={onChange} />
+    case 'gantt':
+      return <GanttForm block={block as GanttBlock} onChange={onChange} />
+    case 'driver-tree':
+      return <DriverTreeForm block={block as DriverTreeBlock} onChange={onChange} />
 
     default:
       return <p class="form-hint">No form for type "{block.type}". Edit it via the JSON panel.</p>

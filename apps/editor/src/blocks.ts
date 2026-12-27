@@ -145,6 +145,68 @@ export const BLOCK_MENU: BlockMenuEntry[] = [
     }),
   },
   {
+    type: 'matrix',
+    label: '2x2 matrix',
+    category: 'Media',
+    stub: () => ({
+      type: 'matrix',
+      x_axis: { label: 'Ease of delivery' },
+      y_axis: { label: 'Value' },
+      quadrants: {
+        top_left: 'Big bets',
+        top_right: 'Do first',
+        bottom_left: 'Drop',
+        bottom_right: 'Quick wins',
+      },
+      items: [
+        { label: 'Option A', x: 0.75, y: 0.8, highlight: true },
+        { label: 'Option B', x: 0.3, y: 0.65 },
+        { label: 'Option C', x: 0.6, y: 0.25 },
+      ],
+    }),
+  },
+  {
+    type: 'gantt',
+    label: 'Gantt',
+    category: 'Media',
+    stub: () => ({
+      type: 'gantt',
+      columns: ['Q1', 'Q2', 'Q3', 'Q4'],
+      workstreams: [
+        {
+          label: 'Workstream',
+          rows: [
+            { label: 'Prepare', start: 'Q1', end: 'Q2' },
+            {
+              label: 'Roll out',
+              start: 'Q3',
+              end: 'Q3',
+              tone: 'primary',
+              milestones: [{ at: 3, label: 'Go-live' }],
+            },
+          ],
+        },
+      ],
+    }),
+  },
+  {
+    type: 'driver-tree',
+    label: 'Driver tree',
+    category: 'Media',
+    stub: () => ({
+      type: 'driver-tree',
+      root: {
+        label: 'Revenue',
+        value: '$100M',
+        operator: '*',
+        children: [
+          { label: 'Customers', value: '50K' },
+          { label: 'Revenue per customer', value: '$2,000', tone: 'primary' },
+        ],
+      },
+    }),
+  },
+  {
     type: 'svg',
     label: 'SVG',
     category: 'Media',
