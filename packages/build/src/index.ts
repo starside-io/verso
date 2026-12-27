@@ -11,12 +11,15 @@ import {
   type SlideOverflow,
   assertPathExists,
   buildHtmlForPath,
+  cspMeta,
+  escapeText,
   fileToDataUrl,
   fitAndMeasure,
   loadDeckStyles,
   loadPlayerJs,
   loadProject,
   pageUrl,
+  pathFileName,
   printCss,
   printOverflowWarnings,
   resolveSize,
@@ -108,7 +111,7 @@ export const buildPngs = async (options: BuildPngsOptions): Promise<BuildPngsRes
   await withSlidePage({ project, pathId, size, slideIds: options.slideIds }, async (ctx) => {
     overflows.push(...ctx.overflows)
     await ctx.eachSlide(async ({ slide, png }) => {
-      const file = join(outDir, `${pathId}-${safeFileName(slide.id)}.png`)
+      const file = join(outDir, `${pathFileName(pathId)}-${safeFileName(slide.id)}.png`)
       writeFileSync(file, png)
       files.push({ pathId, slideId: slide.id, file, bytes: png.byteLength })
     })
@@ -148,20 +151,27 @@ const fetchAsDataUrl = async (url: string): Promise<string | null> => {
   try {
     const res = await fetch(url)
     if (!res.ok) return null
+    // The type is written into an attribute, and the server picks it.
+    const ct = res.headers.get('content-type')?.split(';')[0]?.trim() ?? ''
+    if (!/^image\/[\w.+-]+$/.test(ct)) return null
     const buf = Buffer.from(await res.arrayBuffer())
-    const ct = res.headers.get('content-type')?.split(';')[0]?.trim() || 'application/octet-stream'
     return `data:${ct};base64,${buf.toString('base64')}`
   } catch {
     return null
   }
 }
 
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }
+const unescapeAttr = (s: string): string =>
+  s.replace(/&(amp|lt|gt|quot|#39);/g, (_, name: string) => ENTITIES[name] as string)
+
 const inlineImageSrcs = async (html: string, root: string): Promise<string> => {
   const refs = new Set<string>()
-  const srcRe = /\bsrc=["']([^"']+)["']/g
+  // Pictures only. An embed has to keep its address.
+  const srcRe = /(<img\b[^>]*?\ssrc=)(?:"([^"]+)"|'([^']+)')/g
   let m: RegExpExecArray | null
   while ((m = srcRe.exec(html)) !== null) {
-    const ref = m[1]!
+    const ref = unescapeAttr(m[2] ?? m[3]!)
     if (ref.startsWith('data:')) continue
     refs.add(ref)
   }
@@ -175,9 +185,9 @@ const inlineImageSrcs = async (html: string, root: string): Promise<string> => {
     }
     if (dataUrl) cache.set(ref, dataUrl)
   }
-  return html.replace(srcRe, (full, ref) => {
-    const replaced = cache.get(ref)
-    return replaced ? full.replace(ref, replaced) : full
+  return html.replace(srcRe, (full, before, a, b) => {
+    const replaced = cache.get(unescapeAttr(a ?? b))
+    return replaced ? `${before}"${replaced}"` : full
   })
 }
 
@@ -215,22 +225,23 @@ const buildSelfContainedHtml = (
   const deckVars = Object.entries(colorsToCssVars(resolveDeckColors(deck.theme, manifest)))
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
+  const script = `${loadPlayerJs()}\nVersoPlayer.start()`
 
   const html = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
+${cspMeta(script, styles.projectCss)}
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${manifest.title.replace(/&/g, '&amp;').replace(/</g, '&lt;')} - ${pathId}</title>
+<title>${escapeText(`${manifest.title} - ${pathId}`)}</title>
 <style>${dropUnusedItalic(styles.layoutsCss, slidesHtml + styles.projectCss)}</style>
 <style>${styles.fontCss}</style>
 <style>${viewerCss(size)}</style>
 <style>${styles.projectCss}</style>
 </head>
-<body style="${deckVars}">
+<body style="${escapeText(deckVars).replace(/"/g, '&quot;')}">
 <div class="verso-deck">${stageHtml(slidesHtml, size)}${progressHtml(1, total, !manifest.footer)}</div>
-<script>${loadPlayerJs()}
-VersoPlayer.start()</script>
+<script>${script}</script>
 </body>
 </html>`
   return { html, slideCount: total }
@@ -267,7 +278,7 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
       styles,
     )
     const html = inline ? await inlineImageSrcs(rawHtml, root) : rawHtml
-    const file = join(outDir, `${pathId}.html`)
+    const file = join(outDir, `${pathFileName(pathId)}.html`)
     writeFileSync(file, html)
     results.push({ pathId, file, bytes: Buffer.byteLength(html, 'utf-8'), slides: slideCount })
 
@@ -348,7 +359,7 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
     htmlByPath.set(pathId, html)
     slideCounts.set(pathId, slideCount)
     if (process.env.VERSO_BUILD_DEBUG) {
-      writeFileSync(join(outDir, `_debug-${pathId}.html`), html)
+      writeFileSync(join(outDir, `_debug-${pathFileName(pathId)}.html`), html)
     }
   }
 
@@ -377,7 +388,7 @@ export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
         pageRanges: '',
       })
-      const file = join(outDir, `${pathId}.pdf`)
+      const file = join(outDir, `${pathFileName(pathId)}.pdf`)
       writeFileSync(file, buf)
       results.push({
         pathId,
