@@ -6,6 +6,15 @@ export interface BlockRef {
   path: string
 }
 
+/** Below this height a wide chart is a strip: its marks hardly differ. */
+export const MIN_CHART_HEIGHT = 240
+/** Width to height from which on a low chart counts as flat and not as small. */
+const FLAT_RATIO = 4
+
+export interface FlatChart extends BlockRef {
+  heightPx: number
+}
+
 export interface SlideMetrics {
   /** Pixels of content past the slide's top or bottom edge. 0 when it fits. */
   overflowPx: number
@@ -19,6 +28,8 @@ export interface SlideMetrics {
   fillRatio: number
   /** Lists whose one-line items stand further apart than twice their height. */
   stretchedLists: BlockRef[]
+  /** Wide charts whose drawing got too little height to show a difference. */
+  flatCharts: FlatChart[]
   /** Smallest rendered font size of visible text, or null without any text. */
   minFontPx: number | null
   /** Words in the title and the blocks. Kicker, source line and footer are left out. */
@@ -37,7 +48,7 @@ export interface SlideMetrics {
  * a stretched list row is not ink.
  */
 export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
-  page.evaluate(({ cell, halo }) => {
+  page.evaluate(({ cell, halo, minHeight, flatRatio }) => {
     const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME'])
     // Drawings made of boxes. Their white space is part of the picture.
     const DRAWN = '.verso-matrix-plot, .verso-gantt-track, .verso-tree-node'
@@ -149,6 +160,14 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         return lines.length > 0 && lines.filter(Boolean).length * 2 > lines.length
       }
 
+      const flatCharts = blocks.flatMap((el) => {
+        const plot = el.querySelector(':scope > .verso-chart > .verso-chart-plot')
+        if (!plot) return []
+        const r = plot.getBoundingClientRect()
+        const isFlat = r.height > 0 && r.height < minHeight && r.width > r.height * flatRatio
+        return isFlat ? [{ ...refOf(el)!, heightPx: Math.round(r.height) }] : []
+      })
+
       const round = (n: number, digits: number) => Number(n.toFixed(digits))
       return {
         // Glyph boxes may poke a pixel past the edge without anything being cut.
@@ -160,9 +179,10 @@ export const measureSlides = (page: Page): Promise<SlideMetrics[]> =>
         stretchedLists: blocks
           .filter((el) => el.dataset.block === 'bullets' && isStretched(el))
           .map((el) => refOf(el)!),
+        flatCharts,
         minFontPx: Number.isFinite(minFont) ? round(minFont, 1) : null,
         wordCount: words,
         fitScale: Number(slide.dataset.fit ?? 1),
       }
     })
-  }, { cell: 8, halo: 12 })
+  }, { cell: 8, halo: 12, minHeight: MIN_CHART_HEIGHT, flatRatio: FLAT_RATIO })

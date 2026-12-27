@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Browser } from 'puppeteer'
-import { type BlockRef, measureSlides } from './metrics.js'
+import { type BlockRef, MIN_CHART_HEIGHT, measureSlides } from './metrics.js'
 import { assertPathExists, loadProject, resolveSize } from './shared.js'
 import { safeFileName, withSlidePage } from './slide-page.js'
 
@@ -136,7 +136,7 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         const file = join(outDir, `${String(index).padStart(2, '0')}-${safeFileName(slide.id)}.png`)
         writeFileSync(file, png)
 
-        const { overflowXPx, invisibleBlocks, stretchedLists, ...m } = metrics[result.slides.length]!
+        const { overflowXPx, invisibleBlocks, stretchedLists, flatCharts, ...m } = metrics[result.slides.length]!
         const warnings: string[] = []
         if (m.overflowPx > 0) {
           const what = m.overflowBlock ? ` (${describe(m.overflowBlock)})` : ''
@@ -157,6 +157,11 @@ export const snapshotDeck = async (options: SnapshotOptions): Promise<SnapshotRe
         for (const block of stretchedLists) {
           warnings.push(
             `Stretched list (${describe(block)}): one-line items stand further apart than twice their height.`,
+          )
+        }
+        for (const chart of flatCharts) {
+          warnings.push(
+            `Chart too flat (${describe(chart)}): its drawing is ${chart.heightPx}px high, below the ${MIN_CHART_HEIGHT}px minimum.`,
           )
         }
         if (m.minFontPx !== null && m.minFontPx < MIN_FONT_PX) {

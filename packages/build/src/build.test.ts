@@ -162,6 +162,87 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
       await browser.close()
     }
   })
+  it('starts bodies on one line, sets opening rules level and warns about flat charts', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'verso-start-'))
+    try {
+      mkdirSync(join(dir, 'slides'))
+      const write = (id: string, layout: string, slots: unknown) =>
+        writeFileSync(join(dir, `slides/${id}.json`), JSON.stringify({ id, title: id, layout, slots }))
+      const heading = { type: 'heading', level: 3, text: 'Why' }
+      const bullets = { type: 'bullets', items: ['One point', 'Another point', 'A third', 'The last'] }
+      const years = ['2027', '2028', '2029', '2030']
+      const table = (rows: number, extra = {}) => ({
+        type: 'table',
+        columns: [
+          { label: 'Site', width: '20%' },
+          ...years.map((label) => ({ label, width: '20%', align: 'center' })),
+        ],
+        rows: Array.from({ length: rows }, (_, i) => [`Row ${i}`, '1', '2', '3', '4']),
+        ...extra,
+      })
+      const chart = {
+        type: 'chart',
+        kind: 'column',
+        title: 'Cash',
+        categories: years,
+        series: [{ name: 'Cash', values: [1, 2, 3, 4] }],
+        label_width: '20%',
+      }
+      write('short', 'three-col', {
+        left: [heading, bullets],
+        center: [heading, bullets],
+        right: [heading, bullets],
+      })
+      write('split', 'one-third-left', { left: [heading, bullets], right: [table(6)] })
+      write('stacked', 'content', { body: [chart, table(8, { density: 'compact' })] })
+      write('banded', 'content', { body: [table(3, { highlight_rows: [1] })] })
+      const order = ['short', 'split', 'stacked', 'banded']
+      writeFileSync(
+        join(dir, 'deck.json'),
+        JSON.stringify({ title: 'Start', theme: 'verso-slate', slide_order: order }),
+      )
+      const { slides } = await snapshotDeck({ projectRoot: dir, outDir: join(dir, 'shots') })
+      expect(slides.map((s) => s.warnings.join())).toEqual([
+        '',
+        '',
+        expect.stringMatching(/^Chart too flat \(chart at body:0\): its drawing is \d+px high/),
+        '',
+      ])
+      expect(slides.every((s) => s.fitScale === 1)).toBe(true)
+
+      const { files } = await buildHtml({ projectRoot: dir, quiet: true })
+      const browser = await puppeteer.launch({ headless: true })
+      try {
+        const page = await browser.newPage()
+        await page.setViewport({ width: 1920, height: 1080 })
+        const boxes = async (n: number, selector: string) => {
+          await page.goto(`${pathToFileURL(files[0]!.file).href}#${n}`, { waitUntil: 'networkidle0' })
+          await page.reload({ waitUntil: 'networkidle0' })
+          return page.$$eval(`.verso-slide.is-current ${selector}`, (els) =>
+            els.map((el) => {
+              const { left, right, top, bottom } = el.getBoundingClientRect()
+              return { left, right, top, bottom }
+            }),
+          )
+        }
+        const [first] = await boxes(1, '[data-block="heading"]')
+        const [rule, header] = await boxes(2, ':is([data-block="heading"], thead tr)')
+        expect(first!.top).toBeCloseTo(rule!.top, 0)
+        expect(Math.abs(rule!.bottom - header!.bottom)).toBeLessThan(1)
+        // Under a title of its own the chart still spans the columns of the table.
+        const [plot] = await boxes(3, '.verso-chart-svg')
+        const [years] = await boxes(3, 'thead th:nth-child(2)')
+        const [table] = await boxes(3, 'table')
+        expect(Math.abs(plot!.left - years!.left)).toBeLessThan(1)
+        expect(Math.abs(plot!.right - table!.right)).toBeLessThan(1)
+        expect(plot!.bottom).toBeLessThanOrEqual(table!.top)
+      } finally {
+        await browser.close()
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
   it('lines up the rows of columns that are built alike, and leaves others alone', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'verso-rows-'))
     try {
