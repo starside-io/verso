@@ -71,7 +71,7 @@ A content slide in a board deck has three parts: the claim (the title), the evid
 | Priorities on two criteria | `one-third-right`: `matrix` with one highlighted item, "So what" right |
 | Root cause, or where a target comes from | `content`: `driver-tree` with a tone on the one path that matters |
 | Unit economics, bridge | `one-third-left`: how to read it left, `waterfall` right, with `favorable` set to the direction that is good news |
-| Sensitivity | `one-third-right`: `bar` chart of what each miss costs, largest first. Beside it what is left under plan, worst miss and all misses |
+| Sensitivity | `one-third-right`: `bar` chart of what each miss costs, largest first. Beside it what is left under plan, worst miss and all misses, for the proposal and its challenger |
 | Cash and payback | `content`: `column` chart of cumulative cash, a line on what payback includes |
 | Target met or missed | `one-third-right`: chart with `reference_lines` for the target or break-even |
 | Plan by phase | `roadmap`: a column per phase with its gate and a short list. `timeline` only for dated milestones with one line each |
@@ -155,7 +155,7 @@ Read the description of every slot before you fill it. In grid and flow layouts 
 
 A slide is a fixed 1920x1080 canvas with 30px body text. It holds far less than a page. [How much fits](references/layouts.md#how-much-fits) has measured limits per layout and block. In short:
 
-- Titles take at most two lines of about 65 characters. Aim for one line, stop at 90 characters. `\n` breaks a title where you want it.
+- Titles take at most two lines. Up to 60 characters are safe on one line, stop at 90. `\n` breaks a title where you want it.
 - At most 5 bullets per list. Bullets are parallel fragments, not sentences with a full stop.
 - Bold the key phrase only.
 - Text beside a chart says what the numbers mean. It does not repeat them.
@@ -165,7 +165,7 @@ A slide is a fixed 1920x1080 canvas with 30px body text. It holds far less than 
 
 ### 5. Validate
 
-`verso validate --json`. Fix every error and every warning. `slideId` names the file and `path` the field. All codes and fixes are in [references/validation.md](references/validation.md). A clean result proves structure only: names, counts, files.
+`verso validate --json`. Fix every error and every warning. `slideId` names the file and `path` the field. All codes and fixes are in [references/validation.md](references/validation.md). `verso validate --strict` also exits non-zero on warnings: it has to pass before you deliver. A clean result proves structure only: names, counts, files.
 
 ### 6. Look
 
@@ -188,7 +188,8 @@ Fix, validate, and render the changed slides again with `--slides a,b` (this wri
 Go through [references/review.md](references/review.md), or hand the deck to the `verso-deck-reviewer` agent if you can start one. Fix every "must fix" and "should fix", then repeat steps 5 and 6. The costly mistakes are in the logic, not in the pixels:
 
 - Recompute every headline number from the deck's own data, and name the baseline of every percentage.
-- Hold each gate, target and recommendation against today's figures and the sensitivity, options and risk slides. A gate below break-even is wrong, and so is one that passes when the phase achieves nothing.
+- Hold each gate, target and recommendation against today's figures and the sensitivity, options and risk slides. A gate below break-even is wrong, and so is one that passes when the phase achieves nothing. Set all gates to their minimum at once: the case still has to break even.
+- Compute "if we stop" with the failed results, and funding needs in real cash. Stress the runner-up like the proposal, and say what stops wherever something is closed or converted.
 - Compare the dates and conditions of plan, gates, risks and decision.
 - Every title is the conclusion its own slide proves. If the table argues otherwise, change the title or the analysis.
 - Read all `notes`, and move what decides something onto the slide.

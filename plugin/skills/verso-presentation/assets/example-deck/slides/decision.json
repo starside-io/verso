@@ -29,14 +29,14 @@
             "Setup for every new account",
             "$0.9M",
             "1 Oct 2026",
-            "Pilot live in 30 days, 15 July",
+            "Pilot live in 25 days, 15 July",
             "Customer Success"
           ],
           [
             "Templates and older accounts",
             "$0.6M",
             "15 Jan 2027",
-            "Still 30 days, 15 December",
+            "Still 25 days, 15 December",
             "Product"
           ],
           [
@@ -55,9 +55,10 @@
       {
         "type": "callout",
         "tone": "info",
-        "text": "It takes 64 days today. If the pilot misses 30, we stop on 15 July and $1.5M stays unspent."
+        "text": "At 25 days instead of 64 today, churn ends near 11%, below our break-even of 13.6%. If the pilot misses that, we stop on 15 July: $0.4M is lost, $1.5M stays unspent."
       }
     ]
   },
-  "source": "Programme plan, February 2026 (illustrative)"
+  "source": "Programme plan and internal cost model, February 2026 (illustrative)",
+  "notes": "Both gates at their minimum are 25 days. Between 21 days (9% churn) and 29 days (13%) that is 11%."
 }

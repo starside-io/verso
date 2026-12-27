@@ -112,6 +112,7 @@ A missing project is reported the same way (`manifest-missing`), so the output a
 | `title-not-sentence` | The title is one or two words, such as "Risks". Covers, dividers, agendas and statement layouts are exempt. | Write what the slide proves: "Three risks could delay the launch". |
 | `numbers-as-bullets` | More than half of a list of three or more bullets are figures with a label ("Rent: $1.42 against $0.78"). | Use a `chart`, a `table`, or the `stats` or `kpi-band` layout. Beside a chart, say what the numbers mean. |
 | `kicker-inconsistent` | More than 70% of the `header` texts are different, on 8 or more content slides, so the kicker does not track the parts of the deck. | Name three to five parts. Use the same words on every slide of a part. |
+| `agenda-count-mismatch` | The title of an `agenda` slide promises a number of questions, topics or items ("Four questions for today") and the list has another number. | Correct the number, or add or merge items. |
 | `layout-overused` | One layout is on more than half of the slides (decks of 6 or more). | Match each slide to the layout that fits its content shape. |
 | `layout-repeated` | 3 or more slides in a row use the same layout, judged per path. | Change the middle one. |
 

@@ -46,7 +46,7 @@
           },
           {
             "type": "text",
-            "text": "a year from 2028, not cash"
+            "text": "a year from 2028, against churn of 18%"
           }
         ]
       }
@@ -68,5 +68,5 @@
     ]
   },
   "source": "Finance, 2025 accounts; internal cost model (illustrative)",
-  "notes": "18% of $48M is $8.6M; 9 points of $48M is $4.3M. The baseline is churn staying at 18%."
+  "notes": "18% of $48M is $8.6M; 9 points of $48M is $4.3M, which is revenue and not cash."
 }

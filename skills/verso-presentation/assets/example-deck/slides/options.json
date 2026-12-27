@@ -54,10 +54,10 @@
       {
         "type": "callout",
         "tone": "info",
-        "text": "The five specialists add $0.8M once and protect another $1.9M of revenue every year."
+        "text": "The specialists add $0.8M once and protect $1.9M more revenue a year. If churn stays above 11%, self-service leaves more cash: the pilot shows which, before we hire."
       }
     ]
   },
-  "source": "Internal cost model, February 2026 (illustrative)",
-  "notes": "Revenue lost is churn times $48M. A 10% price cut was dropped early: $4.8M a year for churn of 16%."
+  "source": "Internal cost model, revenue held at $48M a year (illustrative)",
+  "notes": "Revenue lost is churn times $48M. The 11% assumes that both options fall short by the same share. A 10% price cut was dropped early: $4.8M a year for churn of 16%."
 }

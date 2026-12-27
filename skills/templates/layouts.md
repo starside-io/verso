@@ -13,6 +13,7 @@ How to use an example: copy it, change `id`, then replace every piece of text an
 | One number | `big-number` |
 | Two to four numbers | `stats`, or `kpi-band` when they need a comment |
 | Two options | `compare` |
+| Before and after | `content` with one `table`: today, doing nothing, target. Not two tables in `compare` |
 | Several options on several criteria | `content` or `split-vertical` with a `table` block |
 | Options scored by judgement on several criteria | `content` with a `table` of Harvey balls |
 | Options placed on two criteria | `one-third-right` with a `matrix` block |
@@ -44,7 +45,7 @@ A phase with a gate, a budget or a list belongs in `roadmap`, not in `timeline`.
 
 ## How much fits
 
-Measured with `verso snapshot` as the most that keeps `fitScale` at 1 under a **two-line title**, with a source and a footer, in the built-in themes. Under a one-line title there is room for about one row more. Longer words or narrower columns wrap sooner, so the snapshot has the last word. Count lines, not rows: one cell that wraps makes its whole row taller.
+Measured with `verso snapshot` as the most that keeps `fitScale` at 1 under a **two-line title**, with a source and a footer, in the built-in themes. A one-line title leaves room for about one row more. Do not plan on it: a title a few characters too long for one line fits on one again as soon as the slide is shrunk, so the image shows one line while `fitScale` is below 1. Count on two lines unless the title is well inside the limit below. Longer words or narrower columns wrap sooner, so the snapshot has the last word. Count lines, not rows: one cell that wraps makes its whole row taller.
 
 | Slide | Fits | With a line of text or a `callout` below |
 | --- | --- | --- |
@@ -59,11 +60,13 @@ Measured with `verso snapshot` as the most that keeps `fitScale` at 1 under a **
 | `gantt` without a `legend` | 10 rows | 8 rows |
 | `matrix` in a one-third layout | 8 items | 8 items |
 | `chart` | 12 categories | 12 categories: the chart gives way, the text does not |
-| `chart` with a `table` below it, in `content` | 4 table rows | 2 table rows |
+| `chart` with a compact `table` below it, in `content` | 2 table rows | 1 table row and a line of text, not a `callout` |
 | `compare`, a table on each side | 4 rows | 3 rows and a sentence |
 | `compare`, bullets on each side | 5 bullets of two lines | |
 | `executive-summary` | 4 findings with one line each, or 3 with two lines | |
 | `kpi-band` with a heading and bullets in `body` | 3 bullets | 2 bullets |
+| `kpi-band` with a `table` in `body`, one line per row | 2 rows, or 4 compact | 1 row, or 3 compact |
+| Wide column of a one-third layout, `table` with two lines per row and a total | 2 rows and the total, or 3 compact | the same, with one sentence |
 | Narrow column of a one-third layout, after its heading | 3 short paragraphs, or 2 and 4 bullets, or 1 and 5 bullets | |
 | `roadmap`, a gate line and bullets per column | 7 bullets of one line, or 4 of two lines | |
 | `quad` | a header with three lines of text, or with 2 bullets, not both | |
@@ -71,6 +74,12 @@ Measured with `verso snapshot` as the most that keeps `fitScale` at 1 under a **
 | `icon-grid` | 8 cells with one sentence | |
 | `bento` | 4 supporting tiles | |
 | `agenda` | 6 items, or 9 to 12 in two columns | |
+
+In the rows for `kpi-band` with a table and for two-line rows in a one-third layout, the number is one row below the measured maximum, because there the last row fits only with a few pixels to spare.
+
+**One-line titles.** Up to 60 characters fit on one line at full size in every layout with the title at the top, in all built-in themes. Between 60 and 75 it depends on the letters: capitals, digits and "m" or "w" are wide. Larger titles hold less: `callout-banner` 35, `title-only` 30, `full-image` and `picture-fill` 27, `author` 25, `section` and `closing` 22, `hero` 20, `cover` 18, `chapter` 16. There a second line is part of the design.
+
+**Compact tables** (`"density": "compact"`) win one or two rows wherever a table shares the slide with something else.
 
 Every box of a tree has the same height, with or without a `delta`, so deltas cost no room. Still put them on the marked path only, and explain them in the title.
 
