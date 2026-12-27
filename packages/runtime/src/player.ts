@@ -18,6 +18,15 @@ export const fitAll = async () => {
   return fitSlides(document)
 }
 
+/** Name of the drawing each chart shows, in document order. Call it after `fitAll`. */
+export const shownDrawings = (): (string | null)[] =>
+  Array.from(document.querySelectorAll('.verso-chart-plot'), (plot) => {
+    const shown = Array.from(plot.querySelectorAll<SVGElement>('.verso-chart-svg')).find(
+      (svg) => getComputedStyle(svg).display !== 'none',
+    )
+    return shown?.dataset.drawing ?? null
+  })
+
 /**
  * Printing puts every slide on paper, but only slides that were on screen have
  * been fitted. Lay the others out for a moment and fit them too. The browser

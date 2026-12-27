@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { colorsToCssVars, resolveDeckColors } from '@starside-io/verso-core'
 import { type ResolvedRegistry, progressHtml, renderDeck, stageHtml } from '@starside-io/verso-runtime'
 import type { Manifest, Slide } from '@starside-io/verso-schema'
+import { keepShownDrawings } from '@starside-io/verso-runtime/components'
 import puppeteer from 'puppeteer'
 import {
   type DeckStyles,
@@ -20,6 +21,7 @@ import {
   printCss,
   printOverflowWarnings,
   resolveSize,
+  shownDrawings,
   startStaticServer,
 } from './shared.js'
 import { safeFileName, withSlidePage } from './slide-page.js'
@@ -207,9 +209,13 @@ const buildSelfContainedHtml = (
   pathId: string,
   size: PageSize,
   styles: DeckStyles,
+  shownDrawings: readonly (string | null)[],
 ): { html: string; slideCount: number } => {
   const deck = renderDeck({ manifest, slides, registry, pathId })
-  const slidesHtml = deck.slides.map((s) => s.html).join('\n')
+  const slidesHtml = keepShownDrawings(
+    deck.slides.map((s) => s.html).join('\n'),
+    shownDrawings,
+  )
   const total = deck.slides.length
   // The letterbox around the stage takes the resolved deck background.
   const deckVars = Object.entries(colorsToCssVars(resolveDeckColors(deck.theme, manifest)))
@@ -253,10 +259,16 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
   const inline = options.inlineImages !== false
 
   const results: BuildHtmlResult['files'] = []
-  // For overflow detection we need to load each path's slides into a real
-  // browser. We reuse the print-style HTML (all slides flowed vertically with
-  // the print CSS), which mirrors how the PDF export measures content.
+  // Load each path's slides into a real browser first, on the page the PDF
+  // export uses. It tells which slides overflow and which drawing of each chart
+  // shows, so that the file carries only that one.
   const measureHtmlByPath = new Map<string, string>()
+  for (const pathId of pathIds) {
+    const { html } = buildHtmlForPath(manifest, slides, registry, pathId, size, styles)
+    measureHtmlByPath.set(pathId, html)
+  }
+  const { overflows, drawings } = await measurePaths(root, measureHtmlByPath, pathIds, size)
+
   for (const pathId of pathIds) {
     const { html: rawHtml, slideCount } = buildSelfContainedHtml(
       manifest,
@@ -265,43 +277,33 @@ export const buildHtml = async (options: BuildHtmlOptions): Promise<BuildHtmlRes
       pathId,
       size,
       styles,
+      drawings.get(pathId) ?? [],
     )
     const html = inline ? await inlineImageSrcs(rawHtml, root) : rawHtml
     const file = join(outDir, `${pathId}.html`)
     writeFileSync(file, html)
     results.push({ pathId, file, bytes: Buffer.byteLength(html, 'utf-8'), slides: slideCount })
-
-    const { html: printHtml } = buildHtmlForPath(
-      manifest,
-      slides,
-      registry,
-      pathId,
-      size,
-      styles,
-    )
-    measureHtmlByPath.set(pathId, printHtml)
   }
 
-  const overflows = await measureOverflowsForPaths(root, measureHtmlByPath, pathIds, size)
   if (!options.quiet) printOverflowWarnings(overflows, size.height)
   return { files: results, overflows: overflows.length ? overflows : undefined }
 }
 
 /**
  * Spin up the static server + puppeteer once and walk each path's HTML to
- * collect overflow reports. Used by `buildHtml` (and could be reused by any
- * other write-then-measure target).
+ * collect overflow reports and the visible drawing of every chart.
  */
-const measureOverflowsForPaths = async (
+const measurePaths = async (
   root: string,
   htmlByPath: Map<string, string>,
   pathIds: string[],
   size: PageSize,
-): Promise<SlideOverflow[]> => {
-  if (pathIds.length === 0) return []
+): Promise<{ overflows: SlideOverflow[]; drawings: Map<string, (string | null)[]> }> => {
+  const overflows: SlideOverflow[] = []
+  const drawings = new Map<string, (string | null)[]>()
+  if (pathIds.length === 0) return { overflows, drawings }
   const server = await startStaticServer(root, htmlByPath)
   const browser = await puppeteer.launch({ headless: true })
-  const out: SlideOverflow[] = []
   try {
     for (const pathId of pathIds) {
       const page = await browser.newPage()
@@ -309,14 +311,15 @@ const measureOverflowsForPaths = async (
       await page.goto(pageUrl(server, pathId), {
         waitUntil: 'networkidle0',
       })
-      out.push(...(await fitAndMeasure(page, pathId, size.height)))
+      overflows.push(...(await fitAndMeasure(page, pathId, size.height)))
+      drawings.set(pathId, await shownDrawings(page))
       await page.close()
     }
   } finally {
     await browser.close()
     server.close()
   }
-  return out
+  return { overflows, drawings }
 }
 
 export const buildPdf = async (options: BuildPdfOptions): Promise<BuildPdfResult> => {

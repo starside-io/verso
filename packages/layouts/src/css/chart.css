@@ -84,6 +84,10 @@
   /* No native tooltip from <title> while presenting. */
   pointer-events: none;
 }
+/* The only drawing left: the HTML export drops the others. */
+.verso-chart-svg:not([data-drawing]) {
+  display: block;
+}
 /* On a filled card the page is the color of the card, and its ink the brand. */
 :is(.verso-card, .verso-panel)[data-variant="solid"] .verso-chart {
   --on-page: var(--on-tone);

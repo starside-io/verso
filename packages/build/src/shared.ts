@@ -350,6 +350,14 @@ export const fitAndMeasure = async (
     }))
 }
 
+/** The drawing each chart on a fitted page shows, in document order. */
+export const shownDrawings = (page: import('puppeteer').Page): Promise<(string | null)[]> =>
+  page.evaluate(() =>
+    (
+      globalThis as unknown as { VersoPlayer: { shownDrawings: () => (string | null)[] } }
+    ).VersoPlayer.shownDrawings(),
+  )
+
 /**
  * Print one yellow warning line per overflowing slide to stdout. Stdout (not
  * stderr) so CI pipes don't pollute. ANSI yellow is hand-rolled to avoid a
