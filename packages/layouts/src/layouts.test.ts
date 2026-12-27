@@ -36,7 +36,7 @@ const messages = (slide: Slide): string =>
 
 describe('layout catalog', () => {
   it('has unique names and an entry per layout', () => {
-    expect(new Set(layoutNames).size).toBe(36)
+    expect(new Set(layoutNames).size).toBe(37)
     expect(layoutCatalog.map((l) => l.name)).toEqual(layoutNames)
   })
 
@@ -134,6 +134,27 @@ describe('roadmap labels', () => {
     ])
     expect(labels(html)).toEqual(['H1 2027', 'H2 2027'])
     expect(html.match(/H1 2027/g)).toHaveLength(1)
+  })
+})
+
+describe('executive summary', () => {
+  const card = (header: string): ContentBlock => ({ type: 'card', header, content: [text('b')] })
+  const findings = [card('One'), card('Two'), card('Three')]
+  const slide = (slots: Record<string, ContentBlock[]>) =>
+    Slide.parse({ id: 's', layout: 'executive-summary', slots })
+
+  it('numbers the findings and draws the panel only when there is an ask', () => {
+    const plain = render(slide({ statement: [text('a')], findings }))
+    expect([...plain.matchAll(/verso-exec-num">(\d)</g)].map((m) => m[1])).toEqual(['1', '2', '3'])
+    expect(plain).not.toContain('verso-aside')
+    const asking = render(slide({ statement: [text('a')], findings, ask: [card('Ask')] }))
+    expect(asking).toContain('data-ask')
+    expect(asking).toContain('verso-aside')
+  })
+
+  it('needs a statement and three or four findings', () => {
+    const codes = validateSlide(slide({ findings: findings.slice(1) }), registry).map((i) => i.path)
+    expect(codes).toEqual(['slots.statement', 'slots.findings'])
   })
 })
 
@@ -264,9 +285,17 @@ describe('migrateSlideToSlots', () => {
       expect(stripPaths(render(migrated)), slide.id).toBe(stripPaths(render(slide)))
       if (blocking(slide).length > 0) continue
       // Slots are stricter in one case: the slot that gives the layout its
-      // point (the quote, the number, the KPI row) may no longer be missing.
+      // point (the quote, the number, the KPI row, the findings) may no longer be missing.
       const unexpected = blocking(migrated).filter(
-        (i) => !['slots.image', 'slots.quote', 'slots.number', 'slots.kpis'].includes(i.path!),
+        (i) =>
+          ![
+            'slots.image',
+            'slots.quote',
+            'slots.number',
+            'slots.kpis',
+            'slots.statement',
+            'slots.findings',
+          ].includes(i.path!),
       )
       expect(unexpected, slide.id).toEqual([])
     }

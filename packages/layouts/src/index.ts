@@ -9,6 +9,7 @@ import { closing } from './layouts/closing/index.js'
 import { compare } from './layouts/compare/index.js'
 import { content } from './layouts/content/index.js'
 import { cover } from './layouts/cover/index.js'
+import { executiveSummary } from './layouts/executive-summary/index.js'
 import { fullImage } from './layouts/full-image/index.js'
 import { hero } from './layouts/hero/index.js'
 import { iconGrid } from './layouts/icon-grid/index.js'
@@ -51,6 +52,7 @@ export {
   author,
   titleOnly,
   agenda,
+  executiveSummary,
   compare,
   stats,
   bigNumber,
@@ -93,6 +95,7 @@ export const builtInLayouts = [
   author,
   titleOnly,
   agenda,
+  executiveSummary,
   compare,
   stats,
   bigNumber,
