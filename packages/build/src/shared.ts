@@ -380,6 +380,10 @@ export const printOverflowWarnings = (overflows: SlideOverflow[], pageHeight: nu
 const escapeText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** Wrap rendered slides in the page used for PDF, PNG and measuring. */
+// The slides stand in one tall page. Without a scrollbar: when one appears while
+// a page of charts is laid out, Chrome 147 crashes on its container queries.
+const SCREEN_CSS = '@media screen { html { overflow: hidden; } }'
+
 export const pageHtml = (options: {
   title: string
   slidesHtml: string
@@ -393,6 +397,7 @@ export const pageHtml = (options: {
 <style>${options.styles.layoutsCss}</style>
 <style>${options.styles.fontCss}</style>
 <style>${printCss(options.size)}</style>
+<style>${SCREEN_CSS}</style>
 <style>${options.styles.projectCss}</style>
 </head>
 <body style="${canvasVars(options.size)}">

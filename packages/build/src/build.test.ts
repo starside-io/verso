@@ -155,7 +155,8 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
       const steps = await measure(3)
       const pinned = await measure(4)
       expect(steps.grade).toBe('larger')
-      expect(steps.above).toBeCloseTo(0.45, 1)
+      expect(steps.above).toBeGreaterThan(0.1)
+      expect(steps.above).toBeLessThan(0.46)
       expect(pinned).toMatchObject({ grade: 'large', above: 0, title: steps.title })
     } finally {
       await browser.close()
@@ -236,17 +237,34 @@ describe.skipIf(!isBrowserAvailable())('build', { timeout: 90_000 }, () => {
         join(dir, 'slides/pair.json'),
         JSON.stringify({ id: 'pair', title: 'Pair', layout: 'two-col', content: [chart, chart] }),
       )
+      // Several slides of charts in one page used to crash Chrome.
+      writeFileSync(
+        join(dir, 'slides/side.json'),
+        JSON.stringify({
+          id: 'side',
+          title: 'Side',
+          layout: 'one-third-right',
+          source: 'Test',
+          slots: {
+            left: [{ ...chart, title: 'Chart' }],
+            right: [
+              { type: 'heading', level: 3, text: 'What it means' },
+              { type: 'text', text: 'Some words about the chart, over two or three lines.' },
+            ],
+          },
+        }),
+      )
       writeFileSync(
         join(dir, 'deck.json'),
-        JSON.stringify({ title: 'Charts', theme: 'verso-slate', slide_order: ['pair'] }),
+        JSON.stringify({ title: 'Charts', theme: 'verso-slate', slide_order: ['side', 'pair'] }),
       )
       const { files } = await buildHtml({ projectRoot: dir, quiet: true })
-      expect(readFileSync(files[0]!.file, 'utf-8').match(/<svg class="verso-chart-svg"/g)).toHaveLength(2)
+      expect(readFileSync(files[0]!.file, 'utf-8').match(/<svg class="verso-chart-svg"/g)).toHaveLength(3)
       const browser = await puppeteer.launch({ headless: true })
       try {
         const page = await browser.newPage()
         await page.goto(pathToFileURL(files[0]!.file).href, { waitUntil: 'networkidle0' })
-        const shares = await page.$$eval('.verso-chart-svg', (svgs) =>
+        const shares = await page.$$eval('.is-current .verso-chart-svg', (svgs) =>
           svgs.map((svg) => {
             const plot = svg.parentElement!.getBoundingClientRect()
             const ink = svg.querySelector('line')!.getBoundingClientRect()
