@@ -6,6 +6,7 @@ import type {
   Theme,
 } from '@starside-io/verso-schema'
 import { inkOn, inkOnFill, legible, luminance, parseColor } from './color.js'
+import { safeCssColor } from './cssColor.js'
 
 export interface ResolvedColors {
   primary: string
@@ -21,26 +22,26 @@ export interface ResolvedColors {
 const merge = (base: ResolvedColors, layer: StyleOverrides | undefined): ResolvedColors => {
   if (!layer) return base
   return {
-    primary: layer.primary ?? base.primary,
-    secondary: layer.secondary ?? base.secondary,
-    classic: layer.classic ?? base.classic,
-    accent: layer.accent ?? base.accent,
-    surface: layer.surface ?? base.surface,
-    muted: layer.muted ?? base.muted,
-    background: layer.background ?? base.background,
-    foreground: layer.foreground ?? base.foreground,
+    primary: safeCssColor(layer.primary) ?? base.primary,
+    secondary: safeCssColor(layer.secondary) ?? base.secondary,
+    classic: safeCssColor(layer.classic) ?? base.classic,
+    accent: safeCssColor(layer.accent) ?? base.accent,
+    surface: safeCssColor(layer.surface) ?? base.surface,
+    muted: safeCssColor(layer.muted) ?? base.muted,
+    background: safeCssColor(layer.background) ?? base.background,
+    foreground: safeCssColor(layer.foreground) ?? base.foreground,
   }
 }
 
 export const themeToColors = (theme: Theme): ResolvedColors => ({
-  primary: theme.colors.primary,
-  secondary: theme.colors.secondary,
-  classic: theme.colors.classic,
-  accent: theme.colors.accent,
-  surface: theme.colors.surface,
-  muted: theme.colors.muted,
-  background: theme.colors.background,
-  foreground: theme.colors.foreground,
+  primary: safeCssColor(theme.colors.primary) ?? 'currentcolor',
+  secondary: safeCssColor(theme.colors.secondary) ?? 'currentcolor',
+  classic: safeCssColor(theme.colors.classic) ?? 'currentcolor',
+  accent: safeCssColor(theme.colors.accent),
+  surface: safeCssColor(theme.colors.surface),
+  muted: safeCssColor(theme.colors.muted),
+  background: safeCssColor(theme.colors.background),
+  foreground: safeCssColor(theme.colors.foreground),
 })
 
 export const resolveDeckColors = (theme: Theme, manifest: Manifest): ResolvedColors =>

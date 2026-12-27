@@ -1,3 +1,4 @@
+import { parseFragment } from 'parse5'
 import { describe, expect, it } from 'vitest'
 import { sanitizeHtml, sanitizeSvg, scopeCss } from './sanitize.js'
 
@@ -261,5 +262,77 @@ describe('scopeCss', () => {
     ]) {
       expect(s(css)).not.toMatch(/<\s*\/|<script/i)
     }
+  })
+})
+
+describe('staying inside the block', () => {
+  // Each of these made the browser close an element early, so that the end tag
+  // written for it closed the wrapper instead.
+  it.each([
+    '<table><div><table></table></div></table>',
+    '<table><section><table></table></section></table>',
+    '<ul><li><div><li></li></div></li></ul>',
+    '<dl><dt><div><dd></dd></div></dt></dl>',
+    '<li><div></div></li>',
+    '<p><div></p></div>',
+    '<table><tr><td><div><td></td></div></td></tr></table>',
+    '<svg><foreignObject><table><div><table></table></div></table></foreignObject></svg>',
+  ])('%s', (source) => {
+    const block = sanitizeHtml(source.repeat(3))
+    const { childNodes } = parseFragment(`<li><div>${block}</div><i></i></li>`)
+    const [li] = childNodes as unknown as [{ childNodes: { nodeName: string }[] }]
+    expect(childNodes).toHaveLength(1)
+    expect(li.childNodes.map((n) => n.nodeName)).toEqual(['div', 'i'])
+  })
+
+  it('leaves no link open behind an svg description', () => {
+    expect(sanitizeHtml('<svg><desc>a<a href="https://x.io"/></desc></svg>')).toBe(
+      '<svg><desc>a</desc></svg>',
+    )
+  })
+
+  it('supplies the table parts a browser would', () => {
+    expect(sanitizeHtml('<table><td>1<td>2<tr><td>3</table>')).toBe(
+      '<table><tbody><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></tbody></table>',
+    )
+  })
+
+  it('drops classes that belong to the page', () => {
+    expect(sanitizeHtml('<p class="a verso-slide is-current layout-x {{v}}">x</p>')).toBe(
+      '<p class="a">x</p>',
+    )
+  })
+
+  it.each([
+    'position:fixed',
+    'POSITION: fixed !important',
+    'pos\\69tion:f\\69xed',
+    '--p:fixed;position:var(--p)',
+    'position:{{p}}',
+  ])('refuses %s', (css) => {
+    expect(sanitizeHtml(`<p style="${css}">x</p>`)).not.toMatch(/(^|[;"])position/i)
+    expect(scopeCss(`p{${css}}`, 'x')).not.toMatch(/[;{]position/i)
+  })
+
+  it('allows the other positions', () => {
+    expect(sanitizeHtml('<p style="position:absolute;top:0">x</p>')).toContain('position:absolute')
+  })
+
+  it.each([
+    // Ends a string for the browser, but looks like part of it.
+    '@media "\f{}body{gap:0}x"{p{gap:0}}',
+    '.a{color:"\f} body{gap:0} ";gap:0}',
+    '.a{color:"\r} body{gap:0} ";gap:0}',
+    // Used to become a comment once "<" was removed.
+    '@media x/<*{b{--b:*/;gap:0}}body{color:red}',
+    '&body{gap:0}',
+    ':root:not([a=")"] ) + .after{gap:0}',
+    'p{background:image-set("https://x.io/a.png" 1x)}',
+    'p{background:url<(https://x.io/a.png)}',
+  ])('keeps %j in scope', (css) => {
+    const out = scopeCss(css, 'x')
+    expect(out).not.toMatch(/[\f\r]|image-set|url|\+/)
+    for (const [, selector] of out.matchAll(/(?:^|\})([^{}]*)\{/g))
+      expect(selector).toMatch(/^\.x( |$)/)
   })
 })
