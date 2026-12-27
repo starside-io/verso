@@ -1,0 +1,141 @@
+{
+  "id": "feature-gantt",
+  "header": "Blocks",
+  "title": "Both rounds of closures wait for a new line and avoid the peak season",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "gantt",
+        "columns": [
+          "Q2 26",
+          "Q3 26",
+          "Q4 26",
+          "Q1 27",
+          "Q2 27",
+          "Q3 27",
+          "Q4 27"
+        ],
+        "workstreams": [
+          {
+            "label": "Board",
+            "rows": [
+              {
+                "label": "Release of funds",
+                "milestones": [
+                  {
+                    "at": 0.8,
+                    "label": "Phase one, $11M"
+                  },
+                  {
+                    "at": 3.8,
+                    "label": "Phase two, $8M"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Automation",
+            "rows": [
+              {
+                "label": "Lyon line",
+                "start": 1,
+                "end": 1.7,
+                "milestones": [
+                  {
+                    "at": 1.7,
+                    "label": "Live"
+                  }
+                ]
+              },
+              {
+                "label": "Turin and Mainz lines",
+                "start": "Q2 27",
+                "end": "Q2 27",
+                "milestones": [
+                  {
+                    "at": 5,
+                    "label": "Load test passed"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Closures",
+            "rows": [
+              {
+                "label": "Dijon and Novara",
+                "start": 3.35,
+                "end": 4,
+                "tone": "primary",
+                "milestones": [
+                  {
+                    "at": 4,
+                    "label": "Sites close"
+                  }
+                ]
+              },
+              {
+                "label": "Ulm and Grenoble",
+                "start": 5.1,
+                "end": 6,
+                "tone": "primary",
+                "milestones": [
+                  {
+                    "at": 6,
+                    "label": "Sites close"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "People",
+            "rows": [
+              {
+                "label": "Works council consultation",
+                "start": 0.8,
+                "end": 1.8
+              },
+              {
+                "label": "Moves to the hubs we keep",
+                "start": 3.35,
+                "end": 6
+              }
+            ]
+          },
+          {
+            "label": "Operations",
+            "rows": [
+              {
+                "label": "Peak season, no changes",
+                "start": 2,
+                "end": 3.33,
+                "tone": "surface"
+              }
+            ]
+          }
+        ],
+        "today": {
+          "at": 0.5
+        },
+        "legend": [
+          {
+            "tone": "primary",
+            "label": "Site closures"
+          },
+          {
+            "label": "Preparation"
+          },
+          {
+            "tone": "surface",
+            "label": "Network frozen"
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Meridian Parcel programme plan, May 2026 (illustrative)"
+}

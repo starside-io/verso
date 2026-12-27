@@ -41,6 +41,7 @@
       "title": "Structured"
     },
     "agenda",
+    "executive-summary",
     "compare",
     "stats",
     "big-number",
@@ -97,6 +98,10 @@
     "feature-chart-bridge",
     "feature-table",
     "feature-chart-pair-mix",
+    "feature-harvey-balls",
+    "feature-gantt",
+    "feature-matrix",
+    "feature-driver-tree",
     "feature-svg-diagram",
     "feature-compare-figures",
     "feature-side-figure",

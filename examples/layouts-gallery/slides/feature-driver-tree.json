@@ -1,0 +1,71 @@
+{
+  "id": "feature-driver-tree",
+  "header": "Blocks",
+  "title": "The four hubs we would close cause more than half of our site cost",
+  "layout": "content",
+  "slots": {
+    "body": [
+      {
+        "type": "driver-tree",
+        "root": {
+          "label": "Cost per parcel",
+          "value": "$5.57",
+          "delta": "+$0.92",
+          "operator": "+",
+          "children": [
+            {
+              "label": "Last mile",
+              "value": "$2.31",
+              "delta": "+$0.05"
+            },
+            {
+              "label": "Sites and leases",
+              "value": "$1.42",
+              "delta": "+$0.64",
+              "tone": "primary",
+              "operator": "/",
+              "children": [
+                {
+                  "label": "Site cost a year",
+                  "value": "$57M",
+                  "tone": "primary",
+                  "operator": "+",
+                  "children": [
+                    {
+                      "label": "Four to close",
+                      "value": "$31M",
+                      "tone": "primary"
+                    },
+                    {
+                      "label": "Three to keep",
+                      "value": "$26M"
+                    }
+                  ]
+                },
+                {
+                  "label": "Parcels a year",
+                  "value": "40.0M"
+                }
+              ]
+            },
+            {
+              "label": "Sorting labour",
+              "value": "$0.96",
+              "delta": "+$0.25"
+            },
+            {
+              "label": "Line-haul",
+              "value": "$0.88",
+              "delta": "-$0.02"
+            }
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "text": "Small figures: gap to the sector median, per parcel."
+      }
+    ]
+  },
+  "source": "Meridian Parcel management accounts and hub scorecard, 2025; sector benchmark (illustrative)"
+}

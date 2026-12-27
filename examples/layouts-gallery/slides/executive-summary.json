@@ -1,0 +1,74 @@
+{
+  "id": "executive-summary",
+  "header": "Executive summary",
+  "title": "Three automated hubs would close most of our cost gap",
+  "layout": "executive-summary",
+  "slots": {
+    "statement": [
+      {
+        "type": "text",
+        "text": "Moving from seven hubs to three cuts the cost of a parcel from **$5.57** to **$4.79** by 2028, for a one-off investment of $19M that is back by March 2028."
+      }
+    ],
+    "findings": [
+      {
+        "type": "card",
+        "header": "Our sites make us expensive, not our transport",
+        "content": [
+          {
+            "type": "text",
+            "text": "Sites and leases explain 70% of the gap of $0.92 per parcel to the sector median."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "Three hubs already carry the network",
+        "content": [
+          {
+            "type": "text",
+            "text": "Lyon, Turin and Mainz handle 60% of the volume at about half the site cost."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "The Lyon pilot beat all four of its targets",
+        "content": [
+          {
+            "type": "text",
+            "text": "On-time delivery rose to 96.2%, and sorting costs $0.79 per parcel."
+          }
+        ]
+      },
+      {
+        "type": "card",
+        "header": "The programme pays for itself in under two years",
+        "content": [
+          {
+            "type": "text",
+            "text": "It saves $31M a year from 2028 onwards, $22M of it from closing four sites."
+          }
+        ]
+      }
+    ],
+    "ask": [
+      {
+        "type": "card",
+        "header": "What we ask for today",
+        "tone": "accent",
+        "content": [
+          {
+            "type": "text",
+            "text": "Release **$11M** for phase one: the Lyon line and two closures."
+          },
+          {
+            "type": "text",
+            "text": "Phase two, $8M, comes back to the board in March 2027 with audited savings."
+          }
+        ]
+      }
+    ]
+  },
+  "source": "Meridian Parcel cost model, base case, and Lyon pilot data (illustrative)"
+}
