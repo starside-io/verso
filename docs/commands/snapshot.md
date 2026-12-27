@@ -68,11 +68,12 @@ With `--slides` the contact sheets are called `sheet-partial-1.png` and so on, a
 
 <!-- generated:measures:end -->
 
-Four more warnings come without a measure:
+Five more warnings come without a measure:
 
 - `Text runs 40px past the slide's side edge.` A long unbroken word or URL, a table with too many columns, or an element with a fixed width in custom markup.
 - `Block svg at body:0 renders with no visible size.` Custom markup without a size, such as an `svg` without a `viewBox`.
 - `Stretched list (bullets at left:1): one-line items stand further apart than twice their height.` The list was pulled apart to fill its column. Give it more to say, put it next to a chart or a table, or use a layout with less room.
+- `Chart too flat (chart at body:0): its drawing is 178px high, below the 240px minimum.` A wide chart that shares its slide with a table or text and got little of the height. It still spans its column, but its marks hardly differ. Drop rows of the table or a sentence, or give the chart a slide of its own. Below 160px the slide shrinks instead.
 - `Text was shrunk to 88% to fit.` Says the same as `fitScale`.
 
 The fill warning is skipped for layouts that are sparse by design:

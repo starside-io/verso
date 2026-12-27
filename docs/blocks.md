@@ -243,7 +243,7 @@ A chart drawn as inline SVG in the theme colors, identical in every export.
 | `reference_lines` | `({ value: number, label?: string, tone?: "primary" \| "secondary" \| "accent" \| "muted" \| "surface" })[]` |  | Up to three dashed lines across the plot, such as a target, a budget or break-even. The value is printed after the label, unless the label already contains it ("Break-even: 90"). Neutral by default, tone gives it a brand color. Not on donut, waterfall or scatter. |
 | `forecast_from` | `string` |  | The first category that is a forecast. Marks from there on are light with an outline (dashed on lines), behind a divider, and "2027" is printed as "2027F". Bars, columns, lines and areas only. |
 | `growth` | `{ from: string, to: string, label?: string, series?: string }[]` |  | Brackets for the change between two categories, up to three. Without a label they print the percent change, or the CAGR when both categories are years at least two apart. series picks one of several, stacks use their total. column, stacked-column, line and area only. |
-| `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | On scatter charts the horizontal axis. On the other kinds only label applies: it names the categories, such as "Number of sites". |
+| `x_axis` | `{ min?: number \| null, max?: number \| null, show?: boolean, gridlines?: boolean, label?: string, unit?: string \| { prefix?: string, suffix?: string, decimals?: integer } }` |  | On scatter charts the horizontal axis. On the other kinds label names the categories, such as "Number of sites", and "show": false hides the names under columns, waterfalls, lines and areas. That happens by itself when label_width is set and the next block is a table with the same names as column labels; "show": true brings them back. |
 | `sort` | `"none" \| "asc" \| "desc"` | `"none"` | Order by value or stack total. Bars, columns and donuts only. |
 | `aspect` | `"16:9" \| "4:3" \| "1:1" \| "21:9"` |  | The tallest shape the chart may take. Leave it out and the chart uses the space it gets. The chart always spans its column, so with little height it is flatter than asked. |
 | `label_width` | `string` |  | Column and stacked-column only: room kept free to the left of the plot, for a table with the same categories below. Set it to the width of the first column of that table, such as "30%". |
@@ -703,6 +703,7 @@ Four habits make the difference:
 | `forecast_from` | The first category that is a forecast. Everything from there on is light with an outline, dashed on line charts, behind a divider. "2027" is printed as "2027F". |
 | `growth` | Brackets above the plot, `[{ "from": "2022", "to": "2025" }]`. Without a `label` they print the percent change, or the CAGR when both ends are years at least two apart. On a chart with several series the bracket follows the highlighted one, or the one named in `series`. Stacks use their total. |
 | `reference_lines` | Dashed lines for a target, a budget or break-even. The value is added to the label unless the label already contains it: `"Break-even"` prints "Break-even $90M", `"Break-even: 90"` stays as it is. Neutral by default, `tone` gives a line a theme color. Value labels move out of its way. |
+| `highlight` with `forecast_from` | A highlighted forecast keeps most of its color, so it still reads as the subject. |
 | `x_axis.label` | The name of the category axis, under the columns or above the names of the bars. `y_axis.label` names the values. |
 
 ### Waterfall colors
@@ -742,6 +743,14 @@ To stand each column over its own figures, give the table equal, centered column
   }
 ]
 ```
+
+When the column labels of the table repeat the categories, as here, the chart leaves its own row of names out and gives the height to the columns. `"x_axis": { "show": true }` prints them anyway, and `"show": false` hides them under any column, waterfall, line or area chart.
+
+The chart takes the height the table leaves, and always spans the columns below it. Under 240px `verso snapshot` warns that it is too flat.
+
+### Charts next to each other
+
+Two bar charts on a slide that list the same categories in the same order get the same rows, also when only one has a legend or a reference line. The reader can then look across. Two column charts share their baseline.
 
 Leave the value labels on: a value axis would take its own room on the left. The legend of a stacked chart has to be at the `"top"` for the same reason.
 
