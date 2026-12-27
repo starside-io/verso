@@ -36,9 +36,7 @@ Statement layouts are sparse on purpose and never get the `fillRatio` warning: <
 
 A high `fillRatio` does not prove that a slide looks good. It counts ink only: the empty part of a card or a tile adds nothing, and a short body that sits near the middle of the slide is fine. The full result is also in `report.json` next to the images.
 
-The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. What room is left then goes above and below the body, while the title stays in place. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
-
-If `verso snapshot` or `verso build` stops with "Navigation timeout" on slides with charts, the bundled browser is at fault, not the deck: Chrome up to version 147 can hang on a chart that shares its column with another block. Set `PUPPETEER_EXECUTABLE_PATH` to a Chrome of version 148 or later and run it again.
+The text adapts before anything shrinks. Slides that leave room are set up to 25% larger, slides with 130 words or 22 items and more get smaller type. The title stays in place and the body starts on the same line under it. Only a body that leaves more than a third of its height free moves down. Never pad a slide, add blank lines or set `align` to fill it. This is automatic and does not show up in `fitScale`. Do not rely on it: a slide holds far less than a document page. Body text is 30px on a 1920x1080 canvas and a title line fits about 65 characters.
 
 ### What the numbers cannot see
 
@@ -52,6 +50,6 @@ Open every sheet and ask:
 6. Do icons, images and drawings show up?
 7. Is any sample text left from an example?
 8. Do table cells and chart labels break well? A single short word on the last line, or a unit cut off from its number, is not reported by either command.
-9. Do colors say what the title says, or does good news appear in red?
+9. Do colors say what the title says, or does good news appear in red? In a `waterfall` set `favorable`.
 
 After a fix, render only what changed: `verso snapshot --slides cost-gap,options --json`. This writes `sheet-partial-1.png` and `report-partial.json`, and leaves the sheets of the last full run alone. Those are then out of date, so finish with a full run.
