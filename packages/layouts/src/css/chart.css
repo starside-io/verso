@@ -27,7 +27,6 @@
   /* Outgrows every list it shares a column with. */
   flex: 100 1 0;
   flex-direction: column;
-  min-height: calc(240px * var(--fit-scale, 1));
 }
 :is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
   > .verso-block[data-block="chart"]
@@ -43,6 +42,15 @@
   > .verso-chart
   > .verso-chart-plot {
   container-type: size;
+  /* Under a title less will do. Snapshots warn about a plot this flat. */
+  min-height: calc(240px * var(--fit-scale, 1));
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart
+  > .verso-chart-title
+  ~ .verso-chart-plot {
+  min-height: calc(160px * var(--fit-scale, 1));
 }
 :is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
   > .verso-block[data-block="chart"]
@@ -50,6 +58,17 @@
   > .verso-chart-plot
   > .verso-chart-svg {
   height: 100%;
+}
+/* The block is never lower than its title and the least plot, or the text after
+   it would run over the drawing. */
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]
+  > .verso-chart:not([data-aspect]) {
+  min-height: auto;
+}
+:is(.verso-fill, .verso-tile, .verso-card, .verso-panel)
+  > .verso-block[data-block="chart"]:has(> [data-aspect]) {
+  min-height: calc(250px * var(--fit-scale, 1));
 }
 /* An explicit aspect is a ceiling: the plot always spans its column, and gets
    flatter than asked where the height runs out. */

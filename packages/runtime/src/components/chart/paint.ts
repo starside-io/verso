@@ -17,20 +17,26 @@ export interface Paint {
   css: string
   /** Text color with the better contrast on top of `css`. */
   ink: string
-  /** Text color with the better contrast on the light fill of a forecast. */
+  /** Fill of a forecast: the color of the mark, faded into the page. */
+  faint: string
+  /** Text color with the better contrast on `faint`. */
   faintInk: string
+  /** The same pair for a forecast the author highlights. */
+  marked: string
+  markedInk: string
 }
 
 /** Share of the color left in the fill of a forecast. */
 const FAINT = 0.34
+/** The same when it is highlighted: lighter than a fact, and still the subject. */
+const MARKED = 0.76
 
 const BACKGROUND = 'var(--color-background)'
 const FOREGROUND = 'var(--color-foreground)'
 export const GAP = BACKGROUND
 
-/** Fill of a forecast: the color of the mark, faded into the page. */
-export const faint = (css: string): string =>
-  `color-mix(in oklab, ${css} ${FAINT * 100}%, ${BACKGROUND})`
+const fade = (css: string, share: number): string =>
+  `color-mix(in oklab, ${css} ${share * 100}%, ${BACKGROUND})`
 
 /** Hue in degrees and chroma from 0 to 1. */
 const hue = ([r, g, b]: Rgb): { angle: number; chroma: number } => {
@@ -106,16 +112,23 @@ export const makePalette = (colors: ResolvedColors, opts: { strokes?: boolean } 
     )
   const blend = (source: string, base: Rgb | undefined, share: number, neutral = false): Paint => {
     const css = share === 100 ? source : `color-mix(in oklab, ${source} ${share}%, ${BACKGROUND})`
-    if (!base) return { css, ink: share >= 60 ? BACKGROUND : FOREGROUND, faintInk: FOREGROUND }
+    const fills = { faint: fade(css, FAINT), marked: fade(css, MARKED) }
+    if (!base) {
+      const ink = share >= 60 ? BACKGROUND : FOREGROUND
+      return { css, ink, ...fills, faintInk: FOREGROUND, markedInk: ink }
+    }
     const actual = mix(base, bg, share / 100)
-    const faint = mix(actual, bg, FAINT)
+    const better = (fill: Rgb) =>
+      contrast(fill, bg) >= contrast(fill, fg) ? BACKGROUND : FOREGROUND
     // Bold labels are large text: prefer the background ink until it drops
     // below 3:1, it looks calmer inside a saturated mark.
     const onBg = contrast(actual, bg)
     return {
       css,
       ink: (!neutral && onBg >= 3) || onBg >= contrast(actual, fg) ? BACKGROUND : FOREGROUND,
-      faintInk: contrast(faint, bg) >= contrast(faint, fg) ? BACKGROUND : FOREGROUND,
+      ...fills,
+      faintInk: better(mix(actual, bg, FAINT)),
+      markedInk: better(mix(actual, bg, MARKED)),
     }
   }
   const at = (list: [Role, number][], i: number): Paint => {

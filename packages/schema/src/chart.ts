@@ -135,7 +135,9 @@ const ChartBlockShape = BaseBlock.extend({
   // years at least two apart.
   growth: z.array(ChartGrowth).max(3).optional(),
   // The full axis on scatter charts. Everywhere else the axis holds the
-  // categories, and only `label` applies.
+  // categories: `label` names them, and `show: false` hides them under upright
+  // charts. They are hidden without it when `label_width` is set and the next
+  // block is a table with the same names as column labels.
   x_axis: ChartAxis.optional(),
   sort: z.enum(['none', 'asc', 'desc']).optional(),
   // The tallest shape the chart may take. It always spans its column, so where
@@ -153,6 +155,15 @@ const list = (v: string | string[] | undefined): string[] =>
   v === undefined ? [] : Array.isArray(v) ? v : [v]
 
 const quoted = (names: string[]): string => names.map((n) => `"${n}"`).join(', ')
+
+/** Kinds with the names of their categories in a row under the plot. */
+const HIDES_CATEGORIES: ReadonlySet<ChartKind> = new Set([
+  'column',
+  'stacked-column',
+  'line',
+  'area',
+  'waterfall',
+])
 
 const SORTABLE: ReadonlySet<ChartKind> = new Set([
   'bar',
@@ -296,11 +307,12 @@ const checkChart = (c: Shape, ctx: z.RefinementCtx): void => {
   if (c.points) fail(['points'], `"points" only applies to scatter charts, not ${c.kind}`)
   for (const key of Object.keys(c.x_axis ?? {})) {
     if (key === 'label' && c.kind !== 'donut') continue
+    if (key === 'show' && HIDES_CATEGORIES.has(c.kind)) continue
     fail(
       ['x_axis', key],
       c.kind === 'donut'
         ? 'donut charts have no axes, name the slices in "categories"'
-        : `"x_axis.${key}" only applies to scatter charts. On ${c.kind} charts the x axis holds the categories: name it with "x_axis": { "label": "..." }, and scale the values with "y_axis"`,
+        : `"x_axis.${key}" does not apply to ${c.kind} charts. On ${c.kind} charts the x axis holds the categories: name it with "x_axis": { "label": "..." }, and scale the values with "y_axis"`,
     )
   }
   const categories = c.categories ?? []

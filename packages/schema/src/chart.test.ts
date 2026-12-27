@@ -115,6 +115,11 @@ describe('waterfall colors and label width', () => {
     expect(messages({ ...bridge, tones: { Down: 'red' } })).not.toBe('')
   })
 
+  it('hides the category names only where they stand under the plot', () => {
+    expect(messages({ ...column, x_axis: { show: false } })).toBe('')
+    expect(messages({ ...column, kind: 'bar', x_axis: { show: false } })).toMatch(/does not apply/)
+  })
+
   it('keeps each option to the kinds that draw it', () => {
     expect(messages({ ...column, favorable: 'increase' })).toMatch(/only applies to waterfall/)
     expect(messages({ ...column, tones: { '2023': 'accent' } })).toMatch(

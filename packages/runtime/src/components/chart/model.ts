@@ -15,6 +15,10 @@ export interface ChartModel {
   height: number
   /** True when the author asked for an exact aspect ratio. */
   fixed: boolean
+  /** Least insets, so that the plots of charts side by side line up. */
+  reserve: Insets
+  /** False when a table under the chart already names the categories. */
+  showCategories: boolean
   categories: string[]
   series: Series[]
   format: Format
@@ -33,9 +37,19 @@ export interface ChartModel {
   forecastFrom: number
 }
 
+/** Height above and below the plot: legends, names of lines, category names. */
+export interface Insets {
+  top: number
+  bottom: number
+  /** Size of the value labels, where the plot next door should share it. */
+  labels?: number
+}
+
 export interface Drawing {
   body: string
   height: number
+  /** What the plot left free for its own needs. Known for bars and columns. */
+  insets?: Insets
 }
 
 export const asList = (v: string | string[] | undefined): string[] =>
@@ -44,8 +58,8 @@ export const asList = (v: string | string[] | undefined): string[] =>
 export const totalAt = (series: readonly Series[], i: number): number =>
   series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0)
 
-/** Reorder categories by value, keeping every series aligned. */
-const sorted = (block: ChartBlock) => {
+/** Categories in the order they are drawn, with every series aligned. */
+export const sorted = (block: ChartBlock) => {
   const categories = block.categories ?? []
   const series: Series[] = (block.series ?? []).map((s) => ({
     name: s.name ?? '',
@@ -69,7 +83,8 @@ const isStacked = (block: ChartBlock): boolean =>
 export const makeModel = (
   block: ChartBlock,
   palette: Palette,
-  size: { width: number; height: number; fixed: boolean },
+  size: { width: number; height: number; fixed: boolean; reserve?: Insets },
+  showCategories = true,
 ): ChartModel => {
   const { categories, series } = sorted(block)
   const stacked = isStacked(block)
@@ -105,6 +120,8 @@ export const makeModel = (
   return {
     block,
     ...size,
+    reserve: size.reserve ?? { top: 0, bottom: 0 },
+    showCategories,
     categories,
     series,
     format: makeFormat(block.unit, numbers),
@@ -112,7 +129,12 @@ export const makeModel = (
     showLabels: block.value_labels !== false,
     isLit,
     hasHighlight,
-    paint: (si, category) => (!hasHighlight || isLit(si, category) ? lit(si) : muted(si)),
+    paint: (si, category) => {
+      if (!hasHighlight) return lit(si)
+      if (!isLit(si, category)) return muted(si)
+      const paint = lit(si)
+      return { ...paint, faint: paint.marked, faintInk: paint.markedInk }
+    },
     seriesPaint: (si) => (isLit(si) ? lit(si) : muted(si)),
     noteFor: (category) => {
       const texts = (block.annotations ?? []).filter((a) => a.category === category)

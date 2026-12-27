@@ -9,7 +9,7 @@ import {
   withReferences,
 } from './frame.js'
 import { type Box, overlaps } from './labels.js'
-import { type ChartModel, type Drawing, totalAt } from './model.js'
+import { type ChartModel, type Drawing, type Insets, totalAt } from './model.js'
 import { band, linear, snugTicks } from './scale.js'
 import { FONT, LINE, bar, baseline, label, line, lines, widest } from './svg.js'
 import { textWidth, wrap } from './text.js'
@@ -37,10 +37,12 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
   const lanes = stacked ? 1 : series.length
   // Few rows get thicker bars, up to the point where they stop reading as bars.
   const ideal = lanes > 1 ? 60 + lanes * 58 : 176
-  const available = m.height - top.height - axisRow - referenceRow
+  const insets: Insets = { top: top.height + referenceRow, bottom: axisRow }
+  const plotTop = Math.max(insets.top, m.reserve.top)
+  const foot = Math.max(insets.bottom, m.reserve.bottom)
+  const available = m.height - plotTop - foot
   const plotH = m.fixed ? available : Math.min(available, categories.length * ideal)
-  const plotTop = top.height + referenceRow
-  const height = plotTop + plotH + axisRow
+  const height = plotTop + plotH + foot
   const plotBottom = plotTop + plotH
   const rows = band(
     categories.length,
@@ -116,18 +118,21 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
   const crossed = (b: Box) => levels.some((l) => l > b.x - 6 && l < b.x + b.w + 6)
   // Once a line pushes one label inside its bar, every shorter bar follows: two
   // places for the same kind of number look like a mistake.
-  const inward = Math.max(
-    0,
-    ...series.flatMap((s) =>
-      s.values.flatMap((v) => {
-        const end = x(v ?? 0) + PAD
-        const wide = textWidth(format(v ?? 0), size, 600)
-        return !stacked && endLabels && v && v > 0 && crossed({ x: end, y: 0, w: wide, h: 0 })
-          ? [v + 1e-9]
-          : []
-      }),
-    ),
-  )
+  const innerSize = Math.min(size, lane - 3)
+  const inward =
+    stacked || !endLabels || innerSize < FONT.min
+      ? 0
+      : Math.max(
+          0,
+          ...values
+            .filter((v) => v > 0)
+            .filter((v) =>
+              crossed({ x: x(v) + PAD, y: 0, w: textWidth(format(v), size, 600), h: 0 }),
+            )
+            .map((v) => v + 1e-9),
+        )
+  const valueSize = Math.min(inward > 0 ? innerSize : size, m.reserve.labels ?? size)
+  if (!stacked && endLabels) insets.labels = valueSize
   const tickLabel = tickFormat(m.block.y_axis?.unit ?? m.block.unit, ticks)
   for (const t of ticks) {
     if (t < lo - 1e-9 || t > hi + 1e-9) continue
@@ -158,7 +163,7 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
         const paint = m.paint(si, c)
         const ink = forecast ? paint.faintInk : paint.ink
         const box = { x: x1, y: cy - rows.size / 2, w: Math.max(1, w), h: rows.size }
-        body += bar(box.x, box.y, box.w, box.h, paint.css, forecast)
+        body += bar(box.x, box.y, box.w, box.h, paint, forecast)
         marks.push({ box, ink })
         const value = format(v)
         const inner = Math.min(FONT.value, Math.max(FONT.min, rows.size - 6))
@@ -193,29 +198,40 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
         const paint = m.paint(si, c)
         const ink = forecast ? paint.faintInk : paint.ink
         const box = { x: Math.min(x(0), x(v)), y, w: Math.abs(x(v) - x(0)), h: lane }
-        body += bar(box.x, box.y, box.w, box.h, paint.css, forecast)
+        body += bar(box.x, box.y, box.w, box.h, paint, forecast)
         marks.push({ box, ink })
+        let labelEnd = 0
         if (endLabels) {
           const lit = !m.hasHighlight || m.isLit(si, c)
           const value = format(v)
-          const w = textWidth(value, size, 600)
-          const place = (left: number): Box => ({ x: left, y: y + (lane - size) / 2, w, h: size })
+          const w = textWidth(value, valueSize, 600)
+          const place = (left: number): Box => ({
+            x: left,
+            y: y + (lane - valueSize) / 2,
+            w,
+            h: valueSize,
+          })
           const outside = place(v < 0 ? x(v) - PAD - w : x(v) + PAD)
           const within = place(v < 0 ? x(v) + PAD : x(v) - PAD - w)
-          // A reference line just past the end of the bar: the label goes inside.
-          const fits = !crossed(within) && box.w > w + 2 * PAD && lane >= size
+          // A reference line just past the end of the bar: the label goes inside,
+          // or behind the line where the bar is too short or too thin for it.
+          const fits = !crossed(within) && box.w > w + 2 * PAD && innerSize >= FONT.min
           const moved = fits && (crossed(outside) || (v > 0 && v < inward))
-          const at = moved ? within : outside
+          const hit = v > 0 ? levels.filter((l) => l > x(v) && l < outside.x + w + 6) : []
+          const behind = place(Math.max(...hit) + PAD)
+          const passes = hit.length > 0 && !crossed(behind) && behind.x + w <= right
+          const at = moved ? within : passes ? behind : outside
           writing += label(v < 0 !== moved ? at.x + w : at.x, y + lane / 2, value, {
-            size,
+            size: valueSize,
             weight: 600,
             anchor: v < 0 !== moved ? 'end' : 'start',
             fill: moved ? ink : undefined,
             opacity: lit || moved ? undefined : 0.75,
           })
           text.push(at)
+          labelEnd = at.x + w
         }
-        if (v >= 0) end = Math.max(end, x(v) + endWidth(v))
+        if (v >= 0) end = Math.max(end, x(v) + endWidth(v), labelEnd)
       })
     }
     const own = notes[ci]
@@ -265,10 +281,10 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
     body += dashed(
       ref,
       at,
-      [own.y + FONT.note + 5, plotBottom],
+      [own.y + FONT.note + 8, plotBottom],
       [...text, ...taken]
         .filter((b) => at > b.x - 6 && at < b.x + b.w + 6)
-        .map((b) => ({ from: b.y - 3, to: b.y + b.h + 3 })),
+        .map((b) => ({ from: b.y - 5, to: b.y + b.h + 5 })),
       marks
         .filter(({ box: b }) => at > b.x && at < b.x + b.w)
         .map(({ box: b, ink }) => ({ from: b.y, to: b.y + b.h, ink })),
@@ -283,7 +299,7 @@ const drawHorizontal = (m: ChartModel, stacked: boolean, nameRows = 1): Drawing 
       plotTop,
       plotBottom,
     ) ?? ''
-  return { height, body: body + writing }
+  return { height, insets, body: body + writing }
 }
 
 export const drawBar = (m: ChartModel): Drawing => drawHorizontal(m, false)

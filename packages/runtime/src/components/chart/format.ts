@@ -35,17 +35,32 @@ const COMPACT: [number, string][] = [
   [1e3, 'K'],
 ]
 
-const compact = (abs: number): string => {
-  for (let i = 0; i < COMPACT.length; i++) {
+/** Position in COMPACT of the letter a value takes, or -1 below a thousand. */
+const magnitude = (abs: number): number =>
+  // 999,960 rounds to 1000K, so promote it to 1M.
+  COMPACT.findIndex(([size]) => abs >= size * 0.99995)
+
+/**
+ * "36.0K" beside "35.4K": values that share a letter share their precision too.
+ * A decimal says something below 100 only, so "124K" and "390K" have none.
+ */
+const compactFormat = (values: readonly number[]): ((abs: number) => string) => {
+  const precise = new Set(
+    values.map(Math.abs).flatMap((abs) => {
+      const i = magnitude(abs)
+      if (i < 0) return []
+      const scaled = abs / (COMPACT[i] as [number, string])[0]
+      return scaled < 99.95 && !scaled.toFixed(1).endsWith('.0') ? [i] : []
+    }),
+  )
+  return (abs) => {
+    const i = magnitude(abs)
+    if (i < 0) return fixed(abs, 0)
     const [size, letter] = COMPACT[i] as [number, string]
-    // 999,960 rounds to 1000K, so promote it to 1M.
-    if (abs < size * 0.99995) continue
-    const scaled = abs / size
-    const digits = scaled >= 100 ? scaled.toFixed(0) : scaled.toFixed(1).replace(/\.0$/, '')
-    if (digits === '1000' && i > 0) return `1${(COMPACT[i - 1] as [number, string])[1]}`
+    const digits = (abs / size).toFixed(precise.has(i) ? 1 : 0)
+    if (Number(digits) >= 1000 && i > 0) return `1${(COMPACT[i - 1] as [number, string])[1]}`
     return `${digits}${letter}`
   }
-  return fixed(abs, 0)
 }
 
 const decimalsFor = (values: readonly number[]): number => {
@@ -77,6 +92,7 @@ export const makeFormat = (unit: ChartUnit | undefined, values: readonly number[
   const max = Math.max(0, ...values.map(Math.abs))
   const scaled = MAGNITUDE.test(suffix)
   const useCompact = decimals === undefined && max >= 10_000 && !scaled
+  const compact = compactFormat(values)
   const auto = decimalsFor(values)
   // Money without a magnitude has cents or none: "$2.50", never "$2.5".
   const digits = decimals ?? (auto === 1 && CURRENCY.test(prefix) && !suffix ? 2 : auto)

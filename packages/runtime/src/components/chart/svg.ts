@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../html.js'
-import { faint } from './paint.js'
+import type { Paint } from './paint.js'
 import { textWidth } from './text.js'
 
 /** The color a chart is drawn on. Tinted cards set their own. */
@@ -54,11 +54,11 @@ export const bar = (
   y: number,
   w: number,
   h: number,
-  css: string,
+  { css, faint }: Paint,
   forecast = false,
 ): string => {
-  if (!forecast || w <= 4 || h <= 4) return rect(x, y, w, h, forecast ? faint(css) : css)
-  return `<rect x="${n(x + 1)}" y="${n(y + 1)}" width="${n(w - 2)}" height="${n(h - 2)}" fill="${faint(css)}" stroke="${css}" stroke-width="2"/>`
+  if (!forecast || w <= 4 || h <= 4) return rect(x, y, w, h, forecast ? faint : css)
+  return `<rect x="${n(x + 1)}" y="${n(y + 1)}" width="${n(w - 2)}" height="${n(h - 2)}" fill="${faint}" stroke="${css}" stroke-width="2"/>`
 }
 
 export const rect = (x: number, y: number, w: number, h: number, fill: string): string =>
